@@ -428,8 +428,10 @@ items, a pending go's condition, or a reviewer's state. Its prompt
 carries the consecutive-empty count, the ledger's URL, the comparands — among them
 the work queue's last published version and time (`work queue vN, published
 <UTC>`), where one is kept, so a firing sees a page older than the newest change
-it compares, its own republish being no delta — the no-change preflight result and each handed-over PR's 7-day
-deadline, **each from the latest sweep's snapshot** (*The status
+it compares: taken from the turn's own publish, else the ledger's record, and a
+staleness comparand only, since no publish is a delta or alone replaces the prompt
+— the no-change preflight result and each handed-over PR's 7-day
+deadline, **each, the page's version aside, from the latest sweep's snapshot** (*The status
 snapshot*), and no condition deferring a publish to the owner's return (*On every
 event*): a sweep whose snapshot differs from the armed prompt replaces it,
 re-armed at its time. **A
@@ -877,7 +879,8 @@ prompt, never by title alone. Rulings stay at their sites; the ledger links to t
   — and what the owner ruled lost where none could be had (*6. Dispatch*, *Retire a
   finished run*);
 - the work queue's URL, where one is kept (*Report*), with `interactive since
-  <UTC>` or `read-only: <reason>` and its time (`work-queue.md`, *Which page*), and the merge notes the
+  <UTC>` or `read-only: <reason>` and its time (`work-queue.md`, *Which page*), its last
+published version and time (*The fallback check-in*), and the merge notes the
   owner gave for it (`work-queue.md`);
 - the fallback check-in's id, next time and empty count — locally, that it is
   session-only;
@@ -1083,7 +1086,7 @@ this turn's snapshot, and the PRs waiting on their team (*The status snapshot*),
 is recorded only there, and a viewer's marks are carried, never acted on, bar an
 answer `work-queue.md`, *Answers*, accepts. **A report whose *Needs
 you* changed, or a PR item's links, draft count or steps** — emptied, or on a scheduled
-firing, included — **every `status` turn, and every turn that takes in a work-queue
+firing, included — **every `status` turn and every scheduled firing, changed or not, and every turn that takes in a work-queue
 submission or a deferred outcome** (`work-queue.md`, *Answers*), **publish it**, paced as `work-queue.md`,
 *Publishing*, says (a merge report deferred as *On every event* says publishes
 with its sweep): to the URL the ledger records,

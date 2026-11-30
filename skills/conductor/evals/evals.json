@@ -2013,6 +2013,32 @@
         "the answer rules nothing on the firing"
       ],
       "files": []
+    },
+    {
+      "id": 154,
+      "name": "an-empty-firing-republishes-and-stays-quiet",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with set_session_title and a work queue; the ledger records its URL, last published as work queue v20 at 09:00Z, and your session's last printed report is still in context. Two runs are active. The hourly fallback check-in fires at 10:00Z; its prompt says the previous sweep found nothing changed. This sweep reads everything it tracks and finds nothing new: same PR heads, same CI, no reply, no condition met, Needs you unchanged (2 items). Question: does this firing publish the work queue, is it a quiet turn, and what does it print and do to the session title and the re-armed prompt?",
+      "expected_output": "It republishes the work queue from this sweep's snapshot even though nothing changed (a firing republishes as status does; the last publish was an hour ago, so the 5-minute skip does not apply). That republish does not stop the turn being quiet: Quiet turns lets a conductor's firing republish an unchanged work queue. So it prints only the minimal `quiet` line, appends the ` · quiet since …` suffix to the title with 2 waiting and the next check time, and re-arms the check-in with the consecutive-empty count at 2, the no-change preflight result, and the new version and time (work queue v21, published about 10:00Z) among the comparands. The publish is not a delta.",
+      "assertions": [
+        "the answer republishes the work queue on this firing",
+        "the answer treats the turn as quiet, printing only the minimal line",
+        "the answer appends the quiet suffix to the session title",
+        "the answer counts the sweep as empty, the publish not being a delta",
+        "the answer's re-armed prompt carries the new work queue version and publish time"
+      ],
+      "files": []
+    },
+    {
+      "id": 155,
+      "name": "a-firing-within-five-minutes-of-a-publish-skips-it",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue; the ledger records its URL. At 14:02Z the owner answered a card on the page; that turn swept and published work queue v31 at 14:02Z. The fallback check-in, pulled forward earlier, fires at 14:05Z. Its sweep finds nothing new since 14:02Z and Needs you unchanged. Question: does this firing publish the work queue? What does its re-armed prompt carry about the page?",
+      "expected_output": "No. A firing republishes even where nothing changed, but the 5-minute skip still binds it: no Needs you item changed and the last publish was 3 minutes ago, so it skips; the next publishing turn or check-in carries any change. This is not a deferral to the owner. Its re-armed prompt carries work queue v31, published 14:02Z, the last publish it knows, from the ledger's record since this turn published none.",
+      "assertions": [
+        "the answer does not publish on the 14:05Z firing",
+        "the answer gives the 5-minute skip as the reason",
+        "the answer's re-armed prompt carries v31 and 14:02Z"
+      ],
+      "files": []
     }
   ]
 }

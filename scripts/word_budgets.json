@@ -31,7 +31,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 13393,
+      "budget": 13433,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -199,7 +199,7 @@
       "target": 1500
     },
     "rules/operator-output.md": {
-      "budget": 2221,
+      "budget": 2235,
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3432,
+      "budget": 3444,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

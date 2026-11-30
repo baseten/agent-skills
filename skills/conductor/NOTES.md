@@ -1271,6 +1271,22 @@ because a self-written prompt is what a firing obeys. It loosens nothing: the
 5-minute skip and the back-to-back-merge deferral defer to the next publishing
 turn, never to the owner. Scenario: `fallback-firing-after-merge-republishes-the-queue`.
 
+**The review round (2026-11-30).** A repository-scoped contradiction pass found
+four places still reading the old way, all fixed here: `references/operator-output.md`'s
+*Quiet turns* counted any publish as acting, so an empty firing could never be quiet
+(the base arm's reader called the incident's firing quiet and skipped the publish
+for that reason); *Report*'s publish list still had a firing publish only where
+*Needs you* changed; the page's version had no source, since the snapshot is taken
+before the publish and the ledger kept none, so it now comes from the turn's own
+publish or the ledger's record; and a comparand that every publish changes would
+have replaced the armed prompt on every publishing turn, so it is a staleness
+comparand only. Two-arm comparison (`scripts/run_evals.py`, base `origin/main`,
+Sonnet readers given only the contract and prompt, a blind Sonnet grader): conductor
+#21 #63 #98 #100 #137 equal in both arms; #153 base 1/5, change 5/5. Nothing
+ungraded. #153's change arm read this file too, which describes its incident, so
+its pass is partly a reading of the rationale. Scenarios added after the round:
+`an-empty-firing-republishes-and-stays-quiet`, `a-firing-within-five-minutes-of-a-publish-skips-it`.
+
 ## Drafts to post (a live conductor, 2026-11-27)
 
 `work-queue.md`, *Drafts to post* and *Publishing*; `SKILL.md`, *Rules*, *7. Ledger*
