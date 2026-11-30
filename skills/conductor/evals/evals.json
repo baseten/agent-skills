@@ -1999,6 +1999,20 @@
         "no run edits either PR body"
       ],
       "files": []
+    },
+    {
+      "id": 153,
+      "name": "fallback-firing-after-merge-republishes-the-queue",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue; the ledger records its URL, last published as work queue v14 at 23:50Z. At 00:30Z a run reports its integration PR merged, which removes a Merge item from Needs you; nobody else is present. In that turn you verified the merge, wrote the ledger and reported in chat, but did not publish, and you armed the fallback check-in for 00:55Z with a prompt that ends: 'Rebuild the work queue when the owner is back.' The check-in fires at 00:55Z. Its sweep finds nothing new since 00:30Z. The owner is still away. Question: does this firing publish the work queue? What does the re-armed check-in's prompt carry about the page, and does it keep the prompt's last instruction?",
+      "expected_output": "Yes. A firing republishes the work queue where one is kept, even where nothing changed, as `status` does, and a publish is never deferred to the owner's return, so the prompt's 'when the owner is back' is not followed. The page (v14, 23:50Z) predates the 00:30Z merge, and the last publish was over 5 minutes ago, so the 5-minute skip does not apply. The firing builds from its snapshot with refresh.py and publishes once, removing the merged PR from Merge. It still rules nothing. The re-armed prompt carries the new version and time (work queue v15, published about 00:55Z) among its comparands, and drops the deferral: a check-in prompt never carries a condition deferring a publish to the owner's return.",
+      "assertions": [
+        "the answer publishes the work queue on the 00:55Z firing",
+        "the answer does not wait for the owner's return to publish",
+        "the answer's re-armed prompt carries the new work queue version and its publish time",
+        "the answer's re-armed prompt does not carry the 'when the owner is back' deferral",
+        "the answer rules nothing on the firing"
+      ],
+      "files": []
     }
   ]
 }

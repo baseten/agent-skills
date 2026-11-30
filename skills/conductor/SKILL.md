@@ -89,6 +89,13 @@ deferred outcome — **takes it in this order, and skips none**:
 place**: a changelog line and a relayed report are not the sweep, and a page
 patched by hand shows PRs it never read.
 
+**A publish is never deferred to the owner's return.** The page is how the owner
+catches up while away, so "when the owner is back" is no condition for
+publishing, and a check-in prompt never carries one; a firing whose prompt does
+publishes regardless (*The fallback check-in*). The 5-minute skip
+(`work-queue.md`, *Publishing*) and the back-to-back-merge deferral below defer to
+the next publishing turn, never to the owner.
+
 **Back-to-back merges are swept once.** A turn that owes its sweep only for runs'
 reports of a PR merged or closed — the owner not invoking it, no submission or
 deferred outcome taken in, no conditional go executed — defers it: it verifies
@@ -418,12 +425,17 @@ A sweep prints as `references/operator-output.md`, *Quiet turns*, says, where it
 **A delta** is a change in durable state the ledger compares: a run's session
 status, a PR of its opened, pushed, merged or closed, its CI conclusions, its open
 items, a pending go's condition, or a reviewer's state. Its prompt
-carries the consecutive-empty count, the ledger's URL, the comparands, the
-no-change preflight result and each handed-over PR's 7-day deadline, **each from
-the latest sweep's snapshot** (*The status
-snapshot*): a sweep whose snapshot differs from the armed prompt replaces it,
+carries the consecutive-empty count, the ledger's URL, the comparands — among them
+the work queue's last published version and time (`work queue vN, published
+<UTC>`), where one is kept, so a firing sees a page older than the newest change
+it compares, its own republish being no delta — the no-change preflight result and each handed-over PR's 7-day
+deadline, **each from the latest sweep's snapshot** (*The status
+snapshot*), and no condition deferring a publish to the owner's return (*On every
+event*): a sweep whose snapshot differs from the armed prompt replaces it,
 re-armed at its time. **A
-firing sweeps, reports, executes a verified dispatch go, plain or conditional, lists
+firing sweeps, reports, republishes the work queue where one is kept — even where
+nothing changed, as `status` does, bar `work-queue.md`'s 5-minute skip
+(*Publishing*) — executes a verified dispatch go, plain or conditional, lists
 the runs ready to retire for the next attended turn, and archives a drafted reviewer
 whose review the owner submitted (`reviewers.md`); it rules nothing, starts no
 reviewer, retires no run, and dispatches or archives nothing else.**
