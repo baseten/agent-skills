@@ -218,7 +218,8 @@ thread.
   answer. A turn other
   than `status` that changes no *Needs you* item within 5 minutes of the last
   publish skips its publish; the next publishing turn or the check-in carries the
-  change. **Never a turn that takes in a submission or a deferred outcome**
+  change. A scheduled firing otherwise publishes, changed or not (`SKILL.md`, *The
+fallback check-in*). **Never a turn that takes in a submission or a deferred outcome**
   (*Answers*): it always publishes. **Runs' merge reports arriving back to back
   publish once**, with the sweep `SKILL.md`, *On every event*, defers.
 

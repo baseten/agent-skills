@@ -1238,6 +1238,55 @@ state it, the latter giving the deferred turn its line. "A PR merged or closed" 
 the list of waking events: the conductor holds no PR watch, so a merge reaches it
 only as a run's report or in its own sweep.
 
+## The work queue left stale after a merge (2026-11-30)
+
+`SKILL.md`, *On every event* and *The fallback check-in*; `rules/wake-budget.md`,
+*A conductor's fallback sweep*. **The incident:** at 00:30Z a conductor's merge
+report — a run's integration PR merged — changed what was waiting on the owner,
+so the turn owed a sweep and its publish. The conductor verified the merge, wrote
+the ledger and reported in chat, but did not republish. It then wrote "rebuild
+when the owner is back" into its own fallback check-in prompt, and the four
+hourly firings that followed (00:55, 01:46, 02:45 and 03:46Z) obeyed it. Meanwhile
+a deploy finished and the owner merged a PR. At about 04:00Z the owner opened the
+page and found a merged PR still waiting for their merge and two gos missing. The
+contract required the publish; nothing in it was wrong, but nothing stopped a
+self-written prompt overriding it.
+
+**Why a firing republishes even where nothing changed:** the firing's sentence
+named sweeping and reporting, never publishing, so a prompt saying otherwise met
+no rule at the point a firing reads. A firing now republishes as `status` does,
+since a republish from the turn's snapshot is what repairs a page that drifted.
+The 5-minute skip still binds it: a page published that recently is not stale.
+
+**Why the prompt carries the page's version and time:** a firing compares against
+its prompt's comparands, and the page was not among them, so no firing could see
+that the page predated the merge it was comparing. With `work queue vN, published
+<UTC>` beside the other comparands, a page older than the newest change is a
+delta the firing sees.
+
+**Why a publish is never deferred to the owner's return:** the page is how the
+owner catches up while away, so a deferral to their return defers it past the
+only time it is read. The rule names the deferral and the prompt that carried it,
+because a self-written prompt is what a firing obeys. It loosens nothing: the
+5-minute skip and the back-to-back-merge deferral defer to the next publishing
+turn, never to the owner. Scenario: `fallback-firing-after-merge-republishes-the-queue`.
+
+**The review round (2026-11-30).** A repository-scoped contradiction pass found
+four places still reading the old way, all fixed here: `references/operator-output.md`'s
+*Quiet turns* counted any publish as acting, so an empty firing could never be quiet
+(the base arm's reader called the incident's firing quiet and skipped the publish
+for that reason); *Report*'s publish list still had a firing publish only where
+*Needs you* changed; the page's version had no source, since the snapshot is taken
+before the publish and the ledger kept none, so it now comes from the turn's own
+publish or the ledger's record; and a comparand that every publish changes would
+have replaced the armed prompt on every publishing turn, so it is a staleness
+comparand only. Two-arm comparison (`scripts/run_evals.py`, base `origin/main`,
+Sonnet readers given only the contract and prompt, a blind Sonnet grader): conductor
+#21 #63 #98 #100 #137 equal in both arms; #153 base 1/5, change 5/5. Nothing
+ungraded. #153's change arm read this file too, which describes its incident, so
+its pass is partly a reading of the rationale. Scenarios added after the round:
+`an-empty-firing-republishes-and-stays-quiet`, `a-firing-within-five-minutes-of-a-publish-skips-it`.
+
 ## Drafts to post (a live conductor, 2026-11-27)
 
 `work-queue.md`, *Drafts to post* and *Publishing*; `SKILL.md`, *Rules*, *7. Ledger*
