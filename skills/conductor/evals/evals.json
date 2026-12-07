@@ -2039,6 +2039,19 @@
         "the answer's re-armed prompt carries v31 and 14:02Z"
       ],
       "files": []
+    },
+    {
+      "id": 156,
+      "name": "the-archive-list-is-derived-from-the-ledger-by-the-retire-conditions",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table records: run A, dispatched by this conductor, finished, its PR merged, its handover in the ledger, nothing stranded; run B, dispatched by this conductor, finished, its PR merged, but its handover is not in the ledger yet; run C, dispatched, still RUNNING; run D, a peer conductor's finished run; run E, this session; reviewer F, drafted its review, not archived. Your draft state.json was written without a `sessions` key. Question: which sessions does the page list to archive, who decides that, and what happens to the draft state when you build?",
+      "expected_output": "The rows come from the ledger by a script, never written by hand: sessions.py derives them from the ledger's records, listing run A and reviewer F. Run B is not listed because the retire conditions do not all hold (its handover is missing); C is running, D is a peer's, E is this session. The state written without sessions is not published silently: refresh.py's sessions.py adds the rows the ledger implies, and build.py refuses a state that still leaves out a row the ledger implies.",
+      "assertions": [
+        "the answer lists run A and reviewer F, and no other session",
+        "the answer leaves run B off because its handover is not in the ledger, a retire condition, not merely because it is finished",
+        "the answer says a script (sessions.py) derives the rows from the ledger rather than the session writing them by hand",
+        "the answer says build.py refuses a state that leaves out a row the ledger implies, so a state without sessions is not published"
+      ],
+      "files": []
     }
   ]
 }

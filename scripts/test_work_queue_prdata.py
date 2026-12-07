@@ -277,14 +277,15 @@ def rest_route(tmp, gh_out):
     st.update(merge=[], prs=[], interactive=False)
     paths = {}
     for name, v in (("state", st), ("prs", [{"repo": REPO, "pr": N, "team": "fe-platform"}]),
-                    ("notes", [{"repo": REPO, "pr": N}]), ("reads", rest_doc(fx))):
+                    ("notes", [{"repo": REPO, "pr": N}]), ("reads", rest_doc(fx)),
+                    ("sessions", [])):
         paths[name] = os.path.join(tmp, f"r-{name}.json")
         with open(paths[name], "w") as f:
             json.dump(v, f)
     out = os.path.join(tmp, "r-index.html")
     args = [sys.executable, "-I", os.path.join(WQ, "refresh.py"), "--state", paths["state"],
             "--prs", paths["prs"], "--notes", paths["notes"], "--owner", OWNER,
-            "--from-json", f"{REPO}={paths['reads']}", "--out", out]
+            "--from-json", f"{REPO}={paths['reads']}", "--sessions", paths["sessions"], "--out", out]
     env = {"PATH": "/nonexistent"}  # no gh: a repository with a document reads nothing else
     r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stderr
@@ -292,6 +293,15 @@ def rest_route(tmp, gh_out):
     assert [m["pr"] for m in built["merge"]] == [N] and built["merge"][0]["ready"] is False, built["merge"]
     assert "merge: +['acme/api#101']" in r.stdout and os.path.exists(out), r.stdout
     assert "read: 1 PRs in 1 repositories" in r.stdout, r.stdout
+    opened = sum(1 for d in built["decisions"] if d.get("status") == "open")
+    assert f"decisions open: {opened}" in r.stdout and opened >= 1, r.stdout
+    with open(paths["sessions"], "w") as f:
+        json.dump([{"id": "s-new", "as": "dispatched", "state": "finished", "title": "Ledger run"}], f)
+    r2 = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    assert r2.returncode == 0 and "s-new" in [x["id"] for x in json.load(open(paths["state"]))["sessions"]], r2.stderr
+    with open(paths["sessions"], "w") as f:
+        json.dump([], f)
+    print("ok  refresh.py prints the open-decision count, and adds a session row the ledger implies")
     assert {d["kind"] for d in built["drafts"]} == {"pr-thread", "pr-body", "notion", "linear", "slack", "post"}
     print("ok  refresh.py: the REST document through mergeq, prsteps, prune and build;"
           " the owner's unsubmitted review keeps the row from Ready; drafts that name no PR are"
@@ -309,7 +319,7 @@ def rest_route(tmp, gh_out):
     r = subprocess.run(args + ["--live", out], capture_output=True, text=True, env=env)
     assert r.returncode == 0 and "merge: +['acme/api#101']" in r.stdout, (r.stdout, r.stderr)
     print("ok  refresh.py --live onto --out: the change is read against the live page, not the new build")
-    r = subprocess.run(args[:-4] + ["--out", out, "--first"], capture_output=True, text=True, env=env)
+    r = subprocess.run(args[:-6] + ["--sessions", paths["sessions"], "--out", out, "--first"], capture_output=True, text=True, env=env)
     assert r.returncode != 0 and "refresh stopped at prdata.py" in r.stderr, r
     print("ok  refresh.py: a repository with no document and no gh stops the refresh")
     with open(paths["notes"], "w") as f:
@@ -533,6 +543,98 @@ def main():
                                                                  outcome="Session [B](https://x) is on it.")]})
             assert r.returncode == 0, (status, r.stderr)
         print("ok  build.py refuses a read answer's card with no outcome: done, in progress or your step")
+
+        # work-queue bugs, issue #261: a status-less decision, the sessions rule, links in bold
+        for bad in ({"id": "n1", "options": []}, {"id": "n1", "status": "waiting", "options": []}):
+            r = build({"title": "Work queue", "decisions": [bad]})
+            assert r.returncode != 0 and "n1" in r.stderr and "status" in r.stderr, r.stderr
+        for ok in ("open", "answered", "progress", "yours", "done"):
+            r = build({"title": "Work queue", "decisions": [{"id": "n2", "status": ok, "options": [],
+                                                             "outcome": "x"}]})
+            assert r.returncode == 0, (ok, r.stderr)
+        print("ok  build.py refuses a decision with no status, or one the page does not count, naming its id")
+
+        sess_ledger = [
+            {"id": "s-run", "as": "dispatched", "state": "finished", "title": "Worker A"},
+            {"id": "s-adopt", "as": "adopted", "state": "finished"},
+            {"id": "s-rev", "as": "reviewer", "state": "drafted"},
+            {"id": "s-running", "as": "dispatched", "state": "running"},
+            {"id": "s-open", "as": "dispatched", "state": "finished", "unmet": ["PR #5 open"]},
+            {"id": "s-gone", "as": "dispatched", "state": "finished", "archived": True},
+            {"id": "s-peer", "as": "dispatched", "state": "finished", "peer": True},
+            {"id": "s-self", "as": "dispatched", "state": "finished", "self": True},
+            {"id": "s-rev-live", "as": "reviewer", "state": "running"}]
+        spl = os.path.join(tmp, "ledger-sessions.json")
+        with open(spl, "w") as f:
+            json.dump(sess_ledger, f)
+        want = ["s-run", "s-adopt", "s-rev"]
+
+        def build_s(st, ledger=spl):
+            sp, out = os.path.join(tmp, "bs-state.json"), os.path.join(tmp, "bs.html")
+            with open(sp, "w") as f:
+                json.dump(st, f)
+            return subprocess.run([sys.executable, "-I", os.path.join(WQ, "build.py"), "--state", sp,
+                                   "--template", os.path.join(WQ, "template.html"), "--out", out,
+                                   "--sessions", ledger], capture_output=True, text=True)
+        r = build_s({"title": "Work queue"})
+        assert r.returncode != 0 and all(i in r.stderr for i in want), r.stderr
+        for i in ("s-running", "s-open", "s-gone", "s-peer", "s-self", "s-rev-live"):
+            assert i not in r.stderr, (i, r.stderr)
+        r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want[:2]]})
+        assert r.returncode != 0 and "s-rev" in r.stderr and "s-adopt" not in r.stderr, r.stderr
+        r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want]})
+        assert r.returncode == 0, r.stderr
+        r = build_s({"title": "Work queue", "closed": ["s-rev"],
+                     "sessions": [{"id": i, "title": i} for i in want[:2]]})
+        assert r.returncode == 0, r.stderr
+        print("ok  build.py with --sessions refuses a state missing an archivable session the ledger"
+              " implies, and none of the running, open, archived, peer, own or live-reviewer ones")
+
+        sp = os.path.join(tmp, "derive-state.json")
+        with open(sp, "w") as f:
+            json.dump({"sessions": [{"id": "s-run", "title": "kept", "done": True}]}, f)
+        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", spl,
+                            "--state", sp], capture_output=True, text=True)
+        got = json.load(open(sp))["sessions"]
+        assert r.returncode == 0 and [x["id"] for x in got] == ["s-run", "s-adopt", "s-rev"], (r.stderr, got)
+        assert got[0]["title"] == "kept" and got[0]["done"] is True
+        print("ok  sessions.py adds the rows the ledger implies, keeping the ones the state holds")
+
+        live_s = {"sessions": [{"id": "s-adopt", "title": "t", "done": True}, {"id": "s-gone", "title": "g"},
+                               {"id": "s-old", "title": "o"}]}
+        lp, sp = os.path.join(tmp, "cs-live.html"), os.path.join(tmp, "cs-state.json")
+        with open(lp, "w") as f:
+            f.write('<script id="state" type="application/json">' + json.dumps(live_s) + "</script>")
+        with open(sp, "w") as f:
+            json.dump({"closed": ["s-old"]}, f)
+        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp, "--state", sp,
+                            "--sessions", spl], capture_output=True, text=True)
+        got = {x["id"]: x for x in json.load(open(sp))["sessions"]}
+        assert r.returncode == 0 and list(got) == ["s-adopt"] and got["s-adopt"]["done"] is True, (r.stderr, got)
+        assert "session s-adopt" in r.stderr
+        print("ok  carry.py brings back a session row the build dropped, unless closed or no longer"
+              " archivable on the ledger, and keeps its tick")
+
+        # template.html: a link inside bold renders as a bold link
+        import re as _re
+        tpl = open(os.path.join(WQ, "template.html"), encoding="utf-8").read()
+        m = _re.search(r"  function rich\(text\) \{.*?\n  \}\n", tpl, _re.S)
+        js = ("function h(tag, attrs, kids) { var o = {tag: tag, attrs: attrs || {}, kids: kids || []};"
+              " return o; }\n" + m.group(0) + "\nvar r = rich(process.argv[1]);"
+              " console.log(JSON.stringify(r));")
+        def rich(text):
+            o = subprocess.run(["node", "-e", js, text], capture_output=True, text=True)
+            assert o.returncode == 0, o.stderr
+            return json.loads(o.stdout)
+        b = rich("see **at [its comment](https://x.test/c) now** ok")
+        flag = [x for x in b if isinstance(x, dict) and x["attrs"].get("class") == "flag"]
+        assert len(flag) == 1, b
+        inner = flag[0]["kids"]
+        assert any(isinstance(x, dict) and x["tag"] == "a" and x["attrs"]["href"] == "https://x.test/c"
+                   and x["attrs"]["text"] == "its comment" for x in inner), inner
+        assert "**" not in json.dumps(b) and "](" not in json.dumps(b), b
+        assert rich("**[t](https://u.test)**")[0]["kids"][0]["tag"] == "a"
+        print("ok  template.html: **[t](u)** renders as a bold link, with no brackets or URL left as text")
 
         # carry.py: the owner's answers and the conductor's own content both survive a rebuild
         def carry(live_state, new_state):

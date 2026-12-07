@@ -78,21 +78,23 @@ merge row or PR item whose `prdataReadAt` stamp is not this turn's, and says wha
 to re-run.
 
 Each build, from the turn's snapshot: write `state.json` from it, the title naming
-the workstream, and `prs.json` and the merge notes from the ledger; read the watch
+the workstream, and `prs.json`, the merge notes and the ledger's sessions
+(`ledger-sessions.json`, *Sessions to archive*) from the ledger; read the watch
 listing (*Which page*) and the live version (*Publishing*); then **run
 `refresh.py`**, the whole pipeline in its order: `prdata.py` as part of the
 sweep's read of every open PR of a run in this ledger, every PR the merge notes
 name and every PR-bound draft's PR (*Drafts to post*) (*1. Sweep*, step 7, whose read of a run's PR reads
 its reviews too), each repository by its route above; then `mergeq.py`,
 `prsteps.py` and `prune.py` over that output — never a second read of the forge
-(*The status snapshot*); then `carry.py` over the live version, then `build.py`.
-It prints the page's path and what changed. Running the steps by hand is the same
+(*The status snapshot*); then `sessions.py`, then `carry.py` over the live version, then `build.py`.
+It prints the page's path, what changed and `decisions open: N`. Running the steps by hand is the same
 build, never a shortcut past one. **Every link is a recorded URL** — a local session, which has none, shown as text — a PR's
 `html_url`, a thread's `html_url` as carried — never one built from a repository
 name. **The merge notes** — the order and blockers the owner gave for PRs waiting on
 their merge — **are kept in the ledger**, and the notes file is written from it each
 build. **On an interactive page every option of an open decision carries its
-`ruling`**: `build.py` refuses a state where one lacks it, rather than publish a
+`ruling`**, and **every decision a `status`** (`open`, `answered`, `progress`, `yours`
+or `done`): `build.py` refuses a state where either is missing, rather than publish a
 card whose answer could not be recorded. So an interactive build first writes any
 missing `ruling` — every option put to the owner has a determinate meaning, so it
 can be written; where it cannot, the page stays read-only, `read-only: an option
@@ -284,6 +286,10 @@ dispatched or adopted, or a reviewer — **that are not archived and are finishe
 run *finished* (*4. Owner pass*, step 1) with no PR, report, held reply or open item
 of it pending; a reviewer `drafted` or `failed`. Never this session, one `RUNNING`, or
 one the ledger does not record, a peer conductor's included.
+**`sessions.py` derives the rows** from `ledger-sessions.json`, one record per ledger
+session (`id`, `as`, `state`, `archived`, `peer`, `self`, `unmet`), omitting one with an
+unmet condition of *Retire a finished run* (`SKILL.md`). `build.py` refuses a state
+lacking a row the ledger implies; `carry.py` restores a dropped one unless under `closed`.
 
 **A tick sent in a comment, as an answer is — from the owner's login, as *Answers*
 requires — is the owner's answer choosing that session to archive**, as one given in an attended turn: written to the ledger with

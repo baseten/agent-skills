@@ -1,7 +1,7 @@
 """One work-queue refresh: the whole pipeline in its order, from one command.
 
     python3 -I refresh.py --state state.json --prs prs.json --notes merge-notes.json \
-        --owner LOGIN [--team SLUG] [--from-json owner/name=reads.json] \
+        --owner LOGIN --sessions ledger-sessions.json [--team SLUG] [--from-json owner/name=reads.json] \
         [--pending-blocker 'REGEX=Text'] (--live live.html | --first) --out index.html
 
 Run it after writing state.json from the turn's snapshot, prs.json and the merge
@@ -26,13 +26,13 @@ the refresh** (owner's ruling, 2026-11-27): the draft is kept, stamped `prUnread
 with the reason, which the page shows as a warning, and prune.py, finding no read
 of its PR, never prunes it. Every other draft's `prUnread` is cleared. The PRs the
 page lists itself still fail closed. Then, over that one read: prdata.py -> mergeq.py -> prsteps.py
--> prune.py -> carry.py (unless --first) -> build.py. Any step that fails stops
+-> prune.py -> sessions.py -> carry.py (unless --first) -> build.py. Any step that fails stops
 the refresh, naming it, and no page is written; state.json may be part-rebuilt,
 and a re-run rebuilds it.
 
 It prints the page's path and what changed against the live page: the merge rows,
 PR items, decisions, drafts, items and sessions added or dropped, and the merge
-rows now Ready. carry.py's own lines (what it carried back) pass through on stderr;
+rows now Ready, and the open decisions it rendered (`decisions open: N`). carry.py's own lines (what it carried back) pass through on stderr;
 each is read back into the ledger before the next build.
 """
 import argparse
@@ -82,6 +82,8 @@ def main():
     ap.add_argument("--prs", required=True)
     ap.add_argument("--notes", required=True)
     ap.add_argument("--owner", required=True)
+    ap.add_argument("--sessions", required=True,
+                    help="the ledger's sessions as a JSON list (sessions.py); [] where it has none")
     ap.add_argument("--team", action="append", default=[])
     ap.add_argument("--from-json", action="append", default=[], metavar="REPO=FILE")
     ap.add_argument("--pending-blocker", action="append", default=[])
@@ -159,10 +161,11 @@ def main():
     run("mergeq.py", *mq)
     run("prsteps.py", "--state", a.state, "--prs", a.prs, "--prdata", prdata)
     run("prune.py", "--state", a.state, "--prdata", prdata)
+    run("sessions.py", "--ledger", a.sessions, "--state", a.state)
     if a.live:
-        run("carry.py", "--live", a.live, "--state", a.state)
+        run("carry.py", "--live", a.live, "--state", a.state, "--sessions", a.sessions)
     run("build.py", "--state", a.state, "--template", os.path.join(HERE, "template.html"),
-        "--out", a.out)
+        "--out", a.out, "--sessions", a.sessions)
 
     new = load(a.state)
     print(f"page: {os.path.abspath(a.out)}")
@@ -172,6 +175,7 @@ def main():
         added, dropped = ids(new, key) - ids(old, key), ids(old, key) - ids(new, key)
         if added or dropped:
             print(f"{key}: +{sorted(added)} -{sorted(dropped)}")
+    print("decisions open: " + str(sum(1 for d in new.get("decisions") or [] if d.get("status") == "open")))
     was = {f'{x.get("repo")}#{x.get("pr")}' for x in old.get("merge") or [] if x.get("ready")}
     now = {f'{x.get("repo")}#{x.get("pr")}' for x in new.get("merge") or [] if x.get("ready")}
     if now != was:
