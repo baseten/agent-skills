@@ -61,7 +61,7 @@ evals (`<skill>#<id>`).
 5. **The platform's auto-fix posture is overridden**: only a dispatched `repair-pr`
    repairs; budgets bound every loop, the invoking user's own review rounds aside, which
    spend no `review-repair-cycles`; a spent budget ends in the skill's outcome, never
-   another repair push.
+   another repair push but the one *last repair, then stop* the owner's own reply chooses.
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `rules/agent-policy.md`, *Branch updates*. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
    repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40, implement-issue-core#26.

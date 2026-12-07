@@ -71,7 +71,9 @@ Classing one as `IN_FLIGHT_FIX` un-settles the wave with nothing able to act on 
 report a **deferred repair as `MERGE_RISK`** — the requested change, the thread's
 API `html_url` as the orchestrator recorded it and never rebuilt
 (`references/review-feedback.md`, *Reserved for the owner*), that the review repair
-budget was spent, and that the next step is to apply it or lift the budget. A
+budget was spent, and that the next step is to apply it or lift the budget — with, on a PR
+not final, one `DECISION` over its deferred repairs offering *last repair, then stop*
+beside those (`supervise-prs`, *Budgets*). A
 **question** thread is not an action point of its own: the walkthrough reads it from
 the question item the run recorded, which is what spares the owner opening the
 thread at all. **A held reply is not one either**: its fix is pushed, and the
@@ -95,10 +97,14 @@ the work the `NEEDS_USER` item on the PR names: a spent CI budget refuses that P
 work; a spent finding budget refuses every finding on that PR, a recorded ruling's included;
 a finding repair that returned `FAILED` or `NEEDS_USER` refuses that finding. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
-the caller runs as a finding repair within the finding budget; take the fix over; merge plus a
+the caller runs as a finding repair within the finding budget; *last repair, then stop*, once
+per PR (`supervise-prs`, *Budgets*); take the fix over; merge plus a
 follow-up issue, for a finding rather than a red check (`settle-outstanding-decisions`, *The
 question*, sets the recommendation); or close the PR — never `IN_FLIGHT_FIX`. A different finding on the same PR, with its own budget
-left, stays `IN_FLIGHT_FIX`.
+left, stays `IN_FLIGHT_FIX`. **A final PR refuses all its repair work** — one whose
+owner chose *last repair, then stop*, read from that choice at its site: its `DECISION` offers
+neither try again nor that option, and the choice itself is never an `IN_FLIGHT_FIX`, since
+the run that received it dispatched its pass.
 
 **A review round reported stalled after its one re-trigger has no dispatch either**, and its action point is the `DECISION` the supervisor raised for it, which holds only its own PR (`settle-and-merge`, *The merge gate*), with the options it offered — merge without the unanswered request, re-trigger once more, or leave it waiting (`supervise-prs`, *Outcomes*) — never an `IN_FLIGHT_FIX`.
 

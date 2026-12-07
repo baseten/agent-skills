@@ -19,7 +19,7 @@ The trigger is that evidence and nothing else, so it fires on the earliest round
 
 ## The cycle cap
 
-**The cycle cap is a separate mechanism, and an escalated pass that pushes a repair still consumes its cycle.** `ci-repair-cycles`/`review-repair-cycles`/`finding-repair-cycles` bound unattended churn, which is model-independent; a round that skipped the counter because it escalated would make "escalate" a way to buy extra rounds. At the cycle cap the PR goes to the owner whatever model ran. `repair-model-escalations` bounds only how many of a PR's rounds may be escalated, so exhausting it does not end the repairs — it returns them to Sonnet.
+**The cycle cap is a separate mechanism, and an escalated pass that pushes a repair still consumes its cycle.** `ci-repair-cycles`/`review-repair-cycles`/`finding-repair-cycles` bound unattended churn, which is model-independent; a round that skipped the counter because it escalated would make "escalate" a way to buy extra rounds. At the cycle cap the PR goes to the owner whatever model ran; the one pass past it is the owner's *last repair, then stop* (`supervise-prs`, *Budgets*), whose cycle is counted too. `repair-model-escalations` bounds only how many of a PR's rounds may be escalated, so exhausting it does not end the repairs — it returns them to Sonnet.
 
 ## Who decides
 
