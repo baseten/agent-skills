@@ -1,11 +1,12 @@
 # conductor — the local runtime
 
 Part of `conductor`'s contract for a **local** conductor — any session not
-holding `create_session` (`SKILL.md`, *Runtime*) — read at startup, and again at
-each restart after a clear, before its first session operation. Every operation
+holding `create_session` (`SKILL.md`, *Runtime*) — read at startup, and again
+whenever its text is not in context, after a clear or a compaction, before the
+next session operation. Every operation
 a step of `SKILL.md` names takes its route from this file, and its rules bind a
 local conductor only; a cloud conductor never reads it. `SKILL.md` points here
-from *Runtime* and *6. Dispatch*, and its rules assume
+from *Runtime*, *On every event*, *2. Ask* and *6. Dispatch*, and its rules assume
 `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Runtime*.
 
 ## Routes

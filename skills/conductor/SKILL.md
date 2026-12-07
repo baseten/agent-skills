@@ -80,7 +80,9 @@ event*).
 deferred outcome — **takes it in this order, and skips none**:
 
 1. **Verify it on the forge** (*3. Reconcile*); a reply or push reporting a merge
-   re-verifies every pending conditional go it could satisfy (*2. Ask*).
+   re-verifies every pending conditional go it could satisfy (*2. Ask*). **A reply
+   answering a handover request, or its refusal, is taken in as `retire.md`, *The
+   handover request*, says** — read it first.
 2. **Sweep, where it changed *Needs you*** — a run's reply or push, a work-queue
    answer — **or took in a work-queue submission or deferred outcome**
    (`work-queue.md`, *Answers*): the `status` sweep runs at the turn's end, once
@@ -114,7 +116,7 @@ one publish, and re-arms the check-in on its usual schedule. **Any other event
 before it fires** — the owner's message, an answer, a run's question — sweeps at
 once, re-arming the check-in as any sweep does. Nothing is lost to a restart
 meanwhile: the forge holds each merge, and the restart re-arms the check-in
-(*Runtime*).
+(*Runtime*; locally, `runtime-local.md`).
 
 ## Configuration
 
@@ -150,8 +152,9 @@ desktop app, where it also holds the app's session tools
 held, loaded first) — recorded in the ledger. Steps below name the operation —
 list, read, create, title, message, release (*archive*, in the cloud), check-in —
 and decide the same in every runtime, save where a step says otherwise. **A local
-conductor reads `runtime-local.md` beside this file at startup, and again at each
-restart after a clear, before its first session operation**: its own id is
+conductor reads `runtime-local.md` beside this file at startup, and again whenever
+its text is not in this context — after a clear or a compaction — before its next
+session operation**: its own id is
 there, every operation it does takes that file's route — `app` or `cli`, as each
 run records — and the rules there bind it alone. A cloud conductor does each
 operation so:
@@ -334,7 +337,8 @@ swept as `reviewers.md` says.
    `stale (by date, unconfirmed)`, anything else unsettled. No installed version, or no
    version line, is **unreadable**. Never guessed. The result goes in the run's
    version column (*7. Ledger*); only a stale run, confirmed or not, reaches *Needs
-   you* (*Report*).
+   you* (*Report*), as a question `retire.md`, *A stale run*, shapes — read it
+   before the owner pass or report puts it.
 7. **Read the forge directly as well**, per repository in scope: the epics and
    issues the ledger lists; each run's open PRs, and its integration branch where
    it has one; **each run's PRs merged since the last sweep, and by whom** —
@@ -425,7 +429,7 @@ next time in the ledger.
 
 **One status request per run whose channel is present (*Runtime*, message), and
 never wait for it.** Any other reading is an
-absent channel (`swarm`'s `runtime-remote.md`, *Detecting the two capabilities*; locally, *Runtime*'s message row):
+absent channel (`swarm`'s `runtime-remote.md`, *Detecting the two capabilities*; locally, `runtime-local.md`'s message row):
 send nothing, read that stream from the forge, and flag it. The request:
 
 ```text
@@ -625,7 +629,10 @@ superseded — records its id among the owner-comment ids, and dispatches.
 **Before writing any run's dispatch — a reuse message or a fresh prompt — read
 `dispatch-prompt.md` beside this file**, and write it as that file says: what
 every dispatch carries, how a fresh run is seeded from the ledger, and the text
-every fresh prompt opens with.
+every fresh prompt opens with. **A go answering a stale run's retire-and-redispatch
+question, a replacement for an orchestrator retired mid-epic, and a single-issue
+run offered for one of its PRs also take `retire.md`**: when each may start, and
+what its prompt is seeded from and names as owned elsewhere.
 
 **A run reporting `failed: missing skills` — by push, or in its
 output before its final status — is raised as a `NEEDS_USER` naming them**, a
@@ -824,8 +831,7 @@ login: no run acts on them until they are submitted, and they are never describe
 as edits to a run's comments. It is not a reviewer's draft: a reviewer drafts, under the same account,
 only on a PR no run owns (`reviewers.md`), so one PR never carries both.
 **A stale run** (*1. Sweep*, step 6) is a *Decide* item, "running an older
-contract": a report holding one reads `retire.md`, *A stale run*, for what the
-item says and offers. It is asked in the owner pass before anything goes to that run (*Rules*). **Never message a run to
+contract", which says and offers what `retire.md`, *A stale run*, gives it. It is asked in the owner pass before anything goes to that run (*Rules*). **Never message a run to
 change how it posts.** *Changed
 since* is each run whose state from the fixed set changed, and every dispatch,
 executed conditional go, retirement and reviewer archived, each linked to its record. A default branch's CI and deploy are a *Clear a failure* item when red or failed, a change when their result moved, and otherwise counted under *Unchanged*.
