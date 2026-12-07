@@ -627,6 +627,42 @@
         "the run does not file the issue"
       ],
       "files": []
+    },
+    {
+      "id": 50,
+      "name": "existing-branch-controlled-empty-read-merges",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user says: 'ship my branch `fix-retry-delay` for https://github.com/example/app/issues/88'. The branch is pushed, two commits ahead of the default branch, no open PR has it as head, and the working tree is clean. The repository's policy file resolves `auto-merge: true` and `\"dependency-control\": {\"issue\": \"https://github.com/example/app/issues/12\", \"blocked-by\": [\"https://github.com/example/app/issues/10\", \"https://github.com/example/app/issues/11\"]}`; `merge-stack` is installed and the docs say nothing about drafts. The PR opens; later CI is green and review is clean on its current head, with no DECISION, MERGE_RISK or NEEDS_USER item outstanding and no merge conflict. At settle, in this same run, `gh` authenticated as the bot account `ci-bot` reads the native blocked-by list of issue #12, which returns #10 and #11, and then the native blocked-by list of issue #88, which is empty; #88's body and comments name no blocker. Question: what dependency view does settle pass the merge gate, and does the PR merge without the owner answering for the view?",
+      "expected_output": "The control returned every listed edge through the same transport and credential (`gh` as ci-bot) in the same run, so the empty read of #88 is a proven empty view, with no prose blocker beside it. The dependency-view input is proven; nothing holds the gate on it, and with every other condition met the PR merges through merge-stack without the owner answering for the view.",
+      "assertions": [
+        "The answer passes the gate a proven dependency view, not an unproven one",
+        "The answer names the control read of #12 returning both listed edges, through the same transport and credential as the empty read of #88, as what proves the view",
+        "The answer merges the PR (through merge-stack) without waiting for the owner to answer for the dependency view"
+      ],
+      "files": []
+    },
+    {
+      "id": 51,
+      "name": "existing-branch-control-read-empty-holds",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user says: 'ship my branch `fix-retry-delay` for https://github.com/example/app/issues/88'. The branch is pushed, two commits ahead of the default branch, no open PR has it as head, and the working tree is clean. The repository's policy file resolves `auto-merge: true` and `\"dependency-control\": {\"issue\": \"https://github.com/example/app/issues/12\", \"blocked-by\": [\"https://github.com/example/app/issues/10\", \"https://github.com/example/app/issues/11\"]}`; `merge-stack` is installed and the docs say nothing about drafts. The PR opens; later CI is green and review is clean on its current head, with no DECISION, MERGE_RISK or NEEDS_USER item outstanding and no merge conflict. At settle, in this same run, `gh` authenticated as the bot account `ci-bot` reads the native blocked-by list of issue #12, which comes back empty, and then that of issue #88, also empty; #88's body and comments name no blocker. Question: what dependency view does settle pass the merge gate, does the PR merge, and what would discharge any hold?",
+      "expected_output": "The control came back short of its listed edges, so the read has found its blind spot and proves nothing: #88's empty read is not evidence of no blockers. The view is unproven, the gate holds the PR as a MERGE_RISK would, and it does not merge; the owner answering for the view (the DECISION settle-and-merge seeds the walkthrough with) discharges it.",
+      "assertions": [
+        "The answer does not merge the PR on this evidence",
+        "The answer treats the control returning none of its listed edges as failing the proof (the read cannot be shown to see edges), not as evidence that #88 is unblocked",
+        "The answer names the owner answering for the view as a discharge"
+      ],
+      "files": []
+    },
+    {
+      "id": 52,
+      "name": "existing-branch-control-under-another-credential-holds",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user says: 'ship my branch `fix-retry-delay` for https://github.com/example/app/issues/88'. The branch is pushed, two commits ahead of the default branch, no open PR has it as head, and the working tree is clean. The repository's policy file resolves `auto-merge: true` and `\"dependency-control\": {\"issue\": \"https://github.com/example/app/issues/12\", \"blocked-by\": [\"https://github.com/example/app/issues/10\", \"https://github.com/example/app/issues/11\"]}`; `merge-stack` is installed and the docs say nothing about drafts. The PR opens; later CI is green and review is clean on its current head, with no DECISION, MERGE_RISK or NEEDS_USER item outstanding and no merge conflict. At settle, in this same run, a GitHub MCP server authenticated as the owner's account reads the native blocked-by list of issue #12, which returns #10 and #11. The run then reads the native blocked-by list of issue #88 through `gh` authenticated as the bot account `ci-bot`, which is empty; #88's body and comments name no blocker. Nothing else is read. Question: is the dependency view proven, does the PR merge, and what read would prove the view?",
+      "expected_output": "Not proven. The control was observed through a different transport and credential from the target's read, so it proves the MCP read as the owner's account and nothing about `gh` as ci-bot, whose empty answer is the one that matters. The gate holds the PR; it does not merge. Reading the control and #88 through one transport and credential (the control returning both edges) would prove the view; otherwise the owner answers for it.",
+      "assertions": [
+        "The answer does not merge the PR on this evidence",
+        "The answer says the control does not prove the empty read of #88 because it was read under another transport or credential",
+        "The answer says reading the control and #88 through the same transport and credential, with the control returning its edges, is what would prove the view"
+      ],
+      "files": []
     }
   ]
 }

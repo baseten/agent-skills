@@ -189,7 +189,7 @@ Precedence lowers the odds of a partial view; it does not remove the need to che
 
 Before a run depends on **relationship data** — dependency edges, hierarchy, cross-repository links, anything a server can legitimately return in part — prove the chosen transport can see it. A relayed, proxied, scoped, or short-lived credential returns a truthful-looking partial result — 200, no error, fewer rows — and any transport can do it. The shared model is stated canonically in `validate-backlog` (*Transport visibility*), and this skill's runs meet it through that preflight; these are the rules the rest of this document depends on:
 
-- **Proof is a known-true case** — an edge this run just wrote, or one the user confirmed: its answer does not depend on any transport being trustworthy.
+- **Proof is a known-true case** — an edge this run just wrote, one the user confirmed, or a positive control a repository's `dependency-control` names, read by this run and returning every listed edge: its answer does not depend on any transport being trustworthy.
 - **A second read corroborates at best, never proves.** Independence is a property of the credential, not the transport — `gh` and raw HTTP both reading `GITHUB_TOKEN` are one observation — and even two credentials can share insufficient scopes, a repository boundary, or a relationship transport. Where no known-true case is available, **that is the finding**: report the boundary as unproven rather than promoting agreement into a proof.
 - **Enumerating the bounded scope is itself one of these reads.** A scope obtained from a possibly-partial read cannot bound its own validation. Draw the boundary list from something independent of the enumeration: the issue set the user supplied, the manifest's own prose listing of its children, or a second enumeration — where **a differing count is the finding, and a matching count proves nothing** unless one of the enumerations had proven visibility.
 - **The control must match the shape of what the run consumes.** Cover each scope boundary the graph actually crosses, and where the graph spans repositories, at least one control must itself be a cross-repository edge.
@@ -290,7 +290,7 @@ Projects are discovery surfaces, not execution graphs. Combine FE/BE/shared proj
 
 # Mandatory validation preflight
 
-Before dispatching any **new** implementation worker, invoke `validate-backlog` on the entire bounded scope — `shallow` by default, deeper over the nodes the escalation rules below reach.
+Before dispatching any **new** implementation worker, invoke `validate-backlog` on the entire bounded scope — `shallow` by default, deeper over the nodes the escalation rules below reach — passing each in-scope repository's resolved `dependency-control` as a positive control (`validate-backlog`, *Transport visibility*).
 
 **The run's first preflight** is also where per-repository policy is read — each in-scope repository's `.claude/agent-policy.json`, per `references/agent-policy.md`, which owns the schema, resolution, and failure rules. **Later preflights do not re-read it, and reuse that snapshot.** A re-run after a frontier advance revalidates the *graph*, not policy (`references/agent-policy.md`, *Resolution*, fixes the read to the repository state the run started from). A restart is a new run and takes a fresh snapshot. **Where a repository resolves a merge grant** — `auto-merge: true`, or `ci-mode: integration-branch` for PRs into the run's integration branch — its PRs open ready (`create-pr`, *Creating and verifying the PR*), unless the gate is unreachable for the run (*Model and skill policy*). Where its `CLAUDE.md` or `AGENTS.md` mandates drafts, classify the rule as that section does and report it here, never silently: an open-as-draft rule yields to the policy file; a stays-in-draft-until rule, or one that cannot be told apart, holds its PRs as drafts, never published or merged. **When this invocation resumes an earlier run of this orchestration — the same manifest re-invoked after an interruption or session exit, or a checkpoint a previous run returned — read `restart-resume.md` (beside this file) before the preflight, and follow its steps in order.** Its step 2 is this preflight.
 
@@ -395,7 +395,8 @@ The policy file — `.claude/agent-policy.json`, its schema, precedence, resolut
   "review-defer-severity": "off",
   "publish-triggers-review": false,
   "auto-merge": false,
-  "manual-steps": null
+  "manual-steps": null,
+  "dependency-control": null
 }
 ```
 
@@ -408,6 +409,7 @@ Keys scope to different objects, and each resolves from the repository that owns
 | `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles`, `repair-model-escalations`, `branch-update`, `ci-mode` with `integration-branch-prefix` and its alias `minimize-ci-runs`, `review-defer-severity`, `publish-triggers-review`, `auto-merge` | per PR | the PR's repository |
 | `implementation-attempts`, `model-escalations`, `lost-worker-redispatches` | per issue | the issue's repository |
 | `manual-steps` | per owner step | the repository the step concerns |
+| `dependency-control` | per repository in scope | that repository |
 | `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
 
 ### Review feedback

@@ -43,7 +43,7 @@ Seven Codex review rounds on [PR #27](https://github.com/baseten/agent-skills/pu
 Not a new consumer — `implement-issue` still evaluates the gate — but three rows change supplier when it enters from an existing branch (*Phase 1, from an existing branch*), so the column was walked again. Every other row is supplied as for `implement-issue`.
 
 - **Row 2** — supplied as before, with the scope being the brief, recorded in the PR body's `Source:` line, where there is no issue.
-- **Row 12** — core never runs, so the view is unproven by construction. The discharge is the owner's answer, and `settle-and-merge` step 4 now seeds the walkthrough with that `DECISION`; before, nothing raised it, a gap latent in core's unproven case too.
+- **Row 12** — core never runs, so the view is unproven by construction. The discharge is the owner's answer, and `settle-and-merge` step 4 now seeds the walkthrough with that `DECISION`; before, nothing raised it, a gap latent in core's unproven case too. (Since #273, a run carrying an issue and a configured positive control reads both at settle, and an empty controlled read proves the view; `implement-issue`, *Merge*.)
 - **Row 15** — no tracker to reconcile where there is no issue.
 
 ## Findings and their fixes

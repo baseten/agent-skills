@@ -560,6 +560,8 @@ as is.
 
 ## 6. Dispatch
 
+**Why a dispatch carries a positive control (#273):** a conductor once added a control issue to a dispatch prompt by hand, and the run's dependency view was proven where the next run's, without it, held its merge for hours. Carried as the `dependency-control` argument it is a test the run executes under its own credential; the conductor never passes its own observation of it, which would prove the conductor's read and not the run's.
+
 **Why a conditional go, and why it stays within protected rule 3 (owner's audit
 item 5):** the owner often decides the next batch before its gate clears — "start
 the #967 batch when #2049 wave 5 merges" — and then had to come back to say go. The

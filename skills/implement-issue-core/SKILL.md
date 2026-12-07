@@ -23,6 +23,7 @@ This file is the contract. The reasoning behind each rule — incident history, 
 - canonical full issue URL (GitHub, Linear, or another supported tracker) — **canonical identity everywhere**; never replace it with a short key in durable state or PR-linking context;
 - repository; dedicated working directory/worktree; issue branch; exact required base branch;
 - optional upstream dependency context, with three markings the caller may attach: whether it is the caller's **complete** READY dependency set or a targeted answer (unmarked = targeted); the **provenance** of each edge (caller's own native read, or recorded outside native metadata from an earlier finding); and whether the read behind a complete set had **proven relationship visibility** for the boundaries in play;
+- optional positive control — an issue and the native blockers it is known to have, from the caller's resolved `dependency-control` or its dispatch (step 2);
 - optional authorization membership — the run's bounded authorized set, or a per-blocker in/out flag;
 - implementation-attempt budget;
 - draft/full preference and merge grant, when supplied;
@@ -65,7 +66,7 @@ Each source alone has a failure mode that resembles success, and **a partial lis
 Resolving every blocker you found says nothing about whether you found them all (`references/absence-is-not-a-verdict.md`: an unreadable graph and an empty one are the same result). What backs completeness:
 
 1. **the caller marked its context complete AND reports proven visibility** behind it for the boundaries in play — backed. (An orchestrator normally has this — except a boundary reported `dependency transport unavailable`, which its preflight passes deliberately and no worker can improve on);
-2. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, queried **through the same transport and credential you are reading dependencies with**, and returned. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
+2. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, or the positive control the caller passed, covering the boundaries its listed edges cross, queried **through the same transport and credential you are reading dependencies with**, and returned — a control returns every edge it lists. A control the caller says it observed is still one for you to read. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
 3. **neither** — completeness is **unproven**, whether the set holds three blockers or none.
 
 Where completeness is unproven:

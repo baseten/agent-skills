@@ -660,6 +660,10 @@ started it — and carries:
 - **the standing owner rulings that apply** (*7. Ledger*), each linked to its
   record: merge authority only as the repository's resolved policy grants it,
   repair allowances, schema-bump rules, owner-gated flags, and never-rules;
+- **a positive control for the dependency view**, where the owner named one for the
+  repository and its policy file sets no `dependency-control`: the issue and its known
+  blockers, as that argument — a control the run reads itself under its own credential,
+  never a result this session observed (`validate-backlog`, *Transport visibility*);
 - **the shape of the seed template the ledger names** — the first prompt of the
   last run that went well, taken from the ledger's verbatim record of it, never a
   rebuilt one — adapted to this run, never copied over facts it states.
