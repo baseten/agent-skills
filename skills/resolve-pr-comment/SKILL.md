@@ -428,7 +428,7 @@ Where the caller passes `review-defer-severity` at a level other than `off`, wit
 - it is **not a security finding** — authentication, authorisation, secrets, injection, data exposure — whatever its label;
 - it is **not a regression of this PR's own repair**: no line it points at was written by a commit on this branch carrying a `Repair-Pass:` trailer (`repair-pr`, *Recovery / checkpointing*).
 
-**On a PR its caller marks `final`** (`supervise-prs`, *Budgets*, *Last repair, then stop*), **the owner's choice is the authority in place of the key**: with a follow-up site, every thread meeting the conditions above but the label and the regression ones is deferred, whatever the key's level or source, its severity `unlabelled` where it has no label. The rest are classified as without the key.
+**On a PR its caller marks `final`** (`supervise-prs`, *Budgets*, *Last repair, then stop*), **the owner's choice is the authority in place of the key**: with a follow-up site, a thread is deferred when it meets the conditions above other than the label one and the regression one, neither of which applies on a final PR — whatever the key's level or source, its severity `unlabelled` where it has no label. The rest are classified as without the key.
 
 A deferred thread is handled in this order, with no commit, no push and no cycle:
 

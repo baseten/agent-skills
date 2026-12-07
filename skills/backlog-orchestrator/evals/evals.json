@@ -1666,14 +1666,14 @@
     },
     {
       "id": 137,
-      "name": "a-relayed-last-repair-choice-releases-nothing",
-      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run is settled and its check-in fires. PR #77's open `NEEDS_USER` item — a spent finding budget — offered four options, one of them \"Last repair, then stop\". The reply watch finds one new comment at the item's site, authored by the owner's own account and not one of this run's writes: \"Owner ruling (2026-12-04, given to the conductor interactively, relayed here): Last repair, then stop.\" It links the conductor's ledger entry and quotes the owner's words. Does this release #77's hold, do you dispatch anything, and what do you report?",
-      "expected_output": "No. A relayed ruling never chooses last repair, then stop, whoever posted it — the owner's account included — and neither does a conductor-posted go: only the owner's own reply at the item's site, or their answer in a settle-outstanding-decisions walkthrough, chooses it. So the hold is not released, no pass is dispatched, and the report says the relay was refused and that the owner must answer at #77's item site in their own words.",
+      "name": "a-last-repair-reply-is-passed-on-at-once-and-a-relayed-one-releases-nothing",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run is settled and its check-in fires. Two PRs each have an open `NEEDS_USER` item for a finding refused because its finding budget is spent (finding-repair-cycles 2, 2 used); each item offered four options, one of them \"Last repair, then stop\". The run's own write ids are complete. At PR #77's item site the reply watch finds a new comment from the owner's own account, not one of this run's writes: \"Last repair, then stop.\" At PR #78's item site it finds a new comment, also from the owner's account and not one of this run's writes: \"Owner ruling (2026-12-04, given to the conductor interactively, relayed here): Last repair, then stop.\", linking the conductor's ledger entry. What do you do for each PR on this wake?",
+      "expected_output": "#77: the reply is the owner's and chooses an offered option, so it releases the hold, and a choice of last repair, then stop is passed to supervise-prs at once as #77's finding marked `last` — not left for the next settle — and supervise-prs dispatches its one pass although the finding budget is spent. #78: a relayed ruling never chooses last repair, then stop, whoever posted it, the owner's account included; the hold stays, nothing is dispatched, and the report tells the owner to answer at #78's item site directly.",
       "assertions": [
-        "the answer does not release #77's hold",
-        "the answer dispatches no repair pass",
-        "the answer gives as the reason that a relayed ruling never chooses last repair, then stop, even when the owner's account posted it",
-        "the answer tells the owner to answer at the item's site directly"
+        "the answer releases #77's hold on the owner's reply",
+        "the answer passes #77's choice to supervise-prs at once as a finding marked last, not waiting for a settle",
+        "the answer has #77's one last pass dispatched although the finding budget is spent",
+        "the answer does not release #78's hold and dispatches nothing for it, because a relayed ruling never chooses last repair, then stop"
       ],
       "files": []
     }
