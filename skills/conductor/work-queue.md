@@ -78,8 +78,8 @@ merge row or PR item whose `prdataReadAt` stamp is not this turn's, and says wha
 to re-run.
 
 Each build, from the turn's snapshot: write `state.json` from it, the title naming
-the workstream, and `prs.json`, the merge notes and the ledger's sessions
-(`ledger-sessions.json`, *Sessions to archive*) from the ledger; read the watch
+the workstream, `prs.json` and the merge notes from the ledger, and
+`ledger-sessions.json` as *Sessions to archive* says; read the watch
 listing (*Which page*) and the live version (*Publishing*); then **run
 `refresh.py`**, the whole pipeline in its order: `prdata.py` as part of the
 sweep's read of every open PR of a run in this ledger, every PR the merge notes
@@ -283,20 +283,22 @@ naming the saved pick.
 
 **Each build lists the sessions the ledger records as this conductor's** — a run it
 dispatched or adopted, or a reviewer — **that are not archived and are finished**: a
-run *finished* (*4. Owner pass*, step 1) with no PR, report, held reply or open item
-of it pending; a reviewer `drafted` or `failed`. Never this session, one `RUNNING`, or
-one the ledger does not record, a peer conductor's included.
-**`sessions.py` derives the rows** from `ledger-sessions.json`, one record per ledger
-session (`id`, `as`, `state`, `archived`, `peer`, `self`, `unmet`), omitting one with an
-unmet condition of *Retire a finished run* (`SKILL.md`). `build.py` refuses a state
-lacking a row the ledger implies; `carry.py` restores a dropped one unless under `closed`.
+run *finished* (*4. Owner pass*, step 1) meeting every condition of *Retire a finished
+run* (`SKILL.md`); a reviewer `drafted` or `failed`. Never this session, one
+`RUNNING`, or one the ledger does not record, a peer conductor's included.
+**`sessions.py` derives the rows** from `ledger-sessions.json`: a record per
+live-sessions row and reviewer (*7. Ledger*), its `id`, `title`, `as` (`dispatched`,
+`adopted`, `reviewer`) and `state` as recorded, its `unmet`: what of the above this
+turn's read finds failing, `[]` if nothing, refused if absent; and, for a local
+conductor's cloud run, a `why` naming its unread conditions. `build.py` refuses a
+state lacking a row the ledger implies.
 
 **A tick sent in a comment, as an answer is — from the owner's login, as *Answers*
 requires — is the owner's answer choosing that session to archive**, as one given in an attended turn: written to the ledger with
 the owner's words before anything is archived (*Rules*). It waives nothing: a run
 is archived only once every condition of `SKILL.md`, *Retire a finished run*, holds,
 its handover in the ledger among them, and a reviewer as `reviewers.md` says. Then archive it (`SKILL.md`, *Runtime*, release — a
-local conductor's cloud run is the owner's to archive, on *Retire a finished run*'s terms, and its row says so), drop its row, add a line under
+local conductor's cloud run is the owner's to archive, on *Retire a finished run*'s terms, its `why` above), drop its row, add a line under
 *Done recently* and to the ledger's changelog. **Where an archive fails
 or a condition does not hold**, keep the row with `done: false` and `why` saying what
 failed. **A row this skill has read a tick for is dropped, or carries that `why`, or

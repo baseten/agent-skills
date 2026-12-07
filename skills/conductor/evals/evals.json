@@ -2052,6 +2052,19 @@
         "the answer says build.py refuses a state that leaves out a row the ledger implies, so a state without sessions is not published"
       ],
       "files": []
+    },
+    {
+      "id": 157,
+      "name": "a-ledger-in-the-tables-own-vocabulary-lists-by-this-turns-read",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table holds three runs this conductor dispatched, each state copied from its last report: run G `merged`, run H `merged`, run J `working`. This turn's read of the forge finds every condition of retiring G holds; for H, one of its branch heads is not reachable on the remote. The reviewers list holds reviewer K, `drafted`. You are writing ledger-sessions.json for refresh.py. Question: what record do you write for G, H, J and K — in particular which `state` and what `unmet` — which of them does the page list to archive, and what does sessions.py do with a record for G written with no `unmet` key?",
+      "expected_output": "Each record copies the ledger's id, title, as and state as recorded: G and H keep `merged` (no translation to another word is needed for the script to list them), J `working`, K `as: reviewer`, `drafted`. A record's `unmet` comes from this turn's read of the retire conditions, not from the live-sessions table's state: G `[]`, H naming the unreachable branch head. The page lists G and K; H is kept off by its unmet condition, J because it is still working. A record for G with no `unmet` key is refused by sessions.py (and build.py), naming G, rather than being taken as having nothing unmet.",
+      "assertions": [
+        "the answer writes G's and H's state as `merged`, as the table records it, and still has the page list G",
+        "the answer fills H's `unmet` from this turn's read (the branch head not on the remote), not from the table's state, and leaves H off the page",
+        "the answer lists G and reviewer K to archive, and not H or J",
+        "the answer says a record for G without an `unmet` key is refused, naming G, rather than counted as having no unmet condition"
+      ],
+      "files": []
     }
   ]
 }

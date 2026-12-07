@@ -5,7 +5,8 @@
         [--pending-blocker 'REGEX=Text'] (--live live.html | --first) --out index.html
 
 Run it after writing state.json from the turn's snapshot, prs.json and the merge
-notes from the ledger (conductor, work-queue.md, *Building it*), and reading the
+notes from the ledger, ledger-sessions.json as *Sessions to archive* says (conductor,
+work-queue.md, *Building it*), and reading the
 live page (--live: the file the Artifact tool's `read` saved) or, where none is
 published yet, --first. It reads no watch listing and publishes nothing: choosing
 the page's row (*Which page*) and the publish stay the session's.

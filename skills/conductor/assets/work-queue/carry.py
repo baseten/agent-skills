@@ -116,9 +116,8 @@ for x in live.get("sessions", []):
     if sid not in have and sid not in closed and (listed is None or sid in listed):
         st.setdefault("sessions", []).append(x)
         carried.append(f"session {sid}")
-        print(f"carried from the live page, absent from this build: session {sid}. Read it back "
-              "into the ledger, or list its id under closed where the ledger shows it archived.",
-              file=sys.stderr)
+        print(f"carried from the live page, absent from this build: session {sid}. Keep it, or "
+              "list its id under closed where the ledger shows it archived.", file=sys.stderr)
 for kind in ("drafts", "items", "sessions"):
     marks = {x["id"]: x for x in live.get(kind, [])}
     for x in st.get(kind, []):

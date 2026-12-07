@@ -2,39 +2,46 @@
 
     python3 -I sessions.py --ledger ledger-sessions.json --state state.json
 
-The ledger's live-sessions table, written out as a JSON list, one record per
-session it knows (conductor, work-queue.md, *Sessions to archive*); this adds to
-`state.sessions` each row the ledger implies that the state lacks, and prints it.
-build.py and carry.py load `derive` and `missing` from here by path.
+`ledger-sessions.json` is written each build as conductor, work-queue.md, *Sessions
+to archive*, says how; this adds to `state.sessions` each row it implies that the
+state lacks, and prints it. build.py and carry.py load `derive` and `missing` from
+here by path.
 
-A record: `id`, `title`, `as` (dispatched, adopted or reviewer), `state` (a run:
-`finished`, or anything else if not; a reviewer: `drafted`, `failed`, or anything
-else), `archived` (bool), `peer` (a peer conductor's), `self` (this session),
-`unmet` (a list of the retire conditions that do not hold yet, `SKILL.md`, *Retire
-a finished run*: a PR still open, a report or held reply pending, a branch head not
-on the remote, a live worker, uncommitted work, an outstanding recovery ref, its
-handover not in the ledger), and optionally `links` and `why`.
+A record: `id`, `title`, `as` (dispatched, adopted or reviewer) and `state` as the
+ledger records them (a run: listed at `merged`, `closed` or `failed`, the states
+*4. Owner pass*, step 1, calls finished, or `finished` itself; a reviewer: at
+`drafted` or `failed`); `unmet`, a list of the conditions this turn's read finds
+failing (that section names them, a reviewer's being `reviewers.md`'s, its not
+`RUNNING` among them), `[]` where none; `archived`, `peer` (a peer conductor's)
+and `self` (this session) where one is written; and optionally `links` and `why`.
+A record whose `as` is none of the three, or one in a listed state with no `unmet`
+list, is refused: an unread condition is never taken as met, and a record is never
+dropped for a word the script does not know. The conditions a local conductor
+cannot read (a cloud run's) go in `why`, not `unmet`.
 
-A record is archivable when it is dispatched, adopted or a reviewer, not archived,
-not a peer's, not this session, finished (a reviewer drafted or failed) and with no
-unmet condition. That is the archive conditions applied, so a row on the page is one
-whose tick the conductor can act on, never one that fails later for a condition the
-list ignored. The retire conditions the conductor cannot read from here (a local
-conductor's cloud run) go in the record's `why`, not `unmet`.
+A record is listed when it is dispatched, adopted or a reviewer, not archived, not
+a peer's, not this session, in a listed state and with no unmet condition, so a
+row on the page is one whose tick the conductor can act on.
 """
 import argparse
 import json
 import sys
 
 RECORDED = ("dispatched", "adopted", "reviewer")
+# a run's state as the live-sessions table records it from its last report, or the
+# predicate's own word; a reviewer's as the reviewers list records it
 READY_STATE = {"reviewer": ("drafted", "failed")}
+RUN_READY = ("merged", "closed", "failed", "finished")
+
+
+def candidate(r):
+    kind = r.get("as")
+    return (kind in RECORDED and r.get("state") in READY_STATE.get(kind, RUN_READY)
+            and not r.get("archived") and not r.get("peer") and not r.get("self"))
 
 
 def archivable(r):
-    kind = r.get("as")
-    ok = READY_STATE.get(kind, ("finished",))
-    return (kind in RECORDED and r.get("state") in ok and not r.get("archived")
-            and not r.get("peer") and not r.get("self") and not r.get("unmet"))
+    return candidate(r) and not r.get("unmet")
 
 
 def derive(records):
@@ -62,6 +69,15 @@ def load(path):
         recs = json.load(f)
     if not isinstance(recs, list) or any(not isinstance(r, dict) or "id" not in r for r in recs):
         raise SystemExit(f"{path}: the ledger's sessions are a JSON list of records, each with an id")
+    unknown = [f'{r["id"]} ({r.get("as")!r})' for r in recs if r.get("as") not in RECORDED]
+    if unknown:
+        raise SystemExit(f"{path}: each record's `as` is one of " + ", ".join(RECORDED)
+                         + " (work-queue.md, Sessions to archive); wrong on " + ", ".join(unknown))
+    unread = [str(r["id"]) for r in recs if candidate(r) and not isinstance(r.get("unmet"), list)]
+    if unread:
+        raise SystemExit(f"{path}: a finished session's record carries an `unmet` list, the "
+                         "conditions this turn's read finds failing, [] where none (work-queue.md, "
+                         "Sessions to archive); no list on " + ", ".join(unread))
     return recs
 
 

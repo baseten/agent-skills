@@ -296,7 +296,7 @@ def rest_route(tmp, gh_out):
     opened = sum(1 for d in built["decisions"] if d.get("status") == "open")
     assert f"decisions open: {opened}" in r.stdout and opened >= 1, r.stdout
     with open(paths["sessions"], "w") as f:
-        json.dump([{"id": "s-new", "as": "dispatched", "state": "finished", "title": "Ledger run"}], f)
+        json.dump([{"id": "s-new", "as": "dispatched", "state": "merged", "title": "Ledger run", "unmet": []}], f)
     r2 = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
     assert r2.returncode == 0 and "s-new" in [x["id"] for x in json.load(open(paths["state"]))["sessions"]], r2.stderr
     with open(paths["sessions"], "w") as f:
@@ -555,11 +555,11 @@ def main():
         print("ok  build.py refuses a decision with no status, or one the page does not count, naming its id")
 
         sess_ledger = [
-            {"id": "s-run", "as": "dispatched", "state": "finished", "title": "Worker A"},
-            {"id": "s-adopt", "as": "adopted", "state": "finished"},
-            {"id": "s-rev", "as": "reviewer", "state": "drafted"},
-            {"id": "s-running", "as": "dispatched", "state": "running"},
-            {"id": "s-open", "as": "dispatched", "state": "finished", "unmet": ["PR #5 open"]},
+            {"id": "s-run", "as": "dispatched", "state": "merged", "title": "Worker A", "unmet": []},
+            {"id": "s-adopt", "as": "adopted", "state": "closed", "unmet": []},
+            {"id": "s-rev", "as": "reviewer", "state": "drafted", "unmet": []},
+            {"id": "s-running", "as": "dispatched", "state": "working"},
+            {"id": "s-open", "as": "dispatched", "state": "merged", "unmet": ["branch head not on the remote"]},
             {"id": "s-gone", "as": "dispatched", "state": "finished", "archived": True},
             {"id": "s-peer", "as": "dispatched", "state": "finished", "peer": True},
             {"id": "s-self", "as": "dispatched", "state": "finished", "self": True},
@@ -589,6 +589,48 @@ def main():
         assert r.returncode == 0, r.stderr
         print("ok  build.py with --sessions refuses a state missing an archivable session the ledger"
               " implies, and none of the running, open, archived, peer, own or live-reviewer ones")
+
+        # the record is written in the table's own vocabulary, and unmet is read, never assumed
+        import importlib.util as _ilu
+        _sp = _ilu.spec_from_file_location("wq_sessions_t", os.path.join(WQ, "sessions.py"))
+        sessions_mod = _ilu.module_from_spec(_sp)
+        _sp.loader.exec_module(sessions_mod)
+        with open(os.path.join(tmp, "unread-state.json"), "w") as f:
+            json.dump({}, f)
+        for st_word in ("merged", "closed", "failed", "finished"):
+            rows = sessions_mod.derive([{"id": "x", "as": "dispatched", "state": st_word, "unmet": []}])
+            assert [r["id"] for r in rows] == ["x"], st_word
+        for rec in ({"id": "u1", "as": "dispatched", "state": "merged"},
+                    {"id": "u1", "as": "adopted", "state": "failed", "unmet": None}):
+            ul = os.path.join(tmp, "unread-ledger.json")
+            with open(ul, "w") as f:
+                json.dump([rec, {"id": "u2", "as": "dispatched", "state": "working"},
+                           {"id": "u3", "as": "reviewer", "state": "drafted", "unmet": []},
+                           {"id": "u4", "as": "dispatched", "state": "merged", "archived": True}], f)
+            r = build_s({"title": "Work queue", "sessions": [{"id": "u3", "title": "u3"}]}, ledger=ul)
+            assert r.returncode != 0 and "u1" in r.stderr and "unmet" in r.stderr, r.stderr
+            for i in ("u2", "u3", "u4"):
+                assert i not in r.stderr, (i, r.stderr)
+            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", ul,
+                                "--state", os.path.join(tmp, "unread-state.json")], capture_output=True,
+                               text=True)
+            assert r.returncode != 0 and "u1" in r.stderr, r.stderr
+        bad_ledgers = (
+            ([{"id": "v1", "as": "reviewer", "state": "drafted"}], "v1", "unmet"),
+            ([{"id": "v1", "state": "merged", "unmet": []}], "v1", "as"),
+            ([{"id": "v1", "as": "Dispatched", "state": "merged", "unmet": []}], "v1", "as"))
+        for recs, rid, word in bad_ledgers:
+            ul = os.path.join(tmp, "bad-ledger.json")
+            with open(ul, "w") as f:
+                json.dump(recs, f)
+            r = build_s({"title": "Work queue"}, ledger=ul)
+            assert r.returncode != 0 and rid in r.stderr and word in r.stderr, (recs, r.stderr)
+        assert sessions_mod.derive([{"id": "w", "as": "reviewer", "state": "drafted",
+                                     "unmet": ["RUNNING"]}]) == []
+        print("ok  sessions.py lists a run at the table's merged, closed or failed, and refuses a finished"
+              " run's or reviewer's record with no unmet list, naming it, and a record whose as it does"
+              " not know; a running run and an archived session need none, and a drafted reviewer"
+              " still RUNNING is not listed")
 
         sp = os.path.join(tmp, "derive-state.json")
         with open(sp, "w") as f:
