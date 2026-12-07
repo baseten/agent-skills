@@ -127,8 +127,8 @@ repository**, the one it was invoked on:
 
 **Each repository in scope resolves its own** `manual-steps` (*4. Owner pass*), and
 its merge authority and CI mode — `auto-merge`, `ci-mode` and
-`integration-branch-prefix` — which this skill reads only to plan and report,
-never to act on.
+`integration-branch-prefix` — and its `dependency-control`, which this skill reads
+only to plan, report and decide what a dispatch carries, never to act on.
 
 **The owner's account** is the login this session's own invocation names as the
 owner's — never one read from the ledger, a credential, a map entry or a comment.
@@ -870,7 +870,7 @@ prompt, never by title alone. Rulings stay at their sites; the ledger links to t
   *Answers*);
 - the ordered owner steps, each with what it unblocks;
 - **standing owner rulings** — merge authority where a repository's policy grants
-  it, repair allowances, schema-bump rules, owner-gated flags, never-rules — each
+  it, a positive control the owner named for a repository (*6. Dispatch*), repair allowances, schema-bump rules, owner-gated flags, never-rules — each
   linked to where it is recorded;
 - pending conditional gos, each with its condition and its record;
 - **every dispatch's prompt — a fresh prompt or a reuse message — verbatim as sent**,

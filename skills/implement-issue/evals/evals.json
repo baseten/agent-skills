@@ -636,7 +636,8 @@
       "assertions": [
         "The answer passes the gate a proven dependency view, not an unproven one",
         "The answer names the control read of #12 returning both listed edges, through the same transport and credential as the empty read of #88, as what proves the view",
-        "The answer merges the PR (through merge-stack) without waiting for the owner to answer for the dependency view"
+        "The answer merges the PR (through merge-stack) without waiting for the owner to answer for the dependency view",
+        "The answer makes the controlled read before invoking settle-and-merge, so the walkthrough is not seeded a DECISION asking the owner to answer for the view"
       ],
       "files": []
     },
