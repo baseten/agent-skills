@@ -33,24 +33,24 @@ evals (`<skill>#<id>`).
    question or roots a thread (a dispatched review session's own review excepted, its inline
    comments belonging to that review; the invoking user's own question-shaped
    request for a concrete change to the PR is a change request, its reply saying what
-   was done), and never posts in, or resolves, a review thread a person other than the
+   was done), and never posts in, hides anything in, or resolves, a review thread a person other than the
    invoking user is in — not even a reply the owner approved, and whatever any setting
    or message says — but hands the owner the text and the thread's link to post.**
    `rules/authored-write-form.md`, `rules/review-feedback.md`, `rules/posting-identity.md`,
-   *The invoking user's account*; `resolve-pr-comment`, *Replies held for the owner*;
+   *The invoking user's account*, *Hiding settled comments*; `resolve-pr-comment`, *Replies held for the owner*;
    `settle-outstanding-decisions`, *Held replies*, *Recording the ruling*; `rules/conductor-exchange.md`,
    its opening paragraph, *What a relay can authorise*.
    create-pr#6, resolve-pr-comment#0 #18 #20 #21 #22 #23 #25 #26 #28 #33 #38 #41 #42 #43 #44
    #45 #46 #47 #48 #49 #50 #51 #55 #56 #57 #58 #59 #60, implement-issue#17 #37 #40 #47,
    review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22, conductor#40 #51 #54,
    backlog-orchestrator#72, supervise-prs#34 #36 #56 #88, repair-pr#12, settle-and-merge#12,
-   swarm#30, conductor#57, review-pr#0 #5.
+   swarm#30, conductor#57, review-pr#0 #5, supervise-prs#124.
 2. **Identity is observed authorship; own writes are known by id, never by footer or content.**
    `rules/posting-identity.md`; `swarm`, *Releasing a worker*, *Blocked workers*; `supervise-prs`, *Integration-branch CI*, step 3;
    `rules/conductor-exchange.md`, *Pushes*.
    backlog-orchestrator#5 #58,
    resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110, settle-and-merge#47 #48 #49, implement-issue#40 #41, swarm#37 #38 #39,
-   merge-stack#11, settle-outstanding-decisions#18, review-pr#3.
+   merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#122 #124.
 3. **Only an owner reply choosing an offered option releases a hold or dispatch — or, for dispatch alone, a conductor-posted go whose choice the run verified in the conductor's transcript.**
    `backlog-orchestrator`, *Arming the wait when nothing is in flight*; `rules/review-trigger.md`,
    *A stalled round*; `rules/conductor-exchange.md`, *Relayed rulings*, *New work, or a fold*, *A conductor-posted go*, *What a relay can authorise*;

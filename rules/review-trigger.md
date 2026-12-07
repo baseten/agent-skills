@@ -34,6 +34,7 @@ Use the trigger the repository documents in its own `CLAUDE.md`/`AGENTS.md`; wit
 - **A reviewer that reviews every push on its own takes no trigger** where the repository's own configuration says so — its `CLAUDE.md`/`AGENTS.md`, or the reviewer's trigger configuration committed in the repository. Confirm instead that a review arrives on the new head within the window (*Confirming a trigger took effect*), and trigger once if none does. A bot's description of itself in a PR comment is not that configuration; cannot tell — the sources disagree, or say it loosely — → trigger.
 - **A round stalled in progress is re-triggered once** (*A stalled round*); an unanswered round this workflow requested is otherwise requested again only where *Confirming a trigger took effect* reissues it, or an owner reply chose it from a stalled round's options.
 - **Never re-trigger a round recorded `refused`** (*A refused round*), **nor in a repository where triggering was suppressed** (*Confirming a trigger took effect*).
+- **Hide what a round settled**: each trigger once a review has answered it, and, before requesting the next round, the round it supersedes once every thread of it is resolved — `references/posting-identity.md`, *Hiding settled comments*, says what, by which id, and that a refused hide is skipped. A hide never holds or delays a trigger.
 
 ## Confirming a trigger took effect
 
