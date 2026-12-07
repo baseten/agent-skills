@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27365,
+      "budget": 27377,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3648,
+      "budget": 3655,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -167,7 +167,7 @@
       "target": 1500
     },
     "rules/posting-identity.md": {
-      "budget": 2756,
+      "budget": 2749,
       "target": 1500
     },
     "rules/prose-review-round-budget.md": {

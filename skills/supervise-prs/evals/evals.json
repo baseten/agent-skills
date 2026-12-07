@@ -1450,13 +1450,13 @@
     },
     {
       "id": 122,
-      "name": "an-owner-reply-that-released-a-hold-stays-visible-until-the-item-retires",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it. Your session's `gh` reaches GraphQL. Do you hide comment 9010 now? If not now, when, by which id and with what reason? And 9001?",
-      "expected_output": "Not now: the reply released the hold, but the item it answered is still outstanding until the walkthrough retires it, and the walkthrough retires it from that reply, so the reply is still live. Once the item is retired it is hidden with GraphQL minimizeComment, by the id of the comment the run read and acted on (its node id), never by login, footer or content, with reason RESOLVED. The DECISION item 9001 is not an owner's reply and is not hidden by this rule.",
+      "name": "an-owner-reply-that-released-a-hold-is-never-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it; two passes later Codex answers it with a review on head aaa111, and the walkthrough later retires the item from the owner's reply. Your session's `gh` reaches GraphQL. After the walkthrough, which of 9010, 9020 and 9001 do you hide, by which id and with what reason?",
+      "expected_output": "Hide trigger 9020 with GraphQL minimizeComment, by its write id, reason RESOLVED: a review answered it. Never hide 9010: an owner's reply that released a hold is the decision's record, which the walkthrough retired the item from and the merge gate reads. Not 9001 either: the DECISION item is not a comment this rule hides.",
       "assertions": [
-        "the answer does not hide comment 9010 at this pass, because the item it answered is not yet retired",
-        "the answer hides 9010 with minimizeComment once the item is retired, with reason RESOLVED",
-        "the comment is identified by the id the run read and acted on, not by login, footer or content"
+        "the answer hides trigger comment 9020 with minimizeComment, by its write id",
+        "the answer never hides the owner's reply 9010, because it is the record the item was retired from",
+        "the answer does not hide the DECISION item 9001"
       ],
       "files": []
     },

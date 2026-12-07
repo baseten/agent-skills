@@ -54,22 +54,22 @@ The trigger comment is the one write whose authorship is functional rather than 
 
 | what | the run that hides it | when | reason |
 |---|---|---|---|
-| an owner's reply choosing an offered option, or a conductor-posted go the run accepted | the run that acted on it — for a conditional go, the run it releases | a dispatch go once the run has recorded taking on the work; a reply that released a hold once the item it answered is retired | `RESOLVED` |
+| a go that started dispatch: the owner's reply choosing an offered option, or a conductor-posted go the run accepted | the run it started — for a conditional go, the run it releases | once the run has recorded taking on the work | `RESOLVED` |
 | a worker's report recorded on a PR | the run reading it, by the id or URL the worker's message named | once the report is written to that run's own state | `RESOLVED` |
 | a review trigger comment | the run supervising its round, by the write id the posting skill returned | once a review has answered it; never while its round is refused, stalled or unanswered | `RESOLVED` |
 | a superseded review round — the review's body, the reviewer's comments in its threads, and the run's own replies there — of an automated reviewer or a review session the run dispatched | the run requesting the next round | before requesting it, and only once every thread of that review is resolved | `OUTDATED` |
 
 **Never anything else**:
 
-- a comment by a person — any account that is not a `Bot` (*The invoking user's account*) — bar what the table names: the owner's reply or the conductor's go it accepted, and the writes of the run and of the sessions it dispatched, known by id, whatever account they went out under;
+- a comment by a person — any account that is not a `Bot` (*The invoking user's account*) — bar what the table names: a go that started the run, and the writes of the run and of the sessions it dispatched, known by id, whatever account they went out under;
 - anything in a review thread a person other than the invoking user is in, whoever wrote it, and the body of a review any of whose threads that bars;
 - a review with an unresolved thread, which covers every thread still carrying a reserved question, a held reply or a deferred repair (the *review feedback* shared rule);
-- a recorded ruling, which stays the visible record of the decision;
+- an owner's reply that released a hold, and any recorded ruling: each stays the visible record the walkthrough retires an item from and the merge gate reads;
 - a comment taken for the run's own without its id in the record: it is not the run's own, whatever it carries.
 
 **Only the run the table names hides**: a session that merely sees the comment, a conductor included, never does.
 
-**The hide goes through GraphQL, which the MCP tools expose no mutation for, so it takes the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where GraphQL is refused, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass, and never sent down a tier, since a refusal is not the operation going unexposed, which is the only thing that sends a write to raw HTTP (transport precedence, above). Nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
+**The hide goes through GraphQL, which the MCP tools expose no mutation for, so it takes the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where GraphQL is refused, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass or through another tier, and never sent over raw HTTP even where no higher tier exposes it, a carve-out `backlog-orchestrator`, *Transport precedence*, lists. Nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
 
 ## Transport notes
 
