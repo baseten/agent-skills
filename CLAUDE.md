@@ -64,7 +64,8 @@ evals (`<skill>#<id>`).
    another repair push but the one *last repair, then stop* the owner's own reply chooses.
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `rules/agent-policy.md`, *Branch updates*. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
-   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40, implement-issue-core#26.
+   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40, implement-issue-core#26,
+   supervise-prs#122 #123 #124, backlog-orchestrator#137, summarize-wave#12.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, or under a resolved merge
    opt-in** (`Depends on:` excepted); else drift is reported with a replacement.
    `rules/authored-write-form.md`. settle-and-merge#6 #9 #49 #50, merge-stack#5,

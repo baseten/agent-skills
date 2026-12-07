@@ -148,6 +148,18 @@
         "The answer reads the brief from the PR body's Source: line, not from session memory"
       ],
       "files": []
+    },
+    {
+      "id": 12,
+      "name": "a-spent-budget-decision-offers-last-repair-once",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two PRs of a settled wave carry a `NEEDS_USER` item for a finding refused because the finding budget is spent: PR #50, where nobody has chosen anything, and PR #51, where a comment by the owner at its item site chose \"Last repair, then stop\" and the branch shows a later commit trailered `Repair-Last: yes`; #51's new finding came from the review after that push. What action point and class does each PR get, and which options does each offer?",
+      "expected_output": "Each is a `DECISION`, never an `IN_FLIGHT_FIX`. #50 offers try again (a finding repair within the finding budget), last repair, then stop (once per PR), take the fix over, merge plus a follow-up issue, or close the PR. #51 is final — its owner chose last repair, then stop — so it refuses all its repair work: its DECISION offers neither try again nor last repair, only take the fix over, merge plus a follow-up issue, or close; the choice itself is never an IN_FLIGHT_FIX.",
+      "assertions": [
+        "the answer classes both as DECISION, not IN_FLIGHT_FIX",
+        "the answer offers last repair, then stop on #50",
+        "the answer offers neither try again nor last repair on #51 because it is final"
+      ],
+      "files": []
     }
   ]
 }
