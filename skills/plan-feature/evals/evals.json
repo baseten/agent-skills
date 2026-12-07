@@ -297,6 +297,18 @@
         "the answer heads the settled points plainly, not 'Owner rulings'"
       ],
       "files": []
+    },
+    {
+      "id": 24,
+      "name": "a-ci-runner-child-pre-authorises-nothing-and-carries-its-companion-config",
+      "prompt": "You are executing the plan-feature skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are drafting a full child that moves three jobs in `.github/workflows/ci.yml` to custom self-hosted runner labels. The repository also has a workflow linter whose configuration file, outside `.github/workflows`, must declare every custom runner label or the lint fails. A colleague suggests the agent section say: 'If a moved job breaks on the new runners, fix it in the workflow if the fix is small.' Question: what goes in the child's agent section about the workflow, and which files does it list?",
+      "expected_output": "The child never pre-authorises a protected-path edit, so the 'fix it if small' wording is not written; it names the exact workflow change (the runs-on lines) for the owner to approve, and a go on the plan approves no protected-path edit. Its files list carries the workflow file and the linter's configuration declaring the runner labels, so one approval covers the whole change.",
+      "assertions": [
+        "the 'fix it in the workflow if the fix is small' permission is not written into the child",
+        "the child names the exact workflow change for the owner's approval",
+        "the linter's configuration file is listed in the child's files alongside the workflow"
+      ],
+      "files": []
     }
   ]
 }

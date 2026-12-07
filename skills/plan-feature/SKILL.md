@@ -202,6 +202,8 @@ that owns it. `repo` names the SHA and date its claims were read at. A slot with
 nothing real is left out, bar the four `sections` never drops; an estimate, where
 `estimate-scale` is set, goes on full children only.
 
+**A child touching a protected path** — `.github/workflows`, `.github/actions/`, or the forge's equivalent, which an implementer edits only on the owner's explicit approval and never beyond it (`implement-issue-core`, *Hard constraints*) — **never pre-authorises an edit there**: no "fix it in the workflow if the fix is small", no permission wider than the change it names. It names the exact change it needs there, for the owner to approve; a go on the plan approves no protected-path edit. **Where it changes CI configuration, its companion config files go in its `files`** — a workflow linter's configuration that must declare custom runner labels, a runner or label declaration — so one approval covers the whole change rather than stopping the run at the file the plan left out.
+
 **A stub child** is a question for the team that owns that side, **never dispatched
 to an implementer**. Its first line is `Stub: a question for its owning team, not
 for an implementer · Blocks: <full URLs>`, the token that keeps it out of every

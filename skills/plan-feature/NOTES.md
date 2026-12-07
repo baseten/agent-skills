@@ -252,6 +252,8 @@ fallback this skill's first draft used while the syntax was unestablished. GitHu
 days, and an invented field name sends the implementer down a rabbit hole and makes
 them distrust the rest.
 
+**Why a child never pre-authorises a protected path, and carries its companion config (#274):** a planned child's agent section said a moved job broken on new runners could be fixed "in the workflow if the fix is small"; the owner approved the `runs-on` lines only, and the dispatch had to override the issue by hand, since `implement-issue-core`, *Hard constraints*, makes the owner's approval the exact ceiling and wider text void. The run then stopped, correctly, at a file the plan had left out: the workflow linter's configuration, which rejects custom runner labels it does not declare. A CI change and the files that must agree with it are one change, so the plan puts them in one child's `files`, and one approval covers them instead of a second hold mid-run.
+
 ## 6. Self-check
 
 **Why one sizing authority:** the prior art had its cutter estimate size and its
