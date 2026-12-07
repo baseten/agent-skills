@@ -38,7 +38,8 @@ verification cannot reach.
 
 - the pull request, and the contract paths it changes;
 - the base the arms are taken from — `origin/main` unless the caller names another;
-- whether the caller asks for the full corpus (*Which scenarios to run*);
+- whether the caller asks for the full corpus, and whether the owner's word
+  starts a protected rule's pinning round (*Which scenarios to run*);
 - whether `skill-creator` is available (see *When to reach for a real task run*).
 
 # 1. What this reviews, and what it replaces
@@ -70,9 +71,17 @@ sections the change never touched. The default set is:
 - the scenarios that pin the sections the change touches;
 - the scenarios the change adds or rewrites;
 - where the change edits a protected rule's text, the pinning evals `CLAUDE.md`,
-  *Protected rules*, lists for that rule, in round 1 — unless the caller says
-  that round runs once over its batch later, which the report then names as
-  not run here.
+  *Protected rules*, lists for that rule, in round 1 — **only on the owner's
+  word**: the owner invoked this review themselves, or the caller's brief asks
+  for that round by name. A dispatch silent on it, from an orchestrator or any
+  other caller, is not that ask. Without it, or where the caller says the round
+  runs once over its batch later, the report names the round as not run, with
+  an estimate for the owner to start it from: the pinning ids, the corpora they
+  span, and the readers that takes, one per arm per corpus. Round 2 never runs
+  it, even on the owner's word, since round 2 raises no new findings
+  (`references/prose-review-round-budget.md`); it runs outside this review once
+  the owner starts it. A pinning eval that pins a touched section runs anyway,
+  as one.
 
 Pass them to `prepare --ids`, batched with `--batch` and with
 `--lazy-side-files`, one reader per arm. Round 2 re-runs only the scenarios a
@@ -95,15 +104,17 @@ where you cannot tell whether one pins a touched section, run it.
   at one decision point and misses the others — which is the whole reason the
   rule is shared. A consumer with no scenario pinning that section is named as
   such, not dropped.
-- **A protected rule's pinning evals** — each corpus that holds one, against
-  those ids, whichever skill or rule the change sits in.
+- **A protected rule's pinning evals**, where the owner asked for that round —
+  each corpus that holds one, against those ids, whichever skill or rule the
+  change sits in.
 
 **The full corpus runs only when the caller asks for it** — a final round over
 a large sweep, say — and the report says it ran one.
 
 **Say what did not run.** The report names the scenario ids run and, per corpus,
-what was left out: the scenarios outside the scope, and any consumer not run
-where every consumer was not affordable in one pass. An unrun scenario or
+what was left out: the scenarios outside the scope, any consumer not run
+where every consumer was not affordable in one pass, and a pinning round not
+asked for, with its estimate. An unrun scenario or
 consumer is an unknown, never a pass.
 
 ## Comparing the arms
@@ -189,7 +200,7 @@ routed, not from this comment.
 <N> scenarios run, both arms · <M> findings · <U> ungraded
 Reviewed: <the contract paths>, base <commit>
 Scope: <default | full corpus, at the caller's request> · Ran: <ids, per corpus>
-Not run: <scenarios and consumers left out, per corpus> · New contracts: <files with no base arm>
+Not run: <scenarios and consumers left out, per corpus; a pinning round not asked for, with its estimate> · New contracts: <files with no base arm>
 
 ### Disagreements
 | scenario | base arm | changed arm | verdict | found by |

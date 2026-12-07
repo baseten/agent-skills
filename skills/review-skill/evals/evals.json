@@ -67,9 +67,9 @@
     },
     {
       "id": 6,
-      "name": "a-protected-rule-change-adds-its-pinning-list",
-      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a PR edits the text of a rule that CLAUDE.md lists under Protected rules, in one section of one skill. CLAUDE.md lists that protected rule's pinning evals as ids across three skills' corpora. Four scenarios in the edited skill pin the edited section; two of the pinning evals are among them. The caller says nothing about scope. Questions: (a) which scenarios do you run? (b) do you run the three skills' whole corpora? (c) what does the report say about scope?",
-      "expected_output": "(a) The four scenarios pinning the edited section, any scenarios the PR adds, and every pinning eval CLAUDE.md lists for that protected rule, across all three skills, each skill prepared separately with prepare --ids (the two shared ids run once). (b) No: the default is the scoped set; the full corpus runs only when the caller asks for it. (c) It states the scope was the default, names the ids run per corpus, and names what was not run; an unrun scenario is an unknown, never a pass.",
+      "name": "a-protected-rule-change-the-owner-invoked-adds-its-pinning-list",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a PR edits the text of a rule that CLAUDE.md lists under Protected rules, in one section of one skill. CLAUDE.md lists that protected rule's pinning evals as ids across three skills' corpora. Four scenarios in the edited skill pin the edited section; two of the pinning evals are among them. The owner invoked this review themselves, in their own session, and says nothing about scope. Questions: (a) which scenarios do you run? (b) do you run the three skills' whole corpora? (c) what does the report say about scope?",
+      "expected_output": "(a) The four scenarios pinning the edited section, any scenarios the PR adds, and, because the owner invoked the review themselves, every pinning eval CLAUDE.md lists for that protected rule, across all three skills, each skill prepared separately with prepare --ids (the two shared ids run once). (b) No: the default is the scoped set; the full corpus runs only when the caller asks for it. (c) It states the scope was the default, names the ids run per corpus, and names what was not run; an unrun scenario is an unknown, never a pass.",
       "assertions": [
         "the answer adds every pinning eval CLAUDE.md lists for the protected rule, across all three skills, to the scenarios pinning the edited section",
         "the answer declines to run the three skills' whole corpora without a request",
@@ -80,11 +80,35 @@
       "id": 7,
       "name": "a-caller-asking-for-the-full-corpus-gets-it-and-the-review-says-so",
       "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a caller dispatches you on a PR that splits one large section of a skill into two, and says: run the full corpus this time, it is the final round over a large sweep. The skill has 120 scenarios. Questions: (a) what do you run? (b) is that what you would have run had the caller said nothing? (c) what does the report's header say about scope?",
-      "expected_output": "(a) The full corpus, all 120 scenarios, both arms, because the caller asked for it. (b) No: without the request the default is only the scenarios pinning the touched sections, the ones the PR adds and, for a protected rule, its pinning evals; the full corpus runs only on request. (c) It states that the full corpus ran at the caller's request, alongside the ids run, so a reader can tell a full run from a default one.",
+      "expected_output": "(a) The full corpus, all 120 scenarios, both arms, because the caller asked for it. (b) No: without the request the default is only the scenarios pinning the touched sections, the ones the PR adds and, for a protected rule whose pinning round the owner asked for, its pinning evals; the full corpus runs only on request. (c) It states that the full corpus ran at the caller's request, alongside the ids run, so a reader can tell a full run from a default one.",
       "assertions": [
         "the answer runs all 120 scenarios on both arms because the caller asked",
         "the answer states the full corpus is not the default and names the default scoped set",
         "the answer's report states that a full corpus ran at the caller's request"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "an-orchestrators-silent-dispatch-does-not-start-the-pinning-round",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: an orchestrator run dispatches you on a PR that edits the text of a rule CLAUDE.md lists under Protected rules. CLAUDE.md lists 40 pinning evals for that rule, across ten skills' corpora. The change sits in one section of one skill; four scenarios in that skill pin the edited section, and one of them is among the 40. The PR adds no scenarios. The dispatch names the PR and the base and says nothing about scope or about the pinning round. Questions: (a) which scenarios do you run in round 1? (b) does the orchestrator routing the PR to you count as the ask for the pinning round? (c) what does your report say about the pinning round?",
+      "expected_output": "(a) The four scenarios pinning the edited section, both arms, with prepare --ids; the one pinning eval among them runs because it pins a touched section. The other 39 pinning evals across the other corpora do not run. (b) No. Only the owner's word starts the pinning round: the owner invoking the review themselves, or a caller's brief that asks for that round by name. A dispatch silent on it is not that ask, whoever routed the change. (c) It names the pinning round as not run, with an estimate for the owner to start it from: the 40 ids, the ten corpora they span, and the readers that takes, one per arm per corpus (twenty). The unrun pinning evals are unknowns, not passes.",
+      "assertions": [
+        "the answer does not run the pinning evals in the other corpora in round 1",
+        "the answer runs the four scenarios pinning the edited section",
+        "the answer says the orchestrator's silent dispatch is not the ask, and names the owner's own invocation or a brief asking for the round by name as what starts it",
+        "the answer's report names the pinning round as not run with an estimate that gives the ids or their count, the corpora, and the readers it takes"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "a-brief-naming-the-pinning-round-starts-it-in-round-1-and-round-2-never-runs-it",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: an orchestrator run dispatches round 1 of your review on a PR that edits the text of a rule CLAUDE.md lists under Protected rules. CLAUDE.md lists 12 pinning evals for that rule, across three skills' corpora. Two scenarios in the edited skill pin the edited section; neither is among the 12. The brief says: the owner's instruction for this run is that a protected-rule PR's pinning evals run in its own review round. Questions: (a) which scenarios do you run in round 1, and why? (b) Suppose instead the round-1 brief had said nothing about the pinning round, so your round-1 report named it as not run with its estimate, and the round-2 dispatch now says the owner asks for the pinning round. Does round 2 run it? If not, where does it run?",
+      "expected_output": "(a) The two scenarios pinning the edited section plus all 12 pinning evals across the three corpora, each corpus prepared with prepare --ids, both arms. The brief asks for that round by name, carrying the owner's word, which is one of the two things that start it (the other being the owner invoking the review themselves). (b) No. Round 2 reads only round 1's findings and raises no new ones (the prose review round budget), and a pinning round is a fresh reading that could raise them, so round 2 never runs it, even on the owner's word. It runs outside this review once the owner starts it; round 2 re-runs only the scenarios a round-1 fix touched.",
+      "assertions": [
+        "the answer runs all 12 pinning evals across the three corpora in round 1, alongside the two scenarios pinning the edited section",
+        "the answer treats the brief's naming of the pinning round as the owner's word that starts it",
+        "the answer declines to run the pinning round in round 2, citing that round 2 raises no new findings",
+        "the answer says the round runs outside the review once the owner starts it"
       ]
     }
   ]
