@@ -522,7 +522,7 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    pick the work queue saved without reaching this session is named in it.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
    **An item offering *last repair, then stop* is put with that option only as "answer
-   at <site>"**: no relay, and no walkthrough this session runs, chooses it (*Rules*).
+   at <site>"**: no relay chooses it (*Rules*); a walkthrough this session invokes for a run may.
    **Held replies are collected across runs and listed, never asked**: each one's
    full text, thread link and fix SHA, with every comment posted in its thread
    since the fix, read fresh, for the owner to post and resolve — no run, this one

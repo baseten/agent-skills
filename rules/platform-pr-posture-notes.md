@@ -14,7 +14,7 @@ Added in #154, from a field report on an `implement-issue` run in a Claude Code 
 
 ## The override
 
-**Why a spent budget admits one more push (#275, protected rule 5):** the owner's choice of *last repair, then stop* is one pass a person released, after which the PR is final; it is not a round limit the posture's "no round limit" could reach, and no wake text can choose it. The reasoning is `supervise-prs/NOTES.md`, *Budgets*.
+**Why a spent budget admits one more push (#275, protected rule 5; the branch also touches the homes of rules 1, 3 and 8):** the owner's choice of *last repair, then stop* is one pass a person released, after which the PR is final; it is not a round limit the posture's "no round limit" could reach, and no wake text can choose it. The reasoning is `supervise-prs/NOTES.md`, *Budgets*.
 
 **Why the invocation outranks the posture:** the posture defers to the user in its own text ("unless your user says otherwise"). So this is not a skill instruction arguing with a system prompt — the weaker side of that argument, as `swarm/NOTES.md` records for workers — but the user's own instruction, which is what the posture says wins. That is also why the rule states it as the user's instruction rather than as a preference of the skill: the authority is what makes it hold.
 

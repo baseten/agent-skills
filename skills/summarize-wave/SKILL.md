@@ -103,10 +103,11 @@ per PR, where a budget is spent (`supervise-prs`, *Budgets*); take the fix over;
 follow-up issue, for a finding rather than a red check (`settle-outstanding-decisions`, *The
 question*, sets the recommendation); or close the PR — never `IN_FLIGHT_FIX`. A different finding on the same PR, with its own budget
 left, stays `IN_FLIGHT_FIX`. **A PR whose owner chose *last repair, then stop* is final and
-refuses all its repair work** but that choice's one pass. The choice counts from a walkthrough
-ruling recording it or the owner's own comment at its site, never from a relayed ruling or a
-conductor-posted go (`supervise-prs`, *Budgets*). With no `Repair-Last:` trailer on the branch
-it is an `IN_FLIGHT_FIX` marked `last`, the caller's to pass on as such; after it, the PR's
+refuses all its repair work** but that choice's one pass. The choice counts here only from a
+walkthrough ruling recording it, by its owner-ruling marker — never a relayed ruling or a
+conductor-posted go (`supervise-prs`, *Budgets*). With no `Repair-Last:` trailer on the branch,
+and no `NEEDS_USER` item on the PR naming that pass's result, it is an `IN_FLIGHT_FIX` marked
+`last`, the caller's to pass on as such; after it, the PR's
 `DECISION` offers neither try again nor that option, and a raised budget does not move it.
 
 **A review round reported stalled after its one re-trigger has no dispatch either**, and its action point is the `DECISION` the supervisor raised for it, which holds only its own PR (`settle-and-merge`, *The merge gate*), with the options it offered — merge without the unanswered request, re-trigger once more, or leave it waiting (`supervise-prs`, *Outcomes*) — never an `IN_FLIGHT_FIX`.
