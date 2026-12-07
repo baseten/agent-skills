@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27422,
+      "budget": 27450,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -27,11 +27,11 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2492,
+      "budget": 2495,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 13463,
+      "budget": 13491,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -71,7 +71,7 @@
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8300,
+      "budget": 8308,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -83,11 +83,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6383,
+      "budget": 6396,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 5877,
+      "budget": 5879,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -95,11 +95,11 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2411,
+      "budget": 2469,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10178,
+      "budget": 10230,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -131,7 +131,7 @@
       "target": 1500
     },
     "rules/authored-write-form.md": {
-      "budget": 2993,
+      "budget": 2992,
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
@@ -175,11 +175,11 @@
       "target": 1500
     },
     "rules/repair-rounds.md": {
-      "budget": 703,
+      "budget": 721,
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 2888,
+      "budget": 2893,
       "target": 1500
     },
     "rules/review-trigger.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3444,
+      "budget": 3467,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

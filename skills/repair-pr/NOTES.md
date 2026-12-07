@@ -37,7 +37,7 @@ The `finding` type exists because `summarize-wave` can derive an `IN_FLIGHT_FIX`
 
 ## Recovery / checkpointing
 
-**Why a last pass adds `Repair-Last: yes` (#275):** the supervisor rebuilds a PR's state from its branch after a restart, and "the owner's one last repair already ran" must survive that rebuild, or a second one could be dispatched past every budget. A pass that pushes nothing leaves no trailer, which is why the supervisor reads a choice without one as run (`supervise-prs/NOTES.md`, *Budgets*).
+**Why a last pass adds `Repair-Last: yes` (#275):** the supervisor rebuilds a PR's state from its branch after a restart, and "the owner's one last repair already pushed" must survive that rebuild, or a second one could be dispatched past every budget. A pass that pushes nothing leaves no trailer, so the supervisor re-dispatches the same scoped pass, which can push at most the one repair the owner chose (`supervise-prs/NOTES.md`, *Budgets*).
 
 **Why repair commits carry `Repair-Pass:`, `Repair-Type:` and `Repair-Model:` trailers (#144):** a supervisor's cycle counts live in its per-PR record, which is a cache. After a restart `supervise-prs` rebuilds them from the branch, and nothing distinguished a repair commit from an implementation checkpoint or a person's push. The type says which budget a pass drew on; the pass id is what lets a rebuild count passes rather than commits, since one review pass makes a commit per thread through `resolve-pr-comment` (which is why the trailers are forwarded to it); the model tier is what rebuilds `repair-model-escalations`. A trailer is a token rather than prose, and costs three lines per commit.
 

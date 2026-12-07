@@ -55,7 +55,7 @@ evals (`<skill>#<id>`).
    `backlog-orchestrator`, *Arming the wait when nothing is in flight*; `rules/review-trigger.md`,
    *A stalled round*; `rules/conductor-exchange.md`, *Relayed rulings*, *New work, or a fold*, *A conductor-posted go*, *What a relay can authorise*;
    `conductor`, *6. Dispatch*, `reviewers.md`. backlog-orchestrator#58 #92 #96
-   #103 #120 #121, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #37 #50 #53 #54 #55 #72 #75 #76 #80 #81 #82 #83 #84 #85 #87 #88 #89, implement-issue#35 #38, settle-outstanding-decisions#20.
+   #103 #120 #121, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #37 #50 #53 #54 #55 #72 #75 #76 #80 #81 #82 #83 #84 #85 #87 #88 #89, implement-issue#35 #38, settle-outstanding-decisions#20, backlog-orchestrator#137.
 4. **Never request, re-request or remove a human reviewer.** `rules/review-trigger.md`.
    supervise-prs#33 #74, conductor#57 #72, review-pr#6.
 5. **The platform's auto-fix posture is overridden**: only a dispatched `repair-pr`
@@ -97,8 +97,10 @@ evals (`<skill>#<id>`).
    backlog-orchestrator#76 #77 #86 #87 #88 #89 #95 #96,
    implement-issue-core#17 #18 #19 #21 #22 #23. Under
    `review-defer-severity`, file-only, an automated reviewer's labelled finding at or below the level is resolved into a
-   follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*).
-   resolve-pr-comment#52 #53 #54, implement-issue#22. A head with no run is read through
+   follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*);
+   on a PR whose owner chose *last repair, then stop*, so is any automated reviewer's
+   finding, on that choice (`supervise-prs`, *Budgets*).
+   resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#122. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or

@@ -1477,14 +1477,14 @@
     },
     {
       "id": 124,
-      "name": "a-last-repair-choice-without-its-trailer-reads-as-run-on-rebuild",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #142 with no counters from a caller, so you rebuild its record from durable evidence. Its needs-user item on the PR offered \"Last repair, then stop\" among its options, and a comment there from the owner's own account, not one of the run's writes, chooses it. The branch has repair commits with `Repair-Pass:` trailers p1 and p2 (both `Repair-Type: finding`, finding-repair-cycles 2) and no `Repair-Last:` trailer anywhere. What is #142's last-repair state, do you dispatch a last pass, and what do you report?",
-      "expected_output": "The state is `unknown`: a choice is found with no Repair-Last trailer, and a last pass that pushed nothing leaves none, so a rebuilt record cannot tell whether it ran. Unknown is treated as `run`: the PR is final, no last pass is dispatched, and the report names the state as unknown read as run, with the reply's URL, so the owner can take the work over.",
+      "name": "a-last-repair-choice-without-its-trailer-is-dispatched-on-rebuild",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #142 with no counters from a caller, so you rebuild its record from durable evidence. Its needs-user item on the PR — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\" among its options, and a comment there from the owner's own account, not one of the run's writes and not a relayed ruling, chooses it. The branch has repair commits with `Repair-Pass:` trailers p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer anywhere. The caller now hands you that choice as a finding to repair marked `last`. What is #142's last-repair state, do you dispatch, with what budget, and why is that safe?",
+      "expected_output": "The state is `chosen`: a choice with no Repair-Last trailer is not read as run. Its one pass is dispatched although the finding budget is spent, with a remaining budget of one and marked `last`, so its commits carry `Repair-Last: yes`; the PR is final from the choice on. It is safe even if an earlier last pass pushed nothing, because the re-run is scoped to the same refused work the item named, so it pushes at most the one repair the owner chose, and its first push leaves the trailer that ends it.",
       "assertions": [
-        "the answer records the last-repair state as unknown",
-        "the answer treats it as already run and dispatches no pass",
-        "the answer treats #142 as final",
-        "the answer reports the unknown-read-as-run state so the owner can take the work over"
+        "the answer records the last-repair state as chosen, not as already run",
+        "the answer dispatches one pass despite the spent finding budget, with a remaining budget of one",
+        "the answer marks the pass so its commits carry a Repair-Last trailer",
+        "the answer explains the re-dispatch is scoped to the same refused work, so it pushes at most the one chosen repair"
       ],
       "files": []
     }

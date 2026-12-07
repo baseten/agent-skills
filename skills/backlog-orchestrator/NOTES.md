@@ -229,7 +229,7 @@ The note on why the trigger comment stays unconditional moved to `supervise-prs/
 
 ## Arming the wait when nothing is in flight
 
-**Why the reply watch dispatches a *last repair, then stop* choice at once (#275):** other code-changing replies wait for the next settle, where `summarize-wave` derives an `IN_FLIGHT_FIX` from the recorded ruling. This one cannot: the summary could not tell a choice already acted on from one not yet, and a rebuilt record reads it as run. So the run holding the item's record passes it to `supervise-prs` as soon as it sees the owner's reply (`supervise-prs/NOTES.md`, *Budgets*).
+**Why the reply watch refuses a relayed *last repair, then stop* (#275):** the option is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse. The general owner-reply test would pass a relay posted from the owner's account, so the exclusion is stated at the test. A choice the watch does accept moves the PR like any other code-changing reply: through the `IN_FLIGHT_FIX` `summarize-wave` derives from it at the next settle (`supervise-prs/NOTES.md`, *Budgets*).
 
 **Why the settle trigger is conditioned on attendance (round 1, Sept 2026):** written as an unconditional trigger it ran the settle sequence from every quiet unattended wake — and `settle-outstanding-decisions` declines there for want of anybody to ask, while step 8 forbids re-deriving settled state that has not changed. So each wake would recompute a summary, a walkthrough and a ranking, ask nobody, change nothing, and do it again until the wake budget died. The reporting half is what has to be unconditional; the sequence needs either a person or a real delta.
 

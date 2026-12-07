@@ -152,12 +152,12 @@
     {
       "id": 12,
       "name": "a-spent-budget-decision-offers-last-repair-once",
-      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two PRs of a settled wave carry a `NEEDS_USER` item for a finding refused because the finding budget is spent: PR #50, where nobody has chosen anything, and PR #51, where a comment by the owner at its item site chose \"Last repair, then stop\" and the branch shows a later commit trailered `Repair-Last: yes`; #51's new finding came from the review after that push. What action point and class does each PR get, and which options does each offer?",
-      "expected_output": "Each is a `DECISION`, never an `IN_FLIGHT_FIX`. #50 offers try again (a finding repair within the finding budget), last repair, then stop (once per PR), take the fix over, merge plus a follow-up issue, or close the PR. #51 is final — its owner chose last repair, then stop — so it refuses all its repair work: its DECISION offers neither try again nor last repair, only take the fix over, merge plus a follow-up issue, or close; the choice itself is never an IN_FLIGHT_FIX.",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Three PRs of a settled wave carry a `NEEDS_USER` item for a finding refused because the finding budget is spent. PR #50: nobody has chosen anything. PR #51: a comment by the owner at its item site chose \"Last repair, then stop\", and the branch shows a later commit trailered `Repair-Last: yes`; #51's new finding came from the review after that push. PR #52: a comment by the owner's own account at its item site chose \"Last repair, then stop\" yesterday, and no commit on its branch carries a `Repair-Last:` trailer. What action point and class does each PR get, and which options does each offer?",
+      "expected_output": "#50 is a `DECISION`, never an `IN_FLIGHT_FIX`, offering try again (a finding repair within the finding budget), last repair, then stop (once per PR, where a budget is spent), take the fix over, merge plus a follow-up issue, or close the PR. #51 is final — its owner chose last repair, then stop and its pass pushed — so it refuses all its repair work: its DECISION offers neither try again nor last repair, only take the fix over, merge plus a follow-up issue, or close, and a raised budget would not move it. #52's choice has no Repair-Last trailer, so it is an `IN_FLIGHT_FIX` marked `last`, for the caller to pass on as such; the PR is final from the choice on.",
       "assertions": [
-        "the answer classes both as DECISION, not IN_FLIGHT_FIX",
-        "the answer offers last repair, then stop on #50",
-        "the answer offers neither try again nor last repair on #51 because it is final"
+        "the answer classes #50 as a DECISION offering last repair, then stop",
+        "the answer offers neither try again nor last repair on #51 because it is final",
+        "the answer classes #52's choice as an IN_FLIGHT_FIX marked last because no Repair-Last trailer exists"
       ],
       "files": []
     }

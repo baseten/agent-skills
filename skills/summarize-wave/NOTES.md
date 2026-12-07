@@ -19,7 +19,7 @@ Durable evidence, not the orchestrator's recollection, because a restarted sessi
 
 ## Action points
 
-**Why a final PR's refused work offers no repair, and its choice is never an `IN_FLIGHT_FIX` (#275):** once the owner chose *last repair, then stop*, every further repair is refused by that choice, so offering try again or the option again would put a choice to the owner that nothing may carry out. The choice is read from its site because this skill reads durable evidence only; it cannot tell whether the pass ran, which is why the run that received the choice dispatches it at once (`supervise-prs/NOTES.md`, *Budgets*).
+**Why a final PR's refused work offers no repair, and its choice is an `IN_FLIGHT_FIX` only until its trailer lands (#275):** once the owner chose *last repair, then stop*, every further repair is refused by that choice, so offering try again or the option again would put a choice to the owner that nothing may carry out. The choice itself is the one ruling that still dispatches: read from its site, and with no `Repair-Last:` trailer on the branch, it is an `IN_FLIGHT_FIX` marked `last`, so it reaches dispatch under every caller and after a restart, the way any recorded ruling does (`supervise-prs/NOTES.md`, *Budgets*). A relayed ruling or a conductor-posted go never counts as the choice.
 
 **Why `IN_FLIGHT_FIX` is included even though the orchestrator owns it:** the caller relies on that class to discover a PR is not finished, so filtering the list to human-only items would hide exactly the finding that stops an unfinished PR being ranked as ready.
 

@@ -71,9 +71,9 @@ Classing one as `IN_FLIGHT_FIX` un-settles the wave with nothing able to act on 
 report a **deferred repair as `MERGE_RISK`** — the requested change, the thread's
 API `html_url` as the orchestrator recorded it and never rebuilt
 (`references/review-feedback.md`, *Reserved for the owner*), that the review repair
-budget was spent, and that the next step is to apply it or lift the budget — with, on a PR
-not final, one `DECISION` over its deferred repairs offering *last repair, then stop*
-beside those (`supervise-prs`, *Budgets*). A
+budget was spent, and that the next step is to apply it or, on a PR not final, lift the
+budget — there with one `DECISION` over its deferred repairs, sited on the PR, offering *last
+repair, then stop* beside those (`supervise-prs`, *Budgets*). A
 **question** thread is not an action point of its own: the walkthrough reads it from
 the question item the run recorded, which is what spares the owner opening the
 thread at all. **A held reply is not one either**: its fix is pushed, and the
@@ -82,7 +82,8 @@ walkthrough lists it from the item the run recorded
 
 **The test is the absence of a dispatch, not the reservation.** One reserved thread has
 one: a thread carrying a **recorded code-changing ruling whose change has not been pushed**
-is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it (below) — a recorded ruling requiring this PR's
+is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it, or it
+records *last repair, then stop* (both below) — a recorded ruling requiring this PR's
 code to change is exactly what that path's evidence is. It
 must be emitted, because after a restart nothing else will. **What survives is the ruling,
 not the reservation** — a reservation is run state that a later invocation does not carry
@@ -98,13 +99,15 @@ work; a spent finding budget refuses every finding on that PR, a recorded ruling
 a finding repair that returned `FAILED` or `NEEDS_USER` refuses that finding. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
 the caller runs as a finding repair within the finding budget; *last repair, then stop*, once
-per PR (`supervise-prs`, *Budgets*); take the fix over; merge plus a
+per PR, where a budget is spent (`supervise-prs`, *Budgets*); take the fix over; merge plus a
 follow-up issue, for a finding rather than a red check (`settle-outstanding-decisions`, *The
 question*, sets the recommendation); or close the PR — never `IN_FLIGHT_FIX`. A different finding on the same PR, with its own budget
-left, stays `IN_FLIGHT_FIX`. **A final PR refuses all its repair work** — one whose
-owner chose *last repair, then stop*, read from that choice at its site: its `DECISION` offers
-neither try again nor that option, and the choice itself is never an `IN_FLIGHT_FIX`, since
-the run that received it dispatched its pass.
+left, stays `IN_FLIGHT_FIX`. **A PR whose owner chose *last repair, then stop* is final and
+refuses all its repair work** but that choice's one pass. The choice counts from a walkthrough
+ruling recording it or the owner's own comment at its site, never from a relayed ruling or a
+conductor-posted go (`supervise-prs`, *Budgets*). With no `Repair-Last:` trailer on the branch
+it is an `IN_FLIGHT_FIX` marked `last`, the caller's to pass on as such; after it, the PR's
+`DECISION` offers neither try again nor that option, and a raised budget does not move it.
 
 **A review round reported stalled after its one re-trigger has no dispatch either**, and its action point is the `DECISION` the supervisor raised for it, which holds only its own PR (`settle-and-merge`, *The merge gate*), with the options it offered — merge without the unanswered request, re-trigger once more, or leave it waiting (`supervise-prs`, *Outcomes*) — never an `IN_FLIGHT_FIX`.
 
