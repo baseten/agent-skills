@@ -19,6 +19,8 @@ Durable evidence, not the orchestrator's recollection, because a restarted sessi
 
 ## Action points
 
+**Why a final PR's refused work offers no repair, and its choice is never an `IN_FLIGHT_FIX` (#275):** once the owner chose *last repair, then stop*, every further repair is refused by that choice, so offering try again or the option again would put a choice to the owner that nothing may carry out. The choice is read from its site because this skill reads durable evidence only; it cannot tell whether the pass ran, which is why the run that received the choice dispatches it at once (`supervise-prs/NOTES.md`, *Budgets*).
+
 **Why `IN_FLIGHT_FIX` is included even though the orchestrator owns it:** the caller relies on that class to discover a PR is not finished, so filtering the list to human-only items would hide exactly the finding that stops an unfinished PR being ranked as ready.
 
 **Why the classes and `MERGE_RISK` answer different questions:** the first three classes say who owns the follow-up; `MERGE_RISK` says the merge decision must account for it. An item can carry both — a verified defect with no ticket that must land before one of this wave's PRs is a `NEW_ISSUE` *and* a `MERGE_RISK`, and reporting only the first tells the caller to file a ticket while leaving it free to rank that PR for merge.
