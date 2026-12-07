@@ -48,27 +48,28 @@ The trigger comment is the one write whose authorship is functional rather than 
 
 ## Hiding settled comments
 
-**A run hides a PR comment it has finished acting on, with GraphQL `minimizeComment`, so a person opening the PR finds what is still live.** It takes an `IssueComment` (a timeline comment), a `PullRequestReview` (a review's own body) and a `PullRequestReviewComment`, each by its node id (REST returns it as `node_id`). A hide adds no text, so it carries no footer and selects no author. It deletes nothing either: a hidden comment is still forge state, and every rule that reads a comment reads a hidden one exactly as before. A hidden go is still the go's record, a hidden trigger still the request, and a hidden round still a round. A hide is not an edit.
+**A run hides a comment on a PR or issue once nothing still reads it as live, with GraphQL `minimizeComment`, so a person opening the page finds what is.** It takes an `IssueComment` (a timeline comment), a `PullRequestReview` (a review's own body) and a `PullRequestReviewComment`, each by its node id (REST returns it as `node_id`). A hide adds no text, so it is not an authored write: it carries no footer and selects no author. It deletes nothing either. A hidden comment is still forge state, and every rule that reads a comment reads a hidden one exactly as before: a hidden go is still the go's record, a hidden trigger still the request, and a hidden round still a round.
 
-**Only these, each by an id the hiding run holds in its own record (above), never by footer, content or a match on author:**
+**Only these, each by an id the hiding run holds, never picked out by footer or content.** The id is its own write's, as above; one a worker or review session it dispatched returned; the id of a go it acted on; or a review's id it read for a round it requested:
 
-| what | who hides it, and by which id | when | reason |
+| what | the run that hides it | when | reason |
 |---|---|---|---|
-| an owner go — the owner's reply choosing an offered option, which released a hold or dispatch — or a conductor-posted go the run accepted | the run that acted on it, by the id of the comment it read and acted on | once it has recorded acting on it; a conditional go once it is executed | `RESOLVED` |
+| an owner's reply choosing an offered option, or a conductor-posted go the run accepted | the run that acted on it — for a conditional go, the run it releases | a dispatch go once the run has recorded taking on the work; a reply that released a hold once the item it answered is retired | `RESOLVED` |
 | a worker's report recorded on a PR | the run reading it, by the id or URL the worker's message named | once the report is written to that run's own state | `RESOLVED` |
-| a review trigger comment | the run that posted it, by its write id | once a review has answered it; never while its round is refused, stalled or unanswered | `RESOLVED` |
-| a superseded review round: the review's body, the reviewer's comments in its threads, and this run's own replies there | the run requesting the next round, by the review's and comments' ids — an automated reviewer's (a `Bot` account's) as read, a dispatched review session's from its report | before requesting the next round, and only once every thread of that review is resolved | `OUTDATED` |
+| a review trigger comment | the run supervising its round, by the write id the posting skill returned | once a review has answered it; never while its round is refused, stalled or unanswered | `RESOLVED` |
+| a superseded review round — the review's body, the reviewer's comments in its threads, and the run's own replies there — of an automated reviewer or a review session the run dispatched | the run requesting the next round | before requesting it, and only once every thread of that review is resolved | `OUTDATED` |
 
 **Never anything else**:
 
-- a comment by anyone else: any account that is not a `Bot` is a person (*The invoking user's account*), and a person's comment is never hidden, bar the owner's go above;
-- anything in a review thread a person other than the invoking user is in, whoever wrote it;
+- a comment by a person — any account that is not a `Bot` (*The invoking user's account*) — bar what the table names: the owner's reply or the conductor's go it accepted, and the writes of the run and of the sessions it dispatched, known by id, whatever account they went out under;
+- anything in a review thread a person other than the invoking user is in, whoever wrote it, and the body of a review any of whose threads that bars;
 - a review with an unresolved thread, which covers every thread still carrying a reserved question, a held reply or a deferred repair (the *review feedback* shared rule);
+- a recorded ruling, which stays the visible record of the decision;
 - a comment taken for the run's own without its id in the record: it is not the run's own, whatever it carries.
 
-**No other session hides on the actor's behalf**, a conductor included.
+**Only the run the table names hides**: a session that merely sees the comment, a conductor included, never does.
 
-**The hide goes through GraphQL, which the MCP tools expose no mutation for, so it takes the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where GraphQL is refused, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass, never routed through raw HTTP or another tier, and nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
+**The hide goes through GraphQL, which the MCP tools expose no mutation for, so it takes the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where GraphQL is refused, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass, and never sent down a tier, since a refusal is not the operation going unexposed, which is the only thing that sends a write to raw HTTP (transport precedence, above). Nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
 
 ## Transport notes
 

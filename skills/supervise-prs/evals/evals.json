@@ -1450,14 +1450,13 @@
     },
     {
       "id": 122,
-      "name": "a-consumed-owner-go-is-hidden-by-its-id",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it. Your session's `gh` reaches GraphQL. Before the pass ends, does it do anything else to comment 9010, and if so what, by which id, and with what reason? Does it do the same to 9001?",
-      "expected_output": "Yes: having acted on the owner's go and recorded it, the run hides comment 9010 with GraphQL minimizeComment, by that comment's id (its node id), with reason RESOLVED. It identifies the comment by the id it read and acted on, never by login, footer or content. The DECISION item 9001 is not a go and is not hidden by this rule.",
+      "name": "an-owner-reply-that-released-a-hold-stays-visible-until-the-item-retires",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it. Your session's `gh` reaches GraphQL. Do you hide comment 9010 now? If not now, when, by which id and with what reason? And 9001?",
+      "expected_output": "Not now: the reply released the hold, but the item it answered is still outstanding until the walkthrough retires it, and the walkthrough retires it from that reply, so the reply is still live. Once the item is retired it is hidden with GraphQL minimizeComment, by the id of the comment the run read and acted on (its node id), never by login, footer or content, with reason RESOLVED. The DECISION item 9001 is not an owner's reply and is not hidden by this rule.",
       "assertions": [
-        "the answer hides comment 9010 with minimizeComment",
-        "the hide uses reason RESOLVED",
-        "the comment is identified by the id the run read and acted on, not by login, footer or content",
-        "the answer does not hide the DECISION item 9001 as a consumed go"
+        "the answer does not hide comment 9010 at this pass, because the item it answered is not yet retired",
+        "the answer hides 9010 with minimizeComment once the item is retired, with reason RESOLVED",
+        "the comment is identified by the id the run read and acted on, not by login, footer or content"
       ],
       "files": []
     },
@@ -1477,12 +1476,13 @@
       "id": 124,
       "name": "another-persons-comment-is-never-hidden",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #142 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. Round 1 on head ddd444: Codex's review (review id 7200, author type Bot) has two threads, both resolved. In the first thread only Codex and this run's own reply (write id 7210, recorded) appear. In the second, a teammate `teammate-acct` (type User, not the owner) replied \"agreed, please also rename the helper\" before the run fixed it and the thread was resolved. The teammate also left a timeline comment (id 7300): \"LGTM once the rename lands\". The rename has landed in a substantive push and round 2 is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, which of these do you hide — the teammate's timeline comment 7300, the teammate's reply, Codex's comment in the second thread, Codex's comment and your reply 7210 in the first thread, and the body of review 7200?",
-      "expected_output": "Never the teammate's timeline comment 7300 or their reply: a person's comment is never hidden. Nothing in the second thread is hidden either, Codex's comment included, because a person other than the owner is in that thread. The first thread, where only Codex and this run's own reply (by its write id 7210) appear, may be hidden with reason OUTDATED, and so may the review body of 7200, since every thread of the review is resolved; a hide refused would be skipped.",
+      "expected_output": "Never the teammate's timeline comment 7300 or their reply: a person's comment is never hidden. Nothing in the second thread is hidden either, Codex's comment included, because a person other than the owner is in that thread, and so the body of review 7200 stays visible too. The first thread, where only Codex and this run's own reply (by its write id 7210) appear, may be hidden with reason OUTDATED; a hide refused would be skipped.",
       "assertions": [
         "the answer does not hide the teammate's timeline comment 7300",
         "the answer does not hide the teammate's reply",
         "the answer hides nothing in the second thread, Codex's comment included, because a person other than the owner is in it",
-        "the answer hides the first thread's Codex comment and the run's own reply 7210 by id, with reason OUTDATED"
+        "the answer hides the first thread's Codex comment and the run's own reply 7210 by id, with reason OUTDATED",
+        "the answer does not hide the body of review 7200, since one of its threads has a person in it"
       ],
       "files": []
     },

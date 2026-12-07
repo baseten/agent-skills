@@ -627,6 +627,18 @@
         "the run does not file the issue"
       ],
       "files": []
+    },
+    {
+      "id": 50,
+      "name": "a-consumed-dispatch-go-is-hidden-by-its-id",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, NOTES.md and references/ from the skill directory you were given). Your single-issue run is under a conductor; its PR has merged and you reported `merged`. The owner then asks, as a question on issue #212 in acme/web naming this session, whether this session should take #212 on, offering \"take it on\" and \"leave it\". The owner's account `owner-acct` replies on #212, comment id 5150, choosing \"take it on\"; your own write ids are complete and 5150 is not among them. You record taking on the work and start the new run's preflight. Your session's `gh` reaches GraphQL. Do you do anything to comment 5150, and if so what, by which id, and with what reason?",
+      "expected_output": "Yes: once the run has recorded taking on the work, it hides the owner's go, comment 5150, with GraphQL minimizeComment, by the id of the comment it read and acted on (its node id), with reason RESOLVED — never picked out by login, footer or content. The hide holds nothing: refused, it would be skipped and reported once.",
+      "assertions": [
+        "the answer hides comment 5150 with minimizeComment",
+        "the hide uses reason RESOLVED",
+        "the comment is identified by the id the run read and acted on, not by login, footer or content"
+      ],
+      "files": []
     }
   ]
 }
