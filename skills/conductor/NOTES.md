@@ -95,6 +95,8 @@ already requires for a per-PR or per-issue key.
 
 ## Runtime
 
+*A local conductor's routes, and its cloud runs, are in `runtime-local.md` since #262; the notes below explain them there as here.*
+
 **Why the app route comes first (owner's request, 2026-11-20):** *Runtime* was a
 binary, cloud or local, and local meant the CLI. A Claude Code session in the
 desktop app is local too — same machine, same checkouts — but it also holds
@@ -560,6 +562,8 @@ as is.
 
 ## 6. Dispatch
 
+*What every dispatch carries and the fresh-run preamble are in `dispatch-prompt.md`, and the handover, the stale run and the replacement orchestrator in `retire.md`, since #262; the notes below explain them there as here.*
+
 **Why a conditional go, and why it stays within protected rule 3 (owner's audit
 item 5):** the owner often decides the next batch before its gate clears — "start
 the #967 batch when #2049 wave 5 merges" — and then had to come back to say go. The
@@ -678,6 +682,8 @@ of the earlier tests, which read only this ledger; two drafted reviews of one PR
 or a review of the owner's own run's PR, is what those tests exist to stop.
 
 ## 8. Context clear
+
+*When to propose beyond the clear point, the routine and its* Never *list are in `context-clear.md` since #262; the notes below explain them there as here.*
 
 **Why (2026-10-31, the owner's instruction):** a conductor runs for days and its
 context fills. Auto-compaction catches it, but what survives is a summary the model
@@ -1663,3 +1669,18 @@ Pinned in `evals/evals.json`:
 **Owner's rulings on #248 (2026-11-27).** (1) A run that may not post a checkpoint comment on its epic gets no wider permission; its settle and watch-stop pushes carry the handover instead, and this skill writes it to the ledger on receipt, unasked, replacing the earlier one — a pushed record, not a pulled one (`rules/conductor-exchange.md`, *Pushes*). Retirement still asks for a fresh handover, since a push may be days old. Scenario: `a-pushed-handover-is-recorded-unasked`. (2) #140 and #144 pin protected rule 9 and are listed under it in `CLAUDE.md`. (3) A size budget for a `github-issue` ledger was asked for, with GitHub's body limit believed to be 65,536 characters. It could not be verified: GitHub's documentation states no limit for an issue or PR body, and a test on this change's own draft PR body (2026-11-27, restored straight after) accepted 65,536 and 65,537 ASCII characters alike, so the believed figure is not the limit as counted there. Issue bodies were not tested. The budget therefore names no GitHub figure and reaches a `github-issue` ledger only once its home's limit is known.
 
 **Second two-arm round, after the owner's rulings** (same method): conductor #140 #144 #145, base 6/15, change 14/15; backlog-orchestrator #134 #136, base 3/9, change 9/9. Every disagreement was a gain. On #144 the base arm already refused the archive, which is protected rule 9 holding before this change too; the change added only the ledger record of what was lost. The one miss, #145's "still asks a fresh handover at retirement", came from a reader that took the scheduled firing to send no request, though *Retire a finished run* says a firing sends one as it sends a status request. Nothing ungraded.
+
+## The split into side files (#262)
+
+**Why the rare branches left `SKILL.md`.** It had reached 13,433 words, all of it loaded on every run and every sweep, while a large share applied only on paths a given turn rarely takes. Following #157's technique, whole branches moved out rather than words being shaved: four of them now sit beside `SKILL.md`, each read only when its branch is entered, and the core names that entry at the decision point that reads it.
+
+- **`runtime-local.md`**: a local conductor's routes, being the `app` and `cli` columns of *Runtime*'s table, the create order, `claude rm`, the local check-in and the restart under a name, and a local conductor's cloud runs, their retirement listing included. Its entry is the runtime itself: a session not holding `create_session` reads it at startup and at each restart, since every operation it does takes these routes.
+- **`dispatch-prompt.md`**: what every dispatch carries, the seed and the fresh-run preamble, read before any dispatch is written. Handling a run that reports `failed: missing skills` stayed in the core, since that is decided on the turn the report arrives, not at dispatch.
+- **`retire.md`**: the handover request and its reply, the stale run's *Decide* item, retire-and-redispatch and the replacement orchestrator, read where a handover is due or arrives, or a sweep finds a run stale. Retirement's readiness conditions stayed in the core: every attended turn and every scheduled firing lists the ready runs, so they are read on most sweeps. The stale run's wrap-up waiver is pointed at from those conditions, so the exception sits beside the absolute (CLAUDE.md, sweep step 4).
+- **`context-clear.md`**: the other two conditions of a proposal, the compaction fallback, the routine and its *Never* list, read once context is over the clear point or the operator asks. The clear point stayed, since it is the test that sends a reader there; so did *After a restart*, which every restart reads before its sweep, and *Runs are never cleared*, a prohibition that every sweep's read of a run's context needs.
+
+**Why beside `SKILL.md`, not in `references/`.** The issue said `references/`, but `skills/*/references/` is generated from `rules/` at install and gitignored (`scripts/refresh_shared_rules.sh`), so a file there would never be committed. The models the issue named, `reviewers.md` and `work-queue.md`, sit beside `SKILL.md`, as `backlog-orchestrator`'s side files do, and both the word-budget check and the eval runner treat a top-level `.md` there as a side file.
+
+**Why the core is about 10,400 words, not the 7–8k the issue aimed at.** What remains is read on every sweep or every attended turn: the sweep's steps, the snapshot, the fallback check-in, *Rules*, the owner pass, the ledger's fields and the report. Moving any of it would put text a sweep reads into a file every sweep opens, which saves nothing, or reword it, which a behaviour-preserving split rules out. Two candidates the issue listed stayed. The peer-conductor clauses are one-sentence conditions at a dozen decision points, so a file would need a pointer at each, costing nearly the words it saves, and would take each condition away from the point that reads it. The work queue's paragraphs in *Report* are read whenever a page is built, which is every turn of a session holding the Artifact tool, and `work-queue.md` was being changed in parallel (#261).
+
+**How it was kept behaviour-preserving.** The split was scripted: every moved line was sliced from `origin/main`'s text by line number with its opening words asserted, so the moved prose is verbatim. The exceptions are cross-references, rewritten to `SKILL.md`, *<section>* where a side file cites the core; *Runtime*'s table, split cell for cell into a cloud column in the core and the `app` and `cli` columns in `runtime-local.md`; and the pointers themselves. Cross-references across the repository were checked: `CLAUDE.md`'s protected-rule index now names `retire.md` under rules 3 and 9 and `runtime-local.md` under rule 9, and `backlog-orchestrator`'s pointer to the replacement orchestrator names `retire.md`. The rest still land on text that is in the core (*Retire a finished run*, *8. Context clear*, *Runtime*), which now points on. `work-queue.md`'s two references to *Retire a finished run* are among them, and were left alone for #261.

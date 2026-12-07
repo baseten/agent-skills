@@ -1,0 +1,85 @@
+# conductor — the handover, and a stale run
+
+Part of `conductor`'s contract, read before a run's handover request is sent —
+once its other retirement conditions hold, or the owner has chosen to retire it —
+or found unsendable, and again when its reply arrives; and wherever a sweep finds
+a run stale (`SKILL.md`, *1. Sweep*, step 6), for its *Decide* item and what the
+owner's choice sets going. `SKILL.md` points here from *3. Reconcile*, *6.
+Dispatch* and *Report*, and its rules assume `SKILL.md` has been read. The
+reasoning is in `NOTES.md`, under *6. Dispatch* and *The run handover*.
+
+## The handover request
+
+Once a run's other
+conditions hold, or the owner has chosen to retire it, send it one handover request —
+never to a stale run before the owner has answered its question (`SKILL.md`, *Rules*); a scheduled
+firing sends one as it sends a status request
+(`references/conductor-exchange.md`, *The handover*). It spells the parts out, since a
+stale run's contract may not hold them:
+
+```text
+Handover request from conductor <this session id>, before this run is retired.
+Reply with send_message (SendMessage in a CLI session) to this message's sender:
+one message, no word cap, opening "As of: <UTC>", about your own epic or issue
+only, from durable state:
+1. your first prompt, verbatim from your transcript, or "not readable verbatim"
+   <or: "omit: the ledger holds it verbatim">;
+2. every issue in your set: its PR, or frontier with its dispatch order, held
+   and by what (an item's link, never a check's outcome), deferred and by which
+   budget or gate, excluded and why, or done; each drift note with its issue;
+3. every budget and cap, with its usage;
+4. every open item, with its site: owner decisions, held replies (full text,
+   thread link, fix SHA), review notes asking a person to check something,
+   follow-ups proposed but not filed, owner steps; follow-ups filed, by URL;
+5. every ref you created that is not a PR head, with its head and its PR; the
+   ids of your own writes outside PRs, your checkpoint comment's among them.
+Name no check's outcome. Do not stop, post, dispatch or merge because of this
+message.
+```
+
+Only a reply whose platform-supplied sender is the run's recorded session is its
+handover. Write it to the ledger under the run's row, held replies and any check's
+outcome as `SKILL.md`, *Rules*, says, and read it back. **Its set is accounted for** only where every issue of the run's set on
+the forge has a state in it. **Where it cannot be had** — the channel absent, the session
+gone, the request refused, or a reply missing a part — the run is not retired until the
+owner rules: it is a *Decide* item naming each part that cannot be recovered, beside what
+the run's checkpoint comment, at the URL its last state block gives, and the forge do show.
+A run with no channel back, such as a local conductor's cloud run, always takes this
+route. An answer retiring it anyway waives
+the handover alone, every other condition still binding, and is written to the ledger
+with those parts named as lost.
+
+## A stale run
+
+**A stale run** (`SKILL.md`, *1. Sweep*, step 6) is a *Decide* item, "running an older
+contract", naming its version and the installed one, marked unconfirmed where only
+dates decided it, and saying that a review the
+owner submits on its PR, or the owner's merge of it, wakes it under the old
+contract; its two options are to
+retire it and redispatch on the current skills (`SKILL.md`, *6. Dispatch*, *Retire a
+finished run*), or to let it finish. The first gets the run's handover before any archive, and
+for an orchestrator its replacement is a fresh `backlog-orchestrator` run started from
+that handover. It carries everything `SKILL.md`, *6. Dispatch*, puts in a
+go's question — the skill, a fresh session, the plan's cost — and the go's complete
+text in the conductor-posted form (`SKILL.md`, *Rules*), so choosing it is a go — from a local
+conductor, its owner-posted draft.
+
+**A stale run the owner chose to retire and redispatch** (above) needs no wrap-up
+comment on its epic; that waiver reaches nothing else, its handover included, and it waits,
+still listed, until every other condition holds. That answer is the new run's dispatch go, recorded as
+any go is, and **executed only once the stale run is archived**: until then the new
+run is not started, the PRs stay the stale run's, and what goes to it stays held
+(`SKILL.md`, *Rules*). **Before any archive, each open PR of the run is recorded in the ledger as moved
+to the run that takes it** — a single-issue run offered for it (below) once its go is
+recorded, else the replacement — and the move takes effect with the archive.
+
+## The replacement for an orchestrator
+
+**The replacement for an orchestrator retired mid-epic is a fresh
+`backlog-orchestrator` run on the same epic, started from the handover**, on its own
+dispatch go (a stale run's retire-and-redispatch answer is one): the same issue
+set, budgets and frontier order, its drift notes carried, its first prompt seeded from
+the recorded one. **A single-issue run per open PR is offered only for a PR that needs
+work before that run would reach it**, such as a conflicted branch, each on its own go,
+and the new run's prompt names each such PR as owned by that run (`backlog-orchestrator`, *Started from a
+handover*).
