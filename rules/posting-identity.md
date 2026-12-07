@@ -46,6 +46,30 @@ The trigger comment is the one write whose authorship is functional rather than 
 
 **A `review-pr` pending review is the one other write whose author is functional**: the forge shows a pending review only to the account it is under, so under any author but the invoking user the owner can never find or submit it. It goes through the transport precedence selects, like any write, and is kept only where its read-back shows the invoking user as its author; under any other author the run deletes it by its id and reports that it failed. **It is never rerouted to another tier to find a better author** — this licenses no write but the pending review, and no other write is withheld for want of one.
 
+## Hiding settled comments
+
+**A run hides a PR comment it has finished acting on, with GraphQL `minimizeComment`, so a person opening the PR finds what is still live.** It takes an `IssueComment` (a timeline comment), a `PullRequestReview` (a review's own body) and a `PullRequestReviewComment`, each by its node id (REST returns it as `node_id`). A hide adds no text, so it carries no footer and selects no author. It deletes nothing either: a hidden comment is still forge state, and every rule that reads a comment reads a hidden one exactly as before. A hidden go is still the go's record, a hidden trigger still the request, and a hidden round still a round. A hide is not an edit.
+
+**Only these, each by an id the hiding run holds in its own record (above), never by footer, content or a match on author:**
+
+| what | who hides it, and by which id | when | reason |
+|---|---|---|---|
+| an owner go — the owner's reply choosing an offered option, which released a hold or dispatch — or a conductor-posted go the run accepted | the run that acted on it, by the id of the comment it read and acted on | once it has recorded acting on it; a conditional go once it is executed | `RESOLVED` |
+| a worker's report recorded on a PR | the run reading it, by the id or URL the worker's message named | once the report is written to that run's own state | `RESOLVED` |
+| a review trigger comment | the run that posted it, by its write id | once a review has answered it; never while its round is refused, stalled or unanswered | `RESOLVED` |
+| a superseded review round: the review's body, the reviewer's comments in its threads, and this run's own replies there | the run requesting the next round, by the review's and comments' ids — an automated reviewer's (a `Bot` account's) as read, a dispatched review session's from its report | before requesting the next round, and only once every thread of that review is resolved | `OUTDATED` |
+
+**Never anything else**:
+
+- a comment by anyone else: any account that is not a `Bot` is a person (*The invoking user's account*), and a person's comment is never hidden, bar the owner's go above;
+- anything in a review thread a person other than the invoking user is in, whoever wrote it;
+- a review with an unresolved thread, which covers every thread still carrying a reserved question, a held reply or a deferred repair (the *review feedback* shared rule);
+- a comment taken for the run's own without its id in the record: it is not the run's own, whatever it carries.
+
+**No other session hides on the actor's behalf**, a conductor included.
+
+**The hide goes through GraphQL, which the MCP tools expose no mutation for, so it takes the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where GraphQL is refused, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass, never routed through raw HTTP or another tier, and nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
+
 ## Transport notes
 
 - **GraphQL can be blocked in a session while REST works.** `gh pr comment` goes through GraphQL and then fails; `gh api -X POST repos/{owner}/{repo}/issues/{number}/comments -f body=...` posts the same timeline comment over REST (`rules/posting-identity-notes.md`).
