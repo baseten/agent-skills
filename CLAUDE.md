@@ -223,7 +223,9 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
   flip. A wording-only fix that cannot flip a verdict needs no round.
 - **The whole pinning round** that a protected rule's text change requires runs **once, before
   merge, over the batch** — after a large sweep of work, never per fix iteration. Propose
-  it to the owner with an estimate of its size; do not start one unasked.
+  it to the owner with an estimate of its size; do not start one unasked. Routing a
+  protected-rule change to `review-skill` is that ask: its default round includes the
+  rule's pinning evals (`review-skill`, *Which scenarios to run*).
 - **Readers:** Haiku by default — it follows the text literally, which is what a
   discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
   both arms the same way on text the change did not touch.

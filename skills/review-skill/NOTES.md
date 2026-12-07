@@ -24,6 +24,35 @@ tree is a second contract to maintain, and the one that goes stale is the one
 nobody is reading. `CLAUDE.md` states this for the method generally; it is
 repeated here only as an instruction to the script, which is where it is acted on.
 
+## Which scenarios to run
+
+**Why the scoped run is the default and the full corpus the request (#282).** The
+section used to run a skill's whole corpus, and every declared consumer's whole
+corpus for a rule change. On the large skills that was 100–160 scenarios a round
+per arm, the most expensive step in a contract PR, and most of them pinned
+sections the change never touched. Callers narrowed it in their prompts instead,
+and a prompt override is lost at compaction and lost again in a repair pass's
+brief. So the cheap run is now what the contract says, and the expensive one is
+what a caller has to ask for, which is the direction that survives a lost prompt.
+
+**Why a protected rule's pinning list joins the default.** Those scenarios are the
+ones `CLAUDE.md` already requires before a protected rule's text change merges, so
+leaving them out of the review's default would only push the same round onto
+someone who remembers it. `CLAUDE.md`'s eval-budget defaults say not to start that
+round unasked, so they now name routing a protected-rule change to this skill as the
+ask, rather than leave the two documents disagreeing about who may start it.
+
+**Why choosing the ids is the reviewer's judgement and not a script.** Nothing in
+`evals.json` keys a scenario to a section, and a script matching scenario prompts
+to section prose is the prose-grepping check `CLAUDE.md` forbids. The selection is
+reported, so a reader of the review can see what was left out and question it.
+If `evals.json` gains a token naming the sections a scenario pins (a `pins` field,
+say), a script can take the selection over.
+
+**Why a doubtful scenario runs.** Leaving one out is unrecoverable within the
+review, since an unrun scenario reports nothing, while running one extra costs a
+scenario's share of a batched reader.
+
 ## What is a finding
 
 **Why `UNPINNED` is a finding at all**, given it names no defect in the change:

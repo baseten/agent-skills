@@ -38,6 +38,7 @@ verification cannot reach.
 
 - the pull request, and the contract paths it changes;
 - the base the arms are taken from — `origin/main` unless the caller names another;
+- whether the caller asks for the full corpus (*Which scenarios to run*);
 - whether `skill-creator` is available (see *When to reach for a real task run*).
 
 # 1. What this reviews, and what it replaces
@@ -60,21 +61,46 @@ base arm — enumerating the checkout alone drops it from both, and the base arm
 then carries a contract the base never had. A reader that has seen
 `expected_output` or the assertions is grading its own answer.
 
-## Which corpora to run
+## Which scenarios to run
+
+**By default, only the scenarios the change can move.** A whole corpus runs to
+100–160 scenarios a round on a large skill, per arm, and most of them pin
+sections the change never touched. The default set is:
+
+- the scenarios that pin the sections the change touches;
+- the scenarios the change adds or rewrites;
+- where the change edits a protected rule's text, the pinning evals `CLAUDE.md`,
+  *Protected rules*, lists for that rule.
+
+Pass them to `prepare --ids`, batched with `--batch` and with
+`--lazy-side-files`, one reader per arm. Round 2 re-runs only the scenarios a
+round 1 fix touched.
+
+**Choosing the ids is your judgement, reported, not a script.** No token keys a
+scenario to a section, and matching them by prose is the kind of check
+`CLAUDE.md` forbids. Read each scenario's prompt against the changed sections;
+where you cannot tell whether one pins a touched section, run it.
 
 `prepare` takes a **skill**, and reads that skill's `SKILL.md`, `NOTES.md` and
-`references/`. So the scope of the run follows the change:
+`references/`. So the corpora follow the change:
 
-- **A change under `skills/<name>/`** — that skill's corpus.
+- **A change under `skills/<name>/`** — that skill's corpus, narrowed as above.
 - **A change under `rules/`** — **every declared consumer of that rule, each
-  against its own corpus.** The consumer list is in
-  `scripts/refresh_shared_rules.sh`, in the variable spelled from the rule's
+  against its own scenarios that pin the changed section.** The consumer list is
+  in `scripts/refresh_shared_rules.sh`, in the variable spelled from the rule's
   filename; `check_shared_rules.py` reads the same list. There is no root-rule
   mode, and picking one consumer because it is the obvious one reviews the rule
   at one decision point and misses the others — which is the whole reason the
-  rule is shared.
-- Where running every consumer is not affordable in one pass, **say which you ran
-  and which you did not.** An unreviewed consumer is an unknown, not a pass.
+  rule is shared. A consumer with no scenario pinning that section is named as
+  such, not dropped.
+
+**The full corpus runs only when the caller asks for it** — a final round over
+a large sweep, say — and the report says it ran one.
+
+**Say what did not run.** The report names the scenario ids run and, per corpus,
+what was left out: the scenarios outside the scope, and any consumer not run
+where every consumer was not affordable in one pass. An unrun scenario or
+consumer is an unknown, never a pass.
 
 ## Comparing the arms
 
@@ -158,7 +184,8 @@ routed, not from this comment.
 
 <N> scenarios run, both arms · <M> findings · <U> ungraded
 Reviewed: <the contract paths>, base <commit>
-Corpora: <which consumers were run; which were not> · New contracts: <files with no base arm>
+Scope: <default | full corpus, at the caller's request> · Ran: <ids, per corpus>
+Not run: <scenarios and consumers left out, per corpus> · New contracts: <files with no base arm>
 
 ### Disagreements
 | scenario | base arm | changed arm | verdict | found by |
