@@ -38,9 +38,17 @@ what a caller has to ask for, which is the direction that survives a lost prompt
 **Why a protected rule's pinning list joins the default.** Those scenarios are the
 ones `CLAUDE.md` already requires before a protected rule's text change merges, so
 leaving them out of the review's default would only push the same round onto
-someone who remembers it. `CLAUDE.md`'s eval-budget defaults say not to start that
-round unasked, so they now name routing a protected-rule change to this skill as the
-ask, rather than leave the two documents disagreeing about who may start it.
+someone who remembers it. `CLAUDE.md`'s eval-budget defaults said that round runs
+once over the batch, proposed to the owner with an estimate, never unasked. A
+repository-wide contradiction pass on #282 found the two documents disagreeing on all
+three, so `CLAUDE.md` now names routing a protected-rule change here as the ask, and
+keeps the batch path for a caller that says the round runs over its batch later. The
+round runs in round 1 only, so it stays once per PR and never per fix iteration.
+
+**Why the corpora list names the pinning evals' corpora separately.** They usually sit
+in skills the change never touched (one protected rule's list spans about fifteen), so
+the two change-shaped cases above them could never reach them. The same pass found a
+reader following those cases literally would run only the edited skill.
 
 **Why choosing the ids is the reviewer's judgement and not a script.** Nothing in
 `evals.json` keys a scenario to a section, and a script matching scenario prompts

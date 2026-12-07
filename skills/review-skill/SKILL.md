@@ -70,7 +70,9 @@ sections the change never touched. The default set is:
 - the scenarios that pin the sections the change touches;
 - the scenarios the change adds or rewrites;
 - where the change edits a protected rule's text, the pinning evals `CLAUDE.md`,
-  *Protected rules*, lists for that rule.
+  *Protected rules*, lists for that rule, in round 1 — unless the caller says
+  that round runs once over its batch later, which the report then names as
+  not run here.
 
 Pass them to `prepare --ids`, batched with `--batch` and with
 `--lazy-side-files`, one reader per arm. Round 2 re-runs only the scenarios a
@@ -93,6 +95,8 @@ where you cannot tell whether one pins a touched section, run it.
   at one decision point and misses the others — which is the whole reason the
   rule is shared. A consumer with no scenario pinning that section is named as
   such, not dropped.
+- **A protected rule's pinning evals** — each corpus that holds one, against
+  those ids, whichever skill or rule the change sits in.
 
 **The full corpus runs only when the caller asks for it** — a final round over
 a large sweep, say — and the report says it ran one.
@@ -232,7 +236,8 @@ its analyzer explaining why the winner won. Its baseline for an existing skill i
 the previous version, which is this comparison exactly.
 
 **Capability-based, never silently skipped**: where it is unavailable, say so in
-the report, fall back to the scenario corpus, and name what could not be run. An
+the report, fall back to the scenario run (*Which scenarios to run*), and name
+what could not be run. An
 absent tool that goes unmentioned is a review reporting more confidence than it
 has.
 

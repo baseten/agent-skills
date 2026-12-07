@@ -222,10 +222,11 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
 - **Scope:** run the scenarios a change adds or rewrites, plus any whose verdict it could
   flip. A wording-only fix that cannot flip a verdict needs no round.
 - **The whole pinning round** that a protected rule's text change requires runs **once, before
-  merge, over the batch** — after a large sweep of work, never per fix iteration. Propose
-  it to the owner with an estimate of its size; do not start one unasked. Routing a
-  protected-rule change to `review-skill` is that ask: its default round includes the
-  rule's pinning evals (`review-skill`, *Which scenarios to run*).
+  merge** — never per fix iteration. Where the change is routed to `review-skill`, its
+  round 1 runs it by default and routing there is the ask (`review-skill`, *Which
+  scenarios to run*); a caller batching several such PRs tells it the round runs over
+  the batch instead. Otherwise it runs over the batch, after a large sweep of work:
+  propose it to the owner with an estimate of its size; do not start one unasked.
 - **Readers:** Haiku by default — it follows the text literally, which is what a
   discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
   both arms the same way on text the change did not touch.
