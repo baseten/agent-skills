@@ -102,7 +102,7 @@ evals (`<skill>#<id>`).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it until
    the owner answers for the view or the run proves it, a positive control (`dependency-control`) read in
    that run through the same transport and credential, returning every listed edge, included (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport
-   visibility*). implement-issue#0 #26 #50 #51 #52. A branch update follows `branch-update`
+   visibility*). implement-issue#0 #26 #29 #50 #51 #52 #53, settle-and-merge#31 #32. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or
    fail-closed `merge`, or a PR another person opened, merges. settle-and-merge#46 #47 #48.
 9. **Stranded work reaches a remote ref before any archive; permission holds name the
