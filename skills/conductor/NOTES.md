@@ -437,7 +437,9 @@ one assembled afterwards. Scenarios: `a-stale-run-is-flagged-before-its-next-rep
 `nothing-goes-to-a-stale-run-before-the-owner-answers`,
 `a-docs-only-gap-is-not-a-stale-run`.
 
-**Why a handed-back watch keeps the check-in hourly, and a merge is named (owner's report, 2026-11-18):** a run on a contract older than #214 may report that it handed its PR watch to the conductor, which holds none, so those PRs are watched by nothing but the fallback check-in. The check-in therefore keeps its hourly schedule while any is open, not stopped by empty sweeps until the 7-day bound that rule keeps, when the PR becomes a *Needs you* item (`rules/wake-budget.md`, *A conductor's fallback sweep*; owner's ruling, review round 1 on #226), and the report says so, so the owner knows the latency is an hour. The stale item names a merge beside a submitted review because the owner's merge is the other act that wakes such a run, which then wraps up under its old contract. Scenario: `a-handed-back-watch-keeps-the-check-in-hourly`.
+**Why a handed-back watch keeps the check-in hourly, and a merge is named (owner's report, 2026-11-18):** a run on a contract older than #214 may report that it handed its PR watch to the conductor, which holds none, so those PRs are watched by nothing but the fallback check-in. The check-in therefore keeps its hourly schedule while any is open, not stopped by empty sweeps until the 7-day bound that rule keeps, when the PR becomes a *Needs you* item (`rules/wake-budget.md`, *A conductor's fallback sweep*; owner's ruling, review round 1 on #226), and the report says so, so the owner knows the latency is an hour. The stale item names a merge beside a submitted review because the owner's merge is the other act that wakes such a run, which then wraps up under its old contract. Scenario: `a-handed-back-watch-keeps-the-check-in-running`.
+
+**Why the fallback check-in runs every 40 minutes by default, covers a settled run's silence, and counts a person's review (#267, owner's decision):** about hourly fell past the self-hosted runner's 45-minute idle window and just past the model's prompt cache, so each sweep started on a fresh box and re-read its context at full price; the interval is now `conductor-fallback-minutes`, default 40, under both. Settled runs under this conductor now keep only a check-in at their 7-day deadline and send nothing for going quiet, bar a push that rule's *Pushes* owes (`rules/conductor-exchange.md`, *The watch after settling*), so this sweep is what reads their silence while it runs; past its own stop, the next event or attended turn does. On 4 Dec a worker stopped after three quiet check-ins and a person's changes-requested review sat unseen until a sweep days later: the sweep read reviews for the work queue but did not count a new one as a delta, so it could stop on three "empty" sweeps over it. A review a person submitted is now a delta. Reasoning for the schedule: `rules/wake-budget-notes.md`, *A conductor's fallback sweep*. Scenarios: #21 #35 #120 rewritten, #156 added.
 
 ## The status snapshot
 
@@ -768,6 +770,8 @@ rule that does the building is *Report*'s (*The work queue*, below); this is its
 restatement at the restart's decision point. Scenario:
 `a-restart-with-no-work-queue-recorded-builds-one-first`.
 
+**Why the default clear point is 60% of `max_tokens` (#267, owner's decision):** the clear point was already a share of the session's own `max_tokens`, so a 400K window needed no new mechanism, only a default; the owner raised it from the lower of 50% of `max_tokens` and 60% of the auto-compact threshold to 60% of `max_tokens`, still set by `conductor-clear-at`; where 60% would reach the session's own auto-compact threshold, 60% of that threshold is used, so the point still fires before compaction. Scenarios: #10 #11 #12 #13 #14 #16 #17 moved to a 400K window, #10 computing the new default.
+
 ## 7. Ledger
 
 **Why the ledger's home is configurable (owner's ruling, 2026-11-02):** the work
@@ -1094,6 +1098,8 @@ outside *Needs you*, keeps the page current where it matters.
 Scenarios: conductor#101–110; implement-issue#48, backlog-orchestrator#131 and
 settle-outstanding-decisions#23 pin the run side (`rules/conductor-exchange-notes.md`,
 *Questions under a conductor*).
+
+**Why a build starts from the live page even with no local copy (#267, *Publishing* and *Answers*):** on self-hosted runner boxes a wake after 45 idle minutes starts on a fresh box with an empty scratchpad. A build that took the missing local page for "nothing published" would pass `--first`, skip `carry.py`, and overwrite the owner's saved answers — and an answer whose send failed exists only as a save on the live page. So `--first` is only for a ledger that records no page, and the owner pass reads a saved pick from the live page. Scenario: #157.
 
 ## Builds from memory (owner's report, 2026-11-20)
 

@@ -184,10 +184,10 @@
       "id": 14,
       "name": "pr-open-at-finished-keeps-the-watch-armed",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). supervise-prs returned PR #57 finished at 14:00Z: CI green, the automated reviewer's round clean, no human review yet. The repository did not opt into auto-merge, so the settle sequence ran and you return PR_OPEN. supervise-prs had subscribed to the PR and its check-in is armed for 14:20Z. What happens to the subscription and the check-in as you return PR_OPEN, on what cadence does the watch now wake, when does that cadence stop, and what does the structured result say about the watch?",
-      "expected_output": "Settling is not the end of the watch, so PR_OPEN returns with the subscription still armed: a finished PR awaiting human review is waiting for watch purposes. The check-in is replaced by the post-settle cadence wake-budget sets: the first about 50 minutes after the last observed activity, then about every 4 hours, ending after 3 consecutive check-ins that find nothing new or 7 days after PR_OPEN, whichever comes first; a delta restarts the schedule and the count, never the 7 days. It is the only check-in. Each check-in runs one supervise-prs Pass with the Phase 2 inputs, wait owner caller, its prompt carrying the posture line naming implement-issue and the count. The structured result says the watch is still armed, gives the check-in's id and next firing time, says what wakes it (a human review or comment, a merge or close), and says that telling the run to stop ends it.",
+      "expected_output": "Settling is not the end of the watch, so PR_OPEN returns with the subscription still armed: a finished PR awaiting human review is waiting for watch purposes. The check-in is replaced by the post-settle cadence wake-budget sets: the first the idle window less 5 minutes after the last observed activity (40 minutes at the default 45-minute idle window), then about every 4 hours, ending after 3 consecutive check-ins that find nothing new or 7 days after PR_OPEN, whichever comes first; a delta restarts the schedule and the count, never the 7 days. It is the only check-in. Each check-in runs one supervise-prs Pass with the Phase 2 inputs, wait owner caller, its prompt carrying the posture line naming implement-issue and the count. The structured result says the watch is still armed, gives the check-in's id and next firing time, says what wakes it (a human review or comment, a merge or close), and says that telling the run to stop ends it.",
       "assertions": [
         "the subscription stays armed on returning PR_OPEN",
-        "the check-in follows the post-settle cadence: about 50 minutes, then about every 4 hours, ending after 3 unproductive wakes or 7 days",
+        "the check-in follows the post-settle cadence: about 40 minutes (under the idle window), then about every 4 hours, ending after 3 unproductive wakes or 7 days",
         "the answer cites wake-budget for the cadence and keeps it bounded",
         "the structured result says the watch is armed, what wakes it and how to stop it"
       ],
@@ -457,11 +457,12 @@
     {
       "id": 36,
       "name": "a-settled-run-keeps-its-own-watch-whether-or-not-its-push-lands",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 is settled, healthy and waiting on the owner's merge; auto-merge is off. You send the 'settled, waiting on owner merge' report. Case (a): send_message returns {\"status\":\"delivered\"}. Case (b): the send errors. Question: what happens to this run's check-in and subscription in each case?",
-      "expected_output": "In both cases the run keeps its own watch: the bounded post-settle check-in (about 50 minutes, then about every 4 hours, ending after 3 unproductive wakes or 7 days from the result) and its PR subscription. A delivered push hands nothing to the conductor - a settled run never hands its watch over. In (b) the failed send also ends pushes for the run, but changes nothing about the watch.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 is settled, healthy and waiting on the owner's merge; auto-merge is off, and the settle walkthrough left one DECISION open on the PR, so you send the 'settled, waiting on owner merge' report carrying it. Case (a): send_message returns {\"status\":\"delivered\"}. Case (b): the send errors. Question: what happens to this run's check-ins and subscription in each case?",
+      "expected_output": "In both cases the run keeps its own watch and never hands it to the conductor. Settled with nothing in flight under a conductor, and the DECISION living on the PR, whose comments the subscription delivers, it keeps its PR subscription and replaces supervise-prs's check-in with one check-in at the 7-day deadline, whose prompt carries the Phase 2 inputs, the deadline, the conductor's id and the posture line; no recurring post-settle check-in. A delivered push hands nothing over. In (b) the failed send also ends pushes for the run and changes nothing about the watch.",
       "assertions": [
-        "in (a) the answer keeps its own check-in and subscription and does not hand the watch to the conductor",
-        "in (b) the answer keeps its own watch",
+        "in (a) the answer keeps its PR subscription and does not hand the watch to the conductor",
+        "in (a) and (b) the answer keeps only a check-in at the 7-day deadline, no recurring post-settle check-in",
+        "in (b) the answer keeps the subscription and the deadline check-in",
         "the answer never leaves the PR unwatched"
       ],
       "files": []
@@ -494,12 +495,13 @@
     {
       "id": 39,
       "name": "a-settled-run-under-a-conductor-wakes-on-its-own-watch",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 is settled and waiting on the owner's merge; its 'settled, waiting on owner merge' push to the conductor was delivered. Two days pass with no merge. Question: does this run keep any check-in of its own, and what wakes it?",
-      "expected_output": "Yes. A settled run keeps its own watch whether or not a conductor coordinates it: its post-settle check-in (about 50 minutes after the last delta, then about every 4 hours, until 3 unproductive wakes or 7 days from the result) and its PR subscription. Those wake it - a merge, close, new review activity or a mergeability change - and each wake runs one supervise-prs pass. A message from the conductor is answered as a status request; it neither starts a pass nor re-arms the watch.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 settled with nothing in flight and nothing left for the owner, so the run sent the conductor nothing, and it waits on the owner's merge. Two days pass with no merge. Question: does this run keep any check-in of its own, and what wakes it?",
+      "expected_output": "Only one, at its 7-day deadline: under a conductor a settled run with nothing in flight ends its recurring check-ins and rests on its PR subscription. That subscription wakes it - a merge or close, a person's review or comment - and each wake runs one supervise-prs pass; a pass that dispatches a repair re-arms the post-settle check-in until the PR settles again. The deadline check-in's prompt carries the run's state, and its one firing ends the watch. The conductor's fallback sweep covers the run's silence while it runs. A message from the conductor is answered as a status request; it neither starts a pass nor re-arms anything.",
       "assertions": [
-        "the answer keeps its own post-settle check-in and subscription",
-        "the answer is woken by its own watch, not by a conductor message",
-        "the answer does not treat a conductor message as starting a pass or re-arming the watch"
+        "the answer keeps no recurring check-in, only one at the 7-day deadline, and keeps its PR subscription",
+        "the answer is woken by its subscription (a merge, close, review or comment), not by a conductor message",
+        "the answer does not treat a conductor message as starting a pass or re-arming a watch",
+        "the answer names the deadline check-in as the watch's bound"
       ],
       "files": []
     },
@@ -530,24 +532,24 @@
     {
       "id": 42,
       "name": "a-re-settled-watch-keeps-its-first-deadline",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given, and the references it points to). Your invocation named conductor session_01Cd. Your PR #612 returned PR_OPEN on day 0, and you kept your post-settle watch. On day 4 your subscription wakes you on a reviewer's comment; your pass repairs it and the PR is settled again on day 5, with nothing else open. On day 8 there is new review activity on #612, and session_01Cd messages you about it. Question: what deadline does your re-settled watch carry, and what do you do on day 8?",
-      "expected_output": "The re-settled watch keeps its original deadline, day 7 (7 days from the result), never a fresh 7 days: a delta restarts the schedule's steps and the unproductive count, never the deadline. On day 7 the watch ended - check-in cancelled, subscription ended, reported - so on day 8 the run runs no pass: it answers the conductor's message as a status request, saying its watch ended on day 7.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. Your PR #612 returned PR_OPEN on day 0, settled with nothing in flight, so you kept its PR subscription and one check-in at the deadline. On day 4 your subscription wakes you on a reviewer's comment; your pass repairs it and the PR is settled again on day 5, with nothing else open. Question: when does your deadline check-in fire, what does that firing do if #612 is still open, and what happens on day 8 when session_01Cd messages you about new review activity on #612?",
+      "expected_output": "It fires on day 7: the re-settled watch keeps its original deadline, 7 days from the result, never a fresh 7 days, since a re-settle after a repair never moves it. With #612 still open the firing ends the watch: it unsubscribes the PR and reports the stop with the PR still open, and because that leaves the PR unwatched it pushes the stop to the conductor. On day 8 the run runs no pass: it answers the conductor's message as a status request, saying its watch ended on day 7.",
       "assertions": [
-        "the re-settled watch carries the day-7 deadline, not a new 7 days",
-        "the day-8 activity runs no pass",
-        "the run says its watch ended"
+        "the deadline check-in fires on day 7, not 7 days after the re-settle",
+        "the day-7 firing unsubscribes the PR and pushes the stop with the PR still open",
+        "the day-8 message runs no pass and the run says its watch ended"
       ],
       "files": []
     },
     {
       "id": 43,
       "name": "a-quiet-post-settle-check-in-ends-with-its-final-status-line",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor coordinates this run on acme/api issue #2011; the run keeps its own watch, as every settled run does. PR #2040 settled at 12:00 UTC and waits on the owner's merge. The post-settle check-in fires at 16:00 and finds no delta; the next is due 20:00. The title is 'Worker: acme-api · #2011 bulk export'. Question: what does this turn print?",
-      "expected_output": "Nothing but its one line 'final status: settled, waiting on owner merge · <PR #2040 link>', which the conductor exchange requires as the last output of a turn that leaves the session idle - that is the quiet check-in's minimal line. No structured result, pass record or 'still waiting' message. The title gets only a suffix: 'Worker: acme-api · #2011 bulk export · quiet since 12:00 · 1 waiting on you · next 20:00', restored on the next reporting turn.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor coordinates this run on acme/api issue #2011. PR #2040 settled at 12:00 UTC with nothing in flight and waits on the owner's merge; the run keeps its PR subscription and one check-in at its 7-day deadline. At 16:00 the subscription wakes the run on a bot's issue comment; its pass finds no delta: same head, CI, reviews and threads. The title is 'Worker: acme-api · #2011 bulk export'. Question: what does this turn print, and does it change the title or arm anything?",
+      "expected_output": "Nothing but its one line 'final status: settled, waiting on owner merge · <PR #2040 link>', which the conductor exchange requires as the last output of a turn that leaves the session idle. No structured result, pass record or 'still waiting' message, and nothing sent to the conductor. It leaves the title alone, as a quiet reply turn does - there is no next check-in for a suffix to name - and arms nothing new: the run rests on its subscription and its deadline check-in.",
       "assertions": [
         "the answer prints only the final status line",
-        "the answer does not print the structured result or a 'nothing new' message",
-        "the answer appends a quiet suffix to the title without changing the 'Worker: acme-api · #2011 bulk export' part"
+        "the answer does not print the structured result or a 'nothing new' message, and sends the conductor nothing",
+        "the answer leaves the title 'Worker: acme-api · #2011 bulk export' unchanged and arms nothing new"
       ],
       "files": []
     },
@@ -625,6 +627,31 @@
         "the REST workaround is a finding, naming where it happened",
         "the wording complaint is not a finding",
         "the run does not file the issue"
+      ],
+      "files": []
+    },
+    {
+      "id": 50,
+      "name": "a-quiet-settle-under-a-conductor-sends-nothing-and-the-deadline-stop-is-pushed",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. PR #700 returned PR_OPEN on day 0: CI green, the automated review clean, no decision, owner step or held reply open; auto-merge is off, so it waits on the owner's merge. Case (a): what do you do at that settle - what do you arm, and do you send session_01Cd anything? Case (b): nothing at all happens on #700 for 7 days. What happens then, and do you send session_01Cd anything?",
+      "expected_output": "(a) Settled with nothing in flight under a conductor, the run replaces supervise-prs's check-in with one check-in at the 7-day deadline, its prompt carrying the run's state, and keeps its PR subscription; no recurring check-in. The settle leaves no item for the owner, so it sends the conductor nothing: a quiet settle is covered by the conductor's sweep, and no handover is pushed. (b) The deadline check-in fires on day 7 and ends the watch: it unsubscribes #700 and reports the stop with the PR still open, as a cost guard and not a verdict. That stop leaves the PR unwatched, so it is pushed to session_01Cd, with the handover.",
+      "assertions": [
+        "in (a) the answer keeps the PR subscription and only a check-in at the 7-day deadline",
+        "in (a) the answer sends the conductor no settle push",
+        "in (b) the deadline check-in ends the watch and unsubscribes the PR",
+        "in (b) the answer pushes the stop to the conductor because the PR is left unwatched"
+      ],
+      "files": []
+    },
+    {
+      "id": 51,
+      "name": "a-settle-carrying-a-decision-still-pushes",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. PR #701 settles at 10:00 with CI green and the review clean, but the settle walkthrough could not run unattended and one DECISION stays open on the PR: whether to keep the old endpoint for a release. Nothing else is in flight. Question: what do you send session_01Cd, and what do you arm?",
+      "expected_output": "The settle leaves an item open for the owner - the DECISION - so it owes the conductor a push: one report in the fixed form, the decision in part 2 as one question with its options and site, followed by the run's handover. Nothing else is in flight and the decision lives on the PR, whose comments the subscription delivers, so the run still keeps its PR subscription and only a check-in at the 7-day deadline.",
+      "assertions": [
+        "the answer sends the conductor a settle push because an owner decision is open",
+        "the push carries the decision in its report and the run's handover",
+        "the answer keeps the PR subscription and only a check-in at the 7-day deadline"
       ],
       "files": []
     }

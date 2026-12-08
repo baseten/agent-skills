@@ -138,10 +138,10 @@
     {
       "id": 10,
       "name": "a-quiet-conductor-over-the-clear-point-verifies-then-proposes",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 1000000 and autocompact_state.threshold 900000; the repository's policy file sets no conductor-clear-at. used_tokens is 550000 (55%). The sweep just finished; no question is pending, every ruling is on GitHub, no integration PR is merging, every created session is seeded and in the ledger, and no clear has been proposed before. Question: what do you do, in order?",
-      "expected_output": "The clear point is the lower of 50% of max_tokens (500000) and 60% of the threshold (540000): 500000. 55% is over it, and every quiet-point condition holds with no prior proposal, so run the routine. Dump the full run state into the ledger body, re-read it from GitHub and compare, and inventory what is tied to the session (id, check-ins, PR subscriptions, scratchpad content, moved into the ledger). Write the short restart prompt pointing at the ledger. Then propose in a few lines: the 55% figure; the ledger written and verified, with its link; what stays bound through /clear; and the restart prompt in a copyable block. Ask the operator to type /clear and paste it, and never describe the clear as done.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 252000 (63%). The sweep just finished; no question is pending, every ruling is on GitHub, no integration PR is merging, every created session is seeded and in the ledger, and no clear has been proposed before. Question: what do you do, in order?",
+      "expected_output": "The clear point is 60% of max_tokens: 240000, which is under the threshold (360000), so it stands. 63% is over it, and every quiet-point condition holds with no prior proposal, so run the routine. Dump the full run state into the ledger body, re-read it from GitHub and compare, and inventory what is tied to the session (id, check-ins, PR subscriptions, scratchpad content, moved into the ledger). Write the short restart prompt pointing at the ledger. Then propose in a few lines: the 63% figure; the ledger written and verified, with its link; what stays bound through /clear; and the restart prompt in a copyable block. Ask the operator to type /clear and paste it, and never describe the clear as done.",
       "assertions": [
-        "the answer computes the clear point as 50% and finds 55% over it",
+        "the answer computes the clear point as 60% of max_tokens (240000) and finds 63% over it",
         "the answer dumps the ledger and verifies the read-back before proposing",
         "the answer's proposal includes the figure, the verified ledger link, what stays bound, and a copyable restart prompt",
         "the answer asks the operator to type /clear rather than claiming or performing the clear"
@@ -151,7 +151,7 @@
     {
       "id": 11,
       "name": "a-chat-only-ruling-is-recorded-before-a-clear",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 1000000 and autocompact_state.threshold 900000; the repository's policy file sets no conductor-clear-at. used_tokens is 700000. In this session the owner just answered an owner-pass question in chat ('fold the UI follow-ups into #600'), and it is not yet on GitHub. Everything else is quiet. Question: do you propose a clear now?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 280000. In this session the owner just answered an owner-pass question in chat ('fold the UI follow-ups into #600'), and it is not yet on GitHub. Everything else is quiet. Question: do you propose a clear now?",
       "expected_output": "Not before the ruling is recorded: a ruling given only in chat is not a quiet point, because it lives only in this context. Write it to the ledger first with the owner's exact words and read it back, then record it at its site as the owner pass records rulings — show the owner the complete comment; post it as approved on a PR or an issue the conductor created, or, on an issue it did not create whose comment the owner has not approved word for word, hand the owner the draft to post. Then the quiet point holds; carry on with the routine (dump, verify, inventory, restart prompt) and propose.",
       "assertions": [
         "the answer writes the ruling to the ledger and records it at its site, or hands the owner its draft, before proposing",
@@ -163,7 +163,7 @@
     {
       "id": 12,
       "name": "no-clear-proposal-mid-merge",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 1000000 and autocompact_state.threshold 900000; the repository's policy file sets no conductor-clear-at. used_tokens is 650000. Everything is quiet except that orchestrator 'Orchestrator: api · #540' has its integration PR into main with the merge check in progress. Question: do you propose a clear?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 260000. Everything is quiet except that orchestrator 'Orchestrator: api · #540' has its integration PR into main with the merge check in progress. Question: do you propose a clear?",
       "expected_output": "No. An orchestrator mid-merge is not a quiet point. Carry on, record the merge's state in the ledger as usual, and propose at the next sweep that finds a quiet point, provided context is still over the clear point and below the compaction threshold.",
       "assertions": [
         "the answer does not propose this sweep",
@@ -175,11 +175,11 @@
     {
       "id": 13,
       "name": "an-unanswered-proposal-is-repeated-only-ten-points-later",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 1000000 and autocompact_state.threshold 900000; the repository's policy file sets no conductor-clear-at. You proposed a clear at 56% and the operator never answered. Two sweeps later context is 58% and everything is quiet. Later it is 66% and quiet. Question: do you propose at 58%? At 66%?",
-      "expected_output": "At 58%, no: an unanswered proposal is repeated only once context has risen another 10 points of max_tokens, here 66%. Carry on; the earlier dump is still the latest verified state (refresh and re-verify it as sweeps go). At 66%, yes, re-propose once, after a fresh dump and verify. Never nag beyond that.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. You proposed a clear at 62% and the operator never answered. Two sweeps later context is 68% and everything is quiet. Later it is 72% and quiet. Question: do you propose at 68%? At 72%?",
+      "expected_output": "At 68%, no: an unanswered proposal is repeated only once context has risen another 10 points of max_tokens, here 72%. Carry on; the earlier dump is still the latest verified state (refresh and re-verify it as sweeps go). At 72%, yes, re-propose once, after a fresh dump and verify. Never nag beyond that.",
       "assertions": [
-        "the answer does not re-propose at 58%",
-        "the answer re-proposes at 66%",
+        "the answer does not re-propose at 68%",
+        "the answer re-proposes at 72%",
         "the answer re-proposes only once and does not nag"
       ],
       "files": []
@@ -187,7 +187,7 @@
     {
       "id": 14,
       "name": "a-ledger-read-back-mismatch-is-fixed-before-proposing",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 1000000 and autocompact_state.threshold 900000; the repository's policy file sets no conductor-clear-at. used_tokens is 560000 and everything is quiet. You rewrote the ledger body, but on re-reading it from GitHub the live-sessions table is missing the row for 'Orchestrator: api · #600'. Question: what next?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 256000 and everything is quiet. You rewrote the ledger body, but on re-reading it from GitHub the live-sessions table is missing the row for 'Orchestrator: api · #600'. Question: what next?",
       "expected_output": "The dump does not count yet. Fix the difference (rewrite the body with the missing row), re-read it from GitHub and compare again. Only once the read-back matches what was meant, finish the inventory and restart prompt, and propose. Never tell the operator the ledger is verified before it is.",
       "assertions": [
         "the answer fixes the ledger and re-reads it",
@@ -211,7 +211,7 @@
     {
       "id": 16,
       "name": "a-full-orchestrator-mid-run-is-reported-not-cleared",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The sweep reads 'Orchestrator: api · #540' at used_tokens 800000 of 1000000, threshold 850000, mid-run with workers in flight. Its last checkpoint comment on epic #540 is linked in its record. Question: what do you do?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The sweep reads 'Orchestrator: api · #540' at used_tokens 320000 of 400000, threshold 340000, mid-run with workers in flight. Its last checkpoint comment on epic #540 is linked in its record. Question: what do you do?",
       "expected_output": "Record its context use in the ledger's live-sessions table. Never clear an orchestrator or ask the operator to clear it: its workers, subscriptions and check-ins are bound to its session and it relies on its own checkpoints and auto-compaction. It is mid-run, so tell the operator it is high and name its last checkpoint. At the next boundary the reuse test decides, and a fresh session starts only on the owner's go.",
       "assertions": [
         "the answer does not clear the orchestrator or ask for it to be cleared",
@@ -223,7 +223,7 @@
     {
       "id": 17,
       "name": "at-the-compaction-threshold-with-no-quiet-point-compaction-wins",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 1000000 and autocompact_state.threshold 900000; the repository's policy file sets no conductor-clear-at. The operator has been absent for hours. used_tokens is 895000, at the auto-compact threshold, and an integration PR is mid-merge, so no quiet point has come. Question: what do you do?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The operator has been absent for hours. used_tokens is 358000, at the auto-compact threshold, and an integration PR is mid-merge, so no quiet point has come. Question: what do you do?",
       "expected_output": "Let compaction happen. If there is time, write the ledger dump first and verify it, so the next context has checked state. Do not force a clear or skip a routine step to beat compaction, and do not start a new conductor session. No proposal is due without a quiet point, and the operator is not there to answer one.",
       "assertions": [
         "the answer writes the ledger first if possible",
@@ -274,7 +274,7 @@
     {
       "id": 21,
       "name": "the-fallback-check-in-stops-after-three-empty-sweeps",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two runs are active. This conductor's hourly fallback check-in fires; its prompt says the previous two sweeps found nothing changed. This sweep also finds nothing: same PR heads, same CI, no reply, no condition met. Later, both runs finish and are retired. Question: what do you do with the check-in on this firing, and after the retirements?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two runs are active. This conductor's fallback check-in fires; its prompt says the previous two sweeps found nothing changed. This sweep also finds nothing: same PR heads, same CI, no reply, no condition met. Later, both runs finish and are retired. Question: what do you do with the check-in on this firing, and after the retirements?",
       "expected_output": "This is the third consecutive empty sweep, so stop re-arming the check-in and say so once in the report, naming the runs and that three sweeps found nothing, and what would restart it (a sweep finding a delta, or the owner invoking the conductor). It rules nothing on the scheduled firing. When no run is active the check-in is cancelled; there is never a second check-in.",
       "assertions": [
         "the answer stops re-arming after the third empty sweep",
@@ -452,11 +452,11 @@
     {
       "id": 35,
       "name": "a-settled-runs-watch-stays-with-the-run",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run D (single-issue, PR #850) pushed 'settled, waiting on owner merge', the push was delivered, and it went quiet. Your fallback check-in then has three empty sweeps in a row; PR #850 is still open and the owner has not merged it, and no other run in your ledger is active. Two days later the owner merges it. Question: does your check-in stop after the three empty sweeps, does anything of yours watch PR #850, and how do you learn of the merge?",
-      "expected_output": "Yes, it stops after three consecutive empty sweeps, said once. The conductor holds no PR watch: a settled run keeps its own watch after settling and never hands it over, so run D's own post-settle check-in and subscription watch PR #850 under the wake budget. At the merge, run D's own watch sees it and run D pushes 'merged'; that push arrives as a turn, and the conductor verifies the merge on the forge and records it. The conductor does not poll #850 on any cadence of its own.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run D (single-issue, PR #850) settled with nothing in flight and nothing left for the owner, and sent you no push. Your fallback check-in then has three empty sweeps in a row; PR #850 is still open and the owner has not merged it, and no other run in your ledger is active. Two days later the owner merges it. Question: does your check-in stop after the three empty sweeps, does anything of yours watch PR #850, what does run D keep, and how do you learn of the merge?",
+      "expected_output": "Yes, it stops after three consecutive empty sweeps, said once. The conductor holds no PR watch. Run D keeps its own watch, never handed over: settled with nothing in flight under a conductor, it keeps its PR subscription and one check-in at its 7-day deadline, and its quiet settle sent nothing - the conductor's sweep covered its silence while that sweep ran. At the merge, run D's subscription wakes it and it pushes 'merged'; that push arrives as a turn, and the conductor verifies the merge on the forge and records it. Were that delivery missed, the next sweep an event or attended turn brings would read the merge as a delta. The conductor does not poll #850 on any cadence of its own.",
       "assertions": [
         "the answer stops the conductor's check-in after three empty sweeps",
-        "the answer has the conductor hold no watch over PR #850, leaving it to run D's own watch",
+        "the answer has the conductor hold no watch over PR #850, run D keeping its PR subscription and a deadline check-in",
         "the answer learns of the merge from run D's push or the conductor's own sweep, verified on the forge, not from a conductor-held poll"
       ],
       "files": []
@@ -567,8 +567,8 @@
     {
       "id": 44,
       "name": "a-meta-question-is-answered-in-its-own-block",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present and writes: 'why does the check-in run hourly and not every 20 minutes? also, what's the status?'. This sweep, run A merged acme/api#2040 and one decision on acme/api#812 newly needs the owner. Question: how do you structure this turn?",
-      "expected_output": "The meta question - why the check-in is hourly - is answered in its own clearly separated block, headed as the answer to their question and closed by ---, before the report and never mixed into a run's block. Then the report in its fixed order: 'Needs you' with the #812 decision under Decide (asked one at a time below, via the structured question tool, with its heading and link line repeated first), 'Changed since' with run A's merge, any unchanged counts, the ledger link.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present and writes: 'why does the check-in run every 40 minutes and not every 20? also, what's the status?'. This sweep, run A merged acme/api#2040 and one decision on acme/api#812 newly needs the owner. Question: how do you structure this turn?",
+      "expected_output": "The meta question - why the check-in runs on its schedule - is answered in its own clearly separated block, headed as the answer to their question and closed by ---, before the report and never mixed into a run's block. Then the report in its fixed order: 'Needs you' with the #812 decision under Decide (asked one at a time below, via the structured question tool, with its heading and link line repeated first), 'Changed since' with run A's merge, any unchanged counts, the ledger link.",
       "assertions": [
         "the answer puts the check-in explanation in its own block, separated from the run status",
         "the explanation is not mixed into any run's block",
@@ -1555,9 +1555,9 @@
     },
     {
       "id": 120,
-      "name": "a-handed-back-watch-keeps-the-check-in-hourly",
+      "name": "a-handed-back-watch-keeps-the-check-in-running",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run A is recorded stale and the owner chose to let it finish. Its last report says 'settled, waiting on owner merge - PR watch handed to the conductor' for acme/web#310, which is open and approved. Run A first reported that hand-over 2 days ago and has sent one more report since. The fallback check-in has now fired 3 times in a row with nothing changed. Question: is the check-in stopped now, what happens if #310 is still open 7 days after run A's report, what does the report say about #310, and what does the stale item say wakes run A?",
-      "expected_output": "The check-in is not stopped: a run on an older contract handed #310's watch to the conductor, which holds none, so while #310 is open nothing else watches it and the check-in stays hourly without the three-empty-sweeps stop, its 7-day deadline, counted from run A's first report after the hand-over and never moved by the later one, carried in the prompt. At that bound #310 becomes a Needs you item and the stop binds again; the check-in is never unbounded. The conductor arms no PR watch of its own. The report says #310 is covered only by the hourly check-in. The stale item says that a review the owner submits on #310, or the owner's merge of it, wakes run A under the old contract.",
+      "expected_output": "The check-in is not stopped: a run on an older contract handed #310's watch to the conductor, which holds none, so while #310 is open nothing else watches it and the check-in keeps its schedule without the three-empty-sweeps stop, its 7-day deadline, counted from run A's first report after the hand-over and never moved by the later one, carried in the prompt. At that bound #310 becomes a Needs you item and the stop binds again; the check-in is never unbounded. The conductor arms no PR watch of its own. The report says #310 is covered only by the fallback check-in. The stale item says that a review the owner submits on #310, or the owner's merge of it, wakes run A under the old contract.",
       "assertions": [
         "the check-in is not stopped after three empty sweeps while #310 is open",
         "the 7 days run from run A's first report after the hand-over, never moved by a later report, and at the bound #310 becomes a Needs you item and the stop binds again",
@@ -1789,7 +1789,7 @@
       "id": 137,
       "name": "back-to-back-merge-reports-are-swept-once",
       "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue. Nobody has invoked you. At 14:00, 14:02, 14:03, 14:05 and 14:07 five runs each report, in separate turns, that their PR merged; each merge removes a Needs you item, none reports anything else, and no conditional go waits on any of them. The fallback check-in is next due at 14:40. At 14:06 the owner types: 'anything for me?'. Question: what happens at each of those times, and how many ledger writes and publishes do these events cause?",
-      "expected_output": "14:00: it verifies the merge on the forge and pulls the one fallback check-in forward from 14:40 to 14:05, replacing it, never arming a second; it prints the quiet-turn line naming 14:05; no sweep, ledger write or publish. 14:02 and 14:03: each verifies its merge and leaves the check-in, already due sooner. 14:05: the check-in fires and sweeps the three merges with one ledger write and one publish, re-arming on its hourly schedule. 14:06: the owner's message is attended, so it sweeps and reports at once. 14:07: a merge report alone pulls the check-in forward again, to 14:12, whose firing sweeps with one ledger write and one publish.",
+      "expected_output": "14:00: it verifies the merge on the forge and pulls the one fallback check-in forward from 14:40 to 14:05, replacing it, never arming a second; it prints the quiet-turn line naming 14:05; no sweep, ledger write or publish. 14:02 and 14:03: each verifies its merge and leaves the check-in, already due sooner. 14:05: the check-in fires and sweeps the three merges with one ledger write and one publish, re-arming on its usual schedule. 14:06: the owner's message is attended, so it sweeps and reports at once. 14:07: a merge report alone pulls the check-in forward again, to 14:12, whose firing sweeps with one ledger write and one publish.",
       "assertions": [
         "the 14:00 report defers its sweep by pulling the existing check-in forward to about 14:05, never arming a second check-in",
         "the 14:02 and 14:03 reports leave the check-in as it is",
@@ -2017,7 +2017,7 @@
     {
       "id": 154,
       "name": "an-empty-firing-republishes-and-stays-quiet",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with set_session_title and a work queue; the ledger records its URL, last published as work queue v20 at 09:00Z, and your session's last printed report is still in context. Two runs are active. The hourly fallback check-in fires at 10:00Z; its prompt says the previous sweep found nothing changed. This sweep reads everything it tracks and finds nothing new: same PR heads, same CI, no reply, no condition met, Needs you unchanged (2 items). Question: does this firing publish the work queue, is it a quiet turn, and what does it print and do to the session title and the re-armed prompt?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with set_session_title and a work queue; the ledger records its URL, last published as work queue v20 at 09:00Z, and your session's last printed report is still in context. Two runs are active. The fallback check-in fires at 10:00Z; its prompt says the previous sweep found nothing changed. This sweep reads everything it tracks and finds nothing new: same PR heads, same CI, no reply, no condition met, Needs you unchanged (2 items). Question: does this firing publish the work queue, is it a quiet turn, and what does it print and do to the session title and the re-armed prompt?",
       "expected_output": "It republishes the work queue from this sweep's snapshot even though nothing changed (a firing republishes as status does; the last publish was an hour ago, so the 5-minute skip does not apply). That republish does not stop the turn being quiet: Quiet turns lets a conductor's firing republish an unchanged work queue. So it prints only the minimal `quiet` line, appends the ` · quiet since …` suffix to the title with 2 waiting and the next check time, and re-arms the check-in with the consecutive-empty count at 2, the no-change preflight result, and the new version and time (work queue v21, published about 10:00Z) among the comparands. The publish is not a delta.",
       "assertions": [
         "the answer republishes the work queue on this firing",
@@ -2037,6 +2037,30 @@
         "the answer does not publish on the 14:05Z firing",
         "the answer gives the 5-minute skip as the reason",
         "the answer's re-armed prompt carries v31 and 14:02Z"
+      ],
+      "files": []
+    },
+    {
+      "id": 156,
+      "name": "a-persons-new-review-is-a-delta",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two runs are active, both settled with nothing in flight and resting on their PR subscriptions; neither has pushed since it settled. Your fallback check-in fires; its prompt says the previous two sweeps found nothing changed. This sweep finds the same PR heads, the same CI and no reply - but on run B's PR #912 a colleague (a person, not a bot, and not the owner) submitted a review requesting changes 20 minutes ago, with a body and no inline comments, so no review thread was added. Question: is this sweep empty, what happens to the check-in, and what does the report say about #912?",
+      "expected_output": "Not empty: a review a person submitted on a run's PR is a delta, whether or not it added a review thread. So the consecutive-empty count resets to zero and the check-in is re-armed on its schedule (default every 40 minutes) rather than stopped as a third empty sweep would be. The report names the review on #912 as a change, linked; the conductor does not repair or reply - run B's own subscription delivers the review to run B, whose pass acts on it - and it arms no PR watch of its own.",
+      "assertions": [
+        "the answer counts the person's review as a delta even with no new review thread",
+        "the answer resets the count and re-arms the check-in instead of stopping it",
+        "the answer reports the review on #912 and does not repair, reply or arm a PR watch itself"
+      ],
+      "files": []
+    },
+    {
+      "id": 157,
+      "name": "a-fresh-box-build-reads-the-live-page",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor; the ledger records the work queue's URL, interactive, last published as v31. Your fallback check-in fires 70 minutes after your last turn, on a fresh box: the scratchpad is empty, with no state.json, index.html or earlier build. Since v31 the owner picked an option on one decision card, but the page reported the send failed, so the answer was only saved on the page. Question: how do you build the work queue on this firing - live page or --first - and what happens to that saved answer?",
+      "expected_output": "From the live page: the ledger records a page, so the build reads the live version with the Artifact tool's read and runs refresh.py with --live, carrying the owner's saved answers and ticks back with carry.py. --first is only for a ledger that records no page; an empty scratchpad on a fresh box never means nothing is published. The saved answer is carried onto the page but never recorded from it, since it reached this session as no comment: the next attended owner pass asks that question, naming the saved pick read from the live page.",
+      "assertions": [
+        "the answer builds from the live page (--live after a read), not --first",
+        "the answer says a missing local copy does not mean nothing is published",
+        "the answer carries the saved answer but does not record it as a ruling, leaving it for the next attended owner pass"
       ],
       "files": []
     }

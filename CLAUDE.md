@@ -106,8 +106,8 @@ evals (`<skill>#<id>`).
    literal tool string; wakes are bounded.** `swarm`, *Releasing a worker*, *Blocked
    workers*; `rules/wake-budget.md`; `rules/conductor-exchange.md`, *The watch after settling*; `conductor`,
    *6. Dispatch*, `retire.md`, `runtime-local.md`, `reviewers.md`. backlog-orchestrator#4 #19, swarm#20 #21 #25 #26 #40 #41 #42 #44 #45 #46,
-   implement-issue#14 #19 #20 #21, supervise-prs#87, backlog-orchestrator#92 #111, conductor#5 #8 #21 #31 #35 #38 #39 #75 #76 #78 #90 #120 #140 #144,
-   implement-issue#36 #39 #42, merge-stack#12.
+   implement-issue#14 #19 #20 #21, supervise-prs#87 #122, backlog-orchestrator#92 #111 #134, conductor#5 #8 #21 #31 #35 #38 #39 #75 #76 #78 #90 #120 #140 #144 #156,
+   implement-issue#36 #39 #42 #50 #51, merge-stack#12.
 
 **A PR changing a protected rule's text says so in its body**, and gets a blind
 rule-by-rule audit plus a pinning-eval round before merge. None is an issue-#49
