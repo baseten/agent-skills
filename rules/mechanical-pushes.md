@@ -23,7 +23,7 @@ Everything else is substantive — including a conflict resolution that chose be
 Qualifying as mechanical also requires the repository's deterministic checks to validate the push — those, not another review round, are what stand behind it:
 
 - no check exists that would catch a bad renumber or dropped hunk → the push is **not mechanical**; it needs review;
-- a branch update or restack onto a base that renamed files across the repository → confirm that every test file the PR adds is still collected by the base's test config, by the runner's own listing or the config's patterns. A test the base no longer collects is a test its checks silently skip, so they validate nothing about it: the push is **not mechanical**, and the PR is reported with the dropped files. Renaming them to match is a substantive push;
+- a branch update or restack across a repository-wide rename → confirm every test file the PR adds is still collected by the base's test config (the runner's listing, or its patterns). One no longer collected is silently skipped: the push is **not mechanical**, and the PR is reported with the dropped files;
 - for a renumbered/regenerated artifact, "passes the checks" means **verified to apply** — regenerate through the repository's own generator (never hand-edit identity fields) and exercise the apply path (migrate a scratch database, install from the lockfile, regenerate-and-diff). Unverified → substantive (`rules/mechanical-pushes-notes.md`: the silently-skipped-migration failure).
 
 This governs what the workflow triggers, not what the review provider does on its own events (e.g. re-reviewing a draft marked ready) — neither a reason to suppress a due trigger nor to issue one that is not due.

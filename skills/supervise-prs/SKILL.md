@@ -282,7 +282,7 @@ The per-PR record, plus:
 - whether it changed this pass;
 - every repository where `ci-mode` resolved `deferred` and has no effect, naming what is missing; every PR whose deferred CI was started by an empty commit (*Deferred CI*); every local gate record, naming the checks a worker gate record supplied (*Integration-branch CI*);
 - every follow-up filed for a deferred finding, with its thread, and every PR whose `review-defer-severity` was `off` for want of a follow-up site;
-- every expected-red check with its refresh, and with the packages its run reached where its runner stops at the first failure (`references/ci-attribution.md`, *A runner that stops at the first failure*); every required check a path filter keeps from reporting, with its workflow and filter; every round owed to the caller, with its head;
+- every expected-red check with its refresh and, from a runner that stops at its first failure, the packages it reached (`references/ci-attribution.md`); every required check a path filter keeps from reporting, with its workflow and filter; every round owed to the caller, with its head;
 - every reserved thread per item kind, verbatim, every held reply, verbatim, with its full text, thread URL and fix SHA for the owner to post and resolve; every mixed-thread fix as *fix pushed — thread left for you (it also asks a question)* or *(a further change is deferred)*, and every no-action thread;
 - every refused round with its reason and reset; every repository whose triggering was suppressed; every stall re-trigger with its head and time, every round still stalled after one with the `DECISION` it raised, and every trigger an owner reply chose from one;
 - promotions performed; every explicitly held draft; the body-drift flags passes returned;

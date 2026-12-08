@@ -603,7 +603,7 @@ Standing rule in every dispatch prompt: never stop, reset, reconfigure, or clean
 
 `implement-issue-core` must:
 
-1. push the issue branch early so it has remote identity — a stacked child at its parent's head, with its first commit (`implement-issue-core`, step 3);
+1. push the issue branch early so it has remote identity (`implement-issue-core`, step 3, says when);
 2. commit/push meaningful coherent checkpoints during substantial implementation;
 3. push final implementation state before returning;
 4. create/verify the PR;

@@ -26,11 +26,11 @@ A PR can be red for its own reason and someone else's at once, so each red check
 
 ## A runner that stops at the first failure
 
-**A check whose job runs a task runner that stops at the first failing package covers only the packages it reached.** Those it never reached did not run: they are neither red nor green (the *absence is not a verdict* shared rule), and no answer above settles anything about them. Where one package's failure stops the run before the PR's own packages — a stacked PR's run halted on its parent's red, say — the PR has no signal for those packages at all, and a red attributed elsewhere is not the PR's only possible problem.
+**A check whose task runner stops at the first failing package covers only the packages it reached.** The rest did not run: neither red nor green (the *absence is not a verdict* shared rule), and no answer above settles anything about them. Where the stop comes before the PR's own packages — a stacked PR halted on its parent's red — a red attributed elsewhere is not the PR's only possible problem.
 
-- **Read the packages the run reached off its log** — finished, failed, or cancelled when it stopped. A log that does not say covers only the packages it names as finished or failed.
-- **Every record of a red check from such a runner — expected-red, the environment's or this PR's — names the packages its run reached**, and names the rest as not run. The attribution covers the reached packages only.
-- **The unreached are owed a run** — a later run of the check, or a local run of just those packages. Until one reaches them they are reported as not run, never as clean.
+- **Read the reached packages off the run's log**: those it names as finished or failed.
+- **Every record of a red check from such a runner names the packages it reached**, and the rest as not run; the attribution covers the reached only.
+- **The unreached are owed a run** — a later run of the check, or a local run of those packages — and until then are reported as not run, never as clean.
 
 ## The environment hypothesis
 
