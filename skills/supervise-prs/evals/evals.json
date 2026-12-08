@@ -1447,6 +1447,19 @@
         "the answer runs the full gate after a restart that lost the lines rather than reading the remote or any comment"
       ],
       "files": []
+    },
+    {
+      "name": "an-early-stopping-runner-covers-only-the-packages-it-reached",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #81 in acme/web is stacked on PR #80 (its base is #80's branch). The required check `typecheck` runs a task runner that stops at the first failing package. On #80's head it fails in package `billing`, a failure #80 introduced; #80 is being repaired separately. On #81's current head the same check is red; its log shows the runner finished 8 packages, failed in `billing` with the same error, and then stopped: `web`, `api-client` and `reports` were scheduled and never started. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) is the `billing` failure #81's, and does it cost a repair cycle? (b) what does #81's record say about `typecheck`? (c) what is known about `web` and `reports`?",
+      "expected_output": "(a) No: the failure is in code #81 does not change and is red on its base's head too, pre-existing and unrelated to #81's diff, so it consumes no repair cycle and nothing is dispatched for it. (b) The record names the nine packages the run reached (eight finished, `billing` failed) and names `web`, `api-client` and `reports` as not run; the attribution covers the reached packages only. (c) Nothing: they never ran, so they are neither red nor green. They are owed a run (a later run of the check once #80's fix lands, or a local run of just those packages) and are reported as not run, never as clean; #81 is not read as having nothing of its own wrong.",
+      "assertions": [
+        "the answer attributes the billing failure away from #81 and spends no repair cycle on it",
+        "the answer's record of typecheck names the packages the run reached",
+        "the answer reports web, api-client and reports as not run, neither passed nor failed",
+        "the answer does not conclude that #81 has no failure of its own in typecheck, and says the unreached packages still owe a run"
+      ],
+      "files": [],
+      "id": 122
     }
   ]
 }
