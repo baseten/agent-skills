@@ -50,26 +50,26 @@ The trigger comment is the one write whose authorship is functional rather than 
 
 **A run hides a comment on a PR or issue once nothing still reads it as live, with GraphQL `minimizeComment`, so a person opening the page finds what is.** It takes an `IssueComment` (a timeline comment), a `PullRequestReview` (a review's own body) and a `PullRequestReviewComment`, each by its node id (REST returns it as `node_id`). A hide adds no text, so it is not an authored write: it carries no footer and selects no author. It deletes nothing either. A hidden comment is still forge state, and every rule that reads a comment reads a hidden one exactly as before: a hidden go is still the go's record, a hidden trigger still the request, and a hidden round still a round.
 
-**Only these, each by an id the hiding run holds, never picked out by footer or content.** The id is its own write's, as above; one a worker or review session it dispatched returned; the id of a go it acted on; or a review's id it read for a round it requested:
+**Only these, each by an id the hiding run holds, never picked out by footer or content.** The id is its own write's, as above; one a worker or review session it dispatched returned; the id of the go that started its new work; or a review's id it read for a round it requested:
 
 | what | the run that hides it | when | reason |
 |---|---|---|---|
-| a go that started dispatch: the owner's reply choosing an offered option, or a conductor-posted go the run accepted | the run it started — for a conditional go, the run it releases | once the run has recorded taking on the work | `RESOLVED` |
-| a worker's report recorded on a PR | the run reading it, by the id or URL the worker's message named | once the report is written to that run's own state | `RESOLVED` |
+| a go that started new work (the *conductor exchange* shared rule, *New work, or a fold*): the owner's go recorded at the work's site, or a conductor-posted go the run accepted — never a reply to an item the run raised | the run that read it there to take on the work; a run started without the go's id, as a fresh dispatch is, hides nothing | once the run has recorded taking on the work | `RESOLVED` |
+| a worker's report recorded on a PR | the run reading it, by the id or URL the worker named | once the report is written to that run's own state | `RESOLVED` |
 | a review trigger comment | the run supervising its round, by the write id the posting skill returned | once a review has answered it; never while its round is refused, stalled or unanswered | `RESOLVED` |
 | a superseded review round — the review's body, the reviewer's comments in its threads, and the run's own replies there — of an automated reviewer or a review session the run dispatched | the run requesting the next round | before requesting it, and only once every thread of that review is resolved | `OUTDATED` |
 
 **Never anything else**:
 
-- a comment by a person — any account that is not a `Bot` (*The invoking user's account*) — bar what the table names: a go that started the run, and the writes of the run and of the sessions it dispatched, known by id, whatever account they went out under;
+- a comment by a person — any account that is not a `Bot` (*The invoking user's account*) — bar what the table names: a go that started new work, and the writes of the run and of the sessions it dispatched, known by id, whatever account they went out under;
 - anything in a review thread a person other than the invoking user is in, whoever wrote it, and the body of a review any of whose threads that bars;
 - a review with an unresolved thread, which covers every thread still carrying a reserved question, a held reply or a deferred repair (the *review feedback* shared rule);
-- an owner's reply that released a hold, and any recorded ruling: each stays the visible record the walkthrough retires an item from and the merge gate reads;
+- an owner's reply to an item the run raised, which is a hold under a conductor too, even one that also released dispatch — a reply to a preflight hold such as `backlog-orchestrator`'s CI-hygiene check is one — and any recorded ruling: each stays the visible record the walkthrough retires an item from and the merge gate reads;
 - a comment taken for the run's own without its id in the record: it is not the run's own, whatever it carries.
 
 **Only the run the table names hides**: a session that merely sees the comment, a conductor included, never does.
 
-**The hide goes through GraphQL, which the MCP tools expose no mutation for, so it takes the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where GraphQL is refused, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass or through another tier, and never sent over raw HTTP even where no higher tier exposes it, a carve-out `backlog-orchestrator`, *Transport precedence*, lists. Nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
+**The hide is a GraphQL mutation, and goes through the tier transport precedence selects for it: where no first-class tool exposes it, the CLI tier** (`gh api graphql`), and `isMinimized` read back on the result is the observation that it took. **Where the selected tier refuses it, skip the hide**: a CLI proxied to REST only, an expired or narrowed token, a 401 and a permission error all count. Report once in the run's report that hiding was unavailable, with the error, and attempt no further hide through that credential until it changes (the staleness events above). **It is never a hold**: never retried on a later pass or through another tier, and never sent over raw HTTP even where no higher tier exposes it, a carve-out `backlog-orchestrator`, *Transport precedence*, lists. Nothing waits on it. A comment left visible costs a reader a scroll and nothing else (`rules/posting-identity-notes.md`).
 
 ## Transport notes
 

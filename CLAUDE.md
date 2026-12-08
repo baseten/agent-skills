@@ -50,7 +50,8 @@ evals (`<skill>#<id>`).
    `rules/conductor-exchange.md`, *Pushes*.
    backlog-orchestrator#5 #58,
    resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110, settle-and-merge#47 #48 #49, implement-issue#40 #41, swarm#37 #38 #39,
-   merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#124, implement-issue#50.
+   merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#124, implement-issue#50,
+   backlog-orchestrator#138 #139, swarm#53 #54.
 3. **Only an owner reply choosing an offered option releases a hold or dispatch — or, for dispatch alone, a conductor-posted go whose choice the run verified in the conductor's transcript.**
    `backlog-orchestrator`, *Arming the wait when nothing is in flight*; `rules/review-trigger.md`,
    *A stalled round*; `rules/conductor-exchange.md`, *Relayed rulings*, *New work, or a fold*, *A conductor-posted go*, *What a relay can authorise*;
