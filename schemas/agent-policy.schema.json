@@ -560,7 +560,7 @@
         "P2"
       ],
       "default": "off",
-      "description": "Severity at or below which an automated reviewer's repairable finding is filed as a follow-up issue and its thread resolved, instead of repaired in the PR: no push, no review cycle, no new round. P0, P1, security findings, findings without a severity label, threads a person is in and regressions of the PR's own earlier repair are repaired as before (resolve-pr-comment, Findings deferred to a follow-up). Only this file turns it on. Read by: backlog-orchestrator, implement-issue.",
+      "description": "Severity at or below which an automated reviewer's repairable finding is filed as a follow-up issue and its thread resolved, instead of repaired in the PR: no push, no review cycle, no new round. P0, P1, security findings, findings without a severity label, threads a person is in and regressions of the PR's own earlier repair are repaired as before (resolve-pr-comment, Findings deferred to a follow-up). Only this file turns it on; a PR whose owner chose last repair, then stop defers any automated reviewer's finding on that choice instead (supervise-prs, Budgets). Read by: backlog-orchestrator, implement-issue.",
       "x-read-by": [
         "backlog-orchestrator",
         "implement-issue"

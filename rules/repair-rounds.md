@@ -19,7 +19,7 @@ The trigger is that evidence and nothing else, so it fires on the earliest round
 
 ## The cycle cap
 
-**The cycle cap is a separate mechanism, and an escalated pass that pushes a repair still consumes its cycle.** `ci-repair-cycles`/`review-repair-cycles`/`finding-repair-cycles` bound unattended churn, which is model-independent; a round that skipped the counter because it escalated would make "escalate" a way to buy extra rounds. At the cycle cap the PR goes to the owner whatever model ran. `repair-model-escalations` bounds only how many of a PR's rounds may be escalated, so exhausting it does not end the repairs — it returns them to Sonnet.
+**The cycle cap is a separate mechanism, and an escalated pass that pushes a repair still consumes its cycle.** `ci-repair-cycles`/`review-repair-cycles`/`finding-repair-cycles` bound unattended churn, which is model-independent; a round that skipped the counter because it escalated would make "escalate" a way to buy extra rounds. At the cycle cap the PR goes to the owner whatever model ran; the one pass past it is the owner's *last repair, then stop* (`supervise-prs`, *Budgets*), whose cycle is counted too. `repair-model-escalations` bounds only how many of a PR's rounds may be escalated, so exhausting it does not end the repairs — it returns them to Sonnet.
 
 ## Who decides
 
@@ -27,7 +27,7 @@ The trigger is that evidence and nothing else, so it fires on the earliest round
 
 ## The remaining budget
 
-**Read the remaining budget off the run's record of the PR — the resolved cap minus the cycles it records — and pass it; never dispatch on a recollection of it.** A repository instruction to keep repairing until review is clean does not raise it: that instruction is about how a finding is fixed, and a deferred-repair item keeps the finding in front of the owner rather than burying it (`rules/repair-rounds-notes.md`: why the budget is read at dispatch).
+**Read the remaining budget off the run's record of the PR — the resolved cap minus the cycles it records — and pass it; never dispatch on a recollection of it.** The owner's *last repair, then stop* is passed one, and a PR it made final zero (`supervise-prs`, *Budgets*). A repository instruction to keep repairing until review is clean does not raise it: that instruction is about how a finding is fixed, and a deferred-repair item keeps the finding in front of the owner rather than burying it (`rules/repair-rounds-notes.md`: why the budget is read at dispatch).
 
 ## The finding budget
 

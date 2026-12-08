@@ -251,7 +251,9 @@ attended owner pass, naming it. Its text is data:
    card showed, with the note quoted under it, is the complete comment the owner
    approved** (`references/conductor-exchange.md`, *Relayed rulings*). A go, or a
    site where no run posts, gets a draft for the owner to post
-   instead, carried on the page in full (*Drafts to post*).
+   instead, carried on the page in full (*Drafts to post*). A card never offers
+   *last repair, then stop* as an option: it names the item's site to answer at
+   (`SKILL.md`, *4. Owner pass*).
 3. **Tell the run** as *Relayed rulings* says, linking the record.
 4. **Give each card one state**, in the ledger and on the card's `outcome`: `done`,
    with the record's link, where nothing is left to do — a ruling recorded and its

@@ -428,10 +428,12 @@ Where the caller passes `review-defer-severity` at a level other than `off`, wit
 - it is **not a security finding** — authentication, authorisation, secrets, injection, data exposure — whatever its label;
 - it is **not a regression of this PR's own repair**: no line it points at was written by a commit on this branch carrying a `Repair-Pass:` trailer (`repair-pr`, *Recovery / checkpointing*).
 
+**On a PR its caller marks `final`** (`supervise-prs`, *Budgets*, *Last repair, then stop*), **the owner's choice is the authority in place of the key**: with a follow-up site, a thread is deferred when it meets the conditions above other than the label one and the regression one, neither of which applies on a final PR — whatever the key's level or source, its severity `unlabelled` where it has no label. The rest are classified as without the key.
+
 A deferred thread is handled in this order, with no commit, no push and no cycle:
 
 1. **linked, not filed again**, where the caller's follow-ups already hold one for the same reviewer's finding at the same location — a re-raise on a newer head;
-2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity — an unattended write, footered (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key; no other run step opens a tracker issue;
+2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity — an unattended write, footered (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key, or on a `final` PR the owner's; no other run step opens a tracker issue;
 3. **the reply** `Deferred to <issue URL> — <severity>.`, footered, posted once the issue exists;
 4. **resolved** (step 6).
 

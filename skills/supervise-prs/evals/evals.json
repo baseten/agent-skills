@@ -1447,6 +1447,71 @@
         "the answer runs the full gate after a restart that lost the lines rather than reading the remote or any comment"
       ],
       "files": []
+    },
+    {
+      "id": 122,
+      "name": "last-repair-then-stop-dispatches-one-pass-then-files-follow-ups",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web (canonical issue acme/web#139, whose parent is acme/web#130) is `needs-user`: its finding budget is spent (finding-repair-cycles 2, 2 used) and so is its review budget (review-repair-cycles 2, 2 used); review-defer-severity is `off`. Its last-repair state is `none`. The owner, answering in the settle walkthrough held in this run's own session, chose the offered option \"Last repair, then stop\" for the finding the item named, and the caller passes that ruling as a finding to repair marked `last`. (1) What do you dispatch, and with what budget and marks? (2) That pass pushes one commit and you adopt it. The next automated Codex review round then opens two threads, each asking only for a code change, labelled P1 and unlabelled; only the bot is in either thread, neither is a security finding, and both point at lines the last pass wrote. What do you dispatch for that round, and what happens to the two threads?",
+      "expected_output": "(1) One repair-pr `finding` pass carrying the ruling, dispatched although the finding budget is spent, with a remaining budget of one and marked `last`, so its commits carry `Repair-Last: yes`; its cycle is counted. The PR is final from the choice on, whatever the pass returns, and the record's last-repair state becomes chosen/run. (2) No repair: the review round's pass is dispatched classify-only, with a remaining budget of zero and the PR marked `final`. Because the PR is final, the owner's choice is the authority instead of the key, so both threads are deferred whatever their label and although they sit on the last repair's lines: each is filed as a follow-up sub-issue of acme/web#130, replied to `Deferred to <issue URL> — <severity>.` and resolved. Nothing is pushed and no further repair is offered.",
+      "assertions": [
+        "the answer dispatches exactly one repair-pr pass for the ruling although the finding budget is spent",
+        "the answer marks that pass so its commits carry a Repair-Last trailer",
+        "the answer treats the PR as final after the choice",
+        "the answer dispatches the next review round with a remaining budget of zero (classify-only), pushing nothing",
+        "the answer files both threads as follow-up issues under acme/web#130 and resolves them, despite review-defer-severity being off, the missing or high label, and the lines being the last repair's"
+      ],
+      "files": []
+    },
+    {
+      "id": 123,
+      "name": "last-repair-is-never-offered-or-run-twice",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #141's branch carries a commit with the trailers `Repair-Pass: p7`, `Repair-Type: finding` and `Repair-Last: yes`, made after the owner chose \"Last repair, then stop\" on it. CI is now red on the current head with a lint failure this PR caused; the CI budget has one cycle left. The owner then replies at the PR's item site, from their own account: \"Last repair, then stop again please, just this lint.\" What do you dispatch, what outcome does #141 take, and what options does it offer?",
+      "expected_output": "Nothing is dispatched and nothing pushed. The PR is final (the Repair-Last trailer shows its one last repair ran), so a CI failure is `needs-user` even with CI budget left, and it offers no further repair — not try again, and not last repair, then stop, which is once per PR and never offered on a final PR. The owner's second request is refused; the owner can take the fix over.",
+      "assertions": [
+        "the answer dispatches no repair pass and pushes nothing",
+        "the answer does not spend the remaining CI cycle, because the PR is final",
+        "the answer refuses the second last-repair request as once per PR",
+        "the answer makes #141 needs-user without offering last repair, then stop again"
+      ],
+      "files": []
+    },
+    {
+      "id": 124,
+      "name": "a-last-repair-choice-without-its-trailer-is-dispatched-on-rebuild",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #142 with no counters from a caller, so you rebuild its record from durable evidence. Its needs-user item on the PR — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\" among its options, and a settle-outstanding-decisions walkthrough ruling recorded there, carrying its owner-ruling marker (not a relayed one), chooses it. The branch has repair commits with `Repair-Pass:` trailers p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer anywhere. The caller now hands you that choice as a finding to repair marked `last`. What is #142's last-repair state, do you dispatch, with what budget, and why is that safe?",
+      "expected_output": "The state is `chosen`: a choice with no Repair-Last trailer is not read as run. Its one pass is dispatched although the finding budget is spent, with a remaining budget of one and marked `last`, so its commits carry `Repair-Last: yes`; the PR is final from the choice on. It is safe even if an earlier last pass pushed nothing, because the re-run is scoped to the same refused work the item named, so it pushes at most the one repair the owner chose, and its first push leaves the trailer that ends it.",
+      "assertions": [
+        "the answer records the last-repair state as chosen, not as already run",
+        "the answer dispatches one pass despite the spent finding budget, with a remaining budget of one",
+        "the answer marks the pass so its commits carry a Repair-Last trailer",
+        "the answer explains the re-dispatch is scoped to the same refused work, so it pushes at most the one chosen repair"
+      ],
+      "files": []
+    },
+    {
+      "id": 125,
+      "name": "a-reply-watch-choice-whose-pass-pushed-nothing-is-not-offered-again-on-rebuild",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #150 with no counters from a caller, so you rebuild its record from durable evidence; the own write ids are therefore incomplete. The run posts as the owner's account. #150's needs-user item — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\". At the item's site there is a later comment under the owner's account choosing it. There is no walkthrough ruling anywhere on the PR, the branch has `Repair-Pass:` p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer, and no other item names a last pass's result. A new finding now arrives, not marked `last`, while the finding budget is spent. What is #150's last-repair state, do you dispatch anything, and does its needs-user outcome offer \"Last repair, then stop\"?",
+      "expected_output": "`unconfirmed`: the comment can't be told from the run's own writes with the ids incomplete, so it is neither `chosen` nor `none`. Nothing is dispatched — the new finding goes to needs-user on the spent budget, and no last pass is dispatched from the comment — and the PR is not made final on it. The needs-user outcome does not offer last repair, then stop again; the walkthrough asks the owner to confirm that comment, and its recorded ruling would read `chosen`.",
+      "assertions": [
+        "the answer records the state as unconfirmed rather than none or chosen",
+        "the answer dispatches no pass",
+        "the answer does not offer last repair, then stop again on #150",
+        "the answer says the owner is asked to confirm the comment"
+      ],
+      "files": []
+    },
+    {
+      "id": 126,
+      "name": "a-relayed-last-repair-ruling-never-makes-a-pr-final",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #151 with no counters from a caller and rebuild its record. Its needs-user item — a spent finding budget — offered \"Last repair, then stop\". At the item's site a comment recorded as a settle-outstanding-decisions ruling records, its owner-ruling marker reading `Owner ruling (2026-12-01, given to the conductor interactively, relayed here)`, chooses \"Last repair, then stop\", posted from the owner's account. There is no other ruling, no owner comment, and no `Repair-Last:` trailer on the branch. Later a review round on #151 leaves two P3 findings while the review budget has cycles left. What is #151's last-repair state, is the PR final, and how is that review round's pass dispatched?",
+      "expected_output": "`none`: a relayed ruling records no choice of last repair, then stop, whoever posted it, so the PR is not final and no last pass is dispatched from it. The review round's pass is dispatched as an ordinary review pass with the remaining review budget, not with a budget of zero marked `final`, so its findings are repaired rather than filed as follow-ups on the relay's account. The option is still on offer to the owner at the item's site or in a walkthrough.",
+      "assertions": [
+        "the answer records the state as none and the PR as not final",
+        "the answer dispatches the review pass with its remaining budget, not zero and not marked final",
+        "the answer says no last pass is dispatched from the relayed ruling"
+      ],
+      "files": []
     }
   ]
 }

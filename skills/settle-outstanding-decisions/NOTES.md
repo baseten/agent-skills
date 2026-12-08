@@ -42,6 +42,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## The question
 
+**Why *last repair, then stop* is recommended only where another pass would be (#275):** it is one more pass, with the same push, CI run and review round as try again, so the severity lean of #180 applies to it unchanged. It is never a default, because only the owner's answer may release the one push past a spent budget (`supervise-prs/NOTES.md`, *Budgets*).
+
 **Why a spent-budget finding carries a severity-set recommendation (#180):** before #180 nothing set the lean for a budget-exhausted finding, so it was put to the owner with "try again" reading as the natural answer, whatever the finding was. Each further pass is a push, a CI run and usually a review round, and a minor finding that fails safe (rejects, skips, or is recovered on the next read) costs nobody anything if it lands in a follow-up instead. The recommendation is the only lever: the options and the owner's ruling are unchanged, so no protected rule moves. The P1 and irreversible-or-financial carve-out is what keeps the default from shipping the class of defect a follow-up cannot undo.
 
 ## Recording the ruling

@@ -33,6 +33,8 @@ The owner asked for the rule scoped to human comments and, when the asymmetry wa
 
 ## Reserved for the owner
 
+**Why a deferred repair now reaches the walkthrough once per PR (#275):** the walkthrough still takes no deferred repair as work, but the choice of *last repair, then stop* over a PR's deferred repairs is a choice, so `summarize-wave` raises it as a `DECISION`. Before it, a spent review budget offered the owner only applying the change or lifting the budget. A PR whose owner chose it files its remaining automated findings as follow-ups on that choice's authority (*What may be auto-fixed*'s deferral paragraph); `supervise-prs/NOTES.md`, *Budgets*, has the rest.
+
 **Moved from the rule (#168):** both gate conditions — invariant 12's clean-review condition and the outstanding `NEEDS_USER` item — name the same threads, which is why removing the reviewer policy did not loosen the gate. The two ways a reservation ends exist because without them the gate reads a thread as reserved after the owner has answered it: the deadlock the carve-out exists to prevent, one step later. Counting the owner's own reply alongside a walkthrough ruling covers the commonest case, an owner who simply answers the reviewer, which leaves the walkthrough nothing to ask and nothing else to clear it.
 
 **Also moved from the rule (#168):** the thread-root test survives independently of the kind test; the carve-out would drift the moment it were maintained separately; a question item carries every field so the owner posts the reply from the checkpoint without opening anything; and skipping dispatch on a question-only round reserves the thread with no draft, the one outcome the reservation exists to avoid.

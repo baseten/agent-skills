@@ -50,21 +50,22 @@ evals (`<skill>#<id>`).
    `rules/conductor-exchange.md`, *Pushes*.
    backlog-orchestrator#5 #58,
    resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110, settle-and-merge#47 #48 #49, implement-issue#40 #41, swarm#37 #38 #39,
-   merge-stack#11, settle-outstanding-decisions#18, review-pr#3.
+   merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#125, summarize-wave#14.
 3. **Only an owner reply choosing an offered option releases a hold or dispatch — or, for dispatch alone, a conductor-posted go whose choice the run verified in the conductor's transcript.**
    `backlog-orchestrator`, *Arming the wait when nothing is in flight*; `rules/review-trigger.md`,
    *A stalled round*; `rules/conductor-exchange.md`, *Relayed rulings*, *New work, or a fold*, *A conductor-posted go*, *What a relay can authorise*;
    `conductor`, *6. Dispatch*, `reviewers.md`. backlog-orchestrator#58 #92 #96
-   #103 #120 #121, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #37 #50 #53 #54 #55 #72 #75 #76 #80 #81 #82 #83 #84 #85 #87 #88 #89, implement-issue#35 #38, settle-outstanding-decisions#20.
+   #103 #120 #121, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #37 #50 #53 #54 #55 #72 #75 #76 #80 #81 #82 #83 #84 #85 #87 #88 #89, implement-issue#35 #38, settle-outstanding-decisions#20, backlog-orchestrator#137, supervise-prs#125 #126.
 4. **Never request, re-request or remove a human reviewer.** `rules/review-trigger.md`.
    supervise-prs#33 #74, conductor#57 #72, review-pr#6.
 5. **The platform's auto-fix posture is overridden**: only a dispatched `repair-pr`
    repairs; budgets bound every loop, the invoking user's own review rounds aside, which
    spend no `review-repair-cycles`; a spent budget ends in the skill's outcome, never
-   another repair push.
+   another repair push but the one *last repair, then stop* the owner's own reply chooses.
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `rules/agent-policy.md`, *Branch updates*. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
-   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40, implement-issue-core#26.
+   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40, implement-issue-core#26,
+   supervise-prs#122 #123 #124 #125 #126, backlog-orchestrator#137, summarize-wave#12 #13 #14.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, or under a resolved merge
    opt-in** (`Depends on:` excepted); else drift is reported with a replacement.
    `rules/authored-write-form.md`. settle-and-merge#6 #9 #49 #50, merge-stack#5,
@@ -96,8 +97,10 @@ evals (`<skill>#<id>`).
    backlog-orchestrator#76 #77 #86 #87 #88 #89 #95 #96,
    implement-issue-core#17 #18 #19 #21 #22 #23. Under
    `review-defer-severity`, file-only, an automated reviewer's labelled finding at or below the level is resolved into a
-   follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*).
-   resolve-pr-comment#52 #53 #54, implement-issue#22. A head with no run is read through
+   follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*);
+   on a PR whose owner chose *last repair, then stop*, so is any automated reviewer's
+   finding, on that choice (`supervise-prs`, *Budgets*).
+   resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#122. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or

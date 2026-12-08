@@ -63,6 +63,8 @@ one the next editor of that contract will not find.
 
 ## Findings deferred to a follow-up
 
+**Why a `final` PR defers without a label and with its own regressions (#275):** the owner chose *last repair, then stop* (`supervise-prs`, *Budgets*) — one more pass, then every remaining finding filed. The label and level conditions exist because the key is the repository's standing grant; the owner's ruling on this one PR is a narrower and more direct one, so the threshold it would gate is already decided. The regression condition (below) exists so a run does not defer damage it did unasked; after a last repair the next review's findings sit mostly on that repair's lines, and filing them is exactly what the owner ruled. The person, security and follow-up-site conditions stay: they protect someone other than the owner, or need a place to file.
+
 **Why a severity threshold defers findings to issues (Oct 2026, a generative-print run):** one PR spent four or more Codex repair rounds, mostly on P2s, each round a push, a new review and another set of P2s. Routing P2s to follow-up issues ended it: the finding is kept, the PR merges. The key decides where a repairable finding is repaired, never whether it is repairable, so the kind test is untouched.
 
 **Why only bot threads with the reviewer's own label (same request):** the label is the reviewer's statement of severity, and inferring one would make this skill the judge of how much a finding matters. A person in the thread is being answered, which the held-reply rule reserves for the owner to post, so deferring there would post on their behalf; those threads repair as before.
