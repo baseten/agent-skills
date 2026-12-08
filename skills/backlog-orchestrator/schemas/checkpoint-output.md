@@ -69,7 +69,7 @@ Review threads reserved for the owner: 1
     not posted: product decision, only you can make it
 Drafts explicitly held: 1
 Repo policy: acme/api: config (auto-merge on); acme/site: defaults
-Posting identity: (github-mcp, tok-a1b2) -> baseten (invoking user); (linear-cli, tok-c3d4) -> unestablished
+Posting identity: (github-mcp, tok-a1b2) -> owner-dev (invoking user); (linear-cli, tok-c3d4) -> unestablished
 Auto-merged (invariant 12 gate): 0
 Ready: 3 (held by concurrent-workers)
 Blocked: 2

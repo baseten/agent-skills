@@ -70,7 +70,7 @@ GOOD = [
     ("a portable root named bare", "Skills live in `~/.claude`, one per directory."),
     ("the Codex root named bare", "Codex reads `~/.codex` for its own config."),
     ("a URL that merely contains /home/", "See https://example.com/home/getting-started."),
-    ("a URL that merely contains /Users/", "See https://example.com/Users/alex/profile."),
+    ("a URL that merely contains /Users/", "See https://example.com/Users/someone/profile."),
 ]
 
 

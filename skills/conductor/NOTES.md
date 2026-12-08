@@ -961,7 +961,7 @@ pending review is invisible to the script, so its fields are null, never 0, and
 against a stubbed `gh` over a fixture of that shape, by both routes; against the
 previous `prdata.py` it fails with the reported 404 on `pulls/comments/5001`. The
 GraphQL field was read live on 2026-11-18: `comments(last:1){nodes{state}}` on
-a public CLI repository PR returned `SUBMITTED`; a `PENDING` value has not been observed live
+cli/cli#13251 returned `SUBMITTED`; a `PENDING` value has not been observed live
 here, only in the schema and the owner's report.
 
 **Why `gh auth status` is not the test:** it reported failure where every read worked,
@@ -1055,8 +1055,8 @@ rule 2). This changes only how the page and the report read a PR: nothing resolv
 the thread, which stays with the owner (#222), and the merge gate (`settle-and-merge`,
 *The merge gate*, protected rule 8's home) reads threads by its own rules, so
 "answered" never means gate-passing. Field names checked with real queries on
-2026-11-16: `gh api graphql` on a public CLI repository PR returned `isResolved`, `isOutdated` and
-`comments(last:1){nodes{author{login} body}}`; on a public CLI repository PR, `prdata.py` read 3
+2026-11-16: `gh api graphql` on cli/cli#14951 returned `isResolved`, `isOutdated` and
+`comments(last:1){nodes{author{login} body}}`; on cli/cli#13251, `prdata.py` read 3
 open threads, and 0 open, 3 answered with the account flag set to their last
 commenter (`copilot-pull-request-reviewer`: GraphQL gives a bot's login without
 `[bot]`).

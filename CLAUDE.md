@@ -245,10 +245,16 @@ unrelated fix.
 **Name nothing.** No named repositories, companies, products or people in contracts,
 `NOTES.md` or evals: describe an incident generically ("a monorepo's frontend PR", "one
 conductor's ledger") and keep its evidence — dates, counts, what ran. An eval prompt that
-needs a repository uses a placeholder (`acme/web`). The exceptions are this repository's own
-identity (install URLs, release config) and the platform names a mechanism needs (GitHub,
-Linear, Claude Code, the review bot a trigger addresses). A name that is a company's setting
-belongs in that company's layer, not here. History keeps old text; this is about the tree.
+needs a repository uses a placeholder (`acme/web`). The exceptions are exactly these: this
+repository's own identity (install URLs, release config, the plugin manifest); the platform
+names a mechanism needs (GitHub, Linear, Claude Code, the review bot a trigger addresses, the
+dependency bots, a value a config schema enumerates), and those platforms' own repositories and
+issue trackers where an issue or PR there is the evidence; and the tools, runtimes and services
+an incident's evidence is about (a browser and its version, a bundler, a hosting build).
+Prior-art credit is generic too: describe the source, and keep its evidence — the licence,
+what was copied, what was left out. A product no mechanism or evidence needs, even as a key
+name in an eval, gets a generic stand-in. A name that is a company's setting belongs in that
+company's layer, not here. History keeps old text; this is about the tree.
 Do not add a check that greps prose for names (*Leave a guard behind*).
 
 ## The sweep is scope clarification, not scope widening
