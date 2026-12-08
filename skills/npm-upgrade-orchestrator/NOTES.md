@@ -176,6 +176,8 @@ A closed PR's comment thread is not a durable record; the next attempt begins fr
 
 ## Close out
 
+**Why the close-out names recovery refs (#292, review round 1):** `swarm`'s lifecycle reports a recovery ref outstanding, or ended but undeletable where the remote refuses the delete, but this skill's close-out lists what it forwards item by item and did not include it, so a `checkpoints/` branch left behind by a refused delete reached nobody. The sweep that added the same row to `backlog-orchestrator`'s closing report found the gap here.
+
 **Why the close-out names ended holds as well as standing ones (#151):** `swarm`, *Blocked workers*, retires a hold's `NEEDS_USER` item once the worker is observed to resume, be released or be redispatched, and records how it ended. This run does not read items at its merge gate, so nothing here waits on one; but a close-out that named only the holds still standing would drop, without trace, a permission the owner granted mid-run — the allowlist entry that stops the next run blocking on the same tool is exactly what the report exists to carry.
 
 ## Task: Node and pnpm (owner's request, 2026-11-22)
