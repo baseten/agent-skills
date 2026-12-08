@@ -795,7 +795,8 @@ only, from durable state:
 4. every open item, with its site: owner decisions, held replies (full text,
    thread link, fix SHA), review notes asking a person to check something,
    follow-ups proposed but not filed, owner steps; follow-ups filed, by URL;
-5. every ref you created that is not a PR head, with its head and its PR; the
+5. every ref you created that is not a PR head, with its head and its PR, each
+   recovery ref as outstanding or ended and left for the owner to delete; the
    ids of your own writes outside PRs, your checkpoint comment's among them.
 Name no check's outcome. Do not stop, post, dispatch or merge because of this
 message.

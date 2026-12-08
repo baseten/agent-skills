@@ -51,6 +51,8 @@ output* rule already treats both as planners.
 
 **Why a run answers it like a status request, and does nothing else:** retiring is the owner's decision and the conductor's act (`conductor`, *Retire a finished run*). A request that also stopped the run, or made it post, would be a message changing what a run does, which this rule rules out. The fold's wrap-up now names the checkpoint comment for an orchestrator so that a folded run's record and a retired run's record are the same thing.
 
+**Why item 5 says whether a recovery ref is outstanding (#292, review round 1):** a remote that refuses deletion now leaves a recovery ref that ended but could not be removed, reported for the owner to delete (`swarm`, *The recovery ref's lifecycle*). Item 5 listed refs with their heads alone, so under a conductor, whose ledger is the run's durable record, an ended ref and an outstanding one read the same, and "for the owner to delete" reached nobody. It says which, and never what verified it, since the handover goes into forge writes and names no check's outcome.
+
 ## Pushes
 
 **Why milestones and not a period:** a conductor sweeps on its own schedule and
