@@ -194,6 +194,64 @@ if env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL \
 fi
 report "partial identity: configured name kept, missing email filled" $ok
 
+# A remote that refuses some refs, the way a session proxy governing git pushes
+# does: a pre-receive hook rejecting every ref matching the prefix in $2.
+# $1 = bare remote path, $2 = refused ref prefix ('refs/' refuses everything)
+refuse() {
+  cat > "$1/hooks/pre-receive" <<HOOK
+#!/bin/sh
+while read -r old new ref; do
+  case "\$ref" in "$2"*) echo "refused: \$ref" >&2; exit 1 ;; esac
+done
+exit 0
+HOOK
+  chmod +x "$1/hooks/pre-receive"
+}
+
+# --- case 11: hidden ref refused → capture lands on the fallback branch ------
+setup case11 feat/eleven; ok=1
+refuse "$d/remote.git" refs/checkpoints/
+out=$("$SCRIPT" "$d/wt" feat/eleven "$HEAD_SHA" "$d/paths" 2>/dev/null); rc=$?
+fb="refs/heads/checkpoints/$(enc feat/eleven)"
+if [ "$rc" -eq 0 ]; then
+  cap=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
+  hidden=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' | wc -l)
+  files=$(git -C "$d/wt" diff-tree -r --name-only --no-commit-id "$HEAD_SHA" "$cap" 2>/dev/null)
+  headnow=$(git -C "$d/wt" rev-parse HEAD)
+  # fallback written with only the owned path, hidden ref absent, HEAD unmoved,
+  # and the ref written is named on stdout
+  [ -n "$cap" ] && [ "$hidden" -eq 0 ] && [ "$files" = "owned.txt" ] \
+    && [ "$headnow" = "$HEAD_SHA" ] && [ "$out" = "pushed $fb" ] && ok=0
+fi
+report "hidden ref refused: capture lands on checkpoints/<encoded> branch, named on stdout" $ok
+
+# --- case 12: recapture under refusal replaces the one fallback branch -------
+ok=1
+first=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
+echo three >> "$d/wt/owned.txt"
+if "$SCRIPT" "$d/wt" feat/eleven "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  second=$(git -C "$d/remote.git" rev-parse "$fb")
+  n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
+  [ -n "$first" ] && [ "$first" != "$second" ] && [ "$n" -eq 1 ] && ok=0
+fi
+report "recapture under refusal: one fallback branch, force-replaced" $ok
+
+# --- case 13: both refused → non-zero exit, nothing written ------------------
+setup case13 feat/thirteen; ok=1
+refuse "$d/remote.git" refs/
+if ! "$SCRIPT" "$d/wt" feat/thirteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  n=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' 'refs/heads/checkpoints/**' | wc -l)
+  [ "$n" -eq 0 ] && ok=0
+fi
+report "every push refused: non-zero exit, no ref written" $ok
+
+# --- case 14: hidden ref accepted → no fallback branch is created ------------
+setup case14 feat/fourteen; ok=1
+out=$("$SCRIPT" "$d/wt" feat/fourteen "$HEAD_SHA" "$d/paths" 2>/dev/null)
+n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
+[ "$out" = "pushed refs/checkpoints/$(enc feat/fourteen)" ] && [ "$n" -eq 0 ] && ok=0
+report "hidden ref accepted: no fallback branch created" $ok
+
 echo
 if [ "$FAILED" -eq 0 ]; then echo "ALL PASS ($PASS cases)"; exit 0
 else echo "$FAILED FAILED, $PASS passed"; exit 1; fi

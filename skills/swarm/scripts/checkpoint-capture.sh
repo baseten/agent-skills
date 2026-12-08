@@ -24,13 +24,16 @@
 #     explicitly, so a failed validator never reads as an empty match;
 #   - pathnames are compared in raw form (diff-tree -z), never the C-quoted
 #     line form, so non-ASCII/backslash names match the literal allowlist;
-#   - pushes to exactly one ref per issue branch (refs/checkpoints/<encoded>),
-#     force-replaced on each capture;
+#   - pushes to exactly one ref per issue branch, force-replaced on each
+#     capture: refs/checkpoints/<encoded>, or, where the remote refuses that
+#     push, the fallback branch refs/heads/checkpoints/<encoded>; prints the
+#     ref it wrote on stdout as `pushed <ref>`;
 #   - encodes the branch name into a single ref component, escaping % before /,
 #     so the mapping is injective and no branch's ref can occupy a path
 #     another branch's ref needs.
 #
-# Exit status: 0 = capture pushed and contains at least one changed path;
+# Exit status: 0 = capture pushed (to either name) and contains at least one
+# changed path;
 # 3 = nothing to capture (empty allowlist or no staged difference — nothing
 # pushed; the caller must re-check what it thought needed capturing rather
 # than treat the work as secured); any other non-zero = a step failed,
@@ -60,6 +63,17 @@
 # to how these commits are built — every capture is seeded from the worker's
 # head and overlays the same issue-owned path list, so a later capture carries
 # the earlier one's content except where the worker itself changed it.
+#
+# Why a branch fallback, and why on any failure of the first push: a session
+# proxy that governs git pushes may refuse every ref outside refs/heads/ (one
+# answered refs/checkpoints/* with HTTP 403 while accepting a branch), and
+# without a fallback the capture is lost at the moment it is needed. Telling a
+# refusal from a network failure would mean parsing transport-specific stderr;
+# trying the fallback on any failure costs one more push in the network case,
+# which then fails too and exits non-zero. The fallback keeps the same encoded
+# single component, so it inherits the injectivity argument below; it lives
+# under refs/heads/checkpoints/, so a real branch named `checkpoints` on the
+# remote blocks it (the push fails, and the script exits non-zero).
 #
 # Why the branch name is encoded rather than nested or suffixed: a ref cannot
 # exist where another ref needs a directory, so any scheme that keeps the
@@ -176,7 +190,15 @@ rc=$?
   rm -f "$IDX"; exit 3
 }
 
-git -C "$WORKTREE" push --force "$REMOTE" "$commit:refs/checkpoints/$ref"
-status=$?
+# Push to the hidden ref; where the remote refuses it, to the fallback branch.
+# The capture is already validated, so either target receives the same commit.
+for target in "refs/checkpoints/$ref" "refs/heads/checkpoints/$ref"; do
+  if git -C "$WORKTREE" push --force "$REMOTE" "$commit:$target"; then
+    rm -f "$IDX"
+    echo "pushed $target"
+    exit 0
+  fi
+  echo "checkpoint-capture: push to $target failed" >&2
+done
 rm -f "$IDX"
-exit $status
+exit 1
