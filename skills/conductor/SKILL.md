@@ -536,7 +536,7 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    ruling that answers a run's held item chooses one of the options that item put;
    **whether it releases the hold is that run's own test to decide**, never this
    skill's to declare. **A stale run's question is asked before anything goes to
-   it** (*Rules*).
+   it** (*Rules*) — read `retire.md`, *A stale run*, first.
 
 # 5. Intake and replan
 
@@ -629,9 +629,9 @@ superseded — records its id among the owner-comment ids, and dispatches.
 **Before writing any run's dispatch — a reuse message or a fresh prompt — read
 `dispatch-prompt.md` beside this file**, and write it as that file says: what
 every dispatch carries, how a fresh run is seeded from the ledger, and the text
-every fresh prompt opens with. **A go answering a stale run's retire-and-redispatch
+every fresh prompt opens with. **For a go answering a stale run's retire-and-redispatch
 question, a replacement for an orchestrator retired mid-epic, and a single-issue
-run offered for one of its PRs also take `retire.md`**: when each may start, and
+run offered for one of its PRs, read `retire.md` too**: when each may start, and
 what its prompt is seeded from and names as owned elsewhere.
 
 **A run reporting `failed: missing skills` — by push, or in its
@@ -679,8 +679,7 @@ session. For a run that may post no checkpoint comment, that is its only durable
 **The handover comes first, from every run, stale or not**: once a run's other
 conditions hold, or the owner has chosen to retire it, read `retire.md` beside
 this file before sending its handover request, or finding it cannot be sent, and
-again when its reply arrives. A stale run's retirement and redispatch, and the
-replacement for an orchestrator retired mid-epic, are there too.
+again when its reply arrives.
 
 **A tick the owner sends on the work queue is the owner's answer choosing that
 run**, as one given in an attended turn (`work-queue.md`, *Sessions to archive*);
@@ -831,7 +830,8 @@ login: no run acts on them until they are submitted, and they are never describe
 as edits to a run's comments. It is not a reviewer's draft: a reviewer drafts, under the same account,
 only on a PR no run owns (`reviewers.md`), so one PR never carries both.
 **A stale run** (*1. Sweep*, step 6) is a *Decide* item, "running an older
-contract", which says and offers what `retire.md`, *A stale run*, gives it. It is asked in the owner pass before anything goes to that run (*Rules*). **Never message a run to
+contract", which says and offers what `retire.md`, *A stale run*, gives it — read it
+first. It is asked in the owner pass before anything goes to that run (*Rules*). **Never message a run to
 change how it posts.** *Changed
 since* is each run whose state from the fixed set changed, and every dispatch,
 executed conditional go, retirement and reviewer archived, each linked to its record. A default branch's CI and deploy are a *Clear a failure* item when red or failed, a change when their result moved, and otherwise counted under *Unchanged*.

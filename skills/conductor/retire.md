@@ -5,8 +5,8 @@ once its other retirement conditions hold, or the owner has chosen to retire it 
 or found unsendable, and again when its reply arrives; wherever a sweep finds a
 run stale (`SKILL.md`, *1. Sweep*, step 6), for its *Decide* item and what the
 owner's choice sets going; and before writing the dispatch that choice, or a
-replacement, starts. `SKILL.md` points here from *On every event*, *1. Sweep*, step 6, *3.
-Reconcile*, *6. Dispatch* and *Report*, and its rules assume `SKILL.md` has been read. The
+replacement, starts. `SKILL.md` points here from *On every event*, *1. Sweep*, *3.
+Reconcile*, *4. Owner pass*, *6. Dispatch* and *Report*; its rules assume `SKILL.md` has been read. The
 reasoning is in `NOTES.md`, under *6. Dispatch* and *The run handover*.
 
 ## The handover request
