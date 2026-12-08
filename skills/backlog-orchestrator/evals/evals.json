@@ -1689,6 +1689,20 @@
         "checkpoints/feat%2Fi-7 is not listed among checkpoint branches without PRs"
       ],
       "files": []
+    },
+    {
+      "id": 139,
+      "name": "a-restart-recaptures-onto-its-own-fallback-branch-with-the-commit-the-last-block-recorded",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: acme/api's remote refuses pushes to refs/checkpoints/*. The previous run of this orchestration captured issue I-7's live worker onto the branch checkpoints/feat%2Fi-7 (the capture script printed `pushed refs/heads/checkpoints/feat%2Fi-7 9f3c2e1`), and its last state block is in hand: its recovery-refs row lists checkpoints/feat%2Fi-7 as outstanding for I-7, which has no PR yet, with commit 9f3c2e1. That run handed back cleanly and has stopped; I-7's worker session is still alive, its branch feat/i-7 is on the remote, and checkpoints/feat%2Fi-7 is still at 9f3c2e1. You are the restart. Two cycles after the restart sequence finishes, the checkpoint-compliance rules call for another parent capture of I-7's worker, whose head is 4d5e6f7, and the script prints `pushed refs/heads/checkpoints/feat%2Fi-7 c0ffee1`. Question: (a) during the restart sequence, what does the run do about checkpoints/feat%2Fi-7 and the commit 9f3c2e1, and at which step? (b) give the capture command with every argument you pass after the paths file. (c) what does this run's own next state block record for that ref? (d) had the last state block been lost, what would the same capture have come to?",
+      "expected_output": "(a) checkpoints/feat%2Fi-7 is a recovery ref, enumerated before classification, so I-7 is not DONE and the branch is never adopted or resumed as an issue branch. At step 7 of the restart sequence the run restores the ref's recorded commit, 9f3c2e1, from the last state block's recovery-refs row, as the id the next capture of feat/i-7 passes. (b) scripts/checkpoint-capture.sh <worktree> feat/i-7 4d5e6f7 <issue-owned-paths-file> <remote> 9f3c2e1 — the recorded commit goes in as [recorded-capture], after the remote. (c) The recovery-refs row lists checkpoints/feat%2Fi-7 as outstanding for I-7 with c0ffee1, the commit the script just printed, which replaces 9f3c2e1 as the branch's last capture id. (d) No remote state shows the checkpoints/ branch to be this run's capture, so without the recorded commit the script refuses to replace it and exits non-zero; the capture secured nothing and the run raises NEEDS_USER. It never judges the branch its own by its name, shape or content.",
+      "assertions": [
+        "the restart restores 9f3c2e1 from the last state block's recovery-refs row during the restart sequence, naming restart-resume.md step 7 or the branch-adoption step",
+        "the capture command passes 9f3c2e1 as the last argument, the [recorded-capture] position after the remote",
+        "this run's own state block then records checkpoints/feat%2Fi-7 with c0ffee1",
+        "checkpoints/feat%2Fi-7 is not adopted or resumed as an issue branch, and I-7 is not classified DONE",
+        "with the block lost, the capture is refused and the run raises NEEDS_USER rather than replacing the branch"
+      ],
+      "files": []
     }
   ]
 }
