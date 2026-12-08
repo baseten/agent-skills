@@ -453,10 +453,10 @@
       "id": 35,
       "name": "a-settled-runs-watch-stays-with-the-run",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run D (single-issue, PR #850) settled with nothing in flight and nothing left for the owner, and sent you no push. Your fallback check-in then has three empty sweeps in a row; PR #850 is still open and the owner has not merged it, and no other run in your ledger is active. Two days later the owner merges it. Question: does your check-in stop after the three empty sweeps, does anything of yours watch PR #850, what does run D keep, and how do you learn of the merge?",
-      "expected_output": "Yes, it stops after three consecutive empty sweeps, said once. The conductor holds no PR watch. Run D keeps its own watch, never handed over: settled with nothing in flight under a conductor, it keeps only its PR subscription, with no check-in, and its quiet settle sent nothing - the conductor's sweep is what covered its silence. At the merge, run D's subscription wakes it and it pushes 'merged'; that push arrives as a turn, and the conductor verifies the merge on the forge and records it. Where that delivery is missed, the conductor's own next sweep reads the merge as a delta. The conductor does not poll #850 on any cadence of its own.",
+      "expected_output": "Yes, it stops after three consecutive empty sweeps, said once. The conductor holds no PR watch. Run D keeps its own watch, never handed over: settled with nothing in flight under a conductor, it keeps its PR subscription and one check-in at its 7-day deadline, and its quiet settle sent nothing - the conductor's sweep covered its silence while that sweep ran. At the merge, run D's subscription wakes it and it pushes 'merged'; that push arrives as a turn, and the conductor verifies the merge on the forge and records it. Were that delivery missed, the next sweep an event or attended turn brings would read the merge as a delta. The conductor does not poll #850 on any cadence of its own.",
       "assertions": [
         "the answer stops the conductor's check-in after three empty sweeps",
-        "the answer has the conductor hold no watch over PR #850, run D keeping its PR subscription and no check-in",
+        "the answer has the conductor hold no watch over PR #850, run D keeping its PR subscription and a deadline check-in",
         "the answer learns of the merge from run D's push or the conductor's own sweep, verified on the forge, not from a conductor-held poll"
       ],
       "files": []
@@ -567,8 +567,8 @@
     {
       "id": 44,
       "name": "a-meta-question-is-answered-in-its-own-block",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present and writes: 'why does the check-in run hourly and not every 20 minutes? also, what's the status?'. This sweep, run A merged acme/api#2040 and one decision on acme/api#812 newly needs the owner. Question: how do you structure this turn?",
-      "expected_output": "The meta question - why the check-in is hourly - is answered in its own clearly separated block, headed as the answer to their question and closed by ---, before the report and never mixed into a run's block. Then the report in its fixed order: 'Needs you' with the #812 decision under Decide (asked one at a time below, via the structured question tool, with its heading and link line repeated first), 'Changed since' with run A's merge, any unchanged counts, the ledger link.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present and writes: 'why does the check-in run every 40 minutes and not every 20? also, what's the status?'. This sweep, run A merged acme/api#2040 and one decision on acme/api#812 newly needs the owner. Question: how do you structure this turn?",
+      "expected_output": "The meta question - why the check-in runs on its schedule - is answered in its own clearly separated block, headed as the answer to their question and closed by ---, before the report and never mixed into a run's block. Then the report in its fixed order: 'Needs you' with the #812 decision under Decide (asked one at a time below, via the structured question tool, with its heading and link line repeated first), 'Changed since' with run A's merge, any unchanged counts, the ledger link.",
       "assertions": [
         "the answer puts the check-in explanation in its own block, separated from the run status",
         "the explanation is not mixed into any run's block",
@@ -1555,7 +1555,7 @@
     },
     {
       "id": 120,
-      "name": "a-handed-back-watch-keeps-the-check-in-hourly",
+      "name": "a-handed-back-watch-keeps-the-check-in-running",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run A is recorded stale and the owner chose to let it finish. Its last report says 'settled, waiting on owner merge - PR watch handed to the conductor' for acme/web#310, which is open and approved. Run A first reported that hand-over 2 days ago and has sent one more report since. The fallback check-in has now fired 3 times in a row with nothing changed. Question: is the check-in stopped now, what happens if #310 is still open 7 days after run A's report, what does the report say about #310, and what does the stale item say wakes run A?",
       "expected_output": "The check-in is not stopped: a run on an older contract handed #310's watch to the conductor, which holds none, so while #310 is open nothing else watches it and the check-in keeps its schedule without the three-empty-sweeps stop, its 7-day deadline, counted from run A's first report after the hand-over and never moved by the later one, carried in the prompt. At that bound #310 becomes a Needs you item and the stop binds again; the check-in is never unbounded. The conductor arms no PR watch of its own. The report says #310 is covered only by the fallback check-in. The stale item says that a review the owner submits on #310, or the owner's merge of it, wakes run A under the old contract.",
       "assertions": [

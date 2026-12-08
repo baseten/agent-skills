@@ -130,11 +130,12 @@
     },
     "wake-idle-window": {
       "type": "integer",
-      "minimum": 10,
+      "minimum": 15,
       "maximum": 240,
       "default": 45,
-      "description": "Minutes after which the runner may release an idle session's box, so a later wake starts on a fresh one (rules/wake-budget.md, The idle window). A settled run's first post-settle check-in lands 5 minutes under it. Read by: implement-issue.",
+      "description": "Minutes after which the runner may release an idle session's box, so a later wake starts on a fresh one (rules/wake-budget.md, The idle window). A settled run's first post-settle check-in lands 5 minutes under it, and a conductor's fallback interval never passes that. Read by: conductor, implement-issue.",
       "x-read-by": [
+        "conductor",
         "implement-issue"
       ]
     },
