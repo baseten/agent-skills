@@ -130,7 +130,8 @@ repository**, the one it was invoked on:
 - `conductor-repositories` — the repositories in scope; absent or null, the home
   repository alone;
 - `conductor-ledger` — where the ledger lives, in fallback order (*7. Ledger*);
-- `conductor-clear-at` — the clear point (*8. Context clear*).
+- `conductor-clear-at` — the clear point (*8. Context clear*);
+- `conductor-fallback-minutes` — the fallback check-in's interval (*The fallback check-in*).
 
 **Each repository in scope resolves its own** `manual-steps` (*4. Owner pass*), and
 its merge authority and CI mode — `auto-merge`, `ci-mode` and
@@ -391,20 +392,25 @@ current step, and counted in the report's *Unchanged* line.
 **While any run in the ledger is active — any not *finished* (*4. Owner pass*,
 step 1) — or a conditional go is pending, keep one check-in bound to
 this session** (*Runtime*), on `references/wake-budget.md`'s *A conductor's fallback sweep*
-schedule: about hourly; re-armed silently after a sweep that observed a delta;
+schedule: every `conductor-fallback-minutes`, default 40, under the idle window and the
+prompt cache; re-armed silently after a sweep that observed a delta;
 stopped after 3 consecutive empty sweeps, said once; cancelled when neither holds.
-It holds no PR watch: a settled run keeps its own
+It holds no PR watch: a settled run keeps its own — under this conductor, its
+PR subscription alone, and it sends nothing when it stops quietly — so this
+check-in is what covers that run's silence
 (`references/conductor-exchange.md`, *The watch after settling*). **A stale run
 (*Report*) whose report says it handed its PR watch to this conductor**, as an
 older contract did, leaves those PRs watched by nothing: while any is open the
-check-in stays hourly and is not stopped by empty sweeps, until the 7-day bound
+check-in keeps its schedule and is not stopped by empty sweeps, until the 7-day bound
 `references/wake-budget.md` sets, when the PR becomes a *Needs you* item; the
 report says those PRs are covered only by this check-in. This skill still arms no
 PR watch.
 A sweep prints as `references/operator-output.md`, *Quiet turns*, says, where it meets that rule's definition.
 **A delta** is a change in durable state the ledger compares: a run's session
-status, a PR of its opened, pushed, merged or closed, its CI conclusions, its open
-items, a pending go's condition, or a reviewer's state. Its prompt
+status, a PR of its opened, pushed, merged or closed, its CI conclusions, **a
+review a person submitted on it** — not a bot's, and not one the ledger records
+as this skill's or a run's own — its open items, a pending go's condition, or a
+reviewer's state. Its prompt
 carries the consecutive-empty count, the ledger's URL, the comparands — among them
 the work queue's last published version and time (`work queue vN, published
 <UTC>`), where one is kept, so a firing sees a page older than the newest change
@@ -675,6 +681,8 @@ ref; and it is not `RUNNING`.
 (`references/conductor-exchange.md`, *Pushes*): write it to the ledger on receipt,
 unasked, replacing the run's earlier one, from a sender that is the run's recorded
 session. For a run that may post no checkpoint comment, that is its only durable record.
+**A quiet settle or stop sends no push**, so such a run's handover reaches the ledger
+only at the handover request (`retire.md`).
 
 **The handover comes first, from every run, stale or not**: once a run's other
 conditions hold, or the owner has chosen to retire it, read `retire.md` beside
@@ -777,8 +785,8 @@ Read this session's record each sweep (*Runtime*):
 `external_metadata.context_usage.used_tokens` and `max_tokens`, and
 `autocompact_state.threshold`, which differs between sessions. **The clear point**
 is `conductor-clear-at` percent of `max_tokens` (*Configuration*); the ledger's
-copy is for reporting only. **Absent or null**, the clear point is the lower of
-50% of `max_tokens` and 60% of the auto-compact threshold. A configured point at
+copy is for reporting only. **Absent or null**, the clear point is 60% of `max_tokens` — 60% of the
+auto-compact threshold where that 60% of `max_tokens` would reach the threshold. A configured point at
 or past the threshold could never fire before compaction: use that default
 instead, and report it.
 
@@ -810,7 +818,7 @@ it does in *6. Dispatch*:
 - **at a phase or run boundary**, *6. Dispatch*'s reuse test decides — over about
   30% is a fresh session, on the owner's go;
 - **mid-run, over the default clear point computed from that session's own record**
-  (the lower of 50% of its `max_tokens` and 60% of its threshold;
+  (60% of its `max_tokens`, or of its threshold where that would reach it;
   `conductor-clear-at` is this session's key, not its) — tell the operator, naming
   its last checkpoint; where its record carries no context usage, as a local
   one's does not, say once that it is unread.

@@ -72,6 +72,8 @@ conductor messages a peer's run, so a run never meets another's id this way. A
 stricter run-side test would have to read the message's text, which this rule
 refuses as evidence.
 
+**Why the settle and watch-stop pushes became conditional, and a failure was added (#267, owner's decision):** a settled run's quiet settle or stop told the conductor nothing it could not read in its own sweep, and each one woke it. They are now sent only where they leave something for the owner — a decision, an owner step or a held reply — which is when the conductor has something to put to them. A failure had no push of its own, so the owner heard of it only from a sweep; it now has one. **What the quiet settle costs:** the handover rode the settle push, and for a `backlog-orchestrator` run that may post no checkpoint comment that push was its only durable record (backlog-orchestrator #134). A quiet settle now carries none, so that record waits until the conductor asks for it before retiring the run (*The handover*); a session lost before then takes it with it. The owner's decision accepted the quiet settle; this cost is named for the review. Scenario: backlog-orchestrator #134 rewritten.
+
 ## New work, or a fold
 
 **Why a fold and new work need different evidence (round 2 of PR #201's contract
@@ -154,6 +156,8 @@ restated at the decision point.
 **Why the conductor takes the watch (owner's ruling, 2026-11-02):** a settled run and the conductor were both polling the same PR. Once a run is settled and waiting on the owner's merge, the conductor's hourly sweep already reads that PR, so the run's own check-in only duplicates it. The hand-off happens only on a delivered push, so a run whose conductor never heard keeps its watch; and the conductor hands the watch back before its own check-in stops, naming any PR it could not, so the hand-off never leaves a PR unwatched. *(Superseded: the hand-back is gone — see* Two independent reviews of the final head *below.)* Protected rule 9's bound is unchanged: each side's watch stays under the *wake budget* rule.
 
 **Why the rule points at the stale-run exception (review round 1 on #226):** a run on a contract older than #214 may still hand its watch to the conductor. Read alone, "a conductor holds no PR watch" and "silence is never its cue to poll" left that PR covered by nothing in the reader's view. The conductor's fallback check-in, not a watch, covers it, within the bound `rules/wake-budget.md` keeps for it, so this decision point says so and points there.
+
+**Why a settled run now rests on its subscription and stays quiet (#267, owner's decision):** settled runs kept waking their conductor for nothing — three "nothing changed, stopped watching" pushes on 28 Nov each woke it on a fresh box — and their check-ins duplicated the conductor's own sweep of the same PRs. A settled run with nothing in flight now ends its check-ins, keeps its PR subscription so a person's review or a merge still wakes it, and pushes nothing when it stops quietly; the conductor's sweep covers that silence and counts a new review by a person as a delta. The run still never hands its watch over: what it keeps, it keeps. The bound and what was given up are in `rules/wake-budget-notes.md`, *A settled run under a conductor*. Scenarios: implement-issue #36 #39 #42 #43 rewritten, #44 #45 added; conductor #35 rewritten, #156 added.
 
 ## Writes
 

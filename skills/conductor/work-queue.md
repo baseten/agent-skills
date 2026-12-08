@@ -192,7 +192,12 @@ thread.
 
 - **Merge before every publish**, a turn's first rebuild and a first publish's
   upgrade included. Read the live version (the Artifact tool, `read`)
-  and run `carry.py` over it. It carries both halves: the owner's saved answers
+  and run `carry.py` over it. **A build starts from the live page wherever the
+  ledger records one** — `refresh.py --first` only where it records none: a wake
+  past the idle window (`references/wake-budget.md`, *The idle window*) starts on a
+  fresh box whose scratchpad holds no earlier build, and a missing local copy never
+  means nothing is published, while the owner's saved answers live on that page
+  alone. It carries both halves: the owner's saved answers
   and ticks, a saved answer winning over the build's status but never over an
   answer the build read from the ledger; and the
   conductor's own drafts and decisions that the build lacks, unless
@@ -273,9 +278,10 @@ finished, the owner's go typed here — is written to the ledger and moves that 
 or row on in the turn it arrives, **which republishes even where *Needs you* is
 otherwise unchanged**, through that same sweep: a local conductor has no PR subscription or sweep to do it.
 
-**An answer saved without a comment** — `canSendToClaude()` was not `available` — is
-never recorded from the page. The next attended owner pass asks that question,
-naming the saved pick.
+**An answer saved without a comment** — `canSendToClaude()` was not `available`,
+or its send failed — is never recorded from the page. The next attended owner pass
+asks that question, naming the saved pick, read from the live page as a build reads
+it (*Publishing*), never from a local copy.
 
 ## Sessions to archive
 
