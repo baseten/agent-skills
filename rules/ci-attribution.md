@@ -28,9 +28,9 @@ A PR can be red for its own reason and someone else's at once, so each red check
 
 **A check whose task runner stops at the first failing package covers only the packages it reached.** The rest did not run: neither red nor green (the *absence is not a verdict* shared rule), and no answer above settles anything about them. Where the stop comes before the PR's own packages — a stacked PR halted on a package its parent broke — the red, however attributed, is not the PR's only possible problem.
 
-- **Read the reached packages off the run's log**: those it names as finished or failed.
+- **Read the reached packages off the run's log**: those it names as finished or failed; where it names none, only the failing one.
 - **Every record of a red check from such a runner names the packages it reached**, and the rest as not run; the attribution covers the reached only.
-- **The unreached are owed a run** — a later run of the check, or a local run of those packages — and until then are reported as not run, never as clean.
+- **The unreached are reported as not run, never as clean**, until a later run of the check, or a local run of those packages, reaches them. The check is not green meanwhile, so the merge gate already holds.
 
 ## The environment hypothesis
 
