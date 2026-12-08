@@ -90,7 +90,7 @@ the reliable channel where they exist, the listing the fallback.
 claude.ai plugins and no setup script:** a plugin enabled on a claude.ai account
 lands under the config directory's `plugins/synced/<org>_<user>/<plugin>/`, never
 `plugins/cache/`, and no `installed_plugins.json` is written. The same sync
-reaches a local CLI on v2.1.275 or later. A layer (`close-conductor`) handed its run
+reaches a local CLI on v2.1.275 or later. A workplace layer over the conductor handed its run
 to the generic skill in the same session, and the generic skill's version line
 followed the layer's. Skills uploaded to claude.ai as zips are no longer used, so
 whether one reaches a container's disk with its `metadata` was never settled.

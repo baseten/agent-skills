@@ -68,7 +68,7 @@ def base_fixture():
         p: {"head": {"sha": "f" * 40}, "html_url": f"https://github.com/{REPO}/pull/{N}",
             "title": "Add thing", "base": {"ref": "main"}, "draft": False, "state": "open",
             "merged": False, "mergeable_state": "clean", "user": {"login": "author"},
-            "requested_teams": [{"slug": "fe-platform", "name": "FE Platform"}]},
+            "requested_teams": [{"slug": "acme-platform", "name": "Acme Platform"}]},
         f"{p}/reviews": [
             {"id": 800, "state": "APPROVED", "user": {"login": "rev", "type": "User"}},
             {"id": 900, "state": "PENDING", "user": {"login": OWNER, "type": "User"}},
@@ -148,7 +148,7 @@ def mcp_doc(pending=False, draft=False, viewer=OWNER):
         {"is_resolved": True, "is_outdated": False,
          "comments": [{"author": "rev", "body": "Nit"}]}]
     return {"viewer": viewer,
-            "teams": {"fe-platform": {"name": "FE Platform", "members": ["rev", "kim"]}},
+            "teams": {"acme-platform": {"name": "Acme Platform", "members": ["rev", "kim"]}},
             "prs": {N: {"pull": pull, "reviews": reviews, "review_threads": threads,
                         "check_runs": {"total_count": 1, "check_runs": [
                             {"name": "ci", "status": "completed", "conclusion": "success"}]},
@@ -176,7 +176,7 @@ def without_read_at(stdout):
 
 
 def json_route(tmp, gh_out):
-    r = run_json(tmp, mcp_doc(), team=["fe-platform"])
+    r = run_json(tmp, mcp_doc(), team=["acme-platform"])
     assert r.returncode == 0, r.stderr
     d = json.loads(r.stdout)[0]
     assert set(d) == set(json.loads(gh_out)[0]), "the JSON route emits the gh route's fields"
@@ -188,11 +188,11 @@ def json_route(tmp, gh_out):
             "reviewed_by": ["rev"], "owner_pending_drafts": 0, "owner_pending_review": None,
             "owner_pending_read": True, "checks": 1, "mergeable": "unknown",
             "requested_teams": None, "requested_teams_read": False,
-            "teams": {"fe-platform": {"name": "FE Platform", "members": ["kim", "rev"]}}}
+            "teams": {"acme-platform": {"name": "Acme Platform", "members": ["kim", "rev"]}}}
     assert got == want, f"MCP shape: {got} != {want}"
     print("ok  --from-json: the owner's non-question reply is answered, a question is not;"
           " a [bot] login never approves; mergeable unknown stays unknown")
-    r2 = run_json(tmp, mcp_doc(), stdin=True, team=["fe-platform"])
+    r2 = run_json(tmp, mcp_doc(), stdin=True, team=["acme-platform"])
     assert r2.returncode == 0, r2.stderr
     assert without_read_at(r2.stdout) == without_read_at(r.stdout), (r2.stdout, r.stdout)
     print("ok  --from-json - reads the document from stdin")
@@ -276,7 +276,7 @@ def rest_route(tmp, gh_out):
     # Slack and forum drafts that name no PR and must never be read from GitHub
     st.update(merge=[], prs=[], interactive=False)
     paths = {}
-    for name, v in (("state", st), ("prs", [{"repo": REPO, "pr": N, "team": "fe-platform"}]),
+    for name, v in (("state", st), ("prs", [{"repo": REPO, "pr": N, "team": "acme-platform"}]),
                     ("notes", [{"repo": REPO, "pr": N}]), ("reads", rest_doc(fx))):
         paths[name] = os.path.join(tmp, f"r-{name}.json")
         with open(paths[name], "w") as f:
@@ -373,19 +373,19 @@ def main():
         json_route(tmp, out)
         rest_route(tmp, out)
         d = json.loads(out)[0]
-        assert (d["requested_teams"], d["reviewed_by"]) == ([{"slug": "fe-platform", "name": "FE Platform"}], ["rev"]), d
-        assert d["teams"] == {"fe-platform": {"name": None, "members": None}} and d["ever_ready"] is False, d
+        assert (d["requested_teams"], d["reviewed_by"]) == ([{"slug": "acme-platform", "name": "Acme Platform"}], ["rev"]), d
+        assert d["teams"] == {"acme-platform": {"name": None, "members": None}} and d["ever_ready"] is False, d
         print("ok  prdata.py reads requested teams and who reviewed, for the PR steps;"
               " an unreadable team's members are null, not a stop")
         fx = base_fixture()
-        fx["orgs/acme/teams/fe-platform"] = {"name": "FE Platform"}
-        fx["orgs/acme/teams/fe-platform/members"] = [{"login": "rev"}, {"login": "kim"}]
+        fx["orgs/acme/teams/acme-platform"] = {"name": "Acme Platform"}
+        fx["orgs/acme/teams/acme-platform/members"] = [{"login": "rev"}, {"login": "kim"}]
         fx[f"repos/{REPO}/pulls/{N}"]["draft"] = True
         fx[f"repos/{REPO}/issues/{N}/timeline"] = [{"event": "ready_for_review"}, {"event": "convert_to_draft"}]
         r = run_prdata(tmp, fx)
         assert r.returncode == 0, r.stderr
         d = json.loads(r.stdout)[0]
-        assert d["teams"] == {"fe-platform": {"name": "FE Platform", "members": ["kim", "rev"]}}, d["teams"]
+        assert d["teams"] == {"acme-platform": {"name": "Acme Platform", "members": ["kim", "rev"]}}, d["teams"]
         assert d["ever_ready"] is True, d
         print("ok  prdata.py reads a team's members where it can, and a draft's ready history from its timeline")
         del fx[f"repos/{REPO}/issues/{N}/timeline"]
@@ -705,22 +705,22 @@ def main():
                         requested_teams=[], reviewed_by=[], readAt=stamp())
             base.update(kw)
             return base
-        prdata = [pr("1", draft=True), pr("12", draft=True), pr("13", draft=True, ever_ready=True), pr("14", draft=True, ever_ready=None, ever_ready_read=False), pr("2", requested_teams=[{"slug": "fe-platform", "name": "FE Platform"}]),
+        prdata = [pr("1", draft=True), pr("12", draft=True), pr("13", draft=True, ever_ready=True), pr("14", draft=True, ever_ready=None, ever_ready_read=False), pr("2", requested_teams=[{"slug": "acme-platform", "name": "Acme Platform"}]),
                   pr("9", draft=True, ever_ready=True),
                   pr("10", reviewed_by=["out"], approvals=["out"],
-                     teams={"fe-platform": {"name": "FE Platform", "members": ["kim"]}}),
+                     teams={"acme-platform": {"name": "Acme Platform", "members": ["kim"]}}),
                   pr("11", reviewed_by=["kim"], approvals=["kim"], fail=["e2e"],
-                     teams={"fe-platform": {"name": "FE Platform", "members": ["kim"]}}),
+                     teams={"acme-platform": {"name": "Acme Platform", "members": ["kim"]}}),
                   pr("3", reviewed_by=["rev"], approvals=["rev"]), pr("4", merged=True, state="closed"),
                   pr("5", approvals=["rev"]),
                   pr("6", reviewed_by=["rev", "dana"], approvals=["rev"], changes=["dana"]),
-                  pr("8", requested_teams=[{"slug": "fe-platform", "name": "FE Platform"}]),
+                  pr("8", requested_teams=[{"slug": "acme-platform", "name": "Acme Platform"}]),
                   pr("15", requested_teams=None, requested_teams_read=False)]
         prs = [{"repo": REPO, "pr": "1", "team": "payments"},
                {"repo": REPO, "pr": "12", "awaitingPublish": True},
                {"repo": REPO, "pr": "13", "awaitingPublish": True},
                {"repo": REPO, "pr": "14", "awaitingPublish": True},
-               {"repo": REPO, "pr": "2", "team": "FE Platform",
+               {"repo": REPO, "pr": "2", "team": "Acme Platform",
                 "review": {"href": "https://tracker.example.com/r/2", "label": "Tracker review", "drafts": 2},
                 "issues": [{"label": "#9", "href": f"https://github.com/{REPO}/issues/9"}]},
                {"repo": REPO, "pr": "3", "team": "payments",
@@ -728,11 +728,11 @@ def main():
                 "issues": [{"k": "tr", "label": "T-1", "href": "https://tracker.example.com/T-1"}]},
                {"repo": REPO, "pr": "4"},
                {"repo": REPO, "pr": "6", "team": "payments"},
-               {"repo": REPO, "pr": "8", "team": "fe platform"},
+               {"repo": REPO, "pr": "8", "team": "acme platform"},
                {"repo": REPO, "pr": "15", "team": "payments"},
                {"repo": REPO, "pr": "9", "team": "payments"},
-               {"repo": REPO, "pr": "10", "team": "FE Platform"},
-               {"repo": REPO, "pr": "11", "team": "fe-platform"},
+               {"repo": REPO, "pr": "10", "team": "Acme Platform"},
+               {"repo": REPO, "pr": "11", "team": "acme-platform"},
                {"repo": REPO, "pr": "5", "session": "https://claude.ai/code/session_X",
                 "review": {"href": "https://tracker.example.com/r/5", "label": "Tracker review"}}]
         for name, val in (("prdata.json", prdata), ("prs.json", prs),
@@ -754,7 +754,7 @@ def main():
                          "10": [True, True, False, False], "11": [True, True, True, False]}, steps
         print(f"ok  prsteps.py reads each step from prdata: {steps}")
         by = {p["pr"]: p for p in st["prs"]}
-        assert by["2"]["steps"][1]["label"] == "Request FE Platform"
+        assert by["2"]["steps"][1]["label"] == "Request Acme Platform"
         print("ok  the caller's team matches the forge team's name or slug, ignoring case")
         assert by["6"]["steps"][2]["label"] == "Changes requested" and by["6"]["waitsOn"] == "team"
         print("ok  an outstanding change request holds Team approves, shown as Changes requested, never Merge next")

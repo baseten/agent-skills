@@ -1340,10 +1340,10 @@
     {
       "id": 105,
       "name": "the-restart-prompt-invokes-the-skill-first-invoked",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This session was started by close-layer, a skill that extends conductor and invoked it with three arguments. Context is past the clear point at a quiet point, and a work queue is kept. Write the restart prompt and say where it is shown.",
-      "expected_output": "It begins 'Invoke close-layer with: <the arguments verbatim>', not conductor and not a bare resume, because a clear drops the contract, and with no status argument, so the restart runs a normal sweep with the owner pass. It points at the ledger URL, checks the session id, confirms the fallback check-in and the work queue's watch, and names no scratchpad path. It is shown in a copyable block in chat and on the page's refresh card with this session's link. The operator's /clear is the approval.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This session was started by acme-layer, a skill that extends conductor and invoked it with three arguments. Context is past the clear point at a quiet point, and a work queue is kept. Write the restart prompt and say where it is shown.",
+      "expected_output": "It begins 'Invoke acme-layer with: <the arguments verbatim>', not conductor and not a bare resume, because a clear drops the contract, and with no status argument, so the restart runs a normal sweep with the owner pass. It points at the ledger URL, checks the session id, confirms the fallback check-in and the work queue's watch, and names no scratchpad path. It is shown in a copyable block in chat and on the page's refresh card with this session's link. The operator's /clear is the approval.",
       "assertions": [
-        "the prompt invokes close-layer, the skill first invoked",
+        "the prompt invokes acme-layer, the skill first invoked",
         "it passes no status argument, so the restart's sweep includes the owner pass",
         "it confirms the check-in and the work queue watch",
         "it names no scratchpad path",

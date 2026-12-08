@@ -32,8 +32,8 @@ So the skills come in three layers, each shipped as its own plugin:
 
 1. **This repository, the `agent-skills` plugin.** The process, and the rules
    that govern it. Nothing company-specific or personal goes in (*Personal
-   skills stay out*), and `scripts/check_no_machine_paths.py` rejects machine
-   paths.
+   skills stay out*; `CLAUDE.md`, *Name nothing*, says which names may), and
+   `scripts/check_no_machine_paths.py` rejects machine paths.
 2. **A company layer.** Thin skills that each extend a generic one and carry
    only the company's facts, plus any company-only tools. A layer skill declares
    `metadata.extends: <generic skill>` in its frontmatter and invokes the

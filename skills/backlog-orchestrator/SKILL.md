@@ -485,7 +485,7 @@ A fresh orchestration session must be able to recover from tracker + GitHub remo
 
 ## Branch discoverability
 
-Follow repository branch conventions. Where permitted, include the issue key/number (`123-...`, `FEP-195-...`) to improve recovery. Never violate documented naming rules solely for this.
+Follow repository branch conventions. Where permitted, include the issue key/number (`123-...`, `ENG-195-...`) to improve recovery. Never violate documented naming rules solely for this.
 
 If an orphan remote branch cannot be safely mapped to an issue, inspect commit/diff/tracker development metadata. If still ambiguous -> `NEEDS_USER`.
 
