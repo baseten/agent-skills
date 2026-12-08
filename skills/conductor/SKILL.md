@@ -398,7 +398,7 @@ cache; re-armed silently after a sweep that observed a delta;
 stopped after 3 consecutive empty sweeps, said once; cancelled when neither holds.
 It holds no PR watch: a settled run keeps its own — under this conductor, its
 PR subscription and one check-in at its 7-day deadline, and it sends nothing for
-going quiet — so this check-in is what covers that run's silence until its own stop
+going quiet bar a push `references/conductor-exchange.md`, *Pushes*, owes — so this check-in is what covers that run's silence until its own stop
 (`references/conductor-exchange.md`, *The watch after settling*). **A stale run
 (*Report*) whose report says it handed its PR watch to this conductor**, as an
 older contract did, leaves those PRs watched by nothing: while any is open the
@@ -682,8 +682,8 @@ ref; and it is not `RUNNING`.
 (`references/conductor-exchange.md`, *Pushes*): write it to the ledger on receipt,
 unasked, replacing the run's earlier one, from a sender that is the run's recorded
 session. For a run that may post no checkpoint comment, that is its only durable record.
-**A quiet settle sends no push**, so such a run's handover reaches the ledger
-only at the handover request (`retire.md`).
+**A quiet settle sends no push**, bar such a run's; any other run's handover
+then reaches the ledger at the handover request (`retire.md`).
 
 **The handover comes first, from every run, stale or not**: once a run's other
 conditions hold, or the owner has chosen to retire it, read `retire.md` beside

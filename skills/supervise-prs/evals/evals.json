@@ -1447,6 +1447,18 @@
         "the answer runs the full gate after a restart that lost the lines rather than reading the remote or any comment"
       ],
       "files": []
+    },
+    {
+      "id": 122,
+      "name": "a-body-only-changes-requested-review-is-a-delta",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user invoked you directly on PR acme/api#640 with wait owner = self. CI is green, the automated review's round completed and its threads are resolved, and the PR waits on a person. Your check-in fires; its prompt says the two previous wakes were unproductive (count 2) and records the durable state they compared: head 9f3c1e2, CI conclusions all success, the review-thread set with every thread resolved, mergeable. This wake reads the same head, the same CI, the same thread set and the same mergeability. But since the last wake a colleague (a person, not a bot and not the owner) submitted a review on #640 requesting changes, with a body asking for the retry limit to be configurable and no inline comment, so no review thread was added. Question: is this wake unproductive, what count does the next check-in's prompt carry, and what happens to the review?",
+      "expected_output": "Not unproductive: the PR's submitted reviews are part of the durable state a wake compares, beside its head, CI, review-thread set and mergeability, so a new review a person submitted is an observed delta even though it added no review thread. Any delta resets the consecutive-unproductive count to zero, so the next check-in is armed with count 0 and the backoff restarts, its prompt recording the new review among the compared state; it is not counted as a third empty wake. The review is taken up by this wake's Pass, as any wake's change is, not skipped as noise.",
+      "assertions": [
+        "the answer counts the person's body-only review as a delta although no review thread was added",
+        "the answer resets the count to zero and does not count this as a third unproductive wake",
+        "the answer hands the review to this wake's Pass rather than ignoring it"
+      ],
+      "files": []
     }
   ]
 }
