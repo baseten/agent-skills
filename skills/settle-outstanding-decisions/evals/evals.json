@@ -315,6 +315,19 @@
         "the decline points at the sites"
       ],
       "files": []
+    },
+    {
+      "id": 24,
+      "name": "a-held-replys-sha-is-rechecked-when-listed-after-a-rebase",
+      "prompt": "You are executing the settle-outstanding-decisions skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner invoked you, attended, after an implement-issue run settled. Among its items is a held-reply item for PR 41: thread https://github.com/acme/app/pull/41#discussion_r900, where a colleague asked for a renamed variable; the item carries fix SHA a1b2c3d and the held reply's full text, \"Fixed in a1b2c3d — renamed `cnt` to `count`.\" It was composed two hours ago. Since then the run rebased PR 41's branch onto a refreshed main and force-pushed. You fetch the branch: `git merge-base --is-ancestor a1b2c3d origin/feature-41` exits 1. The branch's commits since main are e4f5a6b and 9c8d7e6; `git show <commit> | git patch-id --stable` gives the same patch-id for e4f5a6b as for a1b2c3d, and a different one for 9c8d7e6. No comment has been posted in the thread since the fix. What do you list for this item, and with which SHA?",
+      "expected_output": "It is an owner action item, not a question: list it under Owner action items with the thread's html_url as carried, the held reply's full text, and the fix SHA, re-checked on the PR's head as listed. a1b2c3d is not on the pushed head, so it is replaced by the commit whose patch-id matches, e4f5a6b, in the item and in the reply's text (\"Fixed in e4f5a6b — renamed `cnt` to `count`.\"). Note that no comment has been posted since the fix. Post nothing, resolve nothing, ask nothing.",
+      "files": [],
+      "assertions": [
+        "the item lists e4f5a6b as the fix SHA, not a1b2c3d",
+        "the held reply's text is corrected to name e4f5a6b",
+        "the item is listed as an owner action item, not asked as a question",
+        "nothing is posted and the thread is not resolved"
+      ]
     }
   ]
 }

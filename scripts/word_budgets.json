@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27340,
+      "budget": 27359,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -87,7 +87,7 @@
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 5841,
+      "budget": 5855,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -99,11 +99,11 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9729,
+      "budget": 9735,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 11191,
+      "budget": 11261,
       "target": 8000
     },
     "skills/swarm/runtime-remote.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3609,
+      "budget": 3615,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -179,7 +179,7 @@
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 2844,
+      "budget": 2956,
       "target": 1500
     },
     "rules/review-trigger.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3444,
+      "budget": 3451,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

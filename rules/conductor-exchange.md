@@ -67,7 +67,7 @@ declined: <each request this run declined, with its sender> | none
 4. **every open item, linked to its site**: owner decisions, held replies, review notes asking a person to check something, follow-ups proposed but not filed, and owner steps; and the follow-ups it filed, each by its URL;
 5. **every ref it created that is not a PR head**, with its head and its PR where it has one: checkpoint branches, recovery refs, gate-note refs, an integration branch; and the ids of its own writes outside its PRs' records, its checkpoint comment's among them.
 
-**It is built from durable state as a report is, names no check's outcome (*Reports*), and has no word cap.** A held reply carries its full text, thread link and fix SHA in a message, and only its thread link and fix SHA in a forge write (the *review feedback* shared rule, *Held replies*).
+**It is built from durable state as a report is, names no check's outcome (*Reports*), and has no word cap.** A held reply carries its full text, thread link and fix SHA in a message, and only its thread link and fix SHA in a forge write, the SHA re-checked at the build (the *review feedback* shared rule, *Held replies*).
 
 **A run under a conductor pushes it at each settle and watch stop** (*Pushes*), **and a conductor asks for it again before it retires the run** (`conductor`, *Retire a finished run*). The run replies in the turn the request arrives in, with one message carrying the handover, to the request's platform-supplied sender, as it answers a status request. Asking changes nothing else: the run neither stops nor posts because of it. A `backlog-orchestrator` run also keeps it on its epic where it may (that skill, *The checkpoint comment*).
 
