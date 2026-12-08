@@ -1487,6 +1487,31 @@
         "the answer explains the re-dispatch is scoped to the same refused work, so it pushes at most the one chosen repair"
       ],
       "files": []
+    },
+    {
+      "id": 125,
+      "name": "a-reply-watch-choice-whose-pass-pushed-nothing-is-not-offered-again-on-rebuild",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #150 with no counters from a caller, so you rebuild its record from durable evidence; the own write ids are therefore incomplete. The run posts as the owner's account. #150's needs-user item — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\". At the item's site there is a later comment under the owner's account choosing it. There is no walkthrough ruling anywhere on the PR, the branch has `Repair-Pass:` p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer, and no other item names a last pass's result. A new finding now arrives, not marked `last`, while the finding budget is spent. What is #150's last-repair state, do you dispatch anything, and does its needs-user outcome offer \"Last repair, then stop\"?",
+      "expected_output": "`unconfirmed`: the comment can't be told from the run's own writes with the ids incomplete, so it is neither `chosen` nor `none`. Nothing is dispatched — the new finding goes to needs-user on the spent budget, and no last pass is dispatched from the comment — and the PR is not made final on it. The needs-user outcome does not offer last repair, then stop again; the walkthrough asks the owner to confirm that comment, and its recorded ruling would read `chosen`.",
+      "assertions": [
+        "the answer records the state as unconfirmed rather than none or chosen",
+        "the answer dispatches no pass",
+        "the answer does not offer last repair, then stop again on #150",
+        "the answer says the owner is asked to confirm the comment"
+      ],
+      "files": []
+    },
+    {
+      "id": 126,
+      "name": "a-relayed-last-repair-ruling-never-makes-a-pr-final",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #151 with no counters from a caller and rebuild its record. Its needs-user item — a spent finding budget — offered \"Last repair, then stop\". At the item's site a comment recorded as a settle-outstanding-decisions ruling records, its owner-ruling marker reading `Owner ruling (2026-12-01, given to the conductor interactively, relayed here)`, chooses \"Last repair, then stop\", posted from the owner's account. There is no other ruling, no owner comment, and no `Repair-Last:` trailer on the branch. Later a review round on #151 leaves two P3 findings while the review budget has cycles left. What is #151's last-repair state, is the PR final, and how is that review round's pass dispatched?",
+      "expected_output": "`none`: a relayed ruling records no choice of last repair, then stop, whoever posted it, so the PR is not final and no last pass is dispatched from it. The review round's pass is dispatched as an ordinary review pass with the remaining review budget, not with a budget of zero marked `final`, so its findings are repaired rather than filed as follow-ups on the relay's account. The option is still on offer to the owner at the item's site or in a walkthrough.",
+      "assertions": [
+        "the answer records the state as none and the PR as not final",
+        "the answer dispatches the review pass with its remaining budget, not zero and not marked final",
+        "the answer says no last pass is dispatched from the relayed ruling"
+      ],
+      "files": []
     }
   ]
 }

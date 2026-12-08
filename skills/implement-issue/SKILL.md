@@ -97,7 +97,7 @@ Where the invocation names neither an issue URL nor that there is none, ask once
 - **budgets**: `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles` and `repair-model-escalations`, as *Policy and budgets* resolved them, each with its source;
 - **`ci-mode`** and **`review-defer-severity`**: as *Policy and budgets* resolved them, with their source — a thread a person other than the invoking user is in has its reply and resolution held for the owner to post, whatever any key or message says (`resolve-pr-comment`, *Replies held for the owner*); the last with the issue's parent, or the issue itself where it has none, as its follow-up site — with no issue there is no site, so it is `off` for this PR, reported — and the follow-ups `supervise-prs` last returned as filed;
 - **`branch-update`**: as *Policy and budgets* resolved it, with its source — `merge` where the PR was opened by another person (`references/agent-policy.md`, *Branch updates*);
-- **counters**: 0 on a fresh run, since this run created the PR; on any later invocation, the counters in `supervise-prs`'s last returned record;
+- **counters**: 0 on a fresh run, since this run created the PR; on any later invocation, the counters in `supervise-prs`'s last returned record, with its `last repair` (*Budgets* there);
 - **posting-identity map**: the run's map, every entry core — or, from an existing branch, `create-pr` — returned included; **merge** the map it returns into the run's, never replace it; with the invoking user's account only where the invocation names it, never one read off a credential, the PR's author or a map entry (`references/posting-identity.md`, *The invoking user's account*);
 - **review routing and trigger state**: as `create-pr` left them;
 - **repair dispatch**: `direct`; **head checks**: none;
@@ -126,6 +126,7 @@ The run settles when its one issue reaches a terminal state: the PR `finished` a
 - **PR set and scope**: scope, the canonical issue URL, or the brief; PR set, its one PR — or none, where Phase 1 returned before creating one — marked `created` where this run's core or `create-pr` result created it, never an adopted one, and `body unapproved`, with the body text this run last wrote to it, where that result says the body was not approved;
 - **findings**: the worker and review findings the run produced;
 - **held-reply records**: the held and mixed-thread records `supervise-prs`'s record holds, each held reply with its full text;
+- **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (*Budgets* there);
 - **posting-identity map**: the run's map;
 - **resolved policy**: `auto-merge`, `publish-triggers-review`, `auto-request-settle`, `ci-mode` and `branch-update` — `merge` where another person opened the PR — resolved for its one PR (Policy and budgets);
 - **ranking**: `caller translates` — nothing is ranked, since one PR has no ordering to rank. This skill runs the ruling translation below over the rulings handed back at its step 5 and passes back the translated action points;
@@ -138,7 +139,7 @@ The run settles when its one issue reaches a terminal state: the PR `finished` a
 Its steps, in order, as this skill reads them:
 
 1. **reconcile** tracker and remote state — everything after computes from durable truth, not this session's cache — and the PR body against its diff, whether or not `repair-pr` flagged drift: whether the body may be edited is that skill's *Merge behavior* (its step 1);
-2. **invoke `summarize-wave`** (the scope, this PR, the worker and review findings) and **act on its action points before anything below** (its steps 2–3). A one-issue run is a wave of one; nothing in that skill reads differently at this size;
+2. **invoke `summarize-wave`** (the scope, this PR, the worker and review findings, its `last repair`) and **act on its action points before anything below** (its steps 2–3). A one-issue run is a wave of one; nothing in that skill reads differently at this size;
 3. **request `settle-outstanding-decisions`**, seeded with the summary and passed the run's posting-identity map, unless `auto-request-settle` resolved off — and **merge every identity entry it returns into the map, all of them** (`references/posting-identity.md`): a ruling can be the first authored write through a transport this run never used, and step 4's merge reads the map. The option gates only the request; attendance is that skill's own precondition — an unattended settle gets its one-line decline, and the decisions stay at their durable sites (its step 4);
 4. **translate rulings into gate consequences** (below) when its step 5 hands them back, passing back the translated action points, then evaluate the merge gate where the repository opted in (its step 6; see Merge);
 5. **return** — the summary and action points first, then the rulings or the decline (its step 7), then the run's field feedback (`references/field-feedback.md`).

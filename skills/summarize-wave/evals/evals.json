@@ -160,6 +160,30 @@
         "the answer classes #52's choice as an IN_FLIGHT_FIX marked last because no Repair-Last trailer exists"
       ],
       "files": []
+    },
+    {
+      "id": 13,
+      "name": "a-reply-watch-last-repair-with-its-trailer-is-final",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #60 of a settled wave had a `NEEDS_USER` item for a finding refused because the finding budget is spent; the item offered \"Last repair, then stop\". The owner answered under their own account in a comment at the item's site choosing it, and the orchestrator's reply watch accepted that comment and passed it on at once. There is no walkthrough ruling and no owner-ruling marker anywhere on the PR. The branch now has a commit trailered `Repair-Pass: p3`, `Repair-Type: finding`, `Repair-Last: yes`. The review after that push left a new finding, and the finding budget is still spent. The caller passed no `last repair` for #60. What action point and class does #60 get, and which options does it offer?",
+      "expected_output": "#60 is final: its `Repair-Last:` trailer reads its last repair as `run`, whatever route chose it, and no walkthrough ruling or marker is needed. Its new finding is a `DECISION`, never an `IN_FLIGHT_FIX`, offering neither try again nor last repair, then stop — only take the fix over, merge plus a follow-up issue, or close the PR — and a raised budget would not move it.",
+      "assertions": [
+        "the answer reads #60 as final from its Repair-Last trailer although no walkthrough ruling or marker exists",
+        "the answer offers neither try again nor last repair, then stop on #60",
+        "the answer does not class #60's new finding as an IN_FLIGHT_FIX"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "an-unplaceable-owner-comment-choosing-last-repair-is-asked-not-counted",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #61 of a settled wave has a `NEEDS_USER` item for a finding refused because the finding budget is spent; the item offered \"Last repair, then stop\". At the item's site there is a comment under the owner's account that reads \"last repair, then stop\". The run posts as the owner's account too. There is no walkthrough ruling recording a choice, no `Repair-Last:` trailer on the branch, and the caller passed no `last repair` for #61 and no ids of the run's own writes. What action point and class does #61 get, and which options does it offer?",
+      "expected_output": "The comment can't be told from the run's own writes, so #61's last repair reads `unconfirmed`: not an `IN_FLIGHT_FIX`, nothing dispatched, and the PR is not final. #61 is a `DECISION` that asks the owner to confirm that comment as their choice, beside its other options (try again, take the fix over, merge plus a follow-up issue, close), and it does not offer last repair, then stop again.",
+      "assertions": [
+        "the answer does not class #61 as an IN_FLIGHT_FIX or dispatch a last repair from the comment",
+        "the answer does not offer last repair, then stop as a fresh option on #61",
+        "the answer asks the owner to confirm the comment as their choice"
+      ],
+      "files": []
     }
   ]
 }
