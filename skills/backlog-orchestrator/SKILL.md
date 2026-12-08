@@ -686,6 +686,8 @@ The worker-session line makes the loop's release reconciliation a lookup rather 
 
 A confirmed expected-red check **counts as surfaced rather than outstanding** (*Settled wave* states the set): it holds that PR's merge under invariant 12 and never blocks settlement, because nothing in this run can merge the refresh. The settled report names the refresh PR as the owner's merge to make, with any removal item attached.
 
+**A stacked PR's inherited red is surfaced likewise** (`references/ci-attribution.md`, *A stacked parent's red*), and its remedy is this run's: once the parent's fix is pushed, restack the child as *Stack mutation while PRs are open* does, and read CI again.
+
 ## A settle finding is the third repair shape
 
 **A thread reserved for the owner is not a source of an `IN_FLIGHT_FIX` where nothing can dispatch it:** a deferred repair is review-shaped work the review budget already refused, so it is reported and holds the gate rather than being re-dispatched under the finding budget (`summarize-wave`, *Action points*). **A thread carrying a recorded code-changing ruling is the exception and does belong here** — the finding path is its dispatch, and after a restart it is the only one left.
@@ -1013,7 +1015,7 @@ A run is **settled** when nothing in scope is dispatchable and every open PR is 
 
 **Surfaced is one set, stated here and cited by the conditions above that admit it.** Each member is held for the owner — and where it raises an item, that item has already been put to them — so it holds merges — that PR's, and while an item it raised is outstanding every PR's in the wave, as invariant 12's gate reads items, bar the items that gate holds to their own PR, a stalled review round's `DECISION` among them (`settle-and-merge`, *The merge gate*) — and a held worker holds its own work, but **none holds settlement**: a run that waited on it could never reach the walkthrough that rules on it. The set:
 
-- **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`**, as that definition states it — the expected-red check among them is the one whose remedy is this run's (*CI/review repair*);
+- **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`**, as that definition states it — the expected-red and stacked parent's red checks among them are the ones whose remedy is this run's (*CI/review repair*);
 - **a PR `held: check` by the chartered-scope check, with its `DECISION` raised as an item.** The `DECISION` is ruled at the settled step's walkthrough, and the release is passed after;
 - **a PR `needs-user`, with its question raised as a `NEEDS_USER` item** — a spent CI or finding budget, a failure needing judgment, a pass that returned `FAILED` or `NEEDS_USER`. Nothing the run can do moves it before the owner answers, and the settle sequence is where the question reaches them if it has not already (*Autonomy and interactive prompts*) — the walkthrough, or the closing output where nobody is present to ask;
 - **a worker held on the owner's authority** (`swarm`, *Blocked workers*, its last rule) **and raised as a `NEEDS_USER` item**, with its session — until that rule retires the item, when it stops being a member: resumed, it is in flight; released or redispatched, its session is gone or new. **Where an archive left the item standing, restated to the work unit**, that unit stays a member by its ordinary `NEEDS_USER` item, with no session, and its dependents are still named as waiting on it.
