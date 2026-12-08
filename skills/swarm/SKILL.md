@@ -954,7 +954,9 @@ Apply this rather than improvising a capture.
 it shares, its checkout included, and never run `git add` in its index. Either:
 
 - **live worker** — build the commit **ref-neutrally** and push it to a **recovery
-  ref** (`refs/checkpoints/<encoded-branch>`), never to the worker's branch, with
+  ref** (`refs/checkpoints/<encoded-branch>`, or the branch
+  `checkpoints/<encoded-branch>` where the remote refuses that ref — the script
+  falls back by itself and prints the ref it wrote), never to the worker's branch, with
   the tested script beside this skill:
 
   ```bash
@@ -992,7 +994,11 @@ highest-risk state in the run.
 **A recovery ref ends once its content is on the remote** — its commits are
 reachable (*Releasing a worker*), or the worker's own pushed head carries the same
 content for every captured path, which makes the ref redundant. Until then it is
-reported, never deleted. Lost-worker recovery reads these refs.
+reported, never deleted. Lost-worker recovery reads these refs. **A recovery
+ref is either name** under *Capturing without racing the worker*, so every rule
+that enumerates or ends a branch's recovery refs reads both. **A deletion the
+remote refuses** leaves a ref whose ender's verification passed ended, not
+outstanding: report it for the owner to delete.
 
 **A released worker's ref is outstanding, not redundant, and the parent reconciles
 it at release**: reconcile the capture into the worker's branch, or push the
