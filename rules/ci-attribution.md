@@ -27,7 +27,7 @@ A PR can be red for its own reason and someone else's at once, so each red check
 
 ## A runner that stops at the first failure
 
-**A check whose task runner stops at the first failing package covers only the packages it reached.** The rest did not run: neither red nor green (the *absence is not a verdict* shared rule), and no answer above settles anything about them. Where the stop comes before the PR's own packages — a stacked PR halted on a package its parent broke — the red is the parent's (*A stacked parent's red*) and is not the PR's only possible problem.
+**A check whose task runner stops at the first failing package covers only the packages it reached.** The rest did not run: neither red nor green (the *absence is not a verdict* shared rule), and no answer above settles anything about them. Where the stop comes before the PR's own packages — a stacked PR halted on a package its parent broke — the red, even where it is the parent's (*A stacked parent's red*), is not the PR's only possible problem.
 
 - **Read the reached packages off the run's log**: those it names as finished or failed; where it names none, only the failing one.
 - **Every record of a red check from such a runner names the packages it reached**, and the rest as not run; the attribution covers the reached only.
@@ -57,10 +57,10 @@ Every other red check on those PRs is attributed as usual.
 
 **A failure a stacked PR inherits from its parent's commits is the parent's** where it is in code this PR's diff does not touch — a package it does not change, where the runner reports by package — and the parent's commit this PR is built on fails the same check the same way there. Unconfirmed, it is this PR's.
 
-**It consumes no repair cycle on this PR** — the parent's repair fixes it — and this PR is reported waiting on that fix, naming the parent. It belongs to this PR where:
+**It consumes no repair cycle on this PR** — the parent's repair fixes it — and is reported as the parent's, naming the parent. It belongs to this PR where:
 
 - this PR's diff touches the failing code;
-- it is still red once this PR has been brought onto the parent's fix — a restack, whose is the applying skill's.
+- it is still red once this PR has been brought onto the parent's fix — a restack, made by the applying skill where it holds stack authority and otherwise reported as owed.
 
 ## A narrowing signature
 
