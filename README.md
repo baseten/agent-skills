@@ -135,7 +135,7 @@ their version lines match. A few things come with it:
   credentials for a private marketplace ([Why this repository is
   public](docs/other-install-routes.md#why-this-repository-is-public)), and it
   runs before the environment's variables are set, so a token saved there
-  doesn't reach it either. A layer like `close` needs a self-hosted
+  doesn't reach it either. A workplace layer needs a self-hosted
   environment, whose created sessions do get claude.ai plugins, or a local run.
 - **The version is the snapshot's.** The setup script runs once and its result
   is reused for about seven days, so the plugin stays at the `release` it

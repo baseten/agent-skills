@@ -35,7 +35,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECK = "scripts/check_no_machine_paths.py"
 
 BAD = [
-    ("a home-relative directory", "!`cat ~/Documents/ai-alex/writing-style/style-guide.md`"),
+    ("a home-relative directory", "!`cat ~/Documents/notes/writing-style/style-guide.md`"),
     ("a home-relative file, no subdirectory", "!`cat ~/style-guide.md`"),
     ("an absolute macOS home", "Read /Users/someone/notes/style.md before drafting."),
     ("an absolute Linux home", "Read /home/someone/notes/style.md before drafting."),

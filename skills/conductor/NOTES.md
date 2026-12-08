@@ -31,7 +31,7 @@ issues to `implement-issue` sessions; one place to check progress; and relaying
 between runs. The owner runs it two ways: on their own repositories, many parallel
 orchestrators with `auto-merge` on; at work, several `implement-issue` runs with
 `auto-merge` off. The contract keeps both by reading each repository's policy and
-never carrying a deployment's values in its text; a Close-specific skill that sets
+never carrying a deployment's values in its text; a workplace-specific skill that sets
 the work deployment's ledger and tracker preferences lives outside this
 repository.
 
@@ -394,7 +394,7 @@ and nothing read it. Two `backlog-orchestrator` runs reported a093d8f7
 (2026-11-11), older than the 2026-11-13 change that moved worker reports from PR
 comments to messages (`swarm` NOTES, *Why the carrier is chosen by runtime*), and
 their workers posted "Worker report" and "Repair r1" comments on
-closeio/close-ui#30068 under the owner's account; the next repair would have posted
+a monorepo frontend PR under the owner's account; the next repair would have posted
 again. **Why the compare API decides, not "committed later" (review round 1 on
 this PR, a deliberate departure from the request's wording):** the owner asked for
 a run to be stale where the install's `committed` is later. Read literally, any
@@ -961,7 +961,7 @@ pending review is invisible to the script, so its fields are null, never 0, and
 against a stubbed `gh` over a fixture of that shape, by both routes; against the
 previous `prdata.py` it fails with the reported 404 on `pulls/comments/5001`. The
 GraphQL field was read live on 2026-11-18: `comments(last:1){nodes{state}}` on
-cli/cli#13251 returned `SUBMITTED`; a `PENDING` value has not been observed live
+a public CLI repository PR returned `SUBMITTED`; a `PENDING` value has not been observed live
 here, only in the schema and the owner's report.
 
 **Why `gh auth status` is not the test:** it reported failure where every read worked,
@@ -1055,8 +1055,8 @@ rule 2). This changes only how the page and the report read a PR: nothing resolv
 the thread, which stays with the owner (#222), and the merge gate (`settle-and-merge`,
 *The merge gate*, protected rule 8's home) reads threads by its own rules, so
 "answered" never means gate-passing. Field names checked with real queries on
-2026-11-16: `gh api graphql` on cli/cli#14951 returned `isResolved`, `isOutdated` and
-`comments(last:1){nodes{author{login} body}}`; on cli/cli#13251, `prdata.py` read 3
+2026-11-16: `gh api graphql` on a public CLI repository PR returned `isResolved`, `isOutdated` and
+`comments(last:1){nodes{author{login} body}}`; on a public CLI repository PR, `prdata.py` read 3
 open threads, and 0 open, 3 answered with the account flag set to their last
 commenter (`copilot-pull-request-reviewer`: GraphQL gives a bot's login without
 `[bot]`).
@@ -1068,7 +1068,7 @@ that answer arriving by another route; the remote checks still run.
 
 **Why the restart prompt invokes the skill:** a clear drops the loaded contract with
 the rest of the context, so a prompt that only resumed ran the next sweep with no
-conductor contract at all; the Close layer had patched this in its own text. Naming
+conductor contract at all; a workplace layer had patched this in its own text. Naming
 the skill the session was first invoked as reaches the layer where there is one.
 
 **Why one "Your PRs" section with steps read from the forge (owner's request, 2026-11-18):** the page split PR work between "PRs to merge" and a hand-ordered "Run order", so a run's open PR that was not yet approved sat in a list the owner had to keep current by hand, and its next step was a guess. One section now holds every open PR of this ledger's runs, merge rows first, each other PR with the four steps the owner takes it through. Each step's state is a forge fact `prsteps.py` reads from the sweep's `prdata.py` output — not a draft, the team requested or a person reviewing, a person's approval, merged — so the page shows what is true rather than what someone ticked; it offers no checkbox for them, and `build.py` refuses an item whose steps were not read, since a hand-written `done` would be a second store. Held replies keep their tick, a viewer's convenience that is still verified in the thread. **Why the team is the caller's:** the generic skill has no convention for which team reviews a PR, so a layer says where it comes from — for instance a ticket's Review line. **Why the review slot stayed generic (blind audit of #226):** the first version moved the Linear review link out of the generic skill into a layer for neutrality, which dropped it for any conductor running without that layer, a regression on the 2026-11-06 ruling that put it on the page. So the conductor still reads it itself where the repository is linked to Linear (`rules/linear-mechanics.md`, *Review pages*), labelled with the tracker account holding the drafts, since `get_diff_threads` returns only the calling account's, and counted only where read; a layer may supply its own instead. Run: `scripts/test_work_queue_prdata.py` covers each step's reading, the link order and count, a merged PR moving to *Done recently*, a merge row not listed twice, and `build.py` refusing unread steps. **Review round 1 on #226 changed four things here.** The team is matched, ignoring case, against a requested team's slug or name, since a layer names a team as people do ("FE Platform") while GitHub's slug is `fe-platform`; `prdata.py` reports both. "Team approves" is not done while any person's latest review requests changes, and then reads "Changes requested", so an approved PR with an open change request is never pointed at Merge. `build.py`'s guard could not tell a read `done` from a written one, so `prsteps.py` stamps each item `stepsReadAt` and the build requires it: the stamp catches steps `prsteps.py` never filled, and a hand edit after it is forbidden by the rule, not detected by the check (named `stepsReadAt` rather than the review's `steps_read_at` to match the state's other camelCase keys). And removing "Run order" had sent urgent items under "When there's time"; non-PR *Needs you* items now carry their report group and render under it, above "When there's time", which holds only what the report puts at low urgency. Each change has a test case in `scripts/test_work_queue_prdata.py`, and the template was rendered from `state.example.json` through a DOM shim to check the sections' order. **Why merging and marking ready are narrowed (protected rule 8, blind audit of #226):** the first steps offered "Merge" to any approved PR and "Mark ready" to any draft. Offering a merge the merge rows had not cleared invited one past a red check, an open thread or the owner's own unsubmitted review, which is rule 8's gate in effect if not in text; so only a merge row reading Ready is a merge item, and any other approved PR's last step names its blocker. Offering to publish a draft that someone returned to draft would undo a hold (`rules/draft-state.md`, whose discriminator, currently a draft and ever ready, `prdata.py` now reads from the timeline); so a held draft reads "Held in draft" with no owner step. **The re-audit narrowed it further:** `rules/draft-state.md` also holds a draft by explicit instruction, a caller's preference or a repository convention, none of which the timeline shows. So the step fails closed: a draft is offered to mark ready only where its run reported it awaiting the owner's publish, which the conductor passes as `awaitingPublish`, and any other draft reads "Draft" with no owner step. **Why team membership is checked where it can be:** an approval from someone outside the team is not the team's; where `prdata.py` can read the team's members only a member's counts, and elsewhere any person's counts but is labelled unverified, which with the merge-row rule can never by itself surface a merge. A team may leave `requested_teams` once a member reviews, so after that its members are read only where the caller passes `--team` with the slug; a layer resolves its own team names to slugs (the re-audit). **Why the skill names reviewer requests among its nevers (protected rule 4, same audit):** "request its team" became a *Needs you* item, so the contract states that the request is the owner's act and that this skill never requests, re-requests or removes a human reviewer on the forge (`rules/review-trigger.md`). The re-audit found the first wording said "a reviewer", which this skill defines as a `review-pr` session it starts on the owner's go, so it read as forbidding that; it now names a GitHub review request and says a reviewer session is not one. Each has a test case in `scripts/test_work_queue_prdata.py`. Scenarios: `pr-steps-are-read-from-the-forge-not-ticked`, `a-linear-linked-pr-carries-its-review-link`, `urgent-items-keep-their-group-above-when-theres-time`, `an-approved-pr-off-the-merge-rows-is-not-a-merge-item`.

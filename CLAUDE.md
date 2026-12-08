@@ -242,6 +242,15 @@ fixer re-breaking the fix. Where the skill has no `NOTES.md` (the one named at t
 this file), put it in the commit message — do not create one as a side effect of an
 unrelated fix.
 
+**Name nothing.** No named repositories, companies, products or people in contracts,
+`NOTES.md` or evals: describe an incident generically ("a monorepo's frontend PR", "one
+conductor's ledger") and keep its evidence — dates, counts, what ran. An eval prompt that
+needs a repository uses a placeholder (`acme/web`). The exceptions are this repository's own
+identity (install URLs, release config) and the platform names a mechanism needs (GitHub,
+Linear, Claude Code, the review bot a trigger addresses). A name that is a company's setting
+belongs in that company's layer, not here. History keeps old text; this is about the tree.
+Do not add a check that greps prose for names (*Leave a guard behind*).
+
 ## The sweep is scope clarification, not scope widening
 
 `skills/repair-pr/SKILL.md` constrains a repair pass — *"make only the requested/in-scope
