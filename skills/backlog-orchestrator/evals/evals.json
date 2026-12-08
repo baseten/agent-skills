@@ -1625,13 +1625,13 @@
     {
       "id": 134,
       "name": "a-watch-stop-updates-the-checkpoint-and-no-prose-permission-posts-none",
-      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two cases. (a) A settled run on epic acme/api#900, invoked by the owner naming the epic, runs out its check-in's unproductive-wake budget with PR #950 still open and one NEEDS_USER item unanswered. (b) A run dispatched by a conductor on acme/api#910, an epic the owner wrote, whose only go is a conductor-posted go on #910 (the 'Owner go (...)' marker, posted by the conductor session); the run settles. Question: what happens to the checkpoint comment in each case?",
-      "expected_output": "(a) The stop on the budget ends the subscriptions with the check-in, names the open item and that a reply will not be noticed until the run is invoked again, and updates the checkpoint comment on #900 with the handover as of the stop. (b) The comment is prose on an issue the run did not create, which needs a go the owner posted; a conductor-posted go authorises dispatch alone, so the run posts no checkpoint comment on #910, and says so in its state block and settled report. Its settle push to the conductor carries the full handover, which the conductor writes to its ledger; that is the run's durable record.",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two cases. (a) A settled run on epic acme/api#900, invoked by the owner naming the epic, runs out its check-in's unproductive-wake budget with PR #950 still open and one NEEDS_USER item unanswered. (b) A run dispatched by a conductor on acme/api#910, an epic the owner wrote, whose only go is a conductor-posted go on #910 (the 'Owner go (...)' marker, posted by the conductor session); the run settles with nothing in flight and no item left for the owner. Question: what happens to the checkpoint comment in each case?",
+      "expected_output": "(a) The stop on the budget ends the subscriptions with the check-in, names the open item and that a reply will not be noticed until the run is invoked again, and updates the checkpoint comment on #900 with the handover as of the stop. (b) The comment is prose on an issue the run did not create, which needs a go the owner posted; a conductor-posted go authorises dispatch alone, so the run posts no checkpoint comment on #910, and says so in its state block and settled report. The settle leaves no item for the owner, so it sends the conductor no settle push: the handover stays in its state block until the conductor asks for it before retiring the run, and the reply to that request is the run's durable record in the conductor's ledger.",
       "assertions": [
         "in (a) the watch stop updates the checkpoint comment",
         "in (b) the run posts no checkpoint comment on #910 because a conductor-posted go gives no prose permission",
         "in (b) the state block and settled report say no comment was posted and why",
-        "in (b) the settle push carries the handover to the conductor"
+        "in (b) the quiet settle sends no push, the handover waiting for the conductor's handover request"
       ],
       "files": []
     },

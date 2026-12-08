@@ -770,7 +770,7 @@ rule that does the building is *Report*'s (*The work queue*, below); this is its
 restatement at the restart's decision point. Scenario:
 `a-restart-with-no-work-queue-recorded-builds-one-first`.
 
-**Why the default clear point is 60% of `max_tokens` (#267, owner's decision):** the clear point was already a share of the session's own `max_tokens`, so a 400K window needed no new mechanism, only a default; the owner raised it from the lower of 50% of `max_tokens` and 60% of the auto-compact threshold to 60% of `max_tokens`, still set by `conductor-clear-at`; where 60% would reach the session's own auto-compact threshold, 60% of that threshold is used, so the point still fires before compaction. Scenario: #10 rewritten for a 400K window.
+**Why the default clear point is 60% of `max_tokens` (#267, owner's decision):** the clear point was already a share of the session's own `max_tokens`, so a 400K window needed no new mechanism, only a default; the owner raised it from the lower of 50% of `max_tokens` and 60% of the auto-compact threshold to 60% of `max_tokens`, still set by `conductor-clear-at`; where 60% would reach the session's own auto-compact threshold, 60% of that threshold is used, so the point still fires before compaction. Scenarios: #10 #11 #12 #13 #14 #16 #17 moved to a 400K window, #10 computing the new default.
 
 ## 7. Ledger
 
