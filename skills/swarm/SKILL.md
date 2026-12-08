@@ -558,7 +558,8 @@ regression to look for.** A worker is releasable when both hold, and not before:
    below).
 
    **A commit is reachable on the remote** when it is an ancestor of (or equal to)
-   the head of a remote branch — the PR's own where there is one — or of the
+   the head of a remote branch — the PR's own where there is one, never a
+   `checkpoints/` recovery branch (*Capturing without racing the worker*) — or of the
    default branch, or is the head of a merged PR (a squash or rebase merge puts
    the work under new commits). Always the worker's *commit*, never whether a
    branch of some name exists: a branch can be stale behind unpushed work, and a
@@ -956,7 +957,8 @@ it shares, its checkout included, and never run `git add` in its index. Either:
 - **live worker** — build the commit **ref-neutrally** and push it to a **recovery
   ref** (`refs/checkpoints/<encoded-branch>`, or the branch
   `checkpoints/<encoded-branch>` where the remote refuses that ref — the script
-  falls back by itself and prints the ref it wrote), never to the worker's branch, with
+  falls back by itself and prints the ref it wrote; that branch is a recovery ref
+  wherever a rule reads remote branches, never an issue branch or a carrier), never to the worker's branch, with
   the tested script beside this skill:
 
   ```bash
@@ -998,7 +1000,9 @@ reported, never deleted. Lost-worker recovery reads these refs. **A recovery
 ref is either name** under *Capturing without racing the worker*, so every rule
 that enumerates or ends a branch's recovery refs reads both. **A deletion the
 remote refuses** leaves a ref whose ender's verification passed ended, not
-outstanding: report it for the owner to delete.
+outstanding: report it for the owner to delete. Run state does not carry that, so
+every later enumeration, a restart's included, re-runs the verification before
+counting the ref outstanding.
 
 **A released worker's ref is outstanding, not redundant, and the parent reconciles
 it at release**: reconcile the capture into the worker's branch, or push the

@@ -522,7 +522,8 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    pick the work queue saved without reaching this session is named in it.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
    **Held replies are collected across runs and listed, never asked**: each one's
-   full text, thread link and fix SHA, with every comment posted in its thread
+   full text, thread link and fix SHA, the SHA re-checked
+   (`references/review-feedback.md`, *Held replies*), with every comment posted in its thread
    since the fix, read fresh, for the owner to post and resolve — no run, this one
    included, posts there (`resolve-pr-comment`, *Replies held for the owner*). **Every
    other draft the owner posts is listed the same way**, and its post read where its

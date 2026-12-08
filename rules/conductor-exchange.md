@@ -45,7 +45,7 @@ running <skill> @ <commit> (<date>)
 state: <one of the states below> · as of <UTC>
 1. State — what merged or deployed (PR links), what did not, and why.
 2. Owner decisions — each as one question, the context that makes it answerable, its options, a recommendation, its site; or "none".
-3. Owner steps — the [Manual] issues, ordered, each linked with what it unblocks, and the steps themselves where this run filed none — each held reply among them, its full text, thread link and fix SHA, for the owner to post; or "none".
+3. Owner steps — the [Manual] issues, ordered, each linked with what it unblocks, and the steps themselves where this run filed none — each held reply among them, its full text, thread link and fix SHA, the SHA re-checked (the *review feedback* shared rule, *Held replies*), for the owner to post; or "none".
 4. Follow-ups — the issues this run filed, each linked with its dependencies and any gate on another stream; or "none". Never an offer to start other work.
 declined: <each request this run declined, with its sender> | none
 ```

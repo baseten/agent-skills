@@ -89,7 +89,7 @@ Reconcile tracker + GitHub remote state first, then report each of these:
 | scope | the manifest/scope |
 | resume frontier | the resume frontier |
 | PRs | PRs + stack topology |
-| checkpoint branches | remote checkpoint branches without PRs |
+| checkpoint branches | remote checkpoint branches without PRs — not a `checkpoints/` recovery branch, which is a recovery ref |
 | checkpoint enforcement | workers nudged, workers whose work the parent committed itself, and any worker that pushed outside its assigned branch — what landed where, and how it was undone |
 | supervision | **`supervise-prs`'s report for every PR this run tracked** (`supervise-prs`, *Report*) — the subscription each PR had, so a PR the run was blind to is visible as such; CI and review state; rounds and repair cycles against caps, naming any round that ran on the strongest model and the locus evidence that triggered it; triggers deferred, refused — with the reviewer's reason and any reset — or unavailable; stall re-triggers with head and time, rounds still stalled after one with the `DECISION` each raised, and any trigger an owner reply chose; drafts, naming each explicitly held one and what holds it; and every reserved thread, and every held reply with its thread URL, fix SHA and full text, and every mixed-thread fix left for the owner — the owner's only copy once the run ends |
 | PR posture | that the platform's PR posture was overridden for every PR this run subscribed, on the authority of this invocation, and each PR's toggle line as the run leaves it — unsubscribed at a time, or still subscribed and why — with the instruction to switch the toggle off by hand where unsubscribing was unavailable or its effect is unknown (`references/platform-pr-posture.md`, *Saying so*) |
