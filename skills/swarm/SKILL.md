@@ -959,7 +959,8 @@ it shares, its checkout included, and never run `git add` in its index. Either:
   `checkpoints/<encoded-branch>` where the remote refuses that ref — the script
   falls back by itself and prints the ref it wrote; that branch is a recovery ref
   wherever a rule reads remote branches, never an issue branch or a carrier), never to the worker's branch, with
-  the tested script beside this skill:
+  the tested script beside this skill, which never writes both names for one
+  branch nor replaces a `checkpoints/` branch that is not a capture of it:
 
   ```bash
   scripts/checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote]
@@ -973,7 +974,8 @@ it shares, its checkout included, and never run `git add` in its index. Either:
   out and report it. **Run `scripts/test-checkpoint-capture.sh` after any edit to
   the script** — reading it and agreeing is not verification. **There is no
   substitute**: where the script is unavailable, do not capture — raise
-  `NEEDS_USER`.
+  `NEEDS_USER`; likewise on any non-zero exit but its nothing-to-capture
+  status, since that capture secured nothing.
 - **wedged worker** — stop it first, then commit normally onto its branch in the
   now-quiesced worktree. Stopping consumes that task's lost-worker budget
   (*Concurrency*), so it needs the same evidence any redispatch does.

@@ -252,6 +252,113 @@ n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
 [ "$out" = "pushed refs/checkpoints/$(enc feat/fourteen)" ] && [ "$n" -eq 0 ] && ok=0
 report "hidden ref accepted: no fallback branch created" $ok
 
+# --- case 15: fallback name held by an unrelated branch → refused, untouched --
+# The remote refuses hidden refs, and an ordinary branch already sits at the
+# fallback name with history of its own. A forced write would orphan its
+# commit; the script must push nothing and leave it where it was.
+setup case15 feat/fifteen; ok=1
+refuse "$d/remote.git" refs/checkpoints/
+fb="refs/heads/checkpoints/$(enc feat/fifteen)"
+git init -q "$d/other"
+git -C "$d/other" -c user.email=t@t -c user.name=t commit -q --allow-empty -m other-root
+git -C "$d/other" -c user.email=t@t -c user.name=t commit -q --allow-empty -m other-work
+git -C "$d/other" push -q "$d/remote.git" "HEAD:$fb"
+before=$(git -C "$d/remote.git" rev-parse "$fb")
+if ! "$SCRIPT" "$d/wt" feat/fifteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  after=$(git -C "$d/remote.git" rev-parse "$fb")
+  hidden=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' | wc -l)
+  [ "$before" = "$after" ] && [ "$hidden" -eq 0 ] && ok=0
+fi
+report "fallback name held by an unrelated branch: non-zero exit, branch untouched" $ok
+
+# --- case 16: a branch off the issue branch, but not a capture → refused -----
+# Two commits on top of the issue branch: the head's parent is not on it.
+setup case16 feat/sixteen; ok=1
+refuse "$d/remote.git" refs/checkpoints/
+fb="refs/heads/checkpoints/$(enc feat/sixteen)"
+git -C "$d/wt" -c user.email=t@t -c user.name=t commit-tree -p "$HEAD_SHA" -m x "$HEAD_SHA^{tree}" > "$d/c1"
+c2=$(git -C "$d/wt" -c user.email=t@t -c user.name=t commit-tree -p "$(cat "$d/c1")" -m y "$HEAD_SHA^{tree}")
+git -C "$d/wt" push -q origin "$c2:$fb"
+if ! "$SCRIPT" "$d/wt" feat/sixteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  [ "$(git -C "$d/remote.git" rev-parse "$fb")" = "$c2" ] && ok=0
+fi
+report "fallback name held by a non-capture branch off the issue branch: refused, untouched" $ok
+
+# --- case 17: hidden push fails once, transiently → still one ref per branch --
+# A remote that accepts hidden refs but fails the first hidden push. The first
+# capture lands on the fallback branch; the second must keep to it rather than
+# adding the hidden ref beside it.
+setup case17 feat/seventeen; ok=1
+cat > "$d/remote.git/hooks/pre-receive" <<HOOK
+#!/bin/sh
+while read -r old new ref; do
+  case "\$ref" in refs/checkpoints/*)
+    if [ ! -e "$d/failed-once" ]; then : > "$d/failed-once"; echo "transient" >&2; exit 1; fi ;;
+  esac
+done
+exit 0
+HOOK
+chmod +x "$d/remote.git/hooks/pre-receive"
+fb="refs/heads/checkpoints/$(enc feat/seventeen)"
+out1=$("$SCRIPT" "$d/wt" feat/seventeen "$HEAD_SHA" "$d/paths" 2>/dev/null)
+first=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
+echo three >> "$d/wt/owned.txt"
+out2=$("$SCRIPT" "$d/wt" feat/seventeen "$HEAD_SHA" "$d/paths" 2>/dev/null); rc=$?
+second=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
+hidden=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' | wc -l)
+[ "$out1" = "pushed $fb" ] && [ "$rc" -eq 0 ] && [ "$out2" = "pushed $fb" ] \
+  && [ -n "$first" ] && [ "$first" != "$second" ] && [ "$hidden" -eq 0 ] && ok=0
+report "transient hidden-push failure: later captures keep to the fallback, no second ref" $ok
+
+# --- case 18: hidden ref exists, then refused → no fallback added beside it ---
+setup case18 feat/eighteen; ok=1
+"$SCRIPT" "$d/wt" feat/eighteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1
+hid="refs/checkpoints/$(enc feat/eighteen)"
+first=$(git -C "$d/remote.git" rev-parse "$hid" 2>/dev/null)
+refuse "$d/remote.git" refs/checkpoints/
+echo three >> "$d/wt/owned.txt"
+if [ -n "$first" ] && ! "$SCRIPT" "$d/wt" feat/eighteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
+  [ "$n" -eq 0 ] && [ "$(git -C "$d/remote.git" rev-parse "$hid")" = "$first" ] && ok=0
+fi
+report "hidden ref present but now refused: non-zero exit, no fallback beside it" $ok
+
+# --- case 19: both names already present → nothing pushed, both untouched ---
+setup case19 feat/nineteen; ok=1
+"$SCRIPT" "$d/wt" feat/nineteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1
+hid="refs/checkpoints/$(enc feat/nineteen)"; fb="refs/heads/checkpoints/$(enc feat/nineteen)"
+h1=$(git -C "$d/remote.git" rev-parse "$hid" 2>/dev/null)
+git -C "$d/wt" push -q origin "$h1:$fb"
+echo three >> "$d/wt/owned.txt"
+if [ -n "$h1" ] && ! "$SCRIPT" "$d/wt" feat/nineteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  [ "$(git -C "$d/remote.git" rev-parse "$hid")" = "$h1" ] \
+    && [ "$(git -C "$d/remote.git" rev-parse "$fb")" = "$h1" ] && ok=0
+fi
+report "both recovery refs present: non-zero exit, neither replaced" $ok
+
+# --- case 20: unreadable remote → non-zero exit before any push --------------
+setup case20 feat/twenty; ok=1
+if ! "$SCRIPT" "$d/wt" feat/twenty "$HEAD_SHA" "$d/paths" "$d/no-such-remote.git" >/dev/null 2>&1; then
+  n=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' 'refs/heads/checkpoints/**' | wc -l)
+  [ "$n" -eq 0 ] && ok=0
+fi
+report "unreadable remote: non-zero exit, nothing written" $ok
+
+# --- case 21: the capture moves no ref the worker holds ----------------------
+# The ownership check fetches objects only: no FETCH_HEAD, and no ref changes
+# but the remote-tracking ref git itself records for a pushed branch
+# (refs/remotes/origin/checkpoints/*), which the worker does not hold.
+setup case21 feat/twentyone; ok=1
+refuse "$d/remote.git" refs/checkpoints/
+"$SCRIPT" "$d/wt" feat/twentyone "$HEAD_SHA" "$d/paths" >/dev/null 2>&1
+held() { git -C "$d/wt" for-each-ref | grep -v 'refs/remotes/origin/checkpoints/'; git -C "$d/wt" symbolic-ref HEAD; }
+refs_before=$(held)
+echo three >> "$d/wt/owned.txt"
+if "$SCRIPT" "$d/wt" feat/twentyone "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  [ "$(held)" = "$refs_before" ] && [ ! -e "$d/wt/.git/FETCH_HEAD" ] && ok=0
+fi
+report "recapture onto an existing fallback: no held ref or FETCH_HEAD written" $ok
+
 echo
 if [ "$FAILED" -eq 0 ]; then echo "ALL PASS ($PASS cases)"; exit 0
 else echo "$FAILED FAILED, $PASS passed"; exit 1; fi
