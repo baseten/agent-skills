@@ -221,20 +221,20 @@ if [ "$rc" -eq 0 ]; then
   # fallback written with only the owned path, hidden ref absent, HEAD unmoved,
   # and the ref written is named on stdout
   [ -n "$cap" ] && [ "$hidden" -eq 0 ] && [ "$files" = "owned.txt" ] \
-    && [ "$headnow" = "$HEAD_SHA" ] && [ "$out" = "pushed $fb" ] && ok=0
+    && [ "$headnow" = "$HEAD_SHA" ] && [ "$out" = "pushed $fb $cap" ] && ok=0
 fi
-report "hidden ref refused: capture lands on checkpoints/<encoded> branch, named on stdout" $ok
+report "hidden ref refused: capture lands on checkpoints/<encoded> branch, ref and commit on stdout" $ok
 
 # --- case 12: recapture under refusal replaces the one fallback branch -------
 ok=1
 first=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
 echo three >> "$d/wt/owned.txt"
-if "$SCRIPT" "$d/wt" feat/eleven "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+if "$SCRIPT" "$d/wt" feat/eleven "$HEAD_SHA" "$d/paths" origin "$first" >/dev/null 2>&1; then
   second=$(git -C "$d/remote.git" rev-parse "$fb")
   n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
   [ -n "$first" ] && [ "$first" != "$second" ] && [ "$n" -eq 1 ] && ok=0
 fi
-report "recapture under refusal: one fallback branch, force-replaced" $ok
+report "recapture under refusal, recorded commit given: one fallback branch, replaced" $ok
 
 # --- case 13: both refused → non-zero exit, nothing written ------------------
 setup case13 feat/thirteen; ok=1
@@ -249,7 +249,8 @@ report "every push refused: non-zero exit, no ref written" $ok
 setup case14 feat/fourteen; ok=1
 out=$("$SCRIPT" "$d/wt" feat/fourteen "$HEAD_SHA" "$d/paths" 2>/dev/null)
 n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
-[ "$out" = "pushed refs/checkpoints/$(enc feat/fourteen)" ] && [ "$n" -eq 0 ] && ok=0
+hid="refs/checkpoints/$(enc feat/fourteen)"
+[ "$out" = "pushed $hid $(git -C "$d/remote.git" rev-parse "$hid" 2>/dev/null)" ] && [ "$n" -eq 0 ] && ok=0
 report "hidden ref accepted: no fallback branch created" $ok
 
 # --- case 15: fallback name held by an unrelated branch → refused, untouched --
@@ -271,18 +272,19 @@ if ! "$SCRIPT" "$d/wt" feat/fifteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
 fi
 report "fallback name held by an unrelated branch: non-zero exit, branch untouched" $ok
 
-# --- case 16: a branch off the issue branch, but not a capture → refused -----
-# Two commits on top of the issue branch: the head's parent is not on it.
+# --- case 16: one commit off the issue branch, no recorded id → refused -----
+# A person's branch can have exactly a capture's shape; only the recorded
+# commit makes it the caller's to replace.
 setup case16 feat/sixteen; ok=1
 refuse "$d/remote.git" refs/checkpoints/
 fb="refs/heads/checkpoints/$(enc feat/sixteen)"
-git -C "$d/wt" -c user.email=t@t -c user.name=t commit-tree -p "$HEAD_SHA" -m x "$HEAD_SHA^{tree}" > "$d/c1"
-c2=$(git -C "$d/wt" -c user.email=t@t -c user.name=t commit-tree -p "$(cat "$d/c1")" -m y "$HEAD_SHA^{tree}")
-git -C "$d/wt" push -q origin "$c2:$fb"
-if ! "$SCRIPT" "$d/wt" feat/sixteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
-  [ "$(git -C "$d/remote.git" rev-parse "$fb")" = "$c2" ] && ok=0
+c1=$(git -C "$d/wt" -c user.email=t@t -c user.name=t commit-tree -p "$HEAD_SHA" -m x "$HEAD_SHA^{tree}")
+git -C "$d/wt" push -q origin "$c1:$fb"
+if ! "$SCRIPT" "$d/wt" feat/sixteen "$HEAD_SHA" "$d/paths" >/dev/null 2>&1 \
+   && ! "$SCRIPT" "$d/wt" feat/sixteen "$HEAD_SHA" "$d/paths" origin "$HEAD_SHA" >/dev/null 2>&1; then
+  [ "$(git -C "$d/remote.git" rev-parse "$fb")" = "$c1" ] && ok=0
 fi
-report "fallback name held by a non-capture branch off the issue branch: refused, untouched" $ok
+report "capture-shaped fallback with no or a wrong recorded commit: refused, untouched" $ok
 
 # --- case 17: hidden push fails once, transiently → still one ref per branch --
 # A remote that accepts hidden refs but fails the first hidden push. The first
@@ -303,10 +305,10 @@ fb="refs/heads/checkpoints/$(enc feat/seventeen)"
 out1=$("$SCRIPT" "$d/wt" feat/seventeen "$HEAD_SHA" "$d/paths" 2>/dev/null)
 first=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
 echo three >> "$d/wt/owned.txt"
-out2=$("$SCRIPT" "$d/wt" feat/seventeen "$HEAD_SHA" "$d/paths" 2>/dev/null); rc=$?
+out2=$("$SCRIPT" "$d/wt" feat/seventeen "$HEAD_SHA" "$d/paths" origin "$first" 2>/dev/null); rc=$?
 second=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
 hidden=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' | wc -l)
-[ "$out1" = "pushed $fb" ] && [ "$rc" -eq 0 ] && [ "$out2" = "pushed $fb" ] \
+[ "$out1" = "pushed $fb $first" ] && [ "$rc" -eq 0 ] && [ "$out2" = "pushed $fb $second" ] \
   && [ -n "$first" ] && [ "$first" != "$second" ] && [ "$hidden" -eq 0 ] && ok=0
 report "transient hidden-push failure: later captures keep to the fallback, no second ref" $ok
 
@@ -345,19 +347,62 @@ fi
 report "unreadable remote: non-zero exit, nothing written" $ok
 
 # --- case 21: the capture moves no ref the worker holds ----------------------
-# The ownership check fetches objects only: no FETCH_HEAD, and no ref changes
-# but the remote-tracking ref git itself records for a pushed branch
-# (refs/remotes/origin/checkpoints/*), which the worker does not hold.
+# No FETCH_HEAD, and no ref changes but the remote-tracking ref git itself
+# records for a pushed branch (refs/remotes/origin/checkpoints/*), which the
+# worker does not hold.
 setup case21 feat/twentyone; ok=1
 refuse "$d/remote.git" refs/checkpoints/
 "$SCRIPT" "$d/wt" feat/twentyone "$HEAD_SHA" "$d/paths" >/dev/null 2>&1
 held() { git -C "$d/wt" for-each-ref | grep -v 'refs/remotes/origin/checkpoints/'; git -C "$d/wt" symbolic-ref HEAD; }
 refs_before=$(held)
 echo three >> "$d/wt/owned.txt"
-if "$SCRIPT" "$d/wt" feat/twentyone "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+rec=$(git -C "$d/remote.git" rev-parse "refs/heads/checkpoints/$(enc feat/twentyone)" 2>/dev/null)
+if "$SCRIPT" "$d/wt" feat/twentyone "$HEAD_SHA" "$d/paths" origin "$rec" >/dev/null 2>&1; then
   [ "$(held)" = "$refs_before" ] && [ ! -e "$d/wt/.git/FETCH_HEAD" ] && ok=0
 fi
 report "recapture onto an existing fallback: no held ref or FETCH_HEAD written" $ok
+
+# --- case 22: issue branch rebased since the capture → recorded id still replaces
+# The earlier capture's parent is no longer on the rewritten branch; the
+# recorded commit, not ancestry, is what lets the next capture replace it.
+setup case22 feat/twentytwo; ok=1
+refuse "$d/remote.git" refs/checkpoints/
+fb="refs/heads/checkpoints/$(enc feat/twentytwo)"
+"$SCRIPT" "$d/wt" feat/twentytwo "$HEAD_SHA" "$d/paths" >/dev/null 2>&1
+rec=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
+git -C "$d/wt" -c user.email=t@t -c user.name=t commit -q --amend -m owned-rewritten
+git -C "$d/wt" push -q -f origin feat/twentytwo
+NEW_HEAD=$(git -C "$d/wt" rev-parse HEAD)
+if [ -n "$rec" ] && "$SCRIPT" "$d/wt" feat/twentytwo "$NEW_HEAD" "$d/paths" origin "$rec" >/dev/null 2>&1; then
+  now=$(git -C "$d/remote.git" rev-parse "$fb")
+  [ "$now" != "$rec" ] && [ "$(git -C "$d/remote.git" rev-parse "$now^")" = "$NEW_HEAD" ] && ok=0
+fi
+report "rebased issue branch: the recorded commit lets the capture replace its fallback" $ok
+
+# --- case 23: hidden push fails but its ref lands → no fallback beside it ----
+# A dropped connection after the remote accepted the push, modelled by a hook
+# that writes the hidden ref and then fails the push. The script re-reads the
+# hidden name before writing the fallback; finding a ref there that is not this
+# capture, it writes nothing more.
+setup case23 feat/twentythree; ok=1
+cat > "$d/remote.git/hooks/pre-receive" <<HOOK
+#!/bin/sh
+while read -r old new ref; do
+  case "\$ref" in refs/checkpoints/*)
+    ( unset GIT_QUARANTINE_PATH GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+      git --git-dir="$d/remote.git" update-ref "\$ref" "$HEAD_SHA" ) >/dev/null 2>&1
+    exit 1 ;;
+  esac
+done
+exit 0
+HOOK
+chmod +x "$d/remote.git/hooks/pre-receive"
+if ! "$SCRIPT" "$d/wt" feat/twentythree "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; then
+  n=$(git -C "$d/remote.git" for-each-ref 'refs/heads/checkpoints/**' | wc -l)
+  h=$(git -C "$d/remote.git" for-each-ref 'refs/checkpoints/**' | wc -l)
+  [ "$n" -eq 0 ] && [ "$h" -eq 1 ] && ok=0
+fi
+report "hidden push fails after its ref landed: re-read, no fallback written" $ok
 
 echo
 if [ "$FAILED" -eq 0 ]; then echo "ALL PASS ($PASS cases)"; exit 0

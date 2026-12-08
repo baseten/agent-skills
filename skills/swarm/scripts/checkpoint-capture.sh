@@ -7,7 +7,11 @@
 #
 # Usage:
 #   checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> \
-#                         <issue-owned-paths-file> [remote]
+#                         <issue-owned-paths-file> [remote [recorded-capture]]
+#
+# [recorded-capture]: the commit this caller recorded pushing to the branch's
+# fallback recovery ref (the second field of an earlier `pushed` line); only
+# a fallback branch whose head is that commit is replaced.
 #
 # <issue-owned-paths-file>: one repo-relative path per line; both the paths
 # staged into the capture and the allowlist the capture is validated against.
@@ -15,7 +19,7 @@
 # Guarantees (SKILL.md allows no substitute for this script):
 #   - moves NOTHING the worker holds: not its index (GIT_INDEX_FILE isolates a
 #     scratch index), not its branches or HEAD (commit-tree attaches the commit
-#     to no ref; the ownership fetch writes objects only), not its worktree. A
+#     to no ref), not its worktree. A
 #     push to the fallback branch does leave git's own remote-tracking ref for
 #     it (refs/remotes/<remote>/checkpoints/...), which the worker does not
 #     hold; pushing to a bare URL instead would avoid it at the cost of the
@@ -29,14 +33,15 @@
 #   - pathnames are compared in raw form (diff-tree -z), never the C-quoted
 #     line form, so non-ASCII/backslash names match the literal allowlist;
 #   - pushes to exactly one ref per issue branch, replaced on each capture:
-#     refs/checkpoints/<encoded>, or, where the remote refuses that push, the
-#     fallback branch refs/heads/checkpoints/<encoded>. It reads the remote
-#     first (ls-remote) and writes whichever of the two the branch already
-#     has, never the other beside it; it replaces a fallback branch only when
-#     that branch is a capture of this one (one commit whose single parent is
-#     on the issue branch), and every push is leased on the value it read.
-#     Both names present, or a fallback name held by anything else, pushes
-#     nothing. Prints the ref it wrote on stdout as `pushed <ref>`;
+#     refs/checkpoints/<encoded>, or, where the remote refuses that push or
+#     the branch already has it, the fallback branch
+#     refs/heads/checkpoints/<encoded>. It reads the remote first (ls-remote)
+#     and writes whichever of the two the branch already has, never the other
+#     beside it, re-reading the hidden name after its push fails; it replaces a
+#     fallback branch only when its head is the [recorded-capture] commit, and
+#     every push is leased on the value it read. Both names present, or a
+#     fallback branch at any other commit, pushes nothing. Prints the ref and
+#     the commit it wrote on stdout as `pushed <ref> <commit>`;
 #   - encodes the branch name into a single ref component, escaping % before /,
 #     so the mapping is injective and no branch's ref can occupy a path
 #     another branch's ref needs.
@@ -81,7 +86,8 @@
 # without a fallback the capture is lost at the moment it is needed. Telling a
 # refusal from a network failure would mean parsing transport-specific stderr;
 # trying the fallback on any failure costs one more push in the network case,
-# which then fails too and exits non-zero. The fallback keeps the same encoded
+# which usually fails too and exits non-zero; where it succeeds, the branch
+# keeps the fallback from then on (below). The fallback keeps the same encoded
 # single component, so it inherits the injectivity argument below; it lives
 # under refs/heads/checkpoints/, so a real branch named `checkpoints` on the
 # remote blocks it (the push fails, and the script exits non-zero).
@@ -92,10 +98,15 @@
 # — two refs for one branch, the sibling case above. And the fallback name is
 # in the ordinary branch namespace, so a plain --force would replace whatever
 # branch already holds it, orphaning its commit. So the branch keeps whichever
-# name it already has, a fallback is replaced only when its shape is a
-# capture's, and each push is leased on what was read; anything else fails
-# closed, since a capture that pushes nothing is reported, while one that
-# destroys a branch is not recoverable from here.
+# name it already has, the hidden name is re-read before a fallback is first
+# written (a push can fail after the remote accepted it), a fallback is
+# replaced only when its head is the commit the caller recorded writing —
+# known by that id, never by its shape, which a person's branch off the issue
+# branch can share and a rebased branch can lose — and each push is leased on
+# what was read; anything else fails closed, since a capture that pushes
+# nothing is reported, while one that destroys a branch is not recoverable
+# from here. refs/checkpoints/ is this mechanism's own namespace, so the
+# hidden ref is replaced on the lease alone, as before.
 #
 # Why the branch name is encoded rather than nested or suffixed: a ref cannot
 # exist where another ref needs a directory, so any scheme that keeps the
@@ -113,9 +124,10 @@ BRANCH=$2
 WORKER_HEAD=$3
 PATHS_FILE=$4
 REMOTE=${5:-origin}
+RECORDED=${6:-}
 
 [ -n "$WORKTREE" ] && [ -n "$BRANCH" ] && [ -n "$WORKER_HEAD" ] && [ -n "$PATHS_FILE" ] || {
-  echo "usage: checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote]" >&2
+  echo "usage: checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote [recorded-capture]]" >&2
   exit 2
 }
 
@@ -217,20 +229,23 @@ rc=$?
 # remote that cannot be read is a failed capture, never an empty listing.
 hidden="refs/checkpoints/$ref"
 fallback="refs/heads/checkpoints/$ref"
-git -C "$WORKTREE" ls-remote "$REMOTE" "$hidden" "$fallback" "refs/heads/$BRANCH" \
-    > "$IDX.remote" || { rm -f "$IDX.remote"; echo "checkpoint-capture: cannot read $REMOTE; nothing pushed" >&2; fail; }
-# ls-remote patterns match a ref's tail, so take exact names only.
-seen() { awk -v r="$1" '$2 == r { print $1 }' "$IDX.remote"; }
-hidden_at=$(seen "$hidden") && fallback_at=$(seen "$fallback") \
-  && branch_at=$(seen "refs/heads/$BRANCH") || { rm -f "$IDX.remote"; fail; }
-rm -f "$IDX.remote"
+read_remote() { # sets hidden_at and fallback_at ("" = absent)
+  git -C "$WORKTREE" ls-remote "$REMOTE" "$hidden" "$fallback" > "$IDX.remote" \
+    || { rm -f "$IDX.remote"; echo "checkpoint-capture: cannot read $REMOTE; nothing pushed" >&2; return 1; }
+  # ls-remote patterns match a ref's tail, so take exact names only.
+  hidden_at=$(awk -v r="$hidden" '$2 == r { print $1 }' "$IDX.remote") \
+    && fallback_at=$(awk -v r="$fallback" '$2 == r { print $1 }' "$IDX.remote") \
+    || { rm -f "$IDX.remote"; return 1; }
+  rm -f "$IDX.remote"
+}
+read_remote || fail
 
 # Each push is leased on the value just read (empty = must not exist), so a
 # ref that moved or appeared since is never overwritten.
 push_to() { # $1 = target, $2 = value seen there ("" = absent)
   git -C "$WORKTREE" push --force-with-lease="$1:$2" "$REMOTE" "$commit:$1"
 }
-pushed() { rm -f "$IDX"; echo "pushed $1"; exit 0; }
+pushed() { rm -f "$IDX"; echo "pushed $1 $commit"; exit 0; }
 
 if [ -n "$hidden_at" ] && [ -n "$fallback_at" ]; then
   # Two recovery refs for one branch: neither is replaced, since either may
@@ -244,24 +259,11 @@ elif [ -n "$hidden_at" ]; then
   fail
 elif [ -n "$fallback_at" ]; then
   # The branch's ref is the fallback: never add a hidden ref beside it. The
-  # name is in the ordinary branch namespace, so replace it only when it is a
-  # capture of this branch — one commit whose single parent is on the issue
-  # branch (the worker's head or the remote branch's head). Objects only:
-  # --no-write-fetch-head and an empty --refmap write no ref in the worktree.
-  git -C "$WORKTREE" fetch -q --no-write-fetch-head --refmap= "$REMOTE" "$fallback" \
-      ${branch_at:+"refs/heads/$BRANCH"} || fail
-  # rev-list prints the commit then its parents: exactly two fields = one parent.
-  line=$(git -C "$WORKTREE" rev-list --parents -n 1 "$fallback_at") || fail
-  nf=$(printf '%s\n' "$line" | awk '{ print NF }') || fail
-  parent=$(printf '%s\n' "$line" | awk '{ print $2 }') || fail
-  owned=1
-  if [ "$nf" -eq 2 ]; then
-    git -C "$WORKTREE" merge-base --is-ancestor "$parent" "$WORKER_HEAD" && owned=0
-    [ "$owned" -eq 0 ] || [ -z "$branch_at" ] \
-      || { git -C "$WORKTREE" merge-base --is-ancestor "$parent" "$branch_at" && owned=0; }
-  fi
-  [ "$owned" -eq 0 ] || {
-    echo "checkpoint-capture: $fallback exists and is not a capture of $BRANCH; nothing pushed" >&2
+  # name is in the ordinary branch namespace, so it is replaced only when its
+  # head is the capture the caller recorded writing there — known by that
+  # id, never by its shape or content.
+  [ -n "$RECORDED" ] && [ "$fallback_at" = "$RECORDED" ] || {
+    echo "checkpoint-capture: $fallback exists at $fallback_at, not a capture this caller recorded; nothing pushed" >&2
     fail
   }
   push_to "$fallback" "$fallback_at" && pushed "$fallback"
@@ -274,6 +276,15 @@ fi
 # receives the same commit.
 push_to "$hidden" "" && pushed "$hidden"
 echo "checkpoint-capture: push to $hidden failed" >&2
+# A push can fail after the remote accepted it (a dropped connection), so
+# read the hidden name again before writing the other: present with this
+# capture, it landed; present with anything else, write nothing more.
+read_remote || fail
+[ "$hidden_at" = "$commit" ] && pushed "$hidden"
+[ -z "$hidden_at" ] && [ -z "$fallback_at" ] || {
+  echo "checkpoint-capture: a recovery ref for $BRANCH appeared during the capture; nothing more pushed" >&2
+  fail
+}
 push_to "$fallback" "" && pushed "$fallback"
 echo "checkpoint-capture: push to $fallback failed" >&2
 fail

@@ -956,14 +956,17 @@ it shares, its checkout included, and never run `git add` in its index. Either:
 
 - **live worker** — build the commit **ref-neutrally** and push it to a **recovery
   ref** (`refs/checkpoints/<encoded-branch>`, or the branch
-  `checkpoints/<encoded-branch>` where the remote refuses that ref — the script
-  falls back by itself and prints the ref it wrote; that branch is a recovery ref
+  `checkpoints/<encoded-branch>` where the remote refused that ref or the branch
+  already has one — the script falls back by itself and prints the ref and
+  commit it wrote; that branch is a recovery ref
   wherever a rule reads remote branches, never an issue branch or a carrier), never to the worker's branch, with
-  the tested script beside this skill, which never writes both names for one
-  branch nor replaces a `checkpoints/` branch that is not a capture of it:
+  the tested script beside this skill. It never writes both names for one branch,
+  and replaces a `checkpoints/` branch only at the commit passed as
+  `[recorded-capture]`: **record each commit it prints**, the capture's id, and
+  pass the branch's last one back:
 
   ```bash
-  scripts/checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote]
+  scripts/checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote [recorded-capture]]
   ```
 
   `<issue-branch>` is the worker's branch; `<issue-owned-paths-file>` lists the
