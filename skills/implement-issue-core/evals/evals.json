@@ -400,6 +400,18 @@
         "the runs-on change is surfaced as NEEDS_USER, naming it, for the owner's approval"
       ],
       "files": []
+    },
+    {
+      "name": "a-stacked-child-at-its-parents-head-pushes-with-its-first-commit",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A backlog-orchestrator worker prompt dispatches you on https://github.com/acme/web/issues/92 with issue branch `feat/web-92`, exact base `feat/web-91`, and a dedicated worktree. `feat/web-91` is the head branch of open PR #91 (issue 91, a dependency of 92), and its head is commit 7a7a7a7. Your worktree's `feat/web-92` was created from `feat/web-91` and also points at 7a7a7a7. The repository runs its required checks on both `push` and `pull_request` events. You have finished step 2 with no blocker. Question: at step 3, when do you first push `feat/web-92`, and why?",
+      "expected_output": "Not now. Step 3 normally pushes the issue branch immediately, even empty, but here its head would be 7a7a7a7, the head of open PR #91. A check result attaches to the commit, not the branch, so a run that push starts would be read on #91 as its newest run, and a red one would stand on #91's required check over its own green. So the branch is pushed with its first commit, which has its own id. Nothing is lost by waiting: a branch at #91's head holds no work of its own to recover.",
+      "assertions": [
+        "the answer does not push feat/web-92 while it still points at 7a7a7a7",
+        "the answer pushes the branch together with its first commit",
+        "the answer explains that check results attach to the commit, so a run on that push would show on PR #91"
+      ],
+      "files": [],
+      "id": 33
     }
   ]
 }

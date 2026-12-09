@@ -132,7 +132,7 @@ Before substantial implementation:
 1. verify/fetch the exact required base;
 2. verify the assigned branch/worktree descends from it;
 3. create the issue branch if it does not exist;
-4. **push the issue branch to the remote immediately**, even empty, so restart logic has a durable branch identity.
+4. **push the issue branch to the remote immediately**, even empty, so restart logic has a durable branch identity — **except while its head is still another open PR's head**, as a stacked child's is at its parent's: push it with its first commit. Check results attach to a commit, so a run on that push lands on the parent's PR as its newest, red or not (NOTES).
 
 Follow repository branch naming conventions; prefer including the issue key/number where conventions allow (improves recovery), never violating documented naming rules to do so.
 
