@@ -33,7 +33,7 @@ reported the plan in chat with no document; the plan stays a tracker document.
 **Prior art.** The source table, the fixed research brief with its
 contradiction question, the cutting principles and named cut patterns, the
 manual-step definition, amend-in-place with a `changes:` list, the hand-up line, and
-the single sizing authority all come from [essmahr/planet](https://github.com/essmahr/planet), a coworker's planning
+the single sizing authority all come from a coworker's planning
 plugin. It carries no licence, so nothing here is copied from it; the ideas are
 paraphrased. Left behind on purpose: its CLI, hooks and private store; plan mode as
 the approval gate; implementing straight after planning; re-cuts that drop and
