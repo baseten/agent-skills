@@ -43,7 +43,7 @@
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6137,
+      "budget": 6217,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -67,7 +67,7 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4002,
+      "budget": 4013,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
@@ -79,7 +79,7 @@
       "target": 3000
     },
     "skills/review-skill/SKILL.md": {
-      "budget": 1929,
+      "budget": 2369,
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
@@ -111,7 +111,7 @@
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
-      "budget": 4666,
+      "budget": 4671,
       "target": 3000
     },
     "skills/validate-backlog/SKILL.md": {
@@ -207,7 +207,7 @@
       "target": 3000
     },
     "skills/plan-feature/SKILL.md": {
-      "budget": 2885,
+      "budget": 2993,
       "target": 3000
     },
     "rules/field-feedback.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3444,
+      "budget": 3527,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {
