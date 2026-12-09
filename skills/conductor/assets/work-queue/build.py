@@ -6,7 +6,9 @@ The page is the template plus one state block; the page script regenerates the
 whole document from that state and never serialises the DOM. `<` is escaped so
 no state value can close the script element. An interactive state whose open
 decision has an option with no `ruling` is refused: its answer could not be
-recorded. So is a decision `done`, `progress` or `yours` with no `outcome`: the
+recorded. So is a decision whose `status` is missing or not open, answered, progress, yours or done,
+which the page counts and shows nowhere, and, with --sessions, a state leaving out a session the
+ledger lists to archive. So is a decision `done`, `progress` or `yours` with no `outcome`: the
 card would show no record, no session and no next step. So is a "Your PRs" item without prsteps.py's `stepsReadAt` stamp, or
 whose steps do not each carry a `done`: the stamp shows prsteps.py filled them, and
 cannot show that nobody edited them after.
@@ -47,13 +49,20 @@ _spec = importlib.util.spec_from_file_location(
     "wq_drafts", os.path.join(os.path.dirname(os.path.abspath(__file__)), "drafts.py"))
 drafts = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(drafts)
+_spec = importlib.util.spec_from_file_location(
+    "wq_sessions", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sessions.py"))
+sessions = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sessions)
 
+STATUSES = ("open", "answered", "progress", "yours", "done")
 FRESH_MINUTES = 30
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--state", required=True)
 ap.add_argument("--template", required=True)
 ap.add_argument("--out", required=True)
+ap.add_argument("--sessions", help="the ledger's sessions (sessions.py): a row it implies that the "
+                "state lacks is refused")
 a = ap.parse_args()
 
 with open(a.state, encoding="utf-8") as f:
@@ -70,6 +79,20 @@ bad = [f'{d.get("id")} ({"; ".join(p)})' for d in st["drafts"] for p in [drafts.
 if bad:
     raise SystemExit("refused: drafts lacking what their kind needs (work-queue.md, Drafts to "
                      "post): " + ", ".join(bad))
+# a decision with no status, or one the page does not count, shows in no section and in
+# no count: refused by id (work-queue.md, Building it)
+nostatus = [f'{d.get("id")} (status {d.get("status")!r})' for d in st.get("decisions") or []
+            if d.get("status") not in STATUSES]
+if nostatus:
+    raise SystemExit("refused: every decision carries a status, one of " + ", ".join(STATUSES)
+                     + " (work-queue.md, Building it); wrong on " + ", ".join(nostatus))
+if a.sessions:
+    lacking = [r["id"] for r in sessions.missing(st, sessions.load(a.sessions))]
+    if lacking:
+        raise SystemExit("refused: the ledger implies sessions to archive that this state lacks "
+                         "(work-queue.md, Sessions to archive); run refresh.py, or sessions.py, "
+                         "and list an id under closed only where the ledger shows it archived: "
+                         + ", ".join(lacking))
 if st.get("interactive") is True:
     # an answer records the option's ruling text: a card without one cannot be answered
     unruled = [f'{d.get("id")}/{o.get("id")}' for d in st.get("decisions") or []

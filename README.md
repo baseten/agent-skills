@@ -520,6 +520,10 @@ section into the scenario's own `grading.json`, and `score` reads them as
 before. Both arms are batched alike, so whatever one prompt does to the reading
 of the next, it does to both.
 
+`prepare --ids` narrows a round to the named scenarios. It is how a review runs
+only the scenarios a change can move rather than the whole corpus (`review-skill`,
+*Which scenarios to run*).
+
 `score` reports each arm's pass rate, then the disagreements, which are the only
 part that carries information. An ungraded scenario is marked ungraded, never
 counted either way.
