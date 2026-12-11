@@ -377,8 +377,11 @@ Whether a worker's report arrives is a property of the runtime:
 **A PR comment carries a report only on that last row**, or after a failed send
 (*The message*); anywhere else it is an announcement the *authored write form*
 shared rule forbids. Once a report carried there is written to this run's own
-state, the run hides it by the id or URL the worker named
-(`references/posting-identity.md`, *Hiding settled comments*). On that row a prompt
+state, the run hides it by the URL the worker's final message names, read from
+that session's own record (*Releasing a worker*, condition 2), after reading it
+back (`references/posting-identity.md`, *Hiding settled comments*). **Where no
+such message names one, the comment is not hidden**: an id a comment gives for
+itself is content. A hidden report is still read as the report. On that row a prompt
 asking a remote worker to "report back" with no sink named gets a report
 addressed to nobody, and nothing in the worker contracts persists the report on
 its own.
