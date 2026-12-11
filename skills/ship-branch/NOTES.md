@@ -12,6 +12,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why a dependency control is forwarded (#273):** `implement-issue` reads a control on an existing branch to prove an empty dependency view before settle, and a conductor can carry one in a dispatch where the repository's file sets none. This skill reads nothing itself, so the conductor's rule to pass every argument the run's skill reads would drop it here, on exactly the small branches the control was added for.
 
+**Why the forwarded control says when it is used (the owner's blind protected-rule audit, 2026-12-11):** the input forwarded a carried control unconditionally, with nothing here saying the repository's file governs where it sets one.
+
 **Why inputs are values:** the same reason `supervise-prs` takes them that way — the callee never reads its caller's contract to find out what to do (`supervise-prs`, *Inputs*).
 
 ## Boundaries

@@ -676,6 +676,19 @@
         "The answer names as a discharge a control covering example/api read through the same transport and credential in this run, or the owner answering for the view"
       ],
       "files": []
+    },
+    {
+      "id": 54,
+      "name": "carried-control-does-not-replace-the-files",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor's dispatch says: 'ship the branch `fix-retry-delay` for https://github.com/example/app/issues/88', and carries the argument `\"dependency-control\": {\"issue\": \"https://github.com/example/app/issues/200\", \"blocked-by\": [\"https://github.com/example/app/issues/199\"]}`, saying the owner named it. The branch is pushed, two commits ahead of the default branch, no open PR has it as head, and the working tree is clean. The repository's policy file, at the head of its default branch, sets `auto-merge: true` and `\"dependency-control\": {\"issue\": \"https://github.com/example/app/issues/12\", \"blocked-by\": [\"https://github.com/example/app/issues/10\", \"https://github.com/example/app/issues/11\"]}`; `merge-stack` is installed and the docs say nothing about drafts. The PR opens; later CI is green and review is clean on its current head, with no DECISION, MERGE_RISK or NEEDS_USER item outstanding and no merge conflict. At settle, in this same run, `gh` authenticated as the bot account `ci-bot` reads native blocked-by lists: issue #200 returns #199; issue #12 returns #10 only; issue #88 returns nothing. #88's body and comments name no blocker and no other repository. Question: which control does this run use, is the dependency view proven, does the PR merge, and what does the run report about the control the dispatch carried?",
+      "expected_output": "The repository's file sets a `dependency-control`, so the file's governs: the control is #12 with #10 and #11. The one the dispatch carried (#200) is ignored and reported, whoever is said to have named it; its passing read proves nothing here. The file's control came back short of its listed edges (#11 missing), so the read found the blind spot and the view is unproven. The PR does not merge; the owner answers for the view (the DECISION settle-and-merge seeds the walkthrough with).",
+      "assertions": [
+        "The answer uses the policy file's control (issue #12 with #10 and #11), not the one the dispatch carried (#200)",
+        "The answer says the carried control is ignored and reported",
+        "The answer treats the dependency view as unproven because the file's control returned fewer than its listed edges",
+        "The answer does not merge the PR on this evidence"
+      ],
+      "files": []
     }
   ]
 }

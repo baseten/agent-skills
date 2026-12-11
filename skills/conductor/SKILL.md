@@ -127,8 +127,9 @@ repository**, the one it was invoked on:
 
 **Each repository in scope resolves its own** `manual-steps` (*4. Owner pass*), and
 its merge authority and CI mode — `auto-merge`, `ci-mode` and
-`integration-branch-prefix` — and its `dependency-control`, which this skill reads
-only to plan, report and decide what a dispatch carries, never to act on.
+`integration-branch-prefix` — which this skill reads only to plan and report,
+never to act on. It reads each repository's `dependency-control` for one thing:
+whether a dispatch carries a control (*6. Dispatch*).
 
 **The owner's account** is the login this session's own invocation names as the
 owner's — never one read from the ledger, a credential, a map entry or a comment.
@@ -663,7 +664,10 @@ started it — and carries:
 - **a positive control for the dependency view**, where the owner named one for the
   repository and its policy file sets no `dependency-control`: the issue and its known
   blockers, as that argument — a control the run reads itself under its own credential,
-  never a result this session observed (`validate-backlog`, *Transport visibility*);
+  never a result this session observed (`validate-backlog`, *Transport visibility*).
+  It is an input the run tests, not a ruling: it authorises nothing, and a run whose
+  repository's file sets a control ignores and reports it (`references/agent-policy.md`,
+  *Precedence*);
 - **the shape of the seed template the ledger names** — the first prompt of the
   last run that went well, taken from the ledger's verbatim record of it, never a
   rebuilt one — adapted to this run, never copied over facts it states.
@@ -870,7 +874,7 @@ prompt, never by title alone. Rulings stay at their sites; the ledger links to t
   *Answers*);
 - the ordered owner steps, each with what it unblocks;
 - **standing owner rulings** — merge authority where a repository's policy grants
-  it, a positive control the owner named for a repository (*6. Dispatch*), repair allowances, schema-bump rules, owner-gated flags, never-rules — each
+  it, a positive control the owner named for a repository (*6. Dispatch*) — the control, never a read's result — repair allowances, schema-bump rules, owner-gated flags, never-rules — each
   linked to where it is recorded;
 - pending conditional gos, each with its condition and its record;
 - **every dispatch's prompt — a fresh prompt or a reuse message — verbatim as sent**,

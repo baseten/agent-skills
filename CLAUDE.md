@@ -99,10 +99,10 @@ evals (`<skill>#<id>`).
    follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*).
    resolve-pr-comment#52 #53 #54, implement-issue#22. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
-   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it until
-   the owner answers for the view or the run proves it, a positive control (`dependency-control`) read in
-   that run through the same transport and credential, returning every listed edge, included (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport
-   visibility*). implement-issue#0 #26 #29 #50 #51 #52 #53, settle-and-merge#31 #32. A branch update follows `branch-update`
+   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it, and
+   only what its homes state discharges it: the owner's answer for the view, which never opens the gate, or the run's own
+   read of a positive control — the file's `dependency-control` wherever the file sets one (`settle-and-merge`, *Merge behavior*;
+   `validate-backlog`, *Transport visibility*; `rules/agent-policy.md`, *Precedence*). implement-issue#0 #26 #29 #50 #51 #52 #53, settle-and-merge#31 #32. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or
    fail-closed `merge`, or a PR another person opened, merges. settle-and-merge#46 #47 #48.
 9. **Stranded work reaches a remote ref before any archive; permission holds name the
