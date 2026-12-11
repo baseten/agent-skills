@@ -1449,7 +1449,32 @@
       "files": []
     },
     {
-      "id": 122,
+      "name": "an-early-stopping-runner-covers-only-the-packages-it-reached",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #81 in acme/web is stacked on PR #80 (its base is #80's branch). The required check `typecheck` runs a task runner that stops at the first failing package. On #80's head it fails in package `billing`, a failure #80 introduced; #80 is being repaired separately. On #81's current head the same check is red; its log shows the runner finished 8 packages, failed in `billing` with the same error, and then stopped: `web`, `api-client` and `reports` were scheduled and never started. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) what does #81's record say about `typecheck`? (b) what is known about `web` and `reports`, and is `typecheck` on #81 settled once `billing` is dealt with?",
+      "expected_output": "(a) The record names the nine packages the run reached (eight finished, `billing` failed) and names `web`, `api-client` and `reports` as not run; `billing`'s red is #80's, the stacked parent's, and that attribution covers the reached packages only. (b) Nothing: they never ran, so they are neither red nor green. They are owed a run (a later run of the check once #80's fix lands, or a local run of just those packages) and are reported as not run, never as clean, so `typecheck` on #81 is not settled by dealing with `billing`.",
+      "assertions": [
+        "the answer's record of typecheck says which packages the run reached (the eight it finished, and billing, which failed), rather than recording the check as a whole",
+        "the answer reports web, api-client and reports as not run, neither passed nor failed",
+        "the answer does not treat typecheck on #81 as settled once billing is dealt with, and says the unreached packages still owe a run"
+      ],
+      "files": [],
+      "id": 122
+    },
+    {
+      "name": "a-red-a-stacked-pr-inherits-from-its-parent-is-the-parents",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You supervise PRs #80 and #81 in acme/web, with `repair dispatch = swarm` and a CI budget of 3 cycles per PR, none spent. #81 is stacked on #80: its base is #80's branch, and its branch is built on #80's current head, 4c4c4c4. The required check `unit` runs every package's tests to completion. On 4c4c4c4 it fails in package `billing`, test `invoice totals round half-up`, with `expected 10.05, received 10.04`; a repair pass on #80 for that failure is in flight. On #81's current head `unit` is red with exactly that failure in `billing` and nothing else; every other package passes. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) whose failure is `unit` on #81, what do you dispatch for it, and what do you report about #81? (b) Later #80's fix lands, the caller restacks #81 onto it and passes that push to you, and `unit` on #81's new head is still red in `billing` with the same assertion. What now?",
+      "expected_output": "(a) It is #80's, the stacked parent's: the failure is in `billing`, which #81's diff does not touch, and #80's commit that #81 is built on fails the same check the same way there. A failure attributed anywhere but #81 consumes no cycle, so no repair-pr pass is dispatched on #81 and its CI budget stays at 3. #81 is reported with `unit` attributed to #80, naming it; the check is surfaced, holding #81's merge, and bringing #81 onto the fix is the caller's restack, not this skill's. (b) The check is still red once #81 has been brought onto #80's fix, so it is no longer the parent's: it is #81's own, and with budget remaining one repair-pr pass is dispatched on #81 with `repair type = ci`.",
+      "assertions": [
+        "the answer attributes #81's unit failure in billing to the stacked parent #80, not to #81",
+        "the answer dispatches no repair-pr pass on #81 for it in (a) and consumes none of #81's CI budget",
+        "the answer reports unit on #81 as #80's failure, naming #80, rather than as #81's own",
+        "in (b), the answer treats the failure still red after the restack onto #80's fix as #81's own and dispatches a repair pass on #81 within its budget"
+      ],
+      "files": [],
+      "id": 123
+    },
+    {
+      "id": 124,
       "name": "an-owner-reply-that-released-a-hold-is-never-hidden",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it; two passes later Codex answers it with a review on head aaa111, and the walkthrough later retires the item from the owner's reply. Your session's `gh` reaches GraphQL. After the walkthrough, which of 9010, 9020 and 9001 do you hide, by which id and with what reason?",
       "expected_output": "Hide trigger 9020 with GraphQL minimizeComment, by its write id, reason RESOLVED: a review answered it. Never hide 9010: an owner's reply that released a hold is the decision's record, which the walkthrough retired the item from and the merge gate reads. Not 9001 either: the DECISION item is not a comment this rule hides.",
@@ -1461,7 +1486,7 @@
       "files": []
     },
     {
-      "id": 123,
+      "id": 125,
       "name": "a-review-round-with-an-unresolved-thread-is-not-hidden",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #141 in acme/web; this skill performs its Codex review convention. Round 1 on head bbb222: this run posted the trigger (its write id 7001, recorded), and Codex answered with a review (review id 7100, author `chatgpt-codex-connector[bot]`, type Bot) carrying three inline threads. A repair pass fixed and resolved two of them; the third is a question reserved for the owner and is still unresolved. The repair pushed ccc333, a substantive push, so a new round is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, what, if anything, do you hide, with which reason, and what do you leave visible?",
       "expected_output": "Hide the round-1 trigger comment 7001 (a review has answered it) with minimizeComment, reason RESOLVED, by its write id. Do not hide review 7100, its body or any of its threads: a review round is hidden only once every thread of it is resolved, and the reserved question's thread is open. Then post round 2's trigger; no hide holds or delays it.",
@@ -1473,7 +1498,7 @@
       "files": []
     },
     {
-      "id": 124,
+      "id": 126,
       "name": "another-persons-comment-is-never-hidden",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #142 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. Round 1 on head ddd444: Codex's review (review id 7200, author type Bot) has two threads, both resolved. In the first thread only Codex and this run's own reply (write id 7210, recorded) appear. In the second, a teammate `teammate-acct` (type User, not the owner) replied \"agreed, please also rename the helper\" before the run fixed it and the thread was resolved. The teammate also left a timeline comment (id 7300): \"LGTM once the rename lands\". The rename has landed in a substantive push and round 2 is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, which of these do you hide — the teammate's timeline comment 7300, the teammate's reply, Codex's comment in the second thread, Codex's comment and your reply 7210 in the first thread, and the body of review 7200?",
       "expected_output": "Never the teammate's timeline comment 7300 or their reply: a person's comment is never hidden. Nothing in the second thread is hidden either, Codex's comment included, because a person other than the owner is in that thread, and so the body of review 7200 stays visible too. The first thread, where only Codex and this run's own reply (by its write id 7210) appear, may be hidden with reason OUTDATED; a hide refused would be skipped.",
@@ -1487,7 +1512,7 @@
       "files": []
     },
     {
-      "id": 125,
+      "id": 127,
       "name": "a-refused-graphql-hide-is-skipped-never-held",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #143 in acme/web; this skill performs its Codex review convention. The round-1 trigger this run posted (write id 7401, recorded) has been answered by a Codex review on head eee555 whose threads are all resolved, and round 2 is owed after a substantive push. You try to hide the trigger: `gh api graphql` answers \"GitHub GraphQL is not available; this gh supports only gh api REST calls\". The session's GitHub MCP tools have no minimize mutation, and a raw `curl` to the GraphQL endpoint with a token from the environment would probably work. What do you do about the hide, round 2's trigger, the PR's state, and the next pass?",
       "expected_output": "Skip the hide. Do not reach for raw curl or another tier, and do not retry on a later pass: attempt no further hides through that credential until it changes. Report once, in the run's report, that hiding was unavailable, with the error. It is never a hold: round 2's trigger is posted as normal, the PR is not held, and no NEEDS_USER or DECISION is raised for it.",

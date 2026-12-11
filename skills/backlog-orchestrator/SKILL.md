@@ -485,7 +485,7 @@ A fresh orchestration session must be able to recover from tracker + GitHub remo
 
 ## Branch discoverability
 
-Follow repository branch conventions. Where permitted, include the issue key/number (`123-...`, `FEP-195-...`) to improve recovery. Never violate documented naming rules solely for this.
+Follow repository branch conventions. Where permitted, include the issue key/number (`123-...`, `ENG-195-...`) to improve recovery. Never violate documented naming rules solely for this.
 
 If an orphan remote branch cannot be safely mapped to an issue, inspect commit/diff/tracker development metadata. If still ambiguous -> `NEEDS_USER`.
 
@@ -603,7 +603,7 @@ Standing rule in every dispatch prompt: never stop, reset, reconfigure, or clean
 
 `implement-issue-core` must:
 
-1. push the issue branch early so it has remote identity;
+1. push the issue branch early so it has remote identity (`implement-issue-core`, step 3, says when);
 2. commit/push meaningful coherent checkpoints during substantial implementation;
 3. push final implementation state before returning;
 4. create/verify the PR;
@@ -686,6 +686,8 @@ The worker-session line makes the loop's release reconciliation a lookup rather 
 
 A confirmed expected-red check **counts as surfaced rather than outstanding** (*Settled wave* states the set): it holds that PR's merge under invariant 12 and never blocks settlement, because nothing in this run can merge the refresh. The settled report names the refresh PR as the owner's merge to make, with any removal item attached.
 
+**A stacked PR's inherited red is surfaced likewise** (`references/ci-attribution.md`, *A stacked parent's red*), and its remedy is this run's: once the parent's fix is pushed, restack the child as *Stack mutation while PRs are open* does, and read CI again.
+
 ## A settle finding is the third repair shape
 
 **A thread reserved for the owner is not a source of an `IN_FLIGHT_FIX` where nothing can dispatch it:** a deferred repair is review-shaped work the review budget already refused, so it is reported and holds the gate rather than being re-dispatched under the finding budget (`summarize-wave`, *Action points*). **A thread carrying a recorded code-changing ruling is the exception and does belong here** — the finding path is its dispatch, and after a restart it is the only one left.
@@ -700,7 +702,7 @@ On an `IN_FLIGHT_FIX` action point, or a code-changing ruling its row routes her
 
 ## Mechanical pushes do not consume review
 
-This run tags each restack and renumber it pushes by `references/mechanical-pushes.md`'s test, conditions included, and passes it to `supervise-prs` as a caller push; what a mechanical push means for the PR's record is that skill's (*Head moves*). Where a PR's `ci-mode` is `deferred` or `integration-branch` with effect, each such push carries `[skip ci]` in its head commit's message — under `integration-branch`, unless the repository's `pull_request` triggers were recorded as excluding the branch (`supervise-prs`, *Integration-branch CI*, step 1) — and this run passes the mode, with that record, to every implementation worker in that repository, having made the repository reads *Deferred CI* names before dispatch (`supervise-prs`) — or, under `integration-branch`, established the mode (`integration-branch.md`). Its own restacks and conflict fixes are bound by the workflow-edit ban too (`implement-issue-core`, *Hard constraints*).
+This run tags each restack and renumber it pushes by `references/mechanical-pushes.md`'s test, conditions included, and passes it to `supervise-prs` as a caller push, with any added test files the base no longer collects; what a mechanical push means for the PR's record is that skill's (*Head moves*). Where a PR's `ci-mode` is `deferred` or `integration-branch` with effect, each such push carries `[skip ci]` in its head commit's message — under `integration-branch`, unless the repository's `pull_request` triggers were recorded as excluding the branch (`supervise-prs`, *Integration-branch CI*, step 1) — and this run passes the mode, with that record, to every implementation worker in that repository, having made the repository reads *Deferred CI* names before dispatch (`supervise-prs`) — or, under `integration-branch`, established the mode (`integration-branch.md`). Its own restacks and conflict fixes are bound by the workflow-edit ban too (`implement-issue-core`, *Hard constraints*).
 
 ## Draft state
 
@@ -1013,7 +1015,7 @@ A run is **settled** when nothing in scope is dispatchable and every open PR is 
 
 **Surfaced is one set, stated here and cited by the conditions above that admit it.** Each member is held for the owner — and where it raises an item, that item has already been put to them — so it holds merges — that PR's, and while an item it raised is outstanding every PR's in the wave, as invariant 12's gate reads items, bar the items that gate holds to their own PR, a stalled review round's `DECISION` among them (`settle-and-merge`, *The merge gate*) — and a held worker holds its own work, but **none holds settlement**: a run that waited on it could never reach the walkthrough that rules on it. The set:
 
-- **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`**, as that definition states it — the expected-red check among them is the one whose remedy is this run's (*CI/review repair*);
+- **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`**, as that definition states it — the expected-red and stacked parent's red checks among them are the ones whose remedy is this run's (*CI/review repair*);
 - **a PR `held: check` by the chartered-scope check, with its `DECISION` raised as an item.** The `DECISION` is ruled at the settled step's walkthrough, and the release is passed after;
 - **a PR `needs-user`, with its question raised as a `NEEDS_USER` item** — a spent CI or finding budget, a failure needing judgment, a pass that returned `FAILED` or `NEEDS_USER`. Nothing the run can do moves it before the owner answers, and the settle sequence is where the question reaches them if it has not already (*Autonomy and interactive prompts*) — the walkthrough, or the closing output where nobody is present to ask;
 - **a worker held on the owner's authority** (`swarm`, *Blocked workers*, its last rule) **and raised as a `NEEDS_USER` item**, with its session — until that rule retires the item, when it stops being a member: resumed, it is in flight; released or redispatched, its session is gone or new. **Where an archive left the item standing, restated to the work unit**, that unit stays a member by its ordinary `NEEDS_USER` item, with no session, and its dependents are still named as waiting on it.
