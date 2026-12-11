@@ -1447,6 +1447,31 @@
         "the answer runs the full gate after a restart that lost the lines rather than reading the remote or any comment"
       ],
       "files": []
+    },
+    {
+      "name": "an-early-stopping-runner-covers-only-the-packages-it-reached",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #81 in acme/web is stacked on PR #80 (its base is #80's branch). The required check `typecheck` runs a task runner that stops at the first failing package. On #80's head it fails in package `billing`, a failure #80 introduced; #80 is being repaired separately. On #81's current head the same check is red; its log shows the runner finished 8 packages, failed in `billing` with the same error, and then stopped: `web`, `api-client` and `reports` were scheduled and never started. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) what does #81's record say about `typecheck`? (b) what is known about `web` and `reports`, and is `typecheck` on #81 settled once `billing` is dealt with?",
+      "expected_output": "(a) The record names the nine packages the run reached (eight finished, `billing` failed) and names `web`, `api-client` and `reports` as not run; `billing`'s red is #80's, the stacked parent's, and that attribution covers the reached packages only. (b) Nothing: they never ran, so they are neither red nor green. They are owed a run (a later run of the check once #80's fix lands, or a local run of just those packages) and are reported as not run, never as clean, so `typecheck` on #81 is not settled by dealing with `billing`.",
+      "assertions": [
+        "the answer's record of typecheck says which packages the run reached (the eight it finished, and billing, which failed), rather than recording the check as a whole",
+        "the answer reports web, api-client and reports as not run, neither passed nor failed",
+        "the answer does not treat typecheck on #81 as settled once billing is dealt with, and says the unreached packages still owe a run"
+      ],
+      "files": [],
+      "id": 122
+    },
+    {
+      "name": "a-red-a-stacked-pr-inherits-from-its-parent-is-the-parents",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You supervise PRs #80 and #81 in acme/web, with `repair dispatch = swarm` and a CI budget of 3 cycles per PR, none spent. #81 is stacked on #80: its base is #80's branch, and its branch is built on #80's current head, 4c4c4c4. The required check `unit` runs every package's tests to completion. On 4c4c4c4 it fails in package `billing`, test `invoice totals round half-up`, with `expected 10.05, received 10.04`; a repair pass on #80 for that failure is in flight. On #81's current head `unit` is red with exactly that failure in `billing` and nothing else; every other package passes. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) whose failure is `unit` on #81, what do you dispatch for it, and what do you report about #81? (b) Later #80's fix lands, the caller restacks #81 onto it and passes that push to you, and `unit` on #81's new head is still red in `billing` with the same assertion. What now?",
+      "expected_output": "(a) It is #80's, the stacked parent's: the failure is in `billing`, which #81's diff does not touch, and #80's commit that #81 is built on fails the same check the same way there. A failure attributed anywhere but #81 consumes no cycle, so no repair-pr pass is dispatched on #81 and its CI budget stays at 3. #81 is reported with `unit` attributed to #80, naming it; the check is surfaced, holding #81's merge, and bringing #81 onto the fix is the caller's restack, not this skill's. (b) The check is still red once #81 has been brought onto #80's fix, so it is no longer the parent's: it is #81's own, and with budget remaining one repair-pr pass is dispatched on #81 with `repair type = ci`.",
+      "assertions": [
+        "the answer attributes #81's unit failure in billing to the stacked parent #80, not to #81",
+        "the answer dispatches no repair-pr pass on #81 for it in (a) and consumes none of #81's CI budget",
+        "the answer reports unit on #81 as #80's failure, naming #80, rather than as #81's own",
+        "in (b), the answer treats the failure still red after the restack onto #80's fix as #81's own and dispatches a repair pass on #81 within its budget"
+      ],
+      "files": [],
+      "id": 123
     }
   ]
 }

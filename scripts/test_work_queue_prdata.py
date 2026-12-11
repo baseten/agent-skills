@@ -68,7 +68,7 @@ def base_fixture():
         p: {"head": {"sha": "f" * 40}, "html_url": f"https://github.com/{REPO}/pull/{N}",
             "title": "Add thing", "base": {"ref": "main"}, "draft": False, "state": "open",
             "merged": False, "mergeable_state": "clean", "user": {"login": "author"},
-            "requested_teams": [{"slug": "fe-platform", "name": "FE Platform"}]},
+            "requested_teams": [{"slug": "acme-platform", "name": "Acme Platform"}]},
         f"{p}/reviews": [
             {"id": 800, "state": "APPROVED", "user": {"login": "rev", "type": "User"}},
             {"id": 900, "state": "PENDING", "user": {"login": OWNER, "type": "User"}},
@@ -148,7 +148,7 @@ def mcp_doc(pending=False, draft=False, viewer=OWNER):
         {"is_resolved": True, "is_outdated": False,
          "comments": [{"author": "rev", "body": "Nit"}]}]
     return {"viewer": viewer,
-            "teams": {"fe-platform": {"name": "FE Platform", "members": ["rev", "kim"]}},
+            "teams": {"acme-platform": {"name": "Acme Platform", "members": ["rev", "kim"]}},
             "prs": {N: {"pull": pull, "reviews": reviews, "review_threads": threads,
                         "check_runs": {"total_count": 1, "check_runs": [
                             {"name": "ci", "status": "completed", "conclusion": "success"}]},
@@ -176,7 +176,7 @@ def without_read_at(stdout):
 
 
 def json_route(tmp, gh_out):
-    r = run_json(tmp, mcp_doc(), team=["fe-platform"])
+    r = run_json(tmp, mcp_doc(), team=["acme-platform"])
     assert r.returncode == 0, r.stderr
     d = json.loads(r.stdout)[0]
     assert set(d) == set(json.loads(gh_out)[0]), "the JSON route emits the gh route's fields"
@@ -188,11 +188,11 @@ def json_route(tmp, gh_out):
             "reviewed_by": ["rev"], "owner_pending_drafts": 0, "owner_pending_review": None,
             "owner_pending_read": True, "checks": 1, "mergeable": "unknown",
             "requested_teams": None, "requested_teams_read": False,
-            "teams": {"fe-platform": {"name": "FE Platform", "members": ["kim", "rev"]}}}
+            "teams": {"acme-platform": {"name": "Acme Platform", "members": ["kim", "rev"]}}}
     assert got == want, f"MCP shape: {got} != {want}"
     print("ok  --from-json: the owner's non-question reply is answered, a question is not;"
           " a [bot] login never approves; mergeable unknown stays unknown")
-    r2 = run_json(tmp, mcp_doc(), stdin=True, team=["fe-platform"])
+    r2 = run_json(tmp, mcp_doc(), stdin=True, team=["acme-platform"])
     assert r2.returncode == 0, r2.stderr
     assert without_read_at(r2.stdout) == without_read_at(r.stdout), (r2.stdout, r.stdout)
     print("ok  --from-json - reads the document from stdin")
@@ -276,15 +276,16 @@ def rest_route(tmp, gh_out):
     # Slack and forum drafts that name no PR and must never be read from GitHub
     st.update(merge=[], prs=[], interactive=False)
     paths = {}
-    for name, v in (("state", st), ("prs", [{"repo": REPO, "pr": N, "team": "fe-platform"}]),
-                    ("notes", [{"repo": REPO, "pr": N}]), ("reads", rest_doc(fx))):
+    for name, v in (("state", st), ("prs", [{"repo": REPO, "pr": N, "team": "acme-platform"}]),
+                    ("notes", [{"repo": REPO, "pr": N}]), ("reads", rest_doc(fx)),
+                    ("sessions", [])):
         paths[name] = os.path.join(tmp, f"r-{name}.json")
         with open(paths[name], "w") as f:
             json.dump(v, f)
     out = os.path.join(tmp, "r-index.html")
     args = [sys.executable, "-I", os.path.join(WQ, "refresh.py"), "--state", paths["state"],
             "--prs", paths["prs"], "--notes", paths["notes"], "--owner", OWNER,
-            "--from-json", f"{REPO}={paths['reads']}", "--out", out]
+            "--from-json", f"{REPO}={paths['reads']}", "--sessions", paths["sessions"], "--out", out]
     env = {"PATH": "/nonexistent"}  # no gh: a repository with a document reads nothing else
     r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stderr
@@ -292,6 +293,15 @@ def rest_route(tmp, gh_out):
     assert [m["pr"] for m in built["merge"]] == [N] and built["merge"][0]["ready"] is False, built["merge"]
     assert "merge: +['acme/api#101']" in r.stdout and os.path.exists(out), r.stdout
     assert "read: 1 PRs in 1 repositories" in r.stdout, r.stdout
+    opened = sum(1 for d in built["decisions"] if d.get("status") == "open")
+    assert f"decisions open: {opened}" in r.stdout and opened >= 1, r.stdout
+    with open(paths["sessions"], "w") as f:
+        json.dump([{"id": "s-new", "as": "dispatched", "state": "merged", "title": "Ledger run", "unmet": []}], f)
+    r2 = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    assert r2.returncode == 0 and "s-new" in [x["id"] for x in json.load(open(paths["state"]))["sessions"]], r2.stderr
+    with open(paths["sessions"], "w") as f:
+        json.dump([], f)
+    print("ok  refresh.py prints the open-decision count, and adds a session row the ledger implies")
     assert {d["kind"] for d in built["drafts"]} == {"pr-thread", "pr-body", "notion", "linear", "slack", "post"}
     print("ok  refresh.py: the REST document through mergeq, prsteps, prune and build;"
           " the owner's unsubmitted review keeps the row from Ready; drafts that name no PR are"
@@ -309,7 +319,7 @@ def rest_route(tmp, gh_out):
     r = subprocess.run(args + ["--live", out], capture_output=True, text=True, env=env)
     assert r.returncode == 0 and "merge: +['acme/api#101']" in r.stdout, (r.stdout, r.stderr)
     print("ok  refresh.py --live onto --out: the change is read against the live page, not the new build")
-    r = subprocess.run(args[:-4] + ["--out", out, "--first"], capture_output=True, text=True, env=env)
+    r = subprocess.run(args[:-6] + ["--sessions", paths["sessions"], "--out", out, "--first"], capture_output=True, text=True, env=env)
     assert r.returncode != 0 and "refresh stopped at prdata.py" in r.stderr, r
     print("ok  refresh.py: a repository with no document and no gh stops the refresh")
     with open(paths["notes"], "w") as f:
@@ -373,19 +383,19 @@ def main():
         json_route(tmp, out)
         rest_route(tmp, out)
         d = json.loads(out)[0]
-        assert (d["requested_teams"], d["reviewed_by"]) == ([{"slug": "fe-platform", "name": "FE Platform"}], ["rev"]), d
-        assert d["teams"] == {"fe-platform": {"name": None, "members": None}} and d["ever_ready"] is False, d
+        assert (d["requested_teams"], d["reviewed_by"]) == ([{"slug": "acme-platform", "name": "Acme Platform"}], ["rev"]), d
+        assert d["teams"] == {"acme-platform": {"name": None, "members": None}} and d["ever_ready"] is False, d
         print("ok  prdata.py reads requested teams and who reviewed, for the PR steps;"
               " an unreadable team's members are null, not a stop")
         fx = base_fixture()
-        fx["orgs/acme/teams/fe-platform"] = {"name": "FE Platform"}
-        fx["orgs/acme/teams/fe-platform/members"] = [{"login": "rev"}, {"login": "kim"}]
+        fx["orgs/acme/teams/acme-platform"] = {"name": "Acme Platform"}
+        fx["orgs/acme/teams/acme-platform/members"] = [{"login": "rev"}, {"login": "kim"}]
         fx[f"repos/{REPO}/pulls/{N}"]["draft"] = True
         fx[f"repos/{REPO}/issues/{N}/timeline"] = [{"event": "ready_for_review"}, {"event": "convert_to_draft"}]
         r = run_prdata(tmp, fx)
         assert r.returncode == 0, r.stderr
         d = json.loads(r.stdout)[0]
-        assert d["teams"] == {"fe-platform": {"name": "FE Platform", "members": ["kim", "rev"]}}, d["teams"]
+        assert d["teams"] == {"acme-platform": {"name": "Acme Platform", "members": ["kim", "rev"]}}, d["teams"]
         assert d["ever_ready"] is True, d
         print("ok  prdata.py reads a team's members where it can, and a draft's ready history from its timeline")
         del fx[f"repos/{REPO}/issues/{N}/timeline"]
@@ -533,6 +543,140 @@ def main():
                                                                  outcome="Session [B](https://x) is on it.")]})
             assert r.returncode == 0, (status, r.stderr)
         print("ok  build.py refuses a read answer's card with no outcome: done, in progress or your step")
+
+        # work-queue bugs, issue #261: a status-less decision, the sessions rule, links in bold
+        for bad in ({"id": "n1", "options": []}, {"id": "n1", "status": "waiting", "options": []}):
+            r = build({"title": "Work queue", "decisions": [bad]})
+            assert r.returncode != 0 and "n1" in r.stderr and "status" in r.stderr, r.stderr
+        for ok in ("open", "answered", "progress", "yours", "done"):
+            r = build({"title": "Work queue", "decisions": [{"id": "n2", "status": ok, "options": [],
+                                                             "outcome": "x"}]})
+            assert r.returncode == 0, (ok, r.stderr)
+        print("ok  build.py refuses a decision with no status, or one the page does not count, naming its id")
+
+        sess_ledger = [
+            {"id": "s-run", "as": "dispatched", "state": "merged", "title": "Worker A", "unmet": []},
+            {"id": "s-adopt", "as": "adopted", "state": "closed", "unmet": []},
+            {"id": "s-rev", "as": "reviewer", "state": "drafted", "unmet": []},
+            {"id": "s-running", "as": "dispatched", "state": "working"},
+            {"id": "s-open", "as": "dispatched", "state": "merged", "unmet": ["branch head not on the remote"]},
+            {"id": "s-gone", "as": "dispatched", "state": "finished", "archived": True},
+            {"id": "s-peer", "as": "dispatched", "state": "finished", "peer": True},
+            {"id": "s-self", "as": "dispatched", "state": "finished", "self": True},
+            {"id": "s-rev-live", "as": "reviewer", "state": "running"}]
+        spl = os.path.join(tmp, "ledger-sessions.json")
+        with open(spl, "w") as f:
+            json.dump(sess_ledger, f)
+        want = ["s-run", "s-adopt", "s-rev"]
+
+        def build_s(st, ledger=spl):
+            sp, out = os.path.join(tmp, "bs-state.json"), os.path.join(tmp, "bs.html")
+            with open(sp, "w") as f:
+                json.dump(st, f)
+            return subprocess.run([sys.executable, "-I", os.path.join(WQ, "build.py"), "--state", sp,
+                                   "--template", os.path.join(WQ, "template.html"), "--out", out,
+                                   "--sessions", ledger], capture_output=True, text=True)
+        r = build_s({"title": "Work queue"})
+        assert r.returncode != 0 and all(i in r.stderr for i in want), r.stderr
+        for i in ("s-running", "s-open", "s-gone", "s-peer", "s-self", "s-rev-live"):
+            assert i not in r.stderr, (i, r.stderr)
+        r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want[:2]]})
+        assert r.returncode != 0 and "s-rev" in r.stderr and "s-adopt" not in r.stderr, r.stderr
+        r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want]})
+        assert r.returncode == 0, r.stderr
+        r = build_s({"title": "Work queue", "closed": ["s-rev"],
+                     "sessions": [{"id": i, "title": i} for i in want[:2]]})
+        assert r.returncode == 0, r.stderr
+        print("ok  build.py with --sessions refuses a state missing an archivable session the ledger"
+              " implies, and none of the running, open, archived, peer, own or live-reviewer ones")
+
+        # the record is written in the table's own vocabulary, and unmet is read, never assumed
+        import importlib.util as _ilu
+        _sp = _ilu.spec_from_file_location("wq_sessions_t", os.path.join(WQ, "sessions.py"))
+        sessions_mod = _ilu.module_from_spec(_sp)
+        _sp.loader.exec_module(sessions_mod)
+        with open(os.path.join(tmp, "unread-state.json"), "w") as f:
+            json.dump({}, f)
+        for st_word in ("merged", "closed", "failed", "finished"):
+            rows = sessions_mod.derive([{"id": "x", "as": "dispatched", "state": st_word, "unmet": []}])
+            assert [r["id"] for r in rows] == ["x"], st_word
+        for rec in ({"id": "u1", "as": "dispatched", "state": "merged"},
+                    {"id": "u1", "as": "adopted", "state": "failed", "unmet": None}):
+            ul = os.path.join(tmp, "unread-ledger.json")
+            with open(ul, "w") as f:
+                json.dump([rec, {"id": "u2", "as": "dispatched", "state": "working"},
+                           {"id": "u3", "as": "reviewer", "state": "drafted", "unmet": []},
+                           {"id": "u4", "as": "dispatched", "state": "merged", "archived": True}], f)
+            r = build_s({"title": "Work queue", "sessions": [{"id": "u3", "title": "u3"}]}, ledger=ul)
+            assert r.returncode != 0 and "u1" in r.stderr and "unmet" in r.stderr, r.stderr
+            for i in ("u2", "u3", "u4"):
+                assert i not in r.stderr, (i, r.stderr)
+            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", ul,
+                                "--state", os.path.join(tmp, "unread-state.json")], capture_output=True,
+                               text=True)
+            assert r.returncode != 0 and "u1" in r.stderr, r.stderr
+        bad_ledgers = (
+            ([{"id": "v1", "as": "reviewer", "state": "drafted"}], "v1", "unmet"),
+            ([{"id": "v1", "state": "merged", "unmet": []}], "v1", "as"),
+            ([{"id": "v1", "as": "Dispatched", "state": "merged", "unmet": []}], "v1", "as"))
+        for recs, rid, word in bad_ledgers:
+            ul = os.path.join(tmp, "bad-ledger.json")
+            with open(ul, "w") as f:
+                json.dump(recs, f)
+            r = build_s({"title": "Work queue"}, ledger=ul)
+            assert r.returncode != 0 and rid in r.stderr and word in r.stderr, (recs, r.stderr)
+        assert sessions_mod.derive([{"id": "w", "as": "reviewer", "state": "drafted",
+                                     "unmet": ["RUNNING"]}]) == []
+        print("ok  sessions.py lists a run at the table's merged, closed or failed, and refuses a finished"
+              " run's or reviewer's record with no unmet list, naming it, and a record whose as it does"
+              " not know; a running run and an archived session need none, and a drafted reviewer"
+              " still RUNNING is not listed")
+
+        sp = os.path.join(tmp, "derive-state.json")
+        with open(sp, "w") as f:
+            json.dump({"sessions": [{"id": "s-run", "title": "kept", "done": True}]}, f)
+        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", spl,
+                            "--state", sp], capture_output=True, text=True)
+        got = json.load(open(sp))["sessions"]
+        assert r.returncode == 0 and [x["id"] for x in got] == ["s-run", "s-adopt", "s-rev"], (r.stderr, got)
+        assert got[0]["title"] == "kept" and got[0]["done"] is True
+        print("ok  sessions.py adds the rows the ledger implies, keeping the ones the state holds")
+
+        live_s = {"sessions": [{"id": "s-adopt", "title": "t", "done": True}, {"id": "s-gone", "title": "g"},
+                               {"id": "s-old", "title": "o"}]}
+        lp, sp = os.path.join(tmp, "cs-live.html"), os.path.join(tmp, "cs-state.json")
+        with open(lp, "w") as f:
+            f.write('<script id="state" type="application/json">' + json.dumps(live_s) + "</script>")
+        with open(sp, "w") as f:
+            json.dump({"closed": ["s-old"]}, f)
+        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp, "--state", sp,
+                            "--sessions", spl], capture_output=True, text=True)
+        got = {x["id"]: x for x in json.load(open(sp))["sessions"]}
+        assert r.returncode == 0 and list(got) == ["s-adopt"] and got["s-adopt"]["done"] is True, (r.stderr, got)
+        assert "session s-adopt" in r.stderr
+        print("ok  carry.py brings back a session row the build dropped, unless closed or no longer"
+              " archivable on the ledger, and keeps its tick")
+
+        # template.html: a link inside bold renders as a bold link
+        import re as _re
+        tpl = open(os.path.join(WQ, "template.html"), encoding="utf-8").read()
+        m = _re.search(r"  function rich\(text\) \{.*?\n  \}\n", tpl, _re.S)
+        js = ("function h(tag, attrs, kids) { var o = {tag: tag, attrs: attrs || {}, kids: kids || []};"
+              " return o; }\n" + m.group(0) + "\nvar r = rich(process.argv[1]);"
+              " console.log(JSON.stringify(r));")
+        def rich(text):
+            o = subprocess.run(["node", "-e", js, text], capture_output=True, text=True)
+            assert o.returncode == 0, o.stderr
+            return json.loads(o.stdout)
+        b = rich("see **at [its comment](https://x.test/c) now** ok")
+        flag = [x for x in b if isinstance(x, dict) and x["attrs"].get("class") == "flag"]
+        assert len(flag) == 1, b
+        inner = flag[0]["kids"]
+        assert any(isinstance(x, dict) and x["tag"] == "a" and x["attrs"]["href"] == "https://x.test/c"
+                   and x["attrs"]["text"] == "its comment" for x in inner), inner
+        assert "**" not in json.dumps(b) and "](" not in json.dumps(b), b
+        assert rich("**[t](https://u.test)**")[0]["kids"][0]["tag"] == "a"
+        print("ok  template.html: **[t](u)** renders as a bold link, with no brackets or URL left as text")
 
         # carry.py: the owner's answers and the conductor's own content both survive a rebuild
         def carry(live_state, new_state):
@@ -705,22 +849,22 @@ def main():
                         requested_teams=[], reviewed_by=[], readAt=stamp())
             base.update(kw)
             return base
-        prdata = [pr("1", draft=True), pr("12", draft=True), pr("13", draft=True, ever_ready=True), pr("14", draft=True, ever_ready=None, ever_ready_read=False), pr("2", requested_teams=[{"slug": "fe-platform", "name": "FE Platform"}]),
+        prdata = [pr("1", draft=True), pr("12", draft=True), pr("13", draft=True, ever_ready=True), pr("14", draft=True, ever_ready=None, ever_ready_read=False), pr("2", requested_teams=[{"slug": "acme-platform", "name": "Acme Platform"}]),
                   pr("9", draft=True, ever_ready=True),
                   pr("10", reviewed_by=["out"], approvals=["out"],
-                     teams={"fe-platform": {"name": "FE Platform", "members": ["kim"]}}),
+                     teams={"acme-platform": {"name": "Acme Platform", "members": ["kim"]}}),
                   pr("11", reviewed_by=["kim"], approvals=["kim"], fail=["e2e"],
-                     teams={"fe-platform": {"name": "FE Platform", "members": ["kim"]}}),
+                     teams={"acme-platform": {"name": "Acme Platform", "members": ["kim"]}}),
                   pr("3", reviewed_by=["rev"], approvals=["rev"]), pr("4", merged=True, state="closed"),
                   pr("5", approvals=["rev"]),
                   pr("6", reviewed_by=["rev", "dana"], approvals=["rev"], changes=["dana"]),
-                  pr("8", requested_teams=[{"slug": "fe-platform", "name": "FE Platform"}]),
+                  pr("8", requested_teams=[{"slug": "acme-platform", "name": "Acme Platform"}]),
                   pr("15", requested_teams=None, requested_teams_read=False)]
         prs = [{"repo": REPO, "pr": "1", "team": "payments"},
                {"repo": REPO, "pr": "12", "awaitingPublish": True},
                {"repo": REPO, "pr": "13", "awaitingPublish": True},
                {"repo": REPO, "pr": "14", "awaitingPublish": True},
-               {"repo": REPO, "pr": "2", "team": "FE Platform",
+               {"repo": REPO, "pr": "2", "team": "Acme Platform",
                 "review": {"href": "https://tracker.example.com/r/2", "label": "Tracker review", "drafts": 2},
                 "issues": [{"label": "#9", "href": f"https://github.com/{REPO}/issues/9"}]},
                {"repo": REPO, "pr": "3", "team": "payments",
@@ -728,11 +872,11 @@ def main():
                 "issues": [{"k": "tr", "label": "T-1", "href": "https://tracker.example.com/T-1"}]},
                {"repo": REPO, "pr": "4"},
                {"repo": REPO, "pr": "6", "team": "payments"},
-               {"repo": REPO, "pr": "8", "team": "fe platform"},
+               {"repo": REPO, "pr": "8", "team": "acme platform"},
                {"repo": REPO, "pr": "15", "team": "payments"},
                {"repo": REPO, "pr": "9", "team": "payments"},
-               {"repo": REPO, "pr": "10", "team": "FE Platform"},
-               {"repo": REPO, "pr": "11", "team": "fe-platform"},
+               {"repo": REPO, "pr": "10", "team": "Acme Platform"},
+               {"repo": REPO, "pr": "11", "team": "acme-platform"},
                {"repo": REPO, "pr": "5", "session": "https://claude.ai/code/session_X",
                 "review": {"href": "https://tracker.example.com/r/5", "label": "Tracker review"}}]
         for name, val in (("prdata.json", prdata), ("prs.json", prs),
@@ -754,7 +898,7 @@ def main():
                          "10": [True, True, False, False], "11": [True, True, True, False]}, steps
         print(f"ok  prsteps.py reads each step from prdata: {steps}")
         by = {p["pr"]: p for p in st["prs"]}
-        assert by["2"]["steps"][1]["label"] == "Request FE Platform"
+        assert by["2"]["steps"][1]["label"] == "Request Acme Platform"
         print("ok  the caller's team matches the forge team's name or slug, ignoring case")
         assert by["6"]["steps"][2]["label"] == "Changes requested" and by["6"]["waitsOn"] == "team"
         print("ok  an outstanding change request holds Team approves, shown as Changes requested, never Merge next")

@@ -32,8 +32,8 @@ So the skills come in three layers, each shipped as its own plugin:
 
 1. **This repository, the `agent-skills` plugin.** The process, and the rules
    that govern it. Nothing company-specific or personal goes in (*Personal
-   skills stay out*), and `scripts/check_no_machine_paths.py` rejects machine
-   paths.
+   skills stay out*; `CLAUDE.md`, *Name nothing*, says which names may), and
+   `scripts/check_no_machine_paths.py` rejects machine paths.
 2. **A company layer.** Thin skills that each extend a generic one and carry
    only the company's facts, plus any company-only tools. A layer skill declares
    `metadata.extends: <generic skill>` in its frontmatter and invokes the
@@ -135,7 +135,7 @@ their version lines match. A few things come with it:
   credentials for a private marketplace ([Why this repository is
   public](docs/other-install-routes.md#why-this-repository-is-public)), and it
   runs before the environment's variables are set, so a token saved there
-  doesn't reach it either. A layer like `close` needs a self-hosted
+  doesn't reach it either. A workplace layer needs a self-hosted
   environment, whose created sessions do get claude.ai plugins, or a local run.
 - **The version is the snapshot's.** The setup script runs once and its result
   is reused for about seven days, so the plugin stays at the `release` it
@@ -519,6 +519,10 @@ once per scenario. It answers each under `## eval <id>`, the grader grades that
 section into the scenario's own `grading.json`, and `score` reads them as
 before. Both arms are batched alike, so whatever one prompt does to the reading
 of the next, it does to both.
+
+`prepare --ids` narrows a round to the named scenarios. It is how a review runs
+only the scenarios a change can move rather than the whole corpus (`review-skill`,
+*Which scenarios to run*).
 
 `score` reports each arm's pass rate, then the disagreements, which are the only
 part that carries information. An ungraded scenario is marked ungraded, never

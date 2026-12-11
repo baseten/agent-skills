@@ -22,6 +22,10 @@ saved from inside the page, nor what the conductor put there in an earlier turn.
   lost it, as a build from memory does; carrying it keeps it on the page, and the
   message says to read it back into the ledger.
 
+- **A session row the build dropped** is carried back like a draft, unless the state
+  lists its id under `closed`, or, with --sessions, the ledger no longer lists it as
+  archivable (it is archived, or a condition no longer holds).
+
 - **One entry per id**: where the build holds two copies of a decision, item or
   draft, as when a build script copies cards from the live page and also writes
   them again, they are collapsed to one first: the copy that differs from the live
@@ -44,10 +48,15 @@ _spec = importlib.util.spec_from_file_location(
     "wq_drafts", os.path.join(os.path.dirname(os.path.abspath(__file__)), "drafts.py"))
 drafts = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(drafts)
+_spec = importlib.util.spec_from_file_location(
+    "wq_sessions", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sessions.py"))
+sessions = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sessions)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--live", required=True)
 ap.add_argument("--state", required=True)
+ap.add_argument("--sessions", help="the ledger's sessions (sessions.py)")
 a = ap.parse_args()
 
 page = open(a.live, encoding="utf-8").read()
@@ -97,6 +106,18 @@ if carried:
     print("carried from the live page, absent from this build: " + ", ".join(carried)
           + ". Read each back into the ledger, or list its id under closed where the ledger "
           "shows it finished.", file=sys.stderr)
+if a.sessions:
+    listed = {r["id"] for r in sessions.derive(sessions.load(a.sessions))}
+else:
+    listed = None
+have = {str(x["id"]) for x in st.get("sessions", [])}
+for x in live.get("sessions", []):
+    sid = str(x["id"])
+    if sid not in have and sid not in closed and (listed is None or sid in listed):
+        st.setdefault("sessions", []).append(x)
+        carried.append(f"session {sid}")
+        print(f"carried from the live page, absent from this build: session {sid}. Keep it, or "
+              "list its id under closed where the ledger shows it archived.", file=sys.stderr)
 for kind in ("drafts", "items", "sessions"):
     marks = {x["id"]: x for x in live.get(kind, [])}
     for x in st.get(kind, []):

@@ -4,7 +4,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## Hard constraints
 
-**Why the no-announce clause is named here (2026-11-13, closeio/close-ui#29958):** passes on a tier-3 run announced their pushes on the timeline. The rule already forbade it, but it was reached only through a pointer. Naming the clause at the point where the pass writes costs one sentence. Scenario: supervise-prs `a-repair-cycle-announcement-on-the-timeline-is-a-defect`.
+**Why the no-announce clause is named here (2026-11-13, a monorepo frontend PR):** passes on a tier-3 run announced their pushes on the timeline. The rule already forbade it, but it was reached only through a pointer. Naming the clause at the point where the pass writes costs one sentence. Scenario: supervise-prs `a-repair-cycle-announcement-on-the-timeline-is-a-defect`.
 
 
 **Why waiting is neither performed nor delegated:** the caller is already supervising this PR, and a wake armed here (a scheduled check-in, trigger, or PR-activity subscription) outlives the repair pass that armed it — a second watcher duplicates supervision the caller owns and can act on a PR the caller is mid-repair on, and a worker often lacks permission to disarm what it armed.

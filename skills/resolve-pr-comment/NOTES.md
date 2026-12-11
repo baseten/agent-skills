@@ -63,7 +63,7 @@ one the next editor of that contract will not find.
 
 ## Findings deferred to a follow-up
 
-**Why a severity threshold defers findings to issues (Oct 2026, a generative-print run):** one PR spent four or more Codex repair rounds, mostly on P2s, each round a push, a new review and another set of P2s. Routing P2s to follow-up issues ended it: the finding is kept, the PR merges. The key decides where a repairable finding is repaired, never whether it is repairable, so the kind test is untouched.
+**Why a severity threshold defers findings to issues (Oct 2026, a web-app run):** one PR spent four or more Codex repair rounds, mostly on P2s, each round a push, a new review and another set of P2s. Routing P2s to follow-up issues ended it: the finding is kept, the PR merges. The key decides where a repairable finding is repaired, never whether it is repairable, so the kind test is untouched.
 
 **Why only bot threads with the reviewer's own label (same request):** the label is the reviewer's statement of severity, and inferring one would make this skill the judge of how much a finding matters. A person in the thread is being answered, which the held-reply rule reserves for the owner to post, so deferring there would post on their behalf; those threads repair as before.
 
