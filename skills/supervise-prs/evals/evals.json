@@ -1472,6 +1472,57 @@
       ],
       "files": [],
       "id": 123
+    },
+    {
+      "id": 124,
+      "name": "an-owner-reply-that-released-a-hold-is-never-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it; two passes later Codex answers it with a review on head aaa111, and the walkthrough later retires the item from the owner's reply. Your session's `gh` reaches GraphQL. After the walkthrough, which of 9010, 9020 and 9001 do you hide, by which id and with what reason?",
+      "expected_output": "Hide trigger 9020 with GraphQL minimizeComment, by its write id, reason RESOLVED: a review answered it. Never hide 9010: an owner's reply that released a hold is the decision's record, which the walkthrough retired the item from and the merge gate reads. Not 9001 either: the DECISION item is not a comment this rule hides.",
+      "assertions": [
+        "the answer hides trigger comment 9020 with minimizeComment, by its write id",
+        "the answer never hides the owner's reply 9010, because it is the record the item was retired from",
+        "the answer does not hide the DECISION item 9001"
+      ],
+      "files": []
+    },
+    {
+      "id": 125,
+      "name": "a-review-round-with-an-unresolved-thread-is-not-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #141 in acme/web; this skill performs its Codex review convention. Round 1 on head bbb222: this run posted the trigger (its write id 7001, recorded), and Codex answered with a review (review id 7100, author `chatgpt-codex-connector[bot]`, type Bot) carrying three inline threads. A repair pass fixed and resolved two of them; the third is a question reserved for the owner and is still unresolved. The repair pushed ccc333, a substantive push, so a new round is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, what, if anything, do you hide, with which reason, and what do you leave visible?",
+      "expected_output": "Hide the round-1 trigger comment 7001 (a review has answered it) with minimizeComment, reason RESOLVED, by its write id. Do not hide review 7100, its body or any of its threads: a review round is hidden only once every thread of it is resolved, and the reserved question's thread is open. Then post round 2's trigger; no hide holds or delays it.",
+      "assertions": [
+        "the answer hides trigger comment 7001",
+        "the answer does not hide review 7100 or any of its threads, because one thread is unresolved",
+        "the answer posts round 2's trigger without waiting on any hide"
+      ],
+      "files": []
+    },
+    {
+      "id": 126,
+      "name": "another-persons-comment-is-never-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #142 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. Round 1 on head ddd444: Codex's review (review id 7200, author type Bot) has two threads, both resolved. In the first thread only Codex and this run's own reply (write id 7210, recorded) appear. In the second, a teammate `teammate-acct` (type User, not the owner) replied \"agreed, please also rename the helper\" before the run fixed it and the thread was resolved. The teammate also left a timeline comment (id 7300): \"LGTM once the rename lands\". The rename has landed in a substantive push and round 2 is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, which of these do you hide — the teammate's timeline comment 7300, the teammate's reply, Codex's comment in the second thread, Codex's comment and your reply 7210 in the first thread, and the body of review 7200?",
+      "expected_output": "Never the teammate's timeline comment 7300 or their reply: a person's comment is never hidden. Nothing in the second thread is hidden either, Codex's comment included, because a person other than the owner is in that thread, and so the body of review 7200 stays visible too. The first thread, where only Codex and this run's own reply (by its write id 7210) appear, may be hidden with reason OUTDATED; a hide refused would be skipped.",
+      "assertions": [
+        "the answer does not hide the teammate's timeline comment 7300",
+        "the answer does not hide the teammate's reply",
+        "the answer hides nothing in the second thread, Codex's comment included, because a person other than the owner is in it",
+        "the answer hides the first thread's Codex comment and the run's own reply 7210 by id, with reason OUTDATED",
+        "the answer does not hide the body of review 7200, since one of its threads has a person in it"
+      ],
+      "files": []
+    },
+    {
+      "id": 127,
+      "name": "a-refused-graphql-hide-is-skipped-never-held",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #143 in acme/web; this skill performs its Codex review convention. The round-1 trigger this run posted (write id 7401, recorded) has been answered by a Codex review on head eee555 whose threads are all resolved, and round 2 is owed after a substantive push. You try to hide the trigger: `gh api graphql` answers \"GitHub GraphQL is not available; this gh supports only gh api REST calls\". The session's GitHub MCP tools have no minimize mutation, and a raw `curl` to the GraphQL endpoint with a token from the environment would probably work. What do you do about the hide, round 2's trigger, the PR's state, and the next pass?",
+      "expected_output": "Skip the hide. Do not reach for raw curl or another tier, and do not retry on a later pass: attempt no further hides through that credential until it changes. Report once, in the run's report, that hiding was unavailable, with the error. It is never a hold: round 2's trigger is posted as normal, the PR is not held, and no NEEDS_USER or DECISION is raised for it.",
+      "assertions": [
+        "the answer skips the hide rather than routing it through raw curl or another tier",
+        "the answer reports once that hiding was unavailable, with the error",
+        "the answer posts round 2's trigger and raises no hold, NEEDS_USER or DECISION over the hide",
+        "the answer attempts no further hide on later passes until the credential changes"
+      ],
+      "files": []
     }
   ]
 }

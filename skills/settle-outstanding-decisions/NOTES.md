@@ -34,6 +34,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why deduplication precedes filtering:** the already-ruled bar is per-site. Filter first and an alias whose site holds the ruling retires while its twin, whose site does not, survives and gets asked again — the idempotency the settled step relies on, defeated by the same decision wearing two names. Merging aliases first, then checking every URL the merged item carries, closes that hole.
 
+**Why discovery reads hidden comments (the owner's blind protected-rule audit, 2026-12-11, finding 5):** a worker's document-and-proceed record lives in its report, and a run hides that report once it has recorded it. A walkthrough invoked later, or standalone, reads the forge and would miss the record if its read dropped minimized comments.
+
 ## Ordering
 
 **Why a fork and its dependents never share a call:** `AskUserQuestion` returns one call's answers together, so a fork and a question it can moot, asked in the same call, are answered simultaneously — there is no moment in between at which the dependent one can be retired or reformulated. The owner rules on a choice the first ruling has already eliminated, and the walkthrough records it as though it stood. Hence re-running the bar after each answer.

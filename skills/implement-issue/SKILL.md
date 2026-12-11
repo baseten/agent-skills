@@ -50,7 +50,7 @@ Each counts as available listed bare or under a `<plugin>:` prefix.
 
 Invoke `implement-issue-core` with the canonical issue URL, every supplied constraint and the implementation-attempt budget resolved above — the input core knows its caller by (*Invoked as a primitive, or not at all*, there) — and `ci-mode: deferred` where it resolved so and the repository reads `supervise-prs`, *Deferred CI*, names show it has effect, and the merge grant where `auto-merge` resolved `true`. Never hand-roll implementation here.
 
-On `PR_OPEN`, the code is already durable remotely. Record: PR URL; branch/base; remote head SHA; tracker linkage verification; draft state as created; implementation attempts used; and **every posting-identity entry core returned, under its `(transport, credential)` key** — never collapsed to one pair (NOTES: Posting identity).
+On `PR_OPEN`, the code is already durable remotely. Record: PR URL; branch/base; remote head SHA; tracker linkage verification; draft state as created; the review trigger's state and posted trigger comment id; implementation attempts used; and **every posting-identity entry core returned, under its `(transport, credential)` key** — never collapsed to one pair (NOTES: Posting identity).
 
 On a terminal outcome (`BLOCKED` / `BLOCKED_EXTERNAL` / `FAILED` / `NEEDS_USER`), surface it — Settle still runs afterwards, since it consumes every terminal outcome. Read the result by these rules:
 
@@ -99,7 +99,7 @@ Where the invocation names neither an issue URL nor that there is none, ask once
 - **`branch-update`**: as *Policy and budgets* resolved it, with its source — `merge` where the PR was opened by another person (`references/agent-policy.md`, *Branch updates*);
 - **counters**: 0 on a fresh run, since this run created the PR; on any later invocation, the counters in `supervise-prs`'s last returned record;
 - **posting-identity map**: the run's map, every entry core — or, from an existing branch, `create-pr` — returned included; **merge** the map it returns into the run's, never replace it; with the invoking user's account only where the invocation names it, never one read off a credential, the PR's author or a map entry (`references/posting-identity.md`, *The invoking user's account*);
-- **review routing and trigger state**: as `create-pr` left them;
+- **review routing and trigger state**: as `create-pr` left them, with the posted trigger comment's id;
 - **repair dispatch**: `direct`; **head checks**: none;
 - **wait owner**: `self` until the first `PR_OPEN`, `caller` after it (Completion); **monitoring cap**: 8 hours where persistent monitoring is supported, none otherwise — it bounds this active loop, never the post-settle watch; **return on**: `any-terminal`, `every-pass` after `PR_OPEN`; **state emission**: `every-pass`;
 - **findings to repair**: none now — Settle hands one in when it un-settles (below).

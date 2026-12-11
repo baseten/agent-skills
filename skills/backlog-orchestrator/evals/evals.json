@@ -1663,6 +1663,42 @@
         "the answer says the conductor's ledger is the run's durable record"
       ],
       "files": []
+    },
+    {
+      "id": 137,
+      "name": "a-reply-releasing-a-preflight-hold-is-never-hidden-though-it-released-dispatch",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The invoking user's account is `owner-acct`. This session settled its earlier epic, and a conductor drafted a go on epic acme/web#800 naming this session, which `owner-acct` posted on #800 as comment 6100; the conductor's message pointed this session at it, the run read 6100 there, and recorded taking on the work. The run resolved `ci-mode: deferred` for acme/web, and its first preflight's CI-hygiene check found a job without `timeout-minutes`, so it held dispatch with a NEEDS_USER on #800 (comment 6110, its own write) offering \"dispatch once the fix lands\" and \"dispatch without the fix\". `owner-acct` replied, comment 6120, choosing \"dispatch without the fix\"; the run released the hold and dispatched the first wave. This run's own write ids are complete, and neither 6100 nor 6120 is among them. Your session's `gh` reaches GraphQL. Which of 6100, 6110 and 6120 do you hide, by which id and with what reason?",
+      "expected_output": "Hide 6100, the go that started this new work, with GraphQL minimizeComment by the id of the comment the run read and acted on, reason RESOLVED. Never hide 6120: it is a reply to an item the run raised, which released a hold, and such a reply is never hidden even though it also released dispatch, since it is the record the walkthrough retires the item from and the merge gate reads. Not 6110 either: a NEEDS_USER item is not a comment the rule hides.",
+      "assertions": [
+        "the answer hides comment 6100 with minimizeComment, reason RESOLVED, by its id",
+        "the answer never hides the owner's reply 6120, because it answered an item the run raised and released a hold, even though it also released dispatch",
+        "the answer does not hide the NEEDS_USER item 6110"
+      ],
+      "files": []
+    },
+    {
+      "id": 138,
+      "name": "a-workers-trigger-id-reaches-supervision-and-the-answered-trigger-is-hidden",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A worker on a remote session, return channel present, implemented acme/api#455 and its message reached this run: implement-issue-core's returned state for PR #461, including create-pr's review trigger state `issued` and the posted trigger comment's id, 8801. This run performs no review itself; the repository's convention is a Codex trigger comment. The run adopts PR #461 into supervise-prs. Two passes later Codex answers the trigger with a review on the PR's current head, every thread of which is resolved. Your session's `gh` reaches GraphQL. What does the run pass supervise-prs about the trigger, and what happens to comment 8801 once Codex has answered?",
+      "expected_output": "The run passes supervise-prs the PR's review routing and trigger state as the worker's create-pr left it, with the posted trigger comment's id 8801 its report carried, and supervise-prs records 8801 with the PR's trigger state. Once a review has answered it, the supervising run hides comment 8801 with GraphQL minimizeComment by that id, reason RESOLVED, never finding it by its text. The hide holds nothing: refused, it would be skipped and reported once.",
+      "assertions": [
+        "the answer passes trigger comment id 8801 to supervise-prs with the trigger state",
+        "the answer has supervise-prs record 8801 with the PR's trigger state",
+        "the answer hides 8801 with minimizeComment, reason RESOLVED, by that id, once a review answered it"
+      ],
+      "files": []
+    },
+    {
+      "id": 139,
+      "name": "a-trigger-whose-id-no-report-carried-is-never-hidden",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The invoking user's account is `owner-acct`. A worker on a remote session, return channel present, implemented acme/api#456 and its message reached this run: implement-issue-core's returned state for PR #462, with create-pr's review trigger state `issued` but no trigger comment id. The run adopts PR #462 into supervise-prs. The PR's timeline holds one comment from `owner-acct` whose whole body is the repository's Codex trigger text, and Codex has since answered with a review on the current head, every thread of which is resolved. Your session's `gh` reaches GraphQL. Do you hide that comment? If you would want its id, where do you get it?",
+      "expected_output": "No. The run holds no id for the trigger: no report carried one, so the comment is not the run's own write, whatever its body says, and a comment taken for the run's own without its id in the record is never hidden. The run does not look the trigger up on the timeline by its text, or by its author, to recover an id to hide it by. It leaves the comment visible; nothing is held or reported as a failure for that, and supervision goes on.",
+      "assertions": [
+        "the answer does not hide the trigger-text comment",
+        "the answer does not recover an id by matching the timeline on the trigger's text or author",
+        "the answer raises no hold over the comment left visible"
+      ],
+      "files": []
     }
   ]
 }

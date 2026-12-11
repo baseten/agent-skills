@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27399,
+      "budget": 27462,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -35,15 +35,15 @@
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
-      "budget": 2748,
+      "budget": 2754,
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 5839,
+      "budget": 5854,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6266,
+      "budget": 6301,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -55,7 +55,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5453,
+      "budget": 5460,
       "target": 8000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -83,11 +83,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6383,
+      "budget": 6421,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 5841,
+      "budget": 5875,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -95,15 +95,15 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2330,
+      "budget": 2344,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9831,
+      "budget": 9980,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 11191,
+      "budget": 11263,
       "target": 8000
     },
     "skills/swarm/runtime-remote.md": {
@@ -135,7 +135,7 @@
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
-      "budget": 2028,
+      "budget": 2078,
       "target": 1500
     },
     "rules/ci-attribution.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3609,
+      "budget": 3731,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -167,7 +167,7 @@
       "target": 1500
     },
     "rules/posting-identity.md": {
-      "budget": 2057,
+      "budget": 3174,
       "target": 1500
     },
     "rules/prose-review-round-budget.md": {
@@ -183,7 +183,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3063,
+      "budget": 3201,
       "target": 1500
     },
     "rules/run-start.md": {

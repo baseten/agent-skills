@@ -30,6 +30,8 @@ What landed instead is the trade stated where the preference is made. It once ca
 
 **Why a review session spends no repair cycle.** The same prompt had both review and repair sessions count against `review-repair-cycles`. That key counts pushed repair passes, and a review session pushes nothing — charging it would make every review round look like a spent repair and exhaust the budget on reading alone.
 
+**Why this section says the run hides the round it supersedes, and the reply watch that a hidden reply is read (the owner's blind protected-rule audit, 2026-12-11, findings 5 and 6):** the shared rule has the run requesting the next round hide the one before it, and for a convention dispatched review sessions perform, that run is this one. The instruction lived only in `rules/review-trigger.md`, *Re-triggers*, so the step that dispatches the next session now carries a pointer. The reply watch reads an owner's reply off the forge, and a reply someone hid by hand is still the reply. Reasoning: `rules/posting-identity-notes.md`, *Hiding settled comments*.
+
 ## Transport precedence
 
 **Why an incremental gap counts as "no higher tier exposes it":** precedence buys attribution and permission handling, not efficiency, so a first-class tool with no `since` bound and no conditional-request support is not the cheaper choice merely by being first-class. Without that carve-out written down the two rules disagree in silence — precedence says stay on the tool, the budget rules say ask incrementally, and a run splitting the difference re-fetches everything through the preferred tier every cycle and calls it compliance.

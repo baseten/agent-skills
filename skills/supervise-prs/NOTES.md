@@ -148,6 +148,8 @@ The reasoning for the rule this section applies — why promotion is never the r
 
 **Why `finished` is not the end of the watch (#183):** `finished` is a settle predicate. Read as the end of supervision, it unsubscribed a PR that was still waiting for its human reviewer, and the review that came later went unseen. A caller that keeps watching passes it back in.
 
+**Why *Review trigger* says when this skill hides, and *Pass* that hidden comments are read (the owner's blind protected-rule audit, 2026-12-11, findings 5 and 6):** the PR that added hiding gave this skill the trigger's id in its inputs and its record and left the instruction to hide in `rules/review-trigger.md`, *Re-triggers*, so the skill that holds the id and reads the answering review had no step of its own that used it. The bullet names the pass and the id's two sources and points at the rule for the rest. *Pass* now says its reads take hidden comments as visible ones, because *Adopt* rebuilds trigger state from the timeline and a rebuild that skipped a hidden trigger would read the round as never requested. Reasoning: `rules/posting-identity-notes.md`, *Hiding settled comments*.
+
 ## Budgets
 
 **Why the status line is never a PR comment (2026-11-13, a monorepo frontend PR):** "Review repair (cycle 1 of 2) pushed head …" appeared on the timeline as the owner. The cycle count belongs in this run's status line, and a pushed repair is answered only by its thread reply (the *authored write form* shared rule, *A push is never announced*). The sentence restates that by reference at the place a run writes the count. Scenario: `a-repair-cycle-announcement-on-the-timeline-is-a-defect`.
