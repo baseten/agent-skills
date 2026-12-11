@@ -45,7 +45,7 @@ running <skill> @ <commit> (<date>)
 state: <one of the states below> · as of <UTC>
 1. State — what merged or deployed (PR links), what did not, and why.
 2. Owner decisions — each as one question, the context that makes it answerable, its options, a recommendation, its site; or "none".
-3. Owner steps — the [Manual] issues, ordered, each linked with what it unblocks, and the steps themselves where this run filed none — each held reply among them, its full text, thread link and fix SHA, the SHA re-checked (the *review feedback* shared rule, *Held replies*), for the owner to post; or "none".
+3. Owner steps — the [Manual] issues, ordered, each linked with what it unblocks, and the steps themselves where this run filed none — each held reply among them, its full text, thread link and fix SHA, the SHA re-checked and, where it no longer matches, given as that rule says (the *review feedback* shared rule, *Held replies*), for the owner to post; or "none".
 4. Follow-ups — the issues this run filed, each linked with its dependencies and any gate on another stream; or "none". Never an offer to start other work.
 declined: <each request this run declined, with its sender> | none
 ```
@@ -65,9 +65,9 @@ declined: <each request this run declined, with its sender> | none
 2. **every issue in its set, with its state and why**: its PR, linked; on the frontier, with its dispatch order; held, and what holds it — an item by its link, never a check's outcome; deferred, with the budget or gate that defers it; excluded, and why; or done. Each drift note goes with its issue, such as a ticket naming a file that no longer exists;
 3. **every budget and cap, with its usage**: `new-issue-budget`, `concurrent-open-prs`, and each PR's repair cycles and review rounds;
 4. **every open item, linked to its site**: owner decisions, held replies, review notes asking a person to check something, follow-ups proposed but not filed, and owner steps; and the follow-ups it filed, each by its URL;
-5. **every ref it created that is not a PR head**, with its head and its PR where it has one: checkpoint branches, recovery refs — each as outstanding, or ended and left for the owner to delete —, gate-note refs, an integration branch; and the ids of its own writes outside its PRs' records, its checkpoint comment's among them.
+5. **every ref it created that is not a PR head**, with its head and its PR where it has one: checkpoint branches, recovery refs — each by name as outstanding, as left for the owner to delete, or as a `checkpoints/` branch held for the owner to identify (`swarm`, *The recovery ref's lifecycle*), which says what the owner does and names no check —, gate-note refs, an integration branch; and the ids of its own writes outside its PRs' records, its checkpoint comment's among them.
 
-**It is built from durable state as a report is, names no check's outcome (*Reports*), and has no word cap.** A held reply carries its full text, thread link and fix SHA in a message, and only its thread link and fix SHA in a forge write, the SHA re-checked at the build (the *review feedback* shared rule, *Held replies*).
+**It is built from durable state as a report is, names no check's outcome (*Reports*), and has no word cap.** A held reply carries its full text, thread link and fix SHA in a message, and only its thread link and fix SHA in a forge write, the SHA re-checked at the build, and where it no longer matches, the reply still carried, in the words that rule gives (the *review feedback* shared rule, *Held replies*).
 
 **A run under a conductor pushes it at each settle and watch stop** (*Pushes*), **and a conductor asks for it again before it retires the run** (`conductor`, *Retire a finished run*). The run replies in the turn the request arrives in, with one message carrying the handover, to the request's platform-supplied sender, as it answers a status request. Asking changes nothing else: the run neither stops nor posts because of it. A `backlog-orchestrator` run also keeps it on its epic where it may (that skill, *The checkpoint comment*).
 

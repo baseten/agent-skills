@@ -404,6 +404,32 @@ if ! "$SCRIPT" "$d/wt" feat/twentythree "$HEAD_SHA" "$d/paths" >/dev/null 2>&1; 
 fi
 report "hidden push fails after its ref landed: re-read, no fallback written" $ok
 
+# --- case 24: the ender's leased delete (SKILL.md, The recovery ref's -------
+# lifecycle) removes a fallback branch only at the commit the run recorded.
+# This exercises the command the contract states, not the script: the delete
+# is the one write to the fallback name the script does not make.
+setup case24 feat/twentyfour; ok=1
+refuse "$d/remote.git" refs/checkpoints/
+fb="refs/heads/checkpoints/$(enc feat/twentyfour)"
+out=$("$SCRIPT" "$d/wt" feat/twentyfour "$HEAD_SHA" "$d/paths" 2>/dev/null); rc=$?
+recorded=${out##* }
+if [ "$rc" -eq 0 ] && [ -n "$recorded" ]; then
+  # someone else moves the branch: a delete leased on the recorded commit is
+  # rejected and the branch stays where they put it
+  git -C "$d/wt" push -q --force origin "$HEAD_SHA:$fb" 2>/dev/null
+  git -C "$d/wt" push --force-with-lease="$fb:$recorded" origin ":$fb" >/dev/null 2>&1
+  moved_rc=$?
+  kept=$(git -C "$d/remote.git" rev-parse "$fb" 2>/dev/null)
+  # back at the recorded commit, the same command deletes it
+  git -C "$d/wt" push -q --force origin "$recorded:$fb" 2>/dev/null
+  git -C "$d/wt" push --force-with-lease="$fb:$recorded" origin ":$fb" >/dev/null 2>&1
+  own_rc=$?
+  gone=1; git -C "$d/remote.git" rev-parse "$fb" >/dev/null 2>&1 && gone=0
+  [ "$moved_rc" -ne 0 ] && [ "$kept" = "$HEAD_SHA" ] && [ "$own_rc" -eq 0 ] \
+    && [ "$gone" -eq 1 ] && ok=0
+fi
+report "leased delete of a fallback branch: refused at any commit but the recorded one, deletes at it" $ok
+
 echo
 if [ "$FAILED" -eq 0 ]; then echo "ALL PASS ($PASS cases)"; exit 0
 else echo "$FAILED FAILED, $PASS passed"; exit 1; fi

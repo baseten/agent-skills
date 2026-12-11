@@ -166,7 +166,7 @@ for any other link.
 `assets/work-queue/drafts.py` names each kind's fields: where it goes, which the
 page groups by; the link to post at, as recorded, which a Slack message may lack;
 whom it answers; a gist; the exact text, shown verbatim so inline-code marks survive
-a copy; and any note, such as a held reply's fix SHA, checked on the pushed head and corrected as `references/review-feedback.md`, *Held replies*, says,
+a copy; and any note, such as a held reply's fix SHA, checked on the pushed head and corrected, or marked not found there, as `references/review-feedback.md`, *Held replies*, says,
 and every comment posted in its thread since the fix, re-read at the build.
 Each offers Copy and "Copy, open and tick", or "Copy and tick" with no link. Not drafts: text a run posts
 once approved (*Approve drafts*), and a reviewer's drafts (`reviewers.md`).
