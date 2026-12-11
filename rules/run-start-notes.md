@@ -57,7 +57,7 @@ checkpoint and invokes no skill has lost the guard's context with the clear;
 applying the hand-off then would hand a conductor's own run to its layer on every
 restart. A restart prompt that does invoke the skill is a start, and both parts
 apply as usual. **Since 2026-11-16 a conductor's restart prompt always invokes the
-skill the session was first invoked as** (`conductor`, *8. Context clear*), because
+skill the session was first invoked as** (`conductor`, `context-clear.md`, *The routine*), because
 a clear drops the contract with the rest of the context: a resume that invokes
 nothing runs the next sweep with no conductor contract loaded.
 
