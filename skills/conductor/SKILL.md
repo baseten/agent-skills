@@ -81,8 +81,8 @@ deferred outcome — **takes it in this order, and skips none**:
 
 1. **Verify it on the forge** (*3. Reconcile*); a reply or push reporting a merge
    re-verifies every pending conditional go it could satisfy (*2. Ask*). **A reply
-   answering a handover request, or its refusal, is taken in as `retire.md`, *The
-   handover request*, says** — read it first.
+   answering a handover request, or its refusal, is verified so too, and then
+   taken in as `retire.md`, *The handover request*, says** — read it first.
 2. **Sweep, where it changed *Needs you*** — a run's reply or push, a work-queue
    answer — **or took in a work-queue submission or deferred outcome**
    (`work-queue.md`, *Answers*): the `status` sweep runs at the turn's end, once
@@ -644,7 +644,8 @@ A run is not a `swarm` worker: it owns its PRs' supervision, so it carries no
 countermand and no release test applies to it while it runs; retiring it takes
 *Releasing a worker*'s conditions, as below.
 
-**Retire a finished run** by archiving its session (*Runtime*, release), **only on the owner's answer in
+**Retire a finished run** by archiving its session (*Runtime*, release; locally,
+`runtime-local.md`'s, never passing the discard flag `claude rm` offers), **only on the owner's answer in
 an attended turn, which is the authority** — this skill did not necessarily create
 it, and `swarm` archives a session its run did not create only on the owner's
 ruling (*Releasing a worker*, the paragraph beginning *Two things are never
@@ -658,7 +659,9 @@ turn. **A local conductor's cloud run** is listed and offered as
 `runtime-local.md` says. **A scheduled firing never archives a run**: it lists the ready runs for the
 next attended turn. No ruling on the forge, standing or otherwise, and no go this
 skill posts stands in for that answer. A run is ready only once its wrap-up is posted on its
-epic or issue — bar a stale run the owner chose to retire and redispatch (`retire.md`, *A stale run*) — a `backlog-orchestrator` run's is its checkpoint comment as of its last
+epic or issue — bar a stale run the owner chose to retire and redispatch, which needs
+no wrap-up comment on its epic, a waiver that reaches nothing else, its handover
+included (`retire.md`, *A stale run*) — a `backlog-orchestrator` run's is its checkpoint comment as of its last
 settle or watch stop (that skill, *The checkpoint comment*), or its state block's record
 of why it may post none, and a single-issue run's
 `merged` report and its PR merged on the forge stand in for one —; **its handover is in
@@ -822,7 +825,7 @@ is what needs the owner to act: decisions and approvals (asked as *4. Owner pass
 says), owner steps, drafts to post yourself, wherever they go, a failure only the owner can clear — a red default branch, a
 run whose push contradicted the forge — any PR whose run pushed that its watch stopped with the PR still open, each
 drafted review to submit (`reviewers.md`), and each run's force-push held for approval, under *Confirm in a session*,
-linking its session (a `cli` run, `claude attach <id>`) and naming the literal tool string and the exact command waiting.
+linking its session (a `cli` run, `claude attach <id>`) and naming the literal tool string and the exact command waiting — locally, read as `runtime-local.md`'s read-one row says.
 **The owner's own pending review on a run's PR** (*1. Sweep*, step 7) is a *Review
 and submit* item, "Submit your pending review on #N (k draft comments)", or "(draft count unread)", linking
 the PR and labelled as the owner's unsubmitted review on GitHub under the owner's

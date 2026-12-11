@@ -31,7 +31,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 10494,
+      "budget": 10534,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -223,7 +223,7 @@
       "target": 3000
     },
     "skills/conductor/reviewers.md": {
-      "budget": 1027,
+      "budget": 1029,
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
@@ -231,11 +231,11 @@
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
-      "budget": 1136,
+      "budget": 1147,
       "target": 1500
     },
     "skills/conductor/dispatch-prompt.md": {
-      "budget": 890,
+      "budget": 899,
       "target": 1500
     },
     "skills/conductor/retire.md": {

@@ -103,7 +103,7 @@ the owner can clear it.
 
 **A reviewer is done at `drafted` or `failed`**: nothing watches its PR for it,
 arms a check-in for it, or messages it — never asking it to submit, which is the
-owner's alone. **A reviewer verified `drafted` is archived** (`SKILL.md`, *Runtime*, release) once a sweep reads
+owner's alone. **A reviewer verified `drafted` is archived** (`SKILL.md`, *Runtime*, release; locally, `runtime-local.md`'s) once a sweep reads
 the owner's review of its PR submitted after its dispatch — on the forge, or on
 the tracker its drafts were on; any other reviewer only on the owner's go; none
 while `RUNNING`. This skill created it, and it writes no branch, so nothing of it
