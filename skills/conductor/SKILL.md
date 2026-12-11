@@ -522,7 +522,9 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    pick the work queue saved without reaching this session is named in it.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
    **Held replies are collected across runs and listed, never asked**: each one's
-   full text, thread link and fix SHA, with every comment posted in its thread
+   full text, thread link and fix SHA, the SHA re-checked and, where no commit
+   on the pushed head matches it, marked there and never withheld
+   (`references/review-feedback.md`, *Held replies*), with every comment posted in its thread
    since the fix, read fresh, for the owner to post and resolve — no run, this one
    included, posts there (`resolve-pr-comment`, *Replies held for the owner*). **Every
    other draft the owner posts is listed the same way**, and its post read where its
@@ -766,7 +768,10 @@ state block or result, or from a report it builds from durable state where the
 channel is open, is reachable on the remote, the listing shows no live worker of
 it, the session holds no uncommitted work (`swarm`, *Releasing a worker*),
 and its last state block reports no live worker session and no outstanding recovery
-ref; and it is not `RUNNING`.
+ref; and it is not `RUNNING`. **A recovery ref the block or the handover lists as
+left for the owner to delete does not hold a run back, and is not lost with it**:
+name each, with its head, in the option that offers the run and in the ledger's
+record of the retirement, since the archive takes the run's own copy.
 
 **A settle or watch-stop push carries the run's handover**
 (`references/conductor-exchange.md`, *Pushes*): write it to the ledger on receipt,
@@ -792,9 +797,12 @@ only, from durable state:
    budget or gate, excluded and why, or done; each drift note with its issue;
 3. every budget and cap, with its usage;
 4. every open item, with its site: owner decisions, held replies (full text,
-   thread link, fix SHA), review notes asking a person to check something,
+   thread link, and fix SHA re-checked on the pushed head, or "fix SHA to
+   confirm before posting" where none matches), review notes asking a person to check something,
    follow-ups proposed but not filed, owner steps; follow-ups filed, by URL;
-5. every ref you created that is not a PR head, with its head and its PR; the
+5. every ref you created that is not a PR head, with its head and its PR, each
+   recovery ref by name as outstanding, left for the owner to delete, or held
+   for the owner to identify; the
    ids of your own writes outside PRs, your checkpoint comment's among them.
 Name no check's outcome. Do not stop, post, dispatch or merge because of this
 message.

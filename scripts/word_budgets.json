@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27399,
+      "budget": 27650,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -23,15 +23,15 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1283,
+      "budget": 1405,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2492,
+      "budget": 2768,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 13433,
+      "budget": 13546,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -43,7 +43,7 @@
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6266,
+      "budget": 6265,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -55,7 +55,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5453,
+      "budget": 5512,
       "target": 8000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -71,7 +71,7 @@
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8236,
+      "budget": 8259,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -87,7 +87,7 @@
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 5841,
+      "budget": 5877,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -99,11 +99,11 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9831,
+      "budget": 9844,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 11191,
+      "budget": 11646,
       "target": 8000
     },
     "skills/swarm/runtime-remote.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3609,
+      "budget": 3692,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -179,7 +179,7 @@
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 2844,
+      "budget": 3057,
       "target": 1500
     },
     "rules/review-trigger.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3527,
+      "budget": 3539,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

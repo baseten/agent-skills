@@ -51,6 +51,10 @@ output* rule already treats both as planners.
 
 **Why a run answers it like a status request, and does nothing else:** retiring is the owner's decision and the conductor's act (`conductor`, *Retire a finished run*). A request that also stopped the run, or made it post, would be a message changing what a run does, which this rule rules out. The fold's wrap-up now names the checkpoint comment for an orchestrator so that a folded run's record and a retired run's record are the same thing.
 
+**Why item 5 says whether a recovery ref is outstanding (#292, review round 1):** a remote that refuses deletion now leaves a recovery ref that ended but could not be removed, reported for the owner to delete (`swarm`, *The recovery ref's lifecycle*). Item 5 listed refs with their heads alone, so under a conductor, whose ledger is the run's durable record, an ended ref and an outstanding one read the same, and "for the owner to delete" reached nobody. It says which, and never what verified it, since the handover goes into forge writes and names no check's outcome.
+
+**Why item 5 no longer says "ended", and names a branch held for the owner (the owner's blind protected-rule audit, 2026-12-11, on #292):** "ended and left for the owner to delete" reported that a verification passed, in a handover the same paragraph says names no check's outcome and that goes into the ledger and the checkpoint comment. "Left for the owner to delete" is the status the owner acts on and says nothing of a check. The item also names a `checkpoints/` branch no record matches as held for the owner to identify (`swarm`, *The recovery ref's lifecycle*). Each ref is listed by name with its head because a conductor's retirement test can now pass with such refs still on the remote, and once the session is archived the handover is the only pointer to them (`conductor`, *Retire a finished run*). The held-reply wording in report item 3 and in this section follows `rules/review-feedback-notes.md`, *Held replies*.
+
 ## Pushes
 
 **Why milestones and not a period:** a conductor sweeps on its own schedule and
