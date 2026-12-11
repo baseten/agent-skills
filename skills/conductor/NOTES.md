@@ -560,6 +560,10 @@ as is.
 
 ## 6. Dispatch
 
+**Why a dispatch carries a positive control (#273):** a conductor once added a control issue to a dispatch prompt by hand, and the run's dependency view was proven where the next run's, without it, held its merge for hours. Carried as the `dependency-control` argument it is a test the run executes under its own credential; the conductor never passes its own observation of it, which would prove the conductor's read and not the run's.
+
+**Why the carried control is called an input, and why *Policy* was narrowed back (the owner's blind protected-rule audit, 2026-12-11):** the receiving run cannot verify that the owner named a control, so the dispatch rule says what it is: an input the run tests by reading, which authorises nothing and which a run ignores and reports where its repository's file sets one (`rules/agent-policy-notes.md`). *Policy* had been reworded to "plan, report and decide what a dispatch carries" across `auto-merge` and `ci-mode` as well as `dependency-control`; it is back to "plan and report, never to act on" for those two, with the one read of `dependency-control` stated beside it. The ledger records the control, never a read's result, so a ledger kept on a forge carries no verification.
+
 **Why a conditional go, and why it stays within protected rule 3 (owner's audit
 item 5):** the owner often decides the next batch before its gate clears — "start
 the #967 batch when #2049 wave 5 merges" — and then had to come back to say go. The

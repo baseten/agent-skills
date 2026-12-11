@@ -566,6 +566,40 @@
         "implement-issue"
       ]
     },
+    "dependency-control": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "blocked-by"
+      ],
+      "properties": {
+        "issue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical full URL of an issue known to have native blocked-by edges."
+        },
+        "blocked-by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Canonical full URLs of the issues it is natively blocked by. The control passes only where a read returns every one."
+        }
+      },
+      "default": null,
+      "description": "A positive control for dependency reads: an issue whose native blockers are known. A read of it, through the same transport and credential in the same run, that returns every listed edge proves that read for the repositories the control covers, so an empty read of a target whose repositories in play it covers is a proven empty view (validate-backlog, Transport visibility). It waives no gate condition: an unread or failed control proves nothing, and the hold stands. Absent or null: no control, and only then is a control an invocation or dispatch carries used; where this file sets one, it governs. A control that fails this schema, an empty blocked-by included, is no control. Read by: backlog-orchestrator, implement-issue, conductor.",
+      "x-read-by": [
+        "backlog-orchestrator",
+        "implement-issue",
+        "conductor"
+      ]
+    },
     "publish-triggers-review": {
       "type": "boolean",
       "default": false,

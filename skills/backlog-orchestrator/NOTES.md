@@ -38,6 +38,10 @@ What landed instead is the trade stated where the preference is made. It once ca
 
 ## Proving a transport can see the graph
 
+**Why a configured control is a proof here too (#273):** the preflight already proved boundaries against known-true cases, but only an edge the run wrote or the user confirmed counted, so a run that wrote nothing needed the user. A repository's `dependency-control` is a confirmation written once: the listed edges are the known answer, and the run still reads them itself (`validate-backlog`, *Transport visibility*).
+
+**Why the preflight names which control it passes (the owner's blind protected-rule audit, 2026-12-11):** "resolved" pointed at a precedence that let an invocation's control beat the file's. The file's governs where it sets one, a carried one is used only where it sets none, and one that fails the schema is none (`rules/agent-policy-notes.md`).
+
 **The consequences behind each rule (moved in #157):** a known-true case is the strongest proof because its answer does not depend on any transport being trustworthy. A scope drawn from a possibly-partial read cannot bound its own validation, because a credential that hides children in one repository omits from the boundary list the very repository that was hidden. One passing control on the easy case is how a scoped credential looks validated, which is why a cross-repository graph needs a cross-repository control. "MCP works" is not a finding; "MCP, as this account, resolves edges from A into B" is. A server-side narrowing is exactly what a silent partial view looks like from one call away, which is why an authorization error invalidates every proof on the credential. And the graph is what the run schedules against, so a false absence there dispatches work whose prerequisites are unbuilt.
 
 ## Authored write form
