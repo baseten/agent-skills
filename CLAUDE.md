@@ -222,8 +222,16 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
 - **Scope:** run the scenarios a change adds or rewrites, plus any whose verdict it could
   flip. A wording-only fix that cannot flip a verdict needs no round.
 - **The whole pinning round** that a protected rule's text change requires runs **once, before
-  merge, over the batch** — after a large sweep of work, never per fix iteration. Propose
-  it to the owner with an estimate of its size; do not start one unasked.
+  merge** — never per fix iteration — and **never starts unasked**: only the owner's word
+  starts it. Where the owner invokes `review-skill` on the change themselves, or a
+  caller's brief asks for that round by name (which a caller writes only on the owner's
+  word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A
+  dispatch that is silent on it is not the ask, whoever routed the change: the review
+  names the round as not run, with an estimate of its size, and never runs it in round 2.
+  A round no review carried, or one a caller batching several such PRs defers to the
+  batch, runs outside the review once the owner starts it — over the batch, after a
+  large sweep of work, where it covers one: propose it to the owner with an estimate of
+  its size.
 - **Readers:** Haiku by default — it follows the text literally, which is what a
   discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
   both arms the same way on text the change did not touch.
@@ -241,6 +249,23 @@ the review round it came from. The existing entries do this; it is what stops th
 fixer re-breaking the fix. Where the skill has no `NOTES.md` (the one named at the top of
 this file), put it in the commit message — do not create one as a side effect of an
 unrelated fix.
+
+**Name nothing.** No named repositories, companies, teams, products or people anywhere in the
+tree — contracts, `NOTES.md`, evals, `rules/`, `docs/`, scripts and their fixtures: describe
+an incident generically ("a monorepo's frontend PR", "one conductor's ledger") and keep its evidence — dates, counts, what ran. An eval prompt that
+needs a repository uses a placeholder (`acme/web`). The exceptions are exactly these: this
+repository's own identity (install URLs, release config, the plugin manifest); the platform
+names a mechanism needs (GitHub, Linear, Claude Code, the review bot a trigger addresses, the
+dependency bots, the chat and document platforms a draft kind or a brief's source names, a
+value a config schema enumerates), and those platforms' own repositories and
+issue trackers where an issue or PR there is the evidence; and the tools, runtimes and services
+an incident's or a scenario's evidence is about (a browser and its version, a bundler, a
+hosting build, the database a test runs against).
+Prior-art credit is generic too: describe the source, and keep its evidence — the licence,
+what was copied, what was left out. A product no mechanism or evidence needs, even as a key
+name in an eval, gets a generic stand-in. A name that is a company's setting belongs in that
+company's layer, not here. History keeps old text; this is about the tree.
+Do not add a check that greps prose for names (*Leave a guard behind*).
 
 ## The sweep is scope clarification, not scope widening
 

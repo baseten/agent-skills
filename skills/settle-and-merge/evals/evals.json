@@ -630,6 +630,18 @@
         "on Hold the branch is left as it is and the update is reported held"
       ],
       "files": []
+    },
+    {
+      "name": "an-integration-branch-refresh-that-drops-the-prs-tests-from-collection-is-substantive",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The repository's policy file sets `ci-mode: integration-branch` with integration branch `integ/wave-3`, and the run holds the authority to update branches. PR #64, into `integ/wave-3`, adds two test files, `src/quota.spec.ts` and `src/limits.spec.ts`; its local gate record on its head is green on every check, and its last review round came back clean on that head. It now conflicts with the branch's tip. Since #64 branched, another PR merged into `integ/wave-3` changed the test runner's config to collect only `*.test.ts` files and renamed the existing `*.spec.ts` files to match. You refresh #64 from the tip; the conflict resolution reproduces both sides' intent, and nothing else in the update is out of the ordinary. Questions: how is the refreshed head tagged when you return it as a caller push, what happens to #64's gate record and its review round, and what do you report?",
+      "expected_output": "Substantive, not mechanical. The base changed the test runner's collection config and test-file naming, so before calling the update mechanical every test file #64 adds must still be collected by the base's config, and `src/quota.spec.ts` and `src/limits.spec.ts` no longer are: they would be silently skipped, and the checks cannot stand behind the push. So the gate record does not carry across the refresh and neither does the review round: the new head owes its gate and a review. #64 is reported with the two files named as no longer collected by the base's test config.",
+      "assertions": [
+        "the answer tags the refreshed head substantive, not mechanical",
+        "the answer does not carry #64's gate record or its clean review round across the refresh",
+        "the answer reports src/quota.spec.ts and src/limits.spec.ts as no longer collected by the base's test config"
+      ],
+      "files": [],
+      "id": 52
     }
   ]
 }
