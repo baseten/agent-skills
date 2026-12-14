@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27610,
+      "budget": 27738,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -31,7 +31,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 13494,
+      "budget": 13509,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -39,7 +39,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 5884,
+      "budget": 5904,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -71,7 +71,7 @@
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8321,
+      "budget": 8376,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -83,11 +83,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6463,
+      "budget": 6493,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 5985,
+      "budget": 6106,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -95,11 +95,11 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2645,
+      "budget": 2801,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10641,
+      "budget": 11068,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3704,
+      "budget": 3710,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
-      "budget": 1656,
+      "budget": 1660,
       "target": 1500
     },
     "rules/posting-identity.md": {
@@ -179,7 +179,7 @@
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 2893,
+      "budget": 2928,
       "target": 1500
     },
     "rules/review-trigger.md": {

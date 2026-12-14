@@ -80,7 +80,7 @@ The notes on draft state moved to `supervise-prs/NOTES.md` with the rule's appli
 
 ## Settle
 
-**Why a last-repair choice is passed marked `last` (#275):** `supervise-prs` dispatches an ordinary ruling within the finding budget and refuses it once that is spent; the mark is what tells it this one is the owner's single pass past the budget (`supervise-prs/NOTES.md`, *Budgets*).
+**Why a last-repair choice is passed marked `last` (#275):** `supervise-prs` dispatches an ordinary ruling within the finding budget and refuses it once that is spent; the mark is what tells it this one is the owner's single pass past the budget (`supervise-prs/NOTES.md`, *Budgets*). The mark travels with the write id the walkthrough returned for the ruling (the owner's blind protected-rule audit, 2026-12-11, finding 2): the mark alone is text, and the id is what shows the choice was the owner's.
 
 **Why every terminal outcome settles, including Phase 1's:** the two outputs are an account of what the run did and the action points a person still has to manage, and the runs ending `NEEDS_USER`/`BLOCKED`/`BLOCKED_EXTERNAL` carry the most of both — an unverifiable prerequisite to confirm, a prose-only edge to retire or keep, a product question a worker was right not to guess at. Those are the decision-shaped items the walkthrough exists for, and they are perishable: the run context that produced them dies with the session while the durable sites survive. A run with nothing to report gets `summarize-wave`'s one-line empty case — cheaper than a rule about when to skip the step, and safer than one that skips it exactly where a person was needed most.
 

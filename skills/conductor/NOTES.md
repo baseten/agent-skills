@@ -236,7 +236,7 @@ and compaction remains the fallback, as it already is when no quiet point comes.
 
 ## Rules
 
-**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough, one this skill invokes for a run included (`rules/conductor-exchange-notes.md`, *What a relay can authorise*). So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
+**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`, *What a relay can authorise*). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
 
 **Why rulings are recorded before any orchestrator is told:** an orchestrator acts
 on a ruling only from GitHub (`references/conductor-exchange.md`, *Status
