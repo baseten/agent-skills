@@ -15,14 +15,23 @@ It binds both the layer that supervises a PR and decides whether to dispatch a r
 
 **On a PR, only a check that failed on its current head reaches attribution at all.** An event naming another commit, and a failure that is only a run a newer one superseded, are filtered before this rule is applied (the *CI and review verdicts* shared rule, *A verdict attaches to a commit*), so neither is ever this PR's by the default below.
 
-A PR can be red for its own reason and someone else's at once, so each red check is attributed on its own. Four answers:
+A PR can be red for its own reason and someone else's at once, so each red check is attributed on its own. Five answers:
 
 - **this PR's** — the default, and the answer wherever no other answer below is established;
 - **the environment's** — a shared backing service, a build service, a runner, a harness (*The environment hypothesis*);
 - **expected-red after a producer merge** (*A producer merge*);
+- **the stacked parent's** — a failure a stacked PR inherits from the PR it is stacked on (*A stacked parent's red*);
 - **flaky, or pre-existing and unrelated** — neither has an environment hypothesis to confirm, and neither needs one.
 
 **A failure attributed anywhere but this PR, with no justified code change, consumes no repair cycle.**
+
+## A runner that stops at the first failure
+
+**A check whose task runner stops at the first failing package covers only the packages it reached.** The rest did not run: neither red nor green (the *absence is not a verdict* shared rule), and no answer above settles anything about them. Where the stop comes before the PR's own packages — a stacked PR halted on a package its parent broke — the red, even where it is the parent's (*A stacked parent's red*), is not the PR's only possible problem.
+
+- **Read the reached packages off the run's log**: those it names as finished or failed; where it names none, only the failing one.
+- **Every record of a red check from such a runner names the packages it reached**, and the rest as not run; the attribution covers the reached only.
+- **The unreached are reported as not run, never as clean**, until a later run of the check, or a local run of those packages, reaches them. The check is not green meanwhile, so the merge gate already holds.
 
 ## The environment hypothesis
 
@@ -43,6 +52,15 @@ A PR can be red for its own reason and someone else's at once, so each red check
 - the check is still red once the refresh has landed and the PR has been brought onto it.
 
 Every other red check on those PRs is attributed as usual.
+
+## A stacked parent's red
+
+**A failure a stacked PR inherits from its parent's commits is the parent's** where it is in code this PR's diff does not touch — a package it does not change, where the runner reports by package — and the parent's commit this PR is built on fails the same check the same way there. Unconfirmed, it is this PR's.
+
+**It consumes no repair cycle on this PR** — the parent's repair fixes it — and is reported as the parent's, naming the parent. It belongs to this PR where:
+
+- this PR's diff touches the failing code;
+- it is still red once this PR has been brought onto the parent's fix — a restack, made by the applying skill where it holds stack authority and otherwise reported as owed.
 
 ## A narrowing signature
 

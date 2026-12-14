@@ -19,7 +19,7 @@ rule costs nothing and stops a spec run from pre-empting the plan.
 an approach with its rejected alternatives, constraints marked where they were
 decided — and the habits of researching code through a subagent with a fixed
 brief, of amending a rejected draft in place, and of re-showing only what changed
-come from [essmahr/planet](https://github.com/essmahr/planet), a coworker's planning plugin. It carries no licence, so
+come from a coworker's planning plugin. It carries no licence, so
 nothing here is copied from it: the ideas are paraphrased, and the parts that
 depend on its CLI, hooks, private store or plan mode are left out.
 

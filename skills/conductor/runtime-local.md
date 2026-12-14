@@ -6,7 +6,7 @@ whenever its text is not in context, after a clear or a compaction, before the
 next session operation. Every operation
 a step of `SKILL.md` names takes its route from this file, and its rules bind a
 local conductor only; a cloud conductor never reads it. `SKILL.md` points here
-from *Runtime*, *On every event*, *2. Ask* and *6. Dispatch*, and its rules assume
+from *Runtime*, *On every event*, *2. Ask*, *6. Dispatch* and *Report*, and its rules assume
 `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Runtime*.
 
 ## Routes
@@ -59,7 +59,8 @@ a run whose push failed meanwhile has ended its pushes, though status requests s
 to the cloud** only where the owner says so — in the invocation, or in that run's go
 (`runtime: cloud`) — and its ledger row records it. `claude --cloud` starts a
 session only interactively, so the owner starts it, from the prompt drafted in
-full here — still naming this conductor, so its questions go to their sites — and
+full as `dispatch-prompt.md` says, its opening text and the owner's limits whole —
+still naming this conductor, so its questions go to their sites — and
 gives its id, recorded as dispatched. Its channel is one-way, the session unable to
 answer: it gets relays but no status request, its own sends fail, its stream is read from the forge as an absent channel's
 is (`SKILL.md`, *2. Ask*), and the owner archives it on claude.ai.

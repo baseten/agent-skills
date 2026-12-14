@@ -3,7 +3,8 @@
 Part of `conductor`'s contract, read before writing any run's dispatch — a reuse
 message or a fresh session's prompt (`SKILL.md`, *6. Dispatch*), for a go the
 owner has just given or one a sweep executes. A reviewer's prompt is
-`reviewers.md`'s. `SKILL.md` points here from *6. Dispatch*, and its rules assume
+`reviewers.md`'s. `SKILL.md` points here from *6. Dispatch*, and `runtime-local.md`
+for a cloud run the owner starts, and its rules assume
 `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *6. Dispatch*.
 
 **Every run's dispatch — a reuse message or a fresh prompt — points at the epic or issue,

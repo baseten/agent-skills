@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27583,
+      "budget": 27642,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -31,7 +31,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 10623,
+      "budget": 10663,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -43,7 +43,7 @@
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6137,
+      "budget": 6265,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -67,7 +67,7 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4002,
+      "budget": 4037,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
@@ -79,7 +79,7 @@
       "target": 3000
     },
     "skills/review-skill/SKILL.md": {
-      "budget": 1929,
+      "budget": 2369,
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
@@ -99,7 +99,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9731,
+      "budget": 9833,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -111,7 +111,7 @@
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
-      "budget": 4666,
+      "budget": 4671,
       "target": 3000
     },
     "skills/validate-backlog/SKILL.md": {
@@ -139,7 +139,7 @@
       "target": 1500
     },
     "rules/ci-attribution.md": {
-      "budget": 820,
+      "budget": 1160,
       "target": 1500
     },
     "rules/draft-state.md": {
@@ -159,7 +159,7 @@
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
-      "budget": 399,
+      "budget": 459,
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
@@ -207,7 +207,7 @@
       "target": 3000
     },
     "skills/plan-feature/SKILL.md": {
-      "budget": 2885,
+      "budget": 2993,
       "target": 3000
     },
     "rules/field-feedback.md": {
@@ -223,19 +223,19 @@
       "target": 3000
     },
     "skills/conductor/reviewers.md": {
-      "budget": 1027,
+      "budget": 1029,
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3525,
+      "budget": 3608,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
-      "budget": 1136,
+      "budget": 1147,
       "target": 1500
     },
     "skills/conductor/dispatch-prompt.md": {
-      "budget": 890,
+      "budget": 899,
       "target": 1500
     },
     "skills/conductor/retire.md": {

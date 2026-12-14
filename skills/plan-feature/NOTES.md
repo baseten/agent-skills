@@ -33,7 +33,7 @@ reported the plan in chat with no document; the plan stays a tracker document.
 **Prior art.** The source table, the fixed research brief with its
 contradiction question, the cutting principles and named cut patterns, the
 manual-step definition, amend-in-place with a `changes:` list, the hand-up line, and
-the single sizing authority all come from [essmahr/planet](https://github.com/essmahr/planet), a coworker's planning
+the single sizing authority all come from a coworker's planning
 plugin. It carries no licence, so nothing here is copied from it; the ideas are
 paraphrased. Left behind on purpose: its CLI, hooks and private store; plan mode as
 the approval gate; implementing straight after planning; re-cuts that drop and
@@ -251,6 +251,10 @@ fallback this skill's first draft used while the syntax was unestablished. GitHu
 **Why symbols, not line numbers, and a copied contract:** line numbers drift within
 days, and an invented field name sends the implementer down a rabbit hole and makes
 them distrust the rest.
+
+**Why a child never pre-authorises a protected path, and carries its companion config (#274):** a planned child's agent section said a moved job broken on new runners could be fixed "in the workflow if the fix is small"; the owner approved the `runs-on` lines only, and the dispatch had to override the issue by hand, since `implement-issue-core`, *Hard constraints*, makes the owner's approval the exact ceiling and wider text void. The run then stopped at a file the plan had left out, outside its scope though not a protected path: the workflow linter's configuration, which rejects custom runner labels it does not declare. A CI change and the files that must agree with it are one change, so the plan puts them in one child's `files`, and the run has them in scope instead of a second hold mid-run.
+
+**Why no go approves a protected-path edit a child names (review-skill round 1 on #274):** this file first said only that a go on the plan approves none, while `implement-issue-core` let a go on an issue naming the exact change through. That skill's *Hard constraints* now states the rule once: an approval is the owner's own words naming the change, and no go is one (its NOTES give the reasoning). *7. Show and amend* says so where the go is asked, since "the full text, which is what the owner's go approves" reads otherwise as approving every change the text names.
 
 ## 6. Self-check
 

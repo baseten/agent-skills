@@ -24,6 +24,71 @@ tree is a second contract to maintain, and the one that goes stale is the one
 nobody is reading. `CLAUDE.md` states this for the method generally; it is
 repeated here only as an instruction to the script, which is where it is acted on.
 
+## Which scenarios to run
+
+**Why the scoped run is the default and the full corpus the request (#282).** The
+section used to run a skill's whole corpus, and every declared consumer's whole
+corpus for a rule change. On the large skills that was 100–160 scenarios a round
+per arm, the most expensive step in a contract PR, and most of them pinned
+sections the change never touched. Callers narrowed it in their prompts instead,
+and a prompt override is lost at compaction and lost again in a repair pass's
+brief. So the cheap run is now what the contract says, and the expensive one is
+what a caller has to ask for, which is the direction that survives a lost prompt.
+
+**Why a protected rule's pinning list joins the default.** Those scenarios are the
+ones `CLAUDE.md` already requires before a protected rule's text change merges, so
+leaving them out of the review's default would only push the same round onto
+someone who remembers it. `CLAUDE.md`'s eval-budget defaults said that round runs
+once over the batch, proposed to the owner with an estimate, never unasked. A
+repository-wide contradiction pass on #282 found the two documents disagreeing on all
+three. The round runs in round 1 only, so it stays once per PR and never per fix
+iteration, and the batch path stays for a caller that says the round runs over its batch
+later.
+
+**Why only the owner's word starts that round (review round 1 on #282).** The first fix
+for that contradiction made routing a protected-rule change here the ask. Neither
+document said who routes, and the round that review came from was itself dispatched by an
+orchestrator. So an agent's routing would have started the round with no estimate and no
+owner word, and the cost gate `CLAUDE.md` set would have depended on who happened to
+route the PR. For protected rule 1 that round is about 56 ids across 12 corpora: 24
+readers, 2–4M tokens at `CLAUDE.md`'s per-reader figure. The reviewer offered two
+shapes: start the round only on the owner's own invocation or routing, or tie the
+default to a repository routing configuration. A narrowed form of the first was taken:
+the owner's own invocation, or a brief naming the round, but not routing alone, even
+the owner's, since a routed brief that says nothing about the round cannot be told
+apart from an agent's. A routing
+configuration says where a review goes, not who pays for it, and a key that ran the
+round for any caller would restore the defect for every orchestrator at once. No such
+key exists either, and a new policy key is a change of its own. The owner's word reaches
+a dispatched review in one form: a brief that asks for the round by name. A caller
+writes that only on the owner's word, as an orchestrator does when the owner told it to
+run protected-rule PRs' pinning evals in the per-PR round. A silent dispatch leaves the
+round named as not run, with the estimate the owner needs to start it. That is where
+`CLAUDE.md` already put the decision. **Why round 2 never runs it, even when the owner
+asks after round 1:** round 2 raises no new findings on text round 1 read
+(`rules/prose-review-round-budget.md`), and a pinning round is a fresh reading of that
+text, so its findings would have no round to land in. It runs outside the review once
+the owner starts it, on the path `CLAUDE.md` keeps for a round no review carried; a
+repository-wide contradiction pass on round 1's fix found the gap. Scenarios:
+review-skill #8 (a silent dispatch), #9 (a brief naming the round, and the owner asking
+only at round 2).
+
+**Why the corpora list names the pinning evals' corpora separately.** They usually sit
+in skills the change never touched (protected rule 1's list spans twelve), so
+the two change-shaped cases above them could never reach them. The same pass found a
+reader following those cases literally would run only the edited skill.
+
+**Why choosing the ids is the reviewer's judgement and not a script.** Nothing in
+`evals.json` keys a scenario to a section, and a script matching scenario prompts
+to section prose is the prose-grepping check `CLAUDE.md` forbids. The selection is
+reported, so a reader of the review can see what was left out and question it.
+If `evals.json` gains a token naming the sections a scenario pins (a `pins` field,
+say), a script can take the selection over.
+
+**Why a doubtful scenario runs.** Leaving one out is unrecoverable within the
+review, since an unrun scenario reports nothing, while running one extra costs a
+scenario's share of a batched reader.
+
 ## What is a finding
 
 **Why `UNPINNED` is a finding at all**, given it names no defect in the change:

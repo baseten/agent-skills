@@ -202,6 +202,8 @@ that owns it. `repo` names the SHA and date its claims were read at. A slot with
 nothing real is left out, bar the four `sections` never drops; an estimate, where
 `estimate-scale` is set, goes on full children only.
 
+**A child touching a protected path** — `.github/workflows`, `.github/actions/`, or the forge's equivalent, edited only within the owner's explicit approval (`implement-issue-core`, *Hard constraints*) — **never pre-authorises an edit there**, such as "fix it in the workflow if small": it names the exact change for the owner to approve, which no go does. **A CI change's companion config goes in that child's `files`** — a workflow linter's configuration that must declare custom runner labels, a runner or label declaration — so the run has the whole change in scope rather than stopping at a file the plan left out.
+
 **A stub child** is a question for the team that owns that side, **never dispatched
 to an implementer**. Its first line is `Stub: a question for its owning team, not
 for an implementer · Blocks: <full URLs>`, the token that keeps it out of every
@@ -227,9 +229,10 @@ and **no child ranked above its own blocker**.
 
 Write the draft to the plan document and **show it in chat in full** — each child's
 kind, title, blockers, repository, priority, estimate and full text, which is what
-the owner's go approves. On a rejection, **amend the document in place** and show
-in chat only the changed section, under a short `changes:` list whose last bullet
-names what was left untouched. A rejection that says the spec is wrong is a hand-up.
+the owner's go approves — never a protected-path edit in it (*The child issue*). On
+a rejection, **amend the document in place** and show in chat only the changed
+section, under a short `changes:` list whose last bullet names what was left
+untouched. A rejection that says the spec is wrong is a hand-up.
 
 # 8. Write
 
