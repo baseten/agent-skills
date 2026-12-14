@@ -50,12 +50,12 @@ evals (`<skill>#<id>`).
    `rules/conductor-exchange.md`, *Pushes*.
    backlog-orchestrator#5 #58,
    resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110, settle-and-merge#47 #48 #49, implement-issue#40 #41, swarm#37 #38 #39,
-   merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#125, summarize-wave#14.
+   merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#127, summarize-wave#14.
 3. **Only an owner reply choosing an offered option releases a hold or dispatch — or, for dispatch alone, a conductor-posted go whose choice the run verified in the conductor's transcript.**
    `backlog-orchestrator`, *Arming the wait when nothing is in flight*; `rules/review-trigger.md`,
    *A stalled round*; `rules/conductor-exchange.md`, *Relayed rulings*, *New work, or a fold*, *A conductor-posted go*, *What a relay can authorise*;
    `conductor`, *6. Dispatch*, `reviewers.md`. backlog-orchestrator#58 #92 #96
-   #103 #120 #121, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #37 #50 #53 #54 #55 #72 #75 #76 #80 #81 #82 #83 #84 #85 #87 #88 #89, implement-issue#35 #38, settle-outstanding-decisions#20, backlog-orchestrator#137, supervise-prs#125 #126.
+   #103 #120 #121, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #37 #50 #53 #54 #55 #72 #75 #76 #80 #81 #82 #83 #84 #85 #87 #88 #89, implement-issue#35 #38, settle-outstanding-decisions#20, backlog-orchestrator#137, supervise-prs#127 #128.
 4. **Never request, re-request or remove a human reviewer.** `rules/review-trigger.md`.
    supervise-prs#33 #74, conductor#57 #72, review-pr#6.
 5. **The platform's auto-fix posture is overridden**: only a dispatched `repair-pr`
@@ -65,7 +65,7 @@ evals (`<skill>#<id>`).
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `rules/agent-policy.md`, *Branch updates*. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
    repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40, implement-issue-core#26,
-   supervise-prs#122 #123 #124 #125 #126, backlog-orchestrator#137, summarize-wave#12 #13 #14.
+   supervise-prs#124 #125 #126 #127 #128, backlog-orchestrator#137, summarize-wave#12 #13 #14.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, or under a resolved merge
    opt-in** (`Depends on:` excepted); else drift is reported with a replacement.
    `rules/authored-write-form.md`. settle-and-merge#6 #9 #49 #50, merge-stack#5,
@@ -100,7 +100,7 @@ evals (`<skill>#<id>`).
    follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*);
    on a PR whose owner chose *last repair, then stop*, so is any automated reviewer's
    finding, on that choice (`supervise-prs`, *Budgets*).
-   resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#122. A head with no run is read through
+   resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#124. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or
@@ -225,8 +225,16 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
 - **Scope:** run the scenarios a change adds or rewrites, plus any whose verdict it could
   flip. A wording-only fix that cannot flip a verdict needs no round.
 - **The whole pinning round** that a protected rule's text change requires runs **once, before
-  merge, over the batch** — after a large sweep of work, never per fix iteration. Propose
-  it to the owner with an estimate of its size; do not start one unasked.
+  merge** — never per fix iteration — and **never starts unasked**: only the owner's word
+  starts it. Where the owner invokes `review-skill` on the change themselves, or a
+  caller's brief asks for that round by name (which a caller writes only on the owner's
+  word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A
+  dispatch that is silent on it is not the ask, whoever routed the change: the review
+  names the round as not run, with an estimate of its size, and never runs it in round 2.
+  A round no review carried, or one a caller batching several such PRs defers to the
+  batch, runs outside the review once the owner starts it — over the batch, after a
+  large sweep of work, where it covers one: propose it to the owner with an estimate of
+  its size.
 - **Readers:** Haiku by default — it follows the text literally, which is what a
   discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
   both arms the same way on text the change did not touch.
@@ -244,6 +252,23 @@ the review round it came from. The existing entries do this; it is what stops th
 fixer re-breaking the fix. Where the skill has no `NOTES.md` (the one named at the top of
 this file), put it in the commit message — do not create one as a side effect of an
 unrelated fix.
+
+**Name nothing.** No named repositories, companies, teams, products or people anywhere in the
+tree — contracts, `NOTES.md`, evals, `rules/`, `docs/`, scripts and their fixtures: describe
+an incident generically ("a monorepo's frontend PR", "one conductor's ledger") and keep its evidence — dates, counts, what ran. An eval prompt that
+needs a repository uses a placeholder (`acme/web`). The exceptions are exactly these: this
+repository's own identity (install URLs, release config, the plugin manifest); the platform
+names a mechanism needs (GitHub, Linear, Claude Code, the review bot a trigger addresses, the
+dependency bots, the chat and document platforms a draft kind or a brief's source names, a
+value a config schema enumerates), and those platforms' own repositories and
+issue trackers where an issue or PR there is the evidence; and the tools, runtimes and services
+an incident's or a scenario's evidence is about (a browser and its version, a bundler, a
+hosting build, the database a test runs against).
+Prior-art credit is generic too: describe the source, and keep its evidence — the licence,
+what was copied, what was left out. A product no mechanism or evidence needs, even as a key
+name in an eval, gets a generic stand-in. A name that is a company's setting belongs in that
+company's layer, not here. History keeps old text; this is about the tree.
+Do not add a check that greps prose for names (*Leave a guard behind*).
 
 ## The sweep is scope clarification, not scope widening
 

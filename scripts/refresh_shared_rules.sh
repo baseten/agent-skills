@@ -9,7 +9,7 @@
 # they only read.
 #
 # So the rule is held once under rules/ and copied into each applying skill's
-# references/ at install time - bootstrap.sh, ai-alex's update-local-claude-skills, the eval
+# references/ at install time - bootstrap.sh, a personal sync script, the eval
 # runner, CI and the plugin release build all run this first. The copies are
 # gitignored, never committed to main: rules/ is the only copy in the
 # repository, and the release branch that carries them is rebuilt, never edited.

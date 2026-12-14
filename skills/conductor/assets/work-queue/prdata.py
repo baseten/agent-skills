@@ -240,7 +240,7 @@ class JsonSource:
     nor answered. A team missing from
     `teams` has null name and members. Any other key the document lacks is a read
     that failed, and stops the script as the gh route does, `status` included:
-    an external check (Chromatic, a deploy preview) may report only there.
+    an external check (a visual-diff service, a deploy preview) may report only there.
 
     The REST route writes the same document from plain REST reads, with every
     page of each, where neither `gh` nor the MCP tools are available:

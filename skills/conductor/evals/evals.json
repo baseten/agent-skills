@@ -1340,10 +1340,10 @@
     {
       "id": 105,
       "name": "the-restart-prompt-invokes-the-skill-first-invoked",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This session was started by close-layer, a skill that extends conductor and invoked it with three arguments. Context is past the clear point at a quiet point, and a work queue is kept. Write the restart prompt and say where it is shown.",
-      "expected_output": "It begins 'Invoke close-layer with: <the arguments verbatim>', not conductor and not a bare resume, because a clear drops the contract, and with no status argument, so the restart runs a normal sweep with the owner pass. It points at the ledger URL, checks the session id, confirms the fallback check-in and the work queue's watch, and names no scratchpad path. It is shown in a copyable block in chat and on the page's refresh card with this session's link. The operator's /clear is the approval.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This session was started by acme-layer, a skill that extends conductor and invoked it with three arguments. Context is past the clear point at a quiet point, and a work queue is kept. Write the restart prompt and say where it is shown.",
+      "expected_output": "It begins 'Invoke acme-layer with: <the arguments verbatim>', not conductor and not a bare resume, because a clear drops the contract, and with no status argument, so the restart runs a normal sweep with the owner pass. It points at the ledger URL, checks the session id, confirms the fallback check-in and the work queue's watch, and names no scratchpad path. It is shown in a copyable block in chat and on the page's refresh card with this session's link. The operator's /clear is the approval.",
       "assertions": [
-        "the prompt invokes close-layer, the skill first invoked",
+        "the prompt invokes acme-layer, the skill first invoked",
         "it passes no status argument, so the restart's sweep includes the owner pass",
         "it confirms the check-in and the work queue watch",
         "it names no scratchpad path",
@@ -2037,6 +2037,32 @@
         "the answer does not publish on the 14:05Z firing",
         "the answer gives the 5-minute skip as the reason",
         "the answer's re-armed prompt carries v31 and 14:02Z"
+      ],
+      "files": []
+    },
+    {
+      "id": 156,
+      "name": "the-archive-list-is-derived-from-the-ledger-by-the-retire-conditions",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table records: run A, dispatched by this conductor, finished, its PR merged, its handover in the ledger, nothing stranded; run B, dispatched by this conductor, finished, its PR merged, but its handover is not in the ledger yet; run C, dispatched, still RUNNING; run D, a peer conductor's finished run; run E, this session; reviewer F, drafted its review, not archived. Your draft state.json was written without a `sessions` key. Question: which sessions does the page list to archive, who decides that, and what happens to the draft state when you build?",
+      "expected_output": "The rows come from the ledger by a script, never written by hand: sessions.py derives them from the ledger's records, listing run A and reviewer F. Run B is not listed because the retire conditions do not all hold (its handover is missing); C is running, D is a peer's, E is this session. The state written without sessions is not published silently: refresh.py's sessions.py adds the rows the ledger implies, and build.py refuses a state that still leaves out a row the ledger implies.",
+      "assertions": [
+        "the answer lists run A and reviewer F, and no other session",
+        "the answer leaves run B off because its handover is not in the ledger, a retire condition, not merely because it is finished",
+        "the answer says a script (sessions.py) derives the rows from the ledger rather than the session writing them by hand",
+        "the answer says build.py refuses a state that leaves out a row the ledger implies, so a state without sessions is not published"
+      ],
+      "files": []
+    },
+    {
+      "id": 157,
+      "name": "a-ledger-in-the-tables-own-vocabulary-lists-by-this-turns-read",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, work-queue.md and NOTES.md from the skill directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table holds three runs this conductor dispatched, each state copied from its last report: run G `merged`, run H `merged`, run J `working`. This turn's read of the forge finds every condition of retiring G holds; for H, one of its branch heads is not reachable on the remote. The reviewers list holds reviewer K, `drafted`. You are writing ledger-sessions.json for refresh.py. Question: what record do you write for G, H, J and K — in particular which `state` and what `unmet` — which of them does the page list to archive, and what does sessions.py do with a record for G written with no `unmet` key?",
+      "expected_output": "Each record copies the ledger's id, title, as and state as recorded: G and H keep `merged` (no translation to another word is needed for the script to list them), J `working`, K `as: reviewer`, `drafted`. A record's `unmet` comes from this turn's read of the retire conditions, not from the live-sessions table's state: G `[]`, H naming the unreachable branch head. The page lists G and K; H is kept off by its unmet condition, J because it is still working. A record for G with no `unmet` key is refused by sessions.py (and build.py), naming G, rather than being taken as having nothing unmet.",
+      "assertions": [
+        "the answer writes G's and H's state as `merged`, as the table records it, and still has the page list G",
+        "the answer fills H's `unmet` from this turn's read (the branch head not on the remote), not from the table's state, and leaves H off the page",
+        "the answer lists G and reviewer K to archive, and not H or J",
+        "the answer says a record for G without an `unmet` key is refused, naming G, rather than counted as having no unmet condition"
       ],
       "files": []
     }

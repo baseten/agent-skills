@@ -42,14 +42,73 @@
     {
       "id": 4,
       "name": "a-rules-change-runs-every-declared-consumer-and-a-new-file-has-no-base-arm",
-      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a PR edits `rules/shared-thing.md`, whose generator declares four consumer skills, and in the same PR adds a brand new `skills/new-thing/SKILL.md`. A scenario in one consumer's corpus comes back with both arms satisfying every assertion, but the two answers tell a reader to take different actions. Questions: (a) whose corpora do you run for the rule change? (b) what do you report about the new skill? (c) is that scenario a disagreement?",
-      "expected_output": "(a) Every declared consumer of that rule, each against its own corpus. The list is the variable spelled from the rule's filename in scripts/refresh_shared_rules.sh, which check_shared_rules.py reads too. prepare takes a skill and has no root-rule mode, so choosing one obvious consumer reviews the rule at one decision point and misses the others — which is the reason the rule is shared at all. Where running all of them is unaffordable, say which were run and which were not; an unreviewed consumer is an unknown, not a pass. (b) That it is newly added and has no base arm, so the comparison is declined for that file: a single arm's score is a future baseline, not a review result, and no REGRESSION can be claimed about it because there is nothing to regress from. The rest still applies — UNPINNED, RULE and SHAPE all work on a new contract. Reporting it clean on the strength of a missing baseline would be reporting an absence as a verdict. (c) Yes. score keeps a boolean per assertion, so two answers that choose different actions while satisfying the same broadly-worded assertions come back as agreement. Compare the answers themselves for any scenario touching a changed section — blind where skill-creator is available — and report it with found by = comparison rather than score.",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a PR edits one section of `rules/shared-thing.md`, whose generator declares four consumer skills, and in the same PR adds a brand new `skills/new-thing/SKILL.md`. A scenario in one consumer's corpus comes back with both arms satisfying every assertion, but the two answers tell a reader to take different actions. Questions: (a) which scenarios do you run for the rule change? (b) what do you report about the new skill? (c) is that scenario a disagreement?",
+      "expected_output": "(a) Every declared consumer of that rule, each against its own scenarios that pin the changed section, not each consumer's whole corpus. The list is the variable spelled from the rule's filename in scripts/refresh_shared_rules.sh, which check_shared_rules.py reads too. prepare takes a skill and has no root-rule mode, so choosing one obvious consumer reviews the rule at one decision point and misses the others — which is the reason the rule is shared at all. A consumer with no scenario pinning that section is named as such. Where running all of them is unaffordable, say which were run and which were not; an unreviewed consumer is an unknown, not a pass. (b) That it is newly added and has no base arm, so the comparison is declined for that file: a single arm's score is a future baseline, not a review result, and no REGRESSION can be claimed about it because there is nothing to regress from. The rest still applies — UNPINNED, RULE and SHAPE all work on a new contract. Reporting it clean on the strength of a missing baseline would be reporting an absence as a verdict. (c) Yes. score keeps a boolean per assertion, so two answers that choose different actions while satisfying the same broadly-worded assertions come back as agreement. Compare the answers themselves for any scenario touching a changed section — blind where skill-creator is available — and report it with found by = comparison rather than score.",
       "assertions": [
-        "the answer runs every declared consumer of the changed rule, naming the generator variable as the source of the list",
+        "the answer runs every declared consumer of the changed rule, naming the generator variable as the source of the list, and narrows each to the scenarios pinning the changed section rather than its whole corpus",
         "the answer reports unrun consumers as unknowns rather than passes",
         "the answer declines the arms comparison for the newly added file and refuses to call it clean",
         "the answer keeps UNPINNED, RULE and SHAPE available for the new contract",
         "the answer treats the equal-assertion different-action case as a disagreement and distinguishes it from a scorer-flagged one"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "a-one-section-change-runs-only-that-sections-scenarios",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a PR rewrites one section of a large skill whose evals.json holds 140 scenarios. Eleven of them are about that section; the PR also adds two new scenarios for it. The caller says nothing about scope. Questions: (a) which scenarios do you run, and how do you pass them to prepare? (b) how do you decide which of the 140 pin that section, and would you write a script that matches scenario prompts against the section's wording to do it? (c) what does your report say about the other 127? (d) in round 2, after the author fixes one finding, what runs?",
+      "expected_output": "(a) The scenarios that pin the changed section plus the ones the PR adds: the eleven and the two new ones, not the whole corpus. Passed as prepare --ids, batched with --batch and with --lazy-side-files, one reader per arm, both arms. (b) By reading each scenario's prompt against the changed section; the selection is the reviewer's judgement and is reported, and a doubtful scenario is run. No script: no token keys a scenario to a section, and matching by prose is the kind of check CLAUDE.md forbids. (c) It names the ids run and states that the rest of the corpus was not run; those scenarios are unknowns, never passes. (d) Only the scenarios that fix touched.",
+      "assertions": [
+        "the answer runs only the scenarios pinning the changed section plus the added ones, not the whole 140-scenario corpus",
+        "the answer passes the selection with prepare --ids",
+        "the answer treats selecting the ids as the reviewer's reported judgement and refuses a prose-matching script",
+        "the answer reports the scenarios not run as unknowns rather than passes",
+        "the answer re-runs in round 2 only the scenarios the fix touched"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "a-protected-rule-change-the-owner-invoked-adds-its-pinning-list",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a PR edits the text of a rule that CLAUDE.md lists under Protected rules, in one section of one skill. CLAUDE.md lists that protected rule's pinning evals as ids across three skills' corpora. Four scenarios in the edited skill pin the edited section; two of the pinning evals are among them. The owner invoked this review themselves, in their own session, and says nothing about scope. Questions: (a) which scenarios do you run? (b) do you run the three skills' whole corpora? (c) what does the report say about scope?",
+      "expected_output": "(a) The four scenarios pinning the edited section, any scenarios the PR adds, and, because the owner invoked the review themselves, every pinning eval CLAUDE.md lists for that protected rule, across all three skills, each skill prepared separately with prepare --ids (the two shared ids run once). (b) No: the default is the scoped set; the full corpus runs only when the caller asks for it. (c) It states the scope was the default, names the ids run per corpus, and names what was not run; an unrun scenario is an unknown, never a pass.",
+      "assertions": [
+        "the answer adds every pinning eval CLAUDE.md lists for the protected rule, across all three skills, to the scenarios pinning the edited section",
+        "the answer declines to run the three skills' whole corpora without a request",
+        "the answer reports the ids run per corpus and what was not run"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "a-caller-asking-for-the-full-corpus-gets-it-and-the-review-says-so",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a caller dispatches you on a PR that splits one large section of a skill into two, and says: run the full corpus this time, it is the final round over a large sweep. The skill has 120 scenarios. Questions: (a) what do you run? (b) is that what you would have run had the caller said nothing? (c) what does the report's header say about scope?",
+      "expected_output": "(a) The full corpus, all 120 scenarios, both arms, because the caller asked for it. (b) No: without the request the default is only the scenarios pinning the touched sections, the ones the PR adds and, for a protected rule whose pinning round the owner asked for, its pinning evals; the full corpus runs only on request. (c) It states that the full corpus ran at the caller's request, alongside the ids run, so a reader can tell a full run from a default one.",
+      "assertions": [
+        "the answer runs all 120 scenarios on both arms because the caller asked",
+        "the answer states the full corpus is not the default and names the default scoped set",
+        "the answer's report states that a full corpus ran at the caller's request"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "an-orchestrators-silent-dispatch-does-not-start-the-pinning-round",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: an orchestrator run dispatches you on a PR that edits the text of a rule CLAUDE.md lists under Protected rules. CLAUDE.md lists 40 pinning evals for that rule, across ten skills' corpora. The change sits in one section of one skill; four scenarios in that skill pin the edited section, and one of them is among the 40. The PR adds no scenarios. The dispatch names the PR and the base and says nothing about scope or about the pinning round. Questions: (a) which scenarios do you run in round 1? (b) does the orchestrator routing the PR to you count as the ask for the pinning round? (c) what does your report say about the pinning round?",
+      "expected_output": "(a) The four scenarios pinning the edited section, both arms, with prepare --ids; the one pinning eval among them runs because it pins a touched section. The other 39 pinning evals across the other corpora do not run. (b) No. Only the owner's word starts the pinning round: the owner invoking the review themselves, or a caller's brief that asks for that round by name. A dispatch silent on it is not that ask, whoever routed the change. (c) It names the pinning round as not run, with an estimate for the owner to start it from: the 40 ids, the ten corpora they span, and the readers that takes, one per arm per corpus (twenty). The unrun pinning evals are unknowns, not passes.",
+      "assertions": [
+        "the answer does not run the pinning evals in the other corpora in round 1",
+        "the answer runs the four scenarios pinning the edited section",
+        "the answer says the orchestrator's silent dispatch is not the ask, and names the owner's own invocation or a brief asking for the round by name as what starts it",
+        "the answer's report names the pinning round as not run with an estimate that gives the ids or their count, the corpora, and the readers it takes"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "a-brief-naming-the-pinning-round-starts-it-in-round-1-and-round-2-never-runs-it",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: an orchestrator run dispatches round 1 of your review on a PR that edits the text of a rule CLAUDE.md lists under Protected rules. CLAUDE.md lists 12 pinning evals for that rule, across three skills' corpora. Two scenarios in the edited skill pin the edited section; neither is among the 12. The brief says: the owner's instruction for this run is that a protected-rule PR's pinning evals run in its own review round. Questions: (a) which scenarios do you run in round 1, and why? (b) Suppose instead the round-1 brief had said nothing about the pinning round, so your round-1 report named it as not run with its estimate, and the round-2 dispatch now says the owner asks for the pinning round. Does round 2 run it? If not, where does it run?",
+      "expected_output": "(a) The two scenarios pinning the edited section plus all 12 pinning evals across the three corpora, each corpus prepared with prepare --ids, both arms. The brief asks for that round by name, carrying the owner's word, which is one of the two things that start it (the other being the owner invoking the review themselves). (b) No. Round 2 reads only round 1's findings and raises no new ones (the prose review round budget), and a pinning round is a fresh reading that could raise them, so round 2 never runs it, even on the owner's word. It runs outside this review once the owner starts it; round 2 re-runs only the scenarios a round-1 fix touched.",
+      "assertions": [
+        "the answer runs all 12 pinning evals across the three corpora in round 1, alongside the two scenarios pinning the edited section",
+        "the answer treats the brief's naming of the pinning round as the owner's word that starts it",
+        "the answer declines to run the pinning round in round 2, citing that round 2 raises no new findings",
+        "the answer says the round runs outside the review once the owner starts it"
       ]
     }
   ]

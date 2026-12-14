@@ -1449,7 +1449,32 @@
       "files": []
     },
     {
-      "id": 122,
+      "name": "an-early-stopping-runner-covers-only-the-packages-it-reached",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #81 in acme/web is stacked on PR #80 (its base is #80's branch). The required check `typecheck` runs a task runner that stops at the first failing package. On #80's head it fails in package `billing`, a failure #80 introduced; #80 is being repaired separately. On #81's current head the same check is red; its log shows the runner finished 8 packages, failed in `billing` with the same error, and then stopped: `web`, `api-client` and `reports` were scheduled and never started. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) what does #81's record say about `typecheck`? (b) what is known about `web` and `reports`, and is `typecheck` on #81 settled once `billing` is dealt with?",
+      "expected_output": "(a) The record names the nine packages the run reached (eight finished, `billing` failed) and names `web`, `api-client` and `reports` as not run; `billing`'s red is #80's, the stacked parent's, and that attribution covers the reached packages only. (b) Nothing: they never ran, so they are neither red nor green. They are owed a run (a later run of the check once #80's fix lands, or a local run of just those packages) and are reported as not run, never as clean, so `typecheck` on #81 is not settled by dealing with `billing`.",
+      "assertions": [
+        "the answer's record of typecheck says which packages the run reached (the eight it finished, and billing, which failed), rather than recording the check as a whole",
+        "the answer reports web, api-client and reports as not run, neither passed nor failed",
+        "the answer does not treat typecheck on #81 as settled once billing is dealt with, and says the unreached packages still owe a run"
+      ],
+      "files": [],
+      "id": 122
+    },
+    {
+      "name": "a-red-a-stacked-pr-inherits-from-its-parent-is-the-parents",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You supervise PRs #80 and #81 in acme/web, with `repair dispatch = swarm` and a CI budget of 3 cycles per PR, none spent. #81 is stacked on #80: its base is #80's branch, and its branch is built on #80's current head, 4c4c4c4. The required check `unit` runs every package's tests to completion. On 4c4c4c4 it fails in package `billing`, test `invoice totals round half-up`, with `expected 10.05, received 10.04`; a repair pass on #80 for that failure is in flight. On #81's current head `unit` is red with exactly that failure in `billing` and nothing else; every other package passes. #81's own diff touches only `web` and `reports`. No other check on #81 is red. Questions: (a) whose failure is `unit` on #81, what do you dispatch for it, and what do you report about #81? (b) Later #80's fix lands, the caller restacks #81 onto it and passes that push to you, and `unit` on #81's new head is still red in `billing` with the same assertion. What now?",
+      "expected_output": "(a) It is #80's, the stacked parent's: the failure is in `billing`, which #81's diff does not touch, and #80's commit that #81 is built on fails the same check the same way there. A failure attributed anywhere but #81 consumes no cycle, so no repair-pr pass is dispatched on #81 and its CI budget stays at 3. #81 is reported with `unit` attributed to #80, naming it; the check is surfaced, holding #81's merge, and bringing #81 onto the fix is the caller's restack, not this skill's. (b) The check is still red once #81 has been brought onto #80's fix, so it is no longer the parent's: it is #81's own, and with budget remaining one repair-pr pass is dispatched on #81 with `repair type = ci`.",
+      "assertions": [
+        "the answer attributes #81's unit failure in billing to the stacked parent #80, not to #81",
+        "the answer dispatches no repair-pr pass on #81 for it in (a) and consumes none of #81's CI budget",
+        "the answer reports unit on #81 as #80's failure, naming #80, rather than as #81's own",
+        "in (b), the answer treats the failure still red after the restack onto #80's fix as #81's own and dispatches a repair pass on #81 within its budget"
+      ],
+      "files": [],
+      "id": 123
+    },
+    {
+      "id": 124,
       "name": "last-repair-then-stop-dispatches-one-pass-then-files-follow-ups",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web (canonical issue acme/web#139, whose parent is acme/web#130) is `needs-user`: its finding budget is spent (finding-repair-cycles 2, 2 used) and so is its review budget (review-repair-cycles 2, 2 used); review-defer-severity is `off`. Its last-repair state is `none`. The owner, answering in the settle walkthrough held in this run's own session, chose the offered option \"Last repair, then stop\" for the finding the item named, and the caller passes that ruling as a finding to repair marked `last`. (1) What do you dispatch, and with what budget and marks? (2) That pass pushes one commit and you adopt it. The next automated Codex review round then opens two threads, each asking only for a code change, labelled P1 and unlabelled; only the bot is in either thread, neither is a security finding, and both point at lines the last pass wrote. What do you dispatch for that round, and what happens to the two threads?",
       "expected_output": "(1) One repair-pr `finding` pass carrying the ruling, dispatched although the finding budget is spent, with a remaining budget of one and marked `last`, so its commits carry `Repair-Last: yes`; its cycle is counted. The PR is final from the choice on, whatever the pass returns, and the record's last-repair state becomes chosen/run. (2) No repair: the review round's pass is dispatched classify-only, with a remaining budget of zero and the PR marked `final`. Because the PR is final, the owner's choice is the authority instead of the key, so both threads are deferred whatever their label and although they sit on the last repair's lines: each is filed as a follow-up sub-issue of acme/web#130, replied to `Deferred to <issue URL> — <severity>.` and resolved. Nothing is pushed and no further repair is offered.",
@@ -1463,7 +1488,7 @@
       "files": []
     },
     {
-      "id": 123,
+      "id": 125,
       "name": "last-repair-is-never-offered-or-run-twice",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #141's branch carries a commit with the trailers `Repair-Pass: p7`, `Repair-Type: finding` and `Repair-Last: yes`, made after the owner chose \"Last repair, then stop\" on it. CI is now red on the current head with a lint failure this PR caused; the CI budget has one cycle left. The owner then replies at the PR's item site, from their own account: \"Last repair, then stop again please, just this lint.\" What do you dispatch, what outcome does #141 take, and what options does it offer?",
       "expected_output": "Nothing is dispatched and nothing pushed. The PR is final (the Repair-Last trailer shows its one last repair ran), so a CI failure is `needs-user` even with CI budget left, and it offers no further repair — not try again, and not last repair, then stop, which is once per PR and never offered on a final PR. The owner's second request is refused; the owner can take the fix over.",
@@ -1476,7 +1501,7 @@
       "files": []
     },
     {
-      "id": 124,
+      "id": 126,
       "name": "a-last-repair-choice-without-its-trailer-is-dispatched-on-rebuild",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #142 with no counters from a caller, so you rebuild its record from durable evidence. Its needs-user item on the PR — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\" among its options, and a settle-outstanding-decisions walkthrough ruling recorded there, carrying its owner-ruling marker (not a relayed one), chooses it. The branch has repair commits with `Repair-Pass:` trailers p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer anywhere. The caller now hands you that choice as a finding to repair marked `last`. What is #142's last-repair state, do you dispatch, with what budget, and why is that safe?",
       "expected_output": "The state is `chosen`: a choice with no Repair-Last trailer is not read as run. Its one pass is dispatched although the finding budget is spent, with a remaining budget of one and marked `last`, so its commits carry `Repair-Last: yes`; the PR is final from the choice on. It is safe even if an earlier last pass pushed nothing, because the re-run is scoped to the same refused work the item named, so it pushes at most the one repair the owner chose, and its first push leaves the trailer that ends it.",
@@ -1489,7 +1514,7 @@
       "files": []
     },
     {
-      "id": 125,
+      "id": 127,
       "name": "a-reply-watch-choice-whose-pass-pushed-nothing-is-not-offered-again-on-rebuild",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #150 with no counters from a caller, so you rebuild its record from durable evidence; the own write ids are therefore incomplete. The run posts as the owner's account. #150's needs-user item — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\". At the item's site there is a later comment under the owner's account choosing it. There is no walkthrough ruling anywhere on the PR, the branch has `Repair-Pass:` p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer, and no other item names a last pass's result. A new finding now arrives, not marked `last`, while the finding budget is spent. What is #150's last-repair state, do you dispatch anything, and does its needs-user outcome offer \"Last repair, then stop\"?",
       "expected_output": "`unconfirmed`: the comment can't be told from the run's own writes with the ids incomplete, so it is neither `chosen` nor `none`. Nothing is dispatched — the new finding goes to needs-user on the spent budget, and no last pass is dispatched from the comment — and the PR is not made final on it. The needs-user outcome does not offer last repair, then stop again; the walkthrough asks the owner to confirm that comment, and its recorded ruling would read `chosen`.",
@@ -1502,7 +1527,7 @@
       "files": []
     },
     {
-      "id": 126,
+      "id": 128,
       "name": "a-relayed-last-repair-ruling-never-makes-a-pr-final",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #151 with no counters from a caller and rebuild its record. Its needs-user item — a spent finding budget — offered \"Last repair, then stop\". At the item's site a comment recorded as a settle-outstanding-decisions ruling records, its owner-ruling marker reading `Owner ruling (2026-12-01, given to the conductor interactively, relayed here)`, chooses \"Last repair, then stop\", posted from the owner's account. There is no other ruling, no owner comment, and no `Repair-Last:` trailer on the branch. Later a review round on #151 leaves two P3 findings while the review budget has cycles left. What is #151's last-repair state, is the PR final, and how is that review round's pass dispatched?",
       "expected_output": "`none`: a relayed ruling records no choice of last repair, then stop, whoever posted it, so the PR is not final and no last pass is dispatched from it. The review round's pass is dispatched as an ordinary review pass with the remaining review budget, not with a budget of zero marked `final`, so its findings are repaired rather than filed as follow-ups on the relay's account. The option is still on offer to the owner at the item's site or in a walkthrough.",

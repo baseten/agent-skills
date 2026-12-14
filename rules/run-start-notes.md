@@ -20,7 +20,7 @@ only, layers from uploads only, and a generic skill that finds a layer over itse
 hands the run to it.
 
 **Widened by the owner on 2026-11-24 (issue #234, PR #235)**, when they asked for
-the skills, and the Close layers after them, to ship as plugins: a generic skill
+the skills, and the workplace layers after them, to ship as plugins: a generic skill
 comes from this repository by bootstrap or by the `agent-skills` plugin, a layer
 from an upload or from a plugin of its own, and still never one skill by two
 routes on one machine.
@@ -90,7 +90,7 @@ the reliable channel where they exist, the listing the fallback.
 claude.ai plugins and no setup script:** a plugin enabled on a claude.ai account
 lands under the config directory's `plugins/synced/<org>_<user>/<plugin>/`, never
 `plugins/cache/`, and no `installed_plugins.json` is written. The same sync
-reaches a local CLI on v2.1.275 or later. A layer (`close-conductor`) handed its run
+reaches a local CLI on v2.1.275 or later. A workplace layer over the conductor handed its run
 to the generic skill in the same session, and the generic skill's version line
 followed the layer's. Skills uploaded to claude.ai as zips are no longer used, so
 whether one reaches a container's disk with its `metadata` was never settled.
@@ -119,7 +119,7 @@ actually loaded; the cache supplies the frontmatter the listing's description ma
 not state.
 
 **Why `plugins/synced/` is searched too (2026-11-26):** once layers moved to
-claude.ai plugins, `close` reached sessions only through `plugins/synced/`, which
+claude.ai plugins, a workplace layer reached sessions only through `plugins/synced/`, which
 the grep never read; only the listing found the layer. `synced/` keeps a
 regenerated plugin's earlier folder (a `~g<N>` suffix that comes and goes, listed
 under the manifest's `staleDirs`), so a layer found there alone is held to the same
