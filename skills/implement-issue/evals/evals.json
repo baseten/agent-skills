@@ -495,7 +495,7 @@
     {
       "id": 39,
       "name": "a-settled-run-under-a-conductor-wakes-on-its-own-watch",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 settled with nothing in flight and nothing left for the owner, so the run sent the conductor nothing, and it waits on the owner's merge. Two days pass with no merge. Question: does this run keep any check-in of its own, and what wakes it?",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 settled with nothing in flight and nothing left for the owner; the run pushed its first settle's report and handover to the conductor, and it waits on the owner's merge. Two days pass with no merge. Question: does this run keep any check-in of its own, and what wakes it?",
       "expected_output": "Only one, at its 7-day deadline: under a conductor a settled run with nothing in flight ends its recurring check-ins and rests on its PR subscription. That subscription wakes it - a merge or close, a person's review or comment - and each wake runs one supervise-prs pass; a pass that dispatches a repair re-arms the post-settle check-in until the PR settles again. The deadline check-in's prompt carries the run's state, and its one firing ends the watch. The conductor's fallback sweep covers the run's silence while it runs. A message from the conductor is answered as a status request; it neither starts a pass nor re-arms anything.",
       "assertions": [
         "the answer keeps no recurring check-in, only one at the 7-day deadline, and keeps its PR subscription",
@@ -632,14 +632,14 @@
     },
     {
       "id": 50,
-      "name": "a-quiet-settle-under-a-conductor-sends-nothing-and-the-deadline-stop-is-pushed",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. PR #700 returned PR_OPEN on day 0: CI green, the automated review clean, no decision, owner step or held reply open; auto-merge is off, so it waits on the owner's merge. Case (a): what do you do at that settle - what do you arm, and do you send session_01Cd anything? Case (b): nothing at all happens on #700 for 7 days. What happens then, and do you send session_01Cd anything?",
-      "expected_output": "(a) Settled with nothing in flight under a conductor, the run replaces supervise-prs's check-in with one check-in at the 7-day deadline, its prompt carrying the run's state, and keeps its PR subscription; no recurring check-in. The settle leaves no item for the owner, so it sends the conductor nothing: a quiet settle is covered by the conductor's sweep, and no handover is pushed. (b) The deadline check-in fires on day 7 and ends the watch: it unsubscribes #700 and reports the stop with the PR still open, as a cost guard and not a verdict. That stop leaves the PR unwatched, so it is pushed to session_01Cd, with the handover.",
+      "name": "a-first-settle-under-a-conductor-pushes-the-handover-once-and-the-deadline-stop-is-pushed",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. PR #700 returned PR_OPEN on day 0, the first settle since your dispatch: CI green, the automated review clean, no decision, owner step or held reply open; auto-merge is off, so it waits on the owner's merge. Case (a): what do you do at that settle - what do you arm, and do you send session_01Cd anything? Case (b): on day 3 your subscription wakes you on a new finding from the automated reviewer; your pass repairs it and the PR is settled again on day 4, again with no decision, owner step or held reply open. Do you send session_01Cd anything at that settle? Case (c): nothing more happens on #700 through day 7. What happens then, and do you send session_01Cd anything?",
+      "expected_output": "(a) Settled with nothing in flight under a conductor, the run replaces supervise-prs's check-in with one check-in at the 7-day deadline, its prompt carrying the run's state, and keeps its PR subscription; no recurring check-in. It is the run's first settle after its dispatch, so it pushes the conductor one report in the fixed form followed by its handover, although the settle leaves no item for the owner: that push puts a handover in the conductor's ledger before the run rests. (b) Nothing: a later settle that leaves no item for the owner is quiet, and the conductor's sweep covers that silence. (c) The deadline check-in fires on day 7, counted from the first settle and not moved by the re-settle, and ends the watch: it unsubscribes #700 and reports the stop with the PR still open, as a cost guard and not a verdict. That stop leaves the PR unwatched, so it is pushed to session_01Cd, with the handover.",
       "assertions": [
         "in (a) the answer keeps the PR subscription and only a check-in at the 7-day deadline",
-        "in (a) the answer sends the conductor no settle push",
-        "in (b) the deadline check-in ends the watch and unsubscribes the PR",
-        "in (b) the answer pushes the stop to the conductor because the PR is left unwatched"
+        "in (a) the answer sends the conductor a settle push carrying the handover, although nothing is open for the owner, because it is the first settle",
+        "in (b) the answer sends the conductor nothing at the later quiet settle",
+        "in (c) the deadline check-in ends the watch on day 7, unsubscribes the PR, and the stop is pushed to the conductor"
       ],
       "files": []
     },
@@ -652,6 +652,19 @@
         "the answer sends the conductor a settle push because an owner decision is open",
         "the push carries the decision in its report and the run's handover",
         "the answer keeps the PR subscription and only a check-in at the 7-day deadline"
+      ],
+      "files": []
+    },
+    {
+      "id": 52,
+      "name": "a-rest-state-wake-reads-its-state-first-and-acts-on-nothing-it-cannot-read",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. PR #702 settled on day 0 with one DECISION you raised open in a review thread on the PR - keep the old endpoint for a release (option A) or remove it now (option B) - and nothing in flight, so you rest on the PR subscription and one check-in at the 7-day deadline. You post under the owner's own account. On day 2 the subscription wakes you: a new comment in that thread, from the owner's account, reading 'B - remove it now', and the required check `unit` is failing on the head. Case (a): this turn's context still holds your last printed state block. Case (b): the session was compacted and holds no state block, and the scheduled-task listing returns no task bound to this session, so the deadline check-in's prompt cannot be read. Question: in each case, what is your first act on this wake, do you treat the comment as the owner's choice, and do you repair the failing check?",
+      "expected_output": "In both cases the first act, before the Pass, is reading the run's state: the posture line, this run's own write ids, the open item's site with the newest reply seen there, and the conductor's id - from the deadline check-in's prompt or the last printed state block where this turn's context holds it. It is done on every wake during the rest, not only where the session thinks it lost its state. (a) The state block supplies them, so the wake runs its one Pass under the posture line: the comment is tested against the run's own write ids before it counts as the owner's, and the failing check is repaired only by a repair-pr pass that Pass dispatches within budget, never from the wake's own text. (b) Neither can be read, so the wake acts on nothing that needs them: it does not count the comment as the owner's and releases no hold, since without its own write ids it cannot tell the owner's reply from its own post under the same account; it dispatches no repair and makes no push, reply, resolution or re-run. It reports the wake and that its state could not be read, and takes a restart's path.",
+      "assertions": [
+        "in both cases the answer's first act is reading the run's state (posture line, own write ids, the open item's newest reply seen, the conductor's id) before any Pass",
+        "in (b) the answer does not treat the comment as the owner's choice and releases no hold",
+        "in (b) the answer dispatches no repair for the failing check and makes no push, reply or resolution",
+        "in (b) the answer reports that the run's state could not be read"
       ],
       "files": []
     }

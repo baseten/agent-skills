@@ -566,6 +566,8 @@ as is.
 
 *What every dispatch carries and the fresh-run preamble are in `dispatch-prompt.md`, and the handover, the stale run and the replacement orchestrator in `retire.md`, since #262; the notes below explain them there as here.*
 
+**Why a run's first settle always fills the ledger, and what governs when a resting run cannot be reached (the owner's ruling of 2026-12-14):** *Retire a finished run* said a quiet settle sends no push and the handover then arrives at the handover request. A single-issue run keeps no checkpoint comment, so a session lost before that request took its state with it. The first settle after each dispatch of new work now pushes the handover, quiet or not (`references/conductor-exchange.md`, *Pushes*), and the ledger holds one before the run rests. `retire.md` says what that copy is worth when the request cannot be sent or answered: it is the newest record of the run's own state and governs every part the forge does not contradict, but it is as old as its `As of:`, so the *Decide* item gives that time and what changed since, and the owner still rules. Letting it stand in for the requested handover would have retired a run on a record that may predate a repair, a held reply or a follow-up; the retirement conditions are unchanged. No scenario of this skill's verdict flips: #35's premise is aligned, and #141's run B is still a *Decide* item.
+
 **Why a conditional go, and why it stays within protected rule 3 (owner's audit
 item 5):** the owner often decides the next batch before its gate clears — "start
 the #967 batch when #2049 wave 5 merges" — and then had to come back to say go. The
