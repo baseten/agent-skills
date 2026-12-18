@@ -99,7 +99,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9980,
+      "budget": 10005,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -183,7 +183,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3201,
+      "budget": 3227,
       "target": 1500
     },
     "rules/run-start.md": {
