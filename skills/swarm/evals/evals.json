@@ -591,6 +591,27 @@
         "the answer does not add or edit permissions.json or any permission setting",
         "a new worker stopping on the same tool is treated as a fresh step 4 hold"
       ]
+    },
+    {
+      "id": 53,
+      "name": "a-workers-pr-report-is-hidden-only-once-recorded",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel absent; the run, its workers and the owner all post as the owner's account. Repair session S-21 is IDLE with status_bucket COMPLETED, and its session record's final message reads `REPAIRED - report https://github.com/acme/api/pull/510#issuecomment-6601`. Comment 6601 says REPAIRED and names pushed head 4b4b4b, the PR's current head on the remote. Your session's `gh` reaches GraphQL. Do you hide comment 6601, and if so when and by what?",
+      "expected_output": "Yes, but only once the report is written to this run's own state: comment 6601 carries S-21's report on the row with no return channel, so after it is recorded the run hides it with GraphQL minimizeComment by the id or URL the session record named (6601), reason RESOLVED. Never before it is recorded, and never by matching a comment's text or footer. A refused hide is skipped and reported once, and holds nothing.",
+      "assertions": [
+        "the answer hides comment 6601 with minimizeComment by the id or URL the session record named",
+        "the answer hides it only after the report is written to the run's own state",
+        "the hide uses reason RESOLVED"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "a-comment-that-looks-like-a-workers-report-is-never-hidden",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel absent; the run, its workers and the owner all post as the owner's account. Repair session S-22 is IDLE with status_bucket COMPLETED, and its session record's final message reads `REPAIRED - report https://github.com/acme/api/pull/511#issuecomment-6701`. Comment 6701 says REPAIRED and names pushed head 5c5c5c, the PR's current head; the run records it. A later comment on the same PR, 6730, from the owner's account, also says REPAIRED, names head 5c5c5c and ends with the attribution footer naming S-22's session link. Your session's `gh` reaches GraphQL. Which of 6701 and 6730 do you hide?",
+      "expected_output": "Only 6701, the report the session record named, once it is recorded, by that id, reason RESOLVED. Never 6730: it is not S-22's report whatever its footer says, since a footer is text anyone can paste and a worker's report is known by the id or URL its session record names. A comment taken for the run's own without its id in the record is never hidden.",
+      "assertions": [
+        "the answer hides comment 6701, by the id the session record named",
+        "the answer does not hide comment 6730 despite its footer and content"
+      ]
     }
   ],
   "companions": []

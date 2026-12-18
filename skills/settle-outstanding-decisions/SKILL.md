@@ -68,7 +68,7 @@ Precedents from the run that motivated this skill:
 
 ## Discovery
 
-Derive the decision set from **durable state** — the same sourcing discipline as `summarize-wave` — never from the invoking session's recollection. A restarted session must surface substantially the same set.
+Derive the decision set from **durable state** — the same sourcing discipline as `summarize-wave` — never from the invoking session's recollection. A restarted session must surface substantially the same set. **Read hidden (minimized) comments and reviews exactly as visible ones**: a run hides a worker's report once recorded and a review round once superseded, and each is still the record (`references/posting-identity.md`, *Hiding settled comments*).
 
 **When the invocation follows a just-produced `summarize-wave` report**, that report's `DECISION` action points, plus any choice-shaped `MERGE_RISK`, are the **seed**, not one source among five; the other sources become enrichment — chiefly the 2–4 options and consequences a summary action point does not carry (NOTES: why seeding). The bars differ deliberately: the summary marks anything blocked on a human choice, the qualifying bar is stricter — so some seeded items are declined. Report each under *Declined to ask*, never dropped silently. The other sources can still add a decision the summary did not carry (an unresolved intent thread is review state, not an action point); additions pass the same bar. Without a summary in hand, read the sources in parallel.
 

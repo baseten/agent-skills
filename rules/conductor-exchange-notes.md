@@ -79,6 +79,8 @@ review):** a fold only ends work, so a comment the owner wrote is enough; new wo
 starts dispatch, which protected rule 3 releases only on the owner's reply
 choosing an offered option or a recorded ruling.
 
+**Why the hide sentence leads with the reply bar (the owner's blind protected-rule audit, 2026-12-11, finding 3, protected rule 3):** where the run itself put the question, the owner's reply is both the go that started the work and a reply to an item the run raised, and the reply must stay visible as the item's record. The sentence said so only in its closing parenthesis. It now says it in the main clause, with the same words as the *posting identity* rule's row, whose notes carry the reasoning; and it says a hidden go is still read as the go's record, since a reused run or a restart reads it again at its site.
+
 ## A conductor-posted go
 
 **Why a run checks the conductor's transcript (owner's ruling, 2026-11-11):** the conductor posts under the owner's account, so authorship cannot tell a go the owner chose from one the conductor wrote. The transcript can: an owner input event, not synthetic and not a peer message, choosing the exact option whose text the comment quotes, before the marker's time, in the session that dispatched this run. Each other check closes one way around it — another conductor's session (b), an edit after approval (c), a later owner comment (e), another issue (a). An unreadable transcript leaves the go pending rather than trusting the marker, because the marker is content anyone with the account can write. `list_events` and its owner-input field are not yet observed (`conductor` NOTES); until they are, the form fails closed.
