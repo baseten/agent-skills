@@ -172,8 +172,9 @@ origin/<branch>` for each. A rebase or base refresh rewrites SHAs, so one captur
 before it can name a commit the branch no longer holds. **One that fails is
 corrected before anything goes out**, to the commit on `origin/<branch>` carrying
 the same change — the one whose `git show <commit> | git patch-id --stable`
-matches the old SHA's; where none does, nothing goes out for that thread and it is
-reported as its fix missing from the pushed head.
+matches the old SHA's; where none does, no reply is posted for that thread and it is
+reported as its fix missing from the pushed head — **a held reply is still handed
+over**, marked as `references/review-feedback.md`, *Held replies*, says.
 
 In a remote/web session, use `mcp__github__add_reply_to_pull_request_comment`
 with the resolved `owner`/`repo`, `pullNumber`, `commentId`, and a `body`
@@ -275,7 +276,7 @@ person's nit is still fixed and pushed; only the reply and the resolution wait.
 It is not the removed author gate come back.
 
 The **held reply** is the same one-line text, written as the owner will post it,
-its SHAs checked on the pushed head (step 5). **A thread has at most one**: a
+its SHAs checked on the pushed head (step 5), and marked where one is not found there. **A thread has at most one**: a
 newer fix on it replaces the earlier held reply. **A thread that also carries a
 reserved question never gets one** (*A comment can want both*). **It is handed
 over, never asked as an approval**:

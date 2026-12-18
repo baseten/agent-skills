@@ -70,6 +70,8 @@ The mistake: under the ruling's own semantics the footer says *the posted text w
 
 **Why the caller passes the held replies, and why newer comments are shown at ask time (blind audit of #175):** a held reply is run state, so the walkthrough has no durable site to discover it from. `settle-and-merge` hands over what the supervising run recorded; a walkthrough the owner invokes later has none, and the run's closing output listed them for the owner instead. Showing the comments since the fix, re-read as it asks, lets the owner judge a reply that may have gone stale. That replaces a re-read that blocked the post after approval, which left an approved reply nowhere to go.
 
+**Why a held reply whose SHA matches no commit is still listed (the owner's blind protected-rule audit, 2026-12-11, on #292):** `rules/review-feedback.md`, *Held replies*, hands it over marked rather than withholding it, and this section's listing rule restates the re-check, so it says the same (`rules/review-feedback-notes.md`).
+
 ## Output
 
 **Why the identity return is per pair AND per write kind:** a single walkthrough can record rulings at sites needing different transports (a GitHub PR thread through MCP, a Linear issue through its CLI), and one pair alone can carry rulings of distinct write kinds — a PR timeline comment and a review-thread reply — which the platform may author differently; an observation answers only for its own kind. Returning only a pair's first ruling drops whatever the later ones established — a later transport's entry, or a later kind through the same pair — and either loss is exactly the invoking-user path a later trigger may need, or the evidence a later review reply degrades without.

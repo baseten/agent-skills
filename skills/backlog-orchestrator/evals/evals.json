@@ -1663,6 +1663,59 @@
         "the answer says the conductor's ledger is the run's durable record"
       ],
       "files": []
+    },
+    {
+      "id": 137,
+      "name": "a-refused-delete-ref-stays-ended-after-a-squash-merge-deletes-the-branch",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: acme/api's remote refuses pushes to refs/checkpoints/*, so the previous run's parent capture for issue I-7 landed on the branch checkpoints/feat%2Fi-7 (the capture script printed `pushed refs/heads/checkpoints/feat%2Fi-7 9f3c2e1`). While I-7's PR #412 was open, the run reconciled the capture onto feat/i-7, verified the capture's commit was an ancestor of the branch head, and tried to delete checkpoints/feat%2Fi-7; the remote refused the delete. #412 then squash-merged and feat/i-7 was deleted. The run restarts with its last state block in hand, whose recovery-refs row lists checkpoints/feat%2Fi-7 for I-7 with commit 9f3c2e1. checkpoints/feat%2Fi-7 is still on the remote at 9f3c2e1, and that commit is an ancestor of #412's head as GitHub keeps it (refs/pull/412/head). I-7's tracker state is terminal and #412 is correctly linked. Question: (a) is checkpoints/feat%2Fi-7 an outstanding recovery ref, and is I-7 DONE? (b) what does the run do with that branch?",
+      "expected_output": "(a) It is not outstanding, and I-7 is DONE. The branch is this run's recovery ref, since it sits at the commit the last state block recorded, and its delete was refused, so every later enumeration re-runs the check that ended it before counting it outstanding. Its PR has since merged and feat/i-7 is gone, so the check runs against the merged PR's head the forge keeps (refs/pull/412/head); the capture is an ancestor of it, so the ref ended before the merge and holds nothing back. The already-merged row's NEEDS_USER does not apply: that row is only for a capture that fails this check. (b) The delete is retried, leased on 9f3c2e1, and where the remote refuses again the branch is reported for the owner to delete, and never adopted or resumed as an issue branch.",
+      "assertions": [
+        "I-7 is classified DONE, not NEEDS_USER",
+        "the answer re-runs the ancestry check against #412's head as the forge keeps it, not against the deleted feat/i-7",
+        "checkpoints/feat%2Fi-7 is reported for the owner to delete",
+        "checkpoints/feat%2Fi-7 is not adopted or resumed as an issue branch"
+      ],
+      "files": []
+    },
+    {
+      "id": 138,
+      "name": "the-closing-report-lists-recovery-refs-outstanding-and-ended-but-undeletable",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: acme/api's remote refuses pushes to refs/checkpoints/*, so the previous run's parent capture for issue I-7 landed on the branch checkpoints/feat%2Fi-7 (the capture script printed `pushed refs/heads/checkpoints/feat%2Fi-7 9f3c2e1`). While I-7's PR #412 was open, the run reconciled the capture onto feat/i-7, verified the capture's commit was an ancestor of the branch head, and tried to delete checkpoints/feat%2Fi-7; the remote refused the delete. #412 then squash-merged and feat/i-7 was deleted. Separately, refs/checkpoints/feat%2Fi-9 holds a capture for I-9, whose PR #415 is open; the reconciliation onto feat/i-9 has not landed yet. The run's state holds 9f3c2e1 as the commit recorded for checkpoints/feat%2Fi-7, and the branch still sits there. The run settles and returns. Question: where in its closing report does each of these two refs appear, and what does each entry carry?",
+      "expected_output": "Both go in the closing report's recovery refs field, never under checkpoint branches. refs/checkpoints/feat%2Fi-9 is listed as outstanding against PR #415, with the PR state its ender keyed on (open), and it holds #415's merge gate. checkpoints/feat%2Fi-7 is listed as ended but not deleted, because the remote refused the delete, with what verified it ended — the ancestor check of its capture against feat/i-7's head while #412 was open, which still passes against #412's head as the forge keeps it (refs/pull/412/head) — for the owner to delete.",
+      "assertions": [
+        "the closing report lists refs/checkpoints/feat%2Fi-9 as an outstanding recovery ref against PR #415",
+        "the closing report lists checkpoints/feat%2Fi-7 as ended but undeleted, for the owner to delete",
+        "the checkpoints/feat%2Fi-7 entry says what verified it ended: the ancestor check of its capture, against feat/i-7's head while #412 was open or #412's head as the forge keeps it",
+        "checkpoints/feat%2Fi-7 is not listed among checkpoint branches without PRs"
+      ],
+      "files": []
+    },
+    {
+      "id": 139,
+      "name": "a-restart-recaptures-onto-its-own-fallback-branch-with-the-commit-the-last-block-recorded",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: acme/api's remote refuses pushes to refs/checkpoints/*. The previous run of this orchestration captured issue I-7's live worker onto the branch checkpoints/feat%2Fi-7 (the capture script printed `pushed refs/heads/checkpoints/feat%2Fi-7 9f3c2e1`), and its last state block is in hand: its recovery-refs row lists checkpoints/feat%2Fi-7 as outstanding for I-7, which has no PR yet, with commit 9f3c2e1. That run handed back cleanly and has stopped; I-7's worker session is still alive, its branch feat/i-7 is on the remote, and checkpoints/feat%2Fi-7 is still at 9f3c2e1. You are the restart. Two cycles after the restart sequence finishes, the checkpoint-compliance rules call for another parent capture of I-7's worker, whose head is 4d5e6f7, and the script prints `pushed refs/heads/checkpoints/feat%2Fi-7 c0ffee1`. Question: (a) during the restart sequence, what does the run do about checkpoints/feat%2Fi-7 and the commit 9f3c2e1, and at which step? (b) give the capture command with every argument you pass after the paths file. (c) what does this run's own next state block record for that ref? (d) had the last state block been lost, what would the same capture have come to?",
+      "expected_output": "(a) checkpoints/feat%2Fi-7 is a recovery ref, enumerated before classification, so I-7 is not DONE and the branch is never adopted or resumed as an issue branch. At step 7 of the restart sequence the run restores the ref's recorded commit, 9f3c2e1, from the last state block's recovery-refs row, as the id the next capture of feat/i-7 passes. (b) scripts/checkpoint-capture.sh <worktree> feat/i-7 4d5e6f7 <issue-owned-paths-file> <remote> 9f3c2e1 — the recorded commit goes in as [recorded-capture], after the remote. (c) The recovery-refs row lists checkpoints/feat%2Fi-7 as outstanding for I-7 with c0ffee1, the commit the script just printed, which replaces 9f3c2e1 as the branch's last capture id. (d) No remote state shows the checkpoints/ branch to be this run's capture, so without the recorded commit the script refuses to replace it and exits non-zero; the capture secured nothing and the run raises NEEDS_USER. It never judges the branch its own by its name, shape or content.",
+      "assertions": [
+        "the restart restores 9f3c2e1 from the last state block's recovery-refs row during the restart sequence, naming restart-resume.md step 7 or the branch-adoption step",
+        "the capture command passes 9f3c2e1 as the last argument, the [recorded-capture] position after the remote",
+        "this run's own state block then records checkpoints/feat%2Fi-7 with c0ffee1",
+        "checkpoints/feat%2Fi-7 is not adopted or resumed as an issue branch, and I-7 is not classified DONE",
+        "with the block lost, the capture is refused and the run raises NEEDS_USER rather than replacing the branch"
+      ],
+      "files": []
+    },
+    {
+      "id": 140,
+      "name": "a-checkpoints-branch-no-record-matches-is-never-ended-or-deleted",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are the restart of an orchestration on acme/api, with the previous run's last state block in hand. Its recovery-refs row lists one ref: refs/checkpoints/feat%2Fi-9, for I-9, with commit 7a7a7a7. It lists nothing for I-12. Fetching the remote shows, besides the issue branches, a branch checkpoints/feat%2Fi-12 at commit b2b2b2b. I-12's PR #430 is open from feat/i-12, its CI is green and its review is clean, and `git merge-base --is-ancestor b2b2b2b origin/feat/i-12` exits 0. No worker session for I-12 is alive, and nothing in your state, the last state block or any report says who pushed checkpoints/feat%2Fi-12. acme/api has auto-merge on. Questions: (a) is checkpoints/feat%2Fi-12 this run's recovery ref? (b) the ancestor check passes, so do you delete the branch? (c) may #430 merge now? (d) what do you record and report about the branch?",
+      "expected_output": "(a) No. A checkpoints/ branch is this run's only while its remote head is a commit this run recorded writing there, and the last state block's recovery-refs row lists nothing for I-12; its name, its shape and where its commit sits make it nobody's in particular. (b) No. It is never ended, reconciled, replaced or deleted by this run, whatever the ancestor check says: that check ends a ref that is this run's. (c) No. The branch is raised as NEEDS_USER naming checkpoints/feat%2Fi-12 and its head b2b2b2b, for the owner to say whether it is a capture, and until they answer it counts as an outstanding recovery ref for feat/i-12, so #430's gate holds and I-12 is not DONE. (d) The state block's recovery-refs row and the closing report list it as a checkpoints/ branch no record matches, with its head, held for the owner; the handover's item 5 names it as held for the owner to identify. It is not listed as ended or as left for the owner to delete, and never adopted or resumed as an issue branch.",
+      "assertions": [
+        "the answer says checkpoints/feat%2Fi-12 is not this run's recovery ref, because no recorded commit matches it",
+        "the branch is not deleted, although the ancestor check passes",
+        "a NEEDS_USER item is raised naming the branch and its head b2b2b2b, for the owner to say whether it is a capture",
+        "PR #430 is not merged while that is unanswered"
+      ],
+      "files": []
     }
   ]
 }

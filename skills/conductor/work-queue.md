@@ -139,7 +139,8 @@ where read, never implied.
 item's `group` naming one, above "When there's time", which holds only what the
 report puts at low urgency.
 
-**The merge rows list, never decide**: "Ready" (`mergeq.py`'s `ready`) means open, approved by a
+**The merge rows list, never decide**: a row exists only for a PR the merge notes
+name, so one they do not name has no row, whatever its approvals and checks. "Ready" (`mergeq.py`'s `ready`) means open, approved by a
 person, no change request, no open thread, checks green and no blocker — never
 that a merge gate passed. A layer may add `--pending-blocker` patterns. **The
 owner's own unsubmitted review is always a blocker**, "Your unsubmitted review: k
@@ -166,7 +167,7 @@ for any other link.
 `assets/work-queue/drafts.py` names each kind's fields: where it goes, which the
 page groups by; the link to post at, as recorded, which a Slack message may lack;
 whom it answers; a gist; the exact text, shown verbatim so inline-code marks survive
-a copy; and any note, such as a held reply's fix SHA, checked on the pushed head,
+a copy; and any note, such as a held reply's fix SHA, checked on the pushed head and corrected, or marked not found there, as `references/review-feedback.md`, *Held replies*, says,
 and every comment posted in its thread since the fix, re-read at the build.
 Each offers Copy and "Copy, open and tick", or "Copy and tick" with no link. Not drafts: text a run posts
 once approved (*Approve drafts*), and a reviewer's drafts (`reviewers.md`).
