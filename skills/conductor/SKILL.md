@@ -417,8 +417,9 @@ It holds no PR watch: a settled run keeps its own
 (`references/conductor-exchange.md`, *The watch after settling*). **A stale run
 (*Report*) whose report says it handed its PR watch to this conductor**, as an
 older contract did, leaves those PRs watched by nothing: while any is open the
-check-in stays hourly and is not stopped by empty sweeps, until the 7-day bound
-`references/wake-budget.md` sets, when the PR becomes a *Needs you* item; the
+check-in stays hourly and is not stopped by empty sweeps, until 7 days after that
+run's first report following the hand-over, which no later report moves
+(`references/wake-budget.md` sets the bound), when the PR becomes a *Needs you* item; the
 report says those PRs are covered only by this check-in. This skill still arms no
 PR watch.
 A sweep prints as `references/operator-output.md`, *Quiet turns*, says, where it meets that rule's definition.

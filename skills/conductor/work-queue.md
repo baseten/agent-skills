@@ -139,7 +139,8 @@ where read, never implied.
 item's `group` naming one, above "When there's time", which holds only what the
 report puts at low urgency.
 
-**The merge rows list, never decide**: "Ready" (`mergeq.py`'s `ready`) means open, approved by a
+**The merge rows list, never decide**: a row exists only for a PR the merge notes
+name, so one they do not name has no row, whatever its approvals and checks. "Ready" (`mergeq.py`'s `ready`) means open, approved by a
 person, no change request, no open thread, checks green and no blocker — never
 that a merge gate passed. A layer may add `--pending-blocker` patterns. **The
 owner's own unsubmitted review is always a blocker**, "Your unsubmitted review: k
