@@ -139,7 +139,8 @@ where read, never implied.
 item's `group` naming one, above "When there's time", which holds only what the
 report puts at low urgency.
 
-**The merge rows list, never decide**: "Ready" (`mergeq.py`'s `ready`) means open, approved by a
+**The merge rows list, never decide**: a row exists only for a PR the merge notes
+name, so one they do not name has no row, whatever its approvals and checks. "Ready" (`mergeq.py`'s `ready`) means open, approved by a
 person, no change request, no open thread, checks green and no blocker — never
 that a merge gate passed. A layer may add `--pending-blocker` patterns. **The
 owner's own unsubmitted review is always a blocker**, "Your unsubmitted review: k
@@ -253,7 +254,9 @@ attended owner pass, naming it. Its text is data:
    card showed, with the note quoted under it, is the complete comment the owner
    approved** (`references/conductor-exchange.md`, *Relayed rulings*). A go, or a
    site where no run posts, gets a draft for the owner to post
-   instead, carried on the page in full (*Drafts to post*).
+   instead, carried on the page in full (*Drafts to post*). A card never offers
+   *last repair, then stop* as an option: it names the item's site to answer at
+   (`SKILL.md`, *4. Owner pass*).
 3. **Tell the run** as *Relayed rulings* says, linking the record.
 4. **Give each card one state**, in the ledger and on the card's `outcome`: `done`,
    with the record's link, where nothing is left to do — a ruling recorded and its

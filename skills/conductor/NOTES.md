@@ -238,6 +238,8 @@ and compaction remains the fallback, as it already is when no quiet point comes.
 
 ## Rules
 
+**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`, *What a relay can authorise*). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
+
 **Why rulings are recorded before any orchestrator is told:** an orchestrator acts
 on a ruling only from GitHub (`references/conductor-exchange.md`, *Status
 requests*). A message sent before the record exists is a pointer to nothing, and
@@ -1094,6 +1096,8 @@ outside *Needs you*, keeps the page current where it matters.
 Scenarios: conductor#101–110; implement-issue#48, backlog-orchestrator#131 and
 settle-outstanding-decisions#23 pin the run side (`rules/conductor-exchange-notes.md`,
 *Questions under a conductor*).
+
+**Why *Building it* says a merge row exists only for a PR the merge notes name (pinning round, 2026-12-17, read on two PRs):** the round's new arm twice answered scenario 125 with a hedge — a PR approved by a non-member "is a *Needs you* item if its merge row reads Ready" — where `main` had said none of the four was. Neither PR had touched this text, so the reading was one `main` invites and had not yet drawn: the contract defined "Ready" and never said which PRs get a row, and a reader holding an approved PR with unstated checks could not rule a Ready row out. `mergeq.py` builds rows from the merge notes alone. Run on 2026-12-18 over two open, green PRs each approved by one person, with only the second named in the notes: `python3 -I mergeq.py --state state.json --notes notes.json --prdata prdata.json` wrote one row, the second's, `ready: true`, and nothing for the first. The same run shows what the sentence does not change: a row counts any person's approval, so a PR the notes name can read Ready while its *Team approves* step is unmet; which of the two the page should follow there is the owner's, and is left as it was. Scenario 125's prompt now says its non-member-approved PR is not in the merge notes either, since its expected answer always assumed so. Re-run on 2026-12-18 with the new prompt on both arms (`main` at b075d5d and this branch), one Haiku reader per arm and one blind Haiku grader: 5/5 on each, so the prompt's clarification alone settles the scenario and the sentence in *Building it* is what keeps the next such prompt from needing one.
 
 ## Builds from memory (owner's report, 2026-11-20)
 

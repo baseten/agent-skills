@@ -44,6 +44,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## The question
 
+**Why *last repair, then stop* is recommended only where another pass would be (#275):** it is one more pass, with the same push, CI run and review round as try again, so the severity lean of #180 applies to it unchanged. It is never a default, because only the owner's answer may release the one push past a spent budget (`supervise-prs/NOTES.md`, *Budgets*). Its option text says what choosing it does to later findings (the owner's ruling of 2026-12-14): P2 and lower filed, a P0 or P1, an unlabelled finding and a regression left holding the merge — an owner reading "then stop" as "then merge" would otherwise meet a held gate they did not expect. An `unconfirmed` record is asked with three answers (the owner's blind protected-rule audit, 2026-12-11, finding 5): a rebuilt record cannot show whether a last pass ran, so it counts as run unless the owner says one is still owed.
+
 **Why a spent-budget finding carries a severity-set recommendation (#180):** before #180 nothing set the lean for a budget-exhausted finding, so it was put to the owner with "try again" reading as the natural answer, whatever the finding was. Each further pass is a push, a CI run and usually a review round, and a minor finding that fails safe (rejects, skips, or is recovered on the next read) costs nobody anything if it lands in a follow-up instead. The recommendation is the only lever: the options and the owner's ruling are unchanged, so no protected rule moves. The P1 and irreversible-or-financial carve-out is what keeps the default from shipping the class of defect a follow-up cannot undo.
 
 ## Recording the ruling
