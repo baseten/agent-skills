@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27396,
+      "budget": 27774,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -31,7 +31,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 10579,
+      "budget": 10739,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -39,7 +39,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 5839,
+      "budget": 6184,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -99,11 +99,11 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9831,
+      "budget": 9833,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 11191,
+      "budget": 11212,
       "target": 8000
     },
     "skills/swarm/runtime-remote.md": {
@@ -127,7 +127,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3000,
+      "budget": 3011,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3609,
+      "budget": 3987,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
-      "budget": 1635,
+      "budget": 1853,
       "target": 1500
     },
     "rules/posting-identity.md": {
@@ -191,7 +191,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 2238,
+      "budget": 3413,
       "target": 1500
     },
     "rules/watch-and-read.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3527,
+      "budget": 3608,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
@@ -239,7 +239,7 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 930,
+      "budget": 1017,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {

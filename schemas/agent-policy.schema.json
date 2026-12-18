@@ -113,9 +113,30 @@
       "minimum": 1,
       "maximum": 99,
       "default": null,
-      "description": "Percent of the conductor session's max_tokens at which it proposes a context clear to the operator. Absent or null: the lower of 50% of max_tokens and 60% of the session's auto-compact threshold. Read by: conductor.",
+      "description": "Percent of the conductor session's max_tokens at which it proposes a context clear to the operator. Absent or null: 60% of max_tokens, or 60% of the session's auto-compact threshold where 60% of max_tokens would reach it. Read by: conductor.",
       "x-read-by": [
         "conductor"
+      ]
+    },
+    "conductor-fallback-minutes": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 240,
+      "default": 40,
+      "description": "Minutes between a conductor's fallback check-ins (rules/wake-budget.md, A conductor's fallback sweep). The default sits under the idle window and the model's prompt cache. Read by: conductor.",
+      "x-read-by": [
+        "conductor"
+      ]
+    },
+    "wake-idle-window": {
+      "type": "integer",
+      "minimum": 15,
+      "maximum": 240,
+      "default": 45,
+      "description": "Minutes after which the runner may release an idle session's box, so a later wake starts on a fresh one (rules/wake-budget.md, The idle window). A settled run's first post-settle check-in lands 5 minutes under it, and a conductor's fallback interval never passes that. Read by: conductor, implement-issue.",
+      "x-read-by": [
+        "conductor",
+        "implement-issue"
       ]
     },
     "conductor-repositories": {
