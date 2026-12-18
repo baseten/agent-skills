@@ -475,7 +475,7 @@ A fresh orchestration session must be able to recover from tracker + GitHub remo
 
 ## Started from a handover
 
-**A run a conductor starts in place of a retired one carries that run's handover in its prompt** (`conductor`, *Retire a finished run*) and starts from it as a resume does (`restart-resume.md`), the retired run its predecessor, stopped by its archive, the handover standing in for a last state block wherever it carries the field:
+**A run a conductor starts in place of a retired one carries that run's handover in its prompt** (`conductor`, `retire.md`) and starts from it as a resume does (`restart-resume.md`), the retired run its predecessor, stopped by its archive, the handover standing in for a last state block wherever it carries the field:
 
 - **its scope is the handover's issue set**, its dispatch order the handover's frontier order, and each drift note goes into the dispatch prompt of the issue it concerns;
 - **its budgets are the handover's caps, never above what its own preflight resolves, with the higher of the handover's usage and the preflight's counted against them**, so retiring a run refunds no budget;
