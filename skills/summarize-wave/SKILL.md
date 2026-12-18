@@ -25,7 +25,7 @@ Read-only over the wave's durable state: it ranks nothing, merges nothing, and �
 
 ## Sources
 
-Derive everything from **durable evidence** — tracker state, PR bodies, diffs and comment threads (a worker's report comment on its PR included, where the worker had no other carrier), completed review findings, CI results — never from the orchestrator's recollection A restarted session summarizing the same wave must produce substantially the same text. Run context may enrich (why an approach was abandoned, what a reviewer and worker disagreed about); it never replaces the record.
+Derive everything from **durable evidence** — tracker state, PR bodies, diffs and comment threads (a worker's report comment on its PR included, where the worker had no other carrier, and read whether or not it has since been hidden: `references/posting-identity.md`, *Hiding settled comments*), completed review findings, CI results — never from the orchestrator's recollection A restarted session summarizing the same wave must produce substantially the same text. Run context may enrich (why an approach was abandoned, what a reviewer and worker disagreed about); it never replaces the record.
 
 # 1. The summary
 

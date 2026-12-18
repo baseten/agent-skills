@@ -17,6 +17,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 Durable evidence, not the orchestrator's recollection, because a restarted session summarizing the same wave must produce substantially the same text — the summary participates in restart-safe workflows. Run context is welcome only as enrichment (why a worker abandoned an approach, what a reviewer and worker disagreed about); it never replaces the record. A worker's own report comment on its PR is part of the durable record, and it is where a deliberately raised caveat lives.
 
+**Why a hidden report comment is still a source (the owner's blind protected-rule audit, 2026-12-11, finding 5):** the run hides a worker's PR report once recorded (the *posting identity* rule, *Hiding settled comments*), and this skill reads that comment where the worker had no other carrier. Hidden is not deleted, so the read must not filter it.
+
 ## Action points
 
 **Why `IN_FLIGHT_FIX` is included even though the orchestrator owns it:** the caller relies on that class to discover a PR is not finished, so filtering the list to human-only items would hide exactly the finding that stops an unfinished PR being ranked as ready.
