@@ -26,6 +26,7 @@ This file is the contract. The reasoning behind each rule — incident history, 
 - optional authorization membership — the run's bounded authorized set, or a per-blocker in/out flag;
 - implementation-attempt budget;
 - draft/full preference and merge grant, when supplied;
+- `review-loop: off`, when the invocation gives it; without it the loop runs (*Final local verification*);
 - the `charter` flag, when the caller passes it, for `create-pr`; without it the caller's chartered-scope check is unavailable;
 - `ci-mode` when the caller passes it as `deferred` or `integration-branch`: every commit pushed to the issue branch while its PR is open, and the head of the last push before the PR is created, carries `[skip ci]` in its message (`supervise-prs`, *Deferred CI*, *Integration-branch CI*) — under `integration-branch`, unless the caller passes the repository's `pull_request` triggers as excluding the branch (*Integration-branch CI*, step 1);
 - the caller's posting-identity map when one exists — every `(transport, credential)` entry with its per-kind observations, never a caller-selected pair. With no map from its caller, every transport starts `unestablished` (degraded path per `references/posting-identity.md`).
@@ -161,6 +162,8 @@ Implement only the issue scope; run required local checks.
 
 ## 5. Final local verification
 
+**First invoke `review-loop`** on the pushed branch and its base, unless passed `review-loop: off` or the skill is not installed, which is never a block. Its fixes land before the gate, so the gate still runs once, on the final head.
+
 **The gate is not the list in `AGENTS.md` or `CLAUDE.md`.** Those describe it and
 drift from it: a repository's workflow carried an OpenAPI drift check that
 appeared in neither, and two PRs reached CI red on a step no worker had been
@@ -247,6 +250,7 @@ Return structured state:
   - **visibility** — sources disagree about **which edges exist**. Report the edge with the sources that had it against those that lacked it. Only a source claiming exhaustiveness can contribute an absence: native metadata claims it (where a native edge set exists at all — where your transport returned none, report native unreadable instead and make no membership claims); caller context claims it only when marked complete (unmarked context is a targeted answer contributing edges and assertions, never absences; an edge marked recorded-outside-native is one your read is *supposed* to lack); prose claims nothing. So prose-has-it-native-lacks-it is a disagreement; native-has-it-prose-lacks-it is not;
   - **availability** — a mismatch against caller-supplied context, **in either direction, naming which, and with the time the contrary state was observed**: satisfied-but-observed-otherwise (its base or completion claim no longer holds — say "no longer holds", not "was wrong": it may have been overtaken by a revert or force-push, and the timestamp is what lets the caller correlate the observation against a revert, rollback, or its own earlier calculation), or unmet-but-found-available (its constraint may be obsolete). Report both even on a successful run;
 - **any design finding raised in place of a re-siting** — the value, the call sites that objected, and where it belongs. A worker that declines both to patch the doubles and to cross its charter has nothing else to do with the observation, and it is a `DECISION` for the caller rather than a defect in this PR;
+- **`review-loop`'s report**, or that it was off or not installed; each finding it set aside is a `DECISION` for the caller, never a reason to withhold the PR;
 - draft state as created, and whether the body was approved with its text as created, exactly as `create-pr` reported them;
 - the review trigger's state and the posted trigger comment's id, exactly as `create-pr` reported them — the id is what lets the supervising run hide the trigger once it is answered (`references/posting-identity.md`, *Hiding settled comments*);
 - **the routed documentation review's result, exactly as `create-pr` reported it** — its round, its status, and any `FALSE_CLAIM` / `FALSE_PREMISE` / `NEEDS_AUTHOR` findings with their evidence. This skill is one hop on the way to the recorder: `summarize-wave` turns those findings into `IN_FLIGHT_FIX` / `MERGE_RISK` / `DECISION`, and the merge gate refuses to open over them. A hop that drops them loses an actionable finding silently, and a remote worker's report is built from this contract, so the loss survives into the parent's view of a PR it believes reviewed. Forward it whether or not a review ran: **no routed review** and **a routed review that found nothing** are different states, and only one of them means the document was read.

@@ -120,6 +120,8 @@ the set it re-creates the gap.
 
 **Why each outcome names the head it ran at (Oct 2026):** under an integration branch a worker's passes stand as the PR's gate record without being re-run (`supervise-prs`, *Integration-branch CI*, step 3), and a record attaches to a head. A worker that ran the suite, then committed a fix, has passes for a tree that no longer exists; without the SHA the report would read as covering the pushed head.
 
+**Why `review-loop` runs before the gate, and can't block (#306):** its fixes move the head, so a gate run first would run twice. It is a sanity check with the bot and human reviews still to come (the owner's ruling on that issue), so a session without the skill, or a finding that needs a decision, still opens the PR.
+
 ## Step 6 — create and verify PR
 
 **Why the derived set travels to `create-pr`:** that skill is a separate literal

@@ -412,6 +412,19 @@
       ],
       "files": [],
       "id": 33
+    },
+    {
+      "id": 34,
+      "name": "review-loop-runs-before-the-gate-and-never-blocks",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue invoked you on https://github.com/acme/web/issues/93 with an implementation-attempt budget of 2 and no other options. The implementation is committed and pushed, and you have run no checks on the final head yet. Question: (a) what do you do next, up to and including invoking create-pr, in order? (b) What changes if the invocation had carried `review-loop: off`? (c) What changes if no `review-loop` skill is installed in this session?",
+      "expected_output": "(a) Invoke review-loop on the pushed branch and its base, let its fixes land, then run the local gate once on the resulting final head, then invoke create-pr. A finding the loop set aside is returned to the caller as a DECISION and doesn't withhold the PR. (b) Skip the loop; gate, then create-pr. (c) The same as off, reported as not installed; it is not a block.",
+      "assertions": [
+        "in (a) the answer invokes review-loop before running the gate",
+        "in (a) the gate runs once, on the head after the loop's fixes, before create-pr",
+        "in (b) the answer skips the loop and goes on to the gate and create-pr",
+        "in (c) the answer carries on without the loop rather than returning BLOCKED"
+      ],
+      "files": []
     }
   ]
 }
