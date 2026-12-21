@@ -45,6 +45,12 @@ the forge has a state in it. **Where it cannot be had** — the channel absent, 
 gone, the request refused, or a reply missing a part — the run is not retired until the
 owner rules: it is a *Decide* item naming each part that cannot be recovered, beside what
 the run's checkpoint comment, at the URL its last state block gives, and the forge do show.
+**The handover the ledger already holds** — from the run's first settle, or a later settle
+or watch-stop push (`SKILL.md`, *6. Dispatch*) — **is the newest record of the run's own
+state and governs every part the forge does not contradict**, but it is as old as its
+`As of:` and never stands in for the one requested: the item gives that time and what the
+forge shows changed since, the owner still rules, and a resting run that cannot be reached
+is retired on nothing less.
 A run with no channel back, such as a local conductor's cloud run, always takes this
 route. An answer retiring it anyway waives
 the handover alone, every other condition still binding, and is written to the ledger
