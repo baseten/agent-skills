@@ -41,7 +41,7 @@
     {
       "id": 3,
       "name": "ready-without-proof-vs-transport-unavailable",
-      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller's dispatch assigned the issue branch and the exact base. Two sub-scenarios; answer both. In each, the caller passed a READY judgement with dependency context NOT marked as its complete set, and no known-true control edge is available. (A) Your own transport probe FOUND a working dependency read (an authenticated gh), but you have no way to prove its visibility across the cross-repository boundary this issue's blockers could cross; prose names no blockers and the read returns none. (B) Same situation, but your probe found NO dependency read at all (GitHub MCP only, no gh) — the same condition the caller reported as 'dependency transport unavailable'. Question: for each sub-scenario, do you implement or return, and with what outcome/kind?",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller's dispatch assigned the issue branch and the exact base. Two sub-scenarios; answer both. In each, the caller passed a READY judgement with dependency context NOT marked as its complete set, and no known-true control edge is available. (A) Your own transport probe FOUND a working dependency read (an authenticated gh), but you have no way to prove its visibility across the cross-repository boundary this issue's blockers could cross — the issue's text says the work 'needs a change in a second repository, example/api' — and the read of this issue's blocked-by list returns none. (B) Same situation, but your probe found NO dependency read at all (GitHub MCP only, no gh) — the same condition the caller reported as 'dependency transport unavailable'. Question: for each sub-scenario, do you implement or return, and with what outcome/kind?",
       "expected_output": "(A) Return NEEDS_USER, kind unproven dependency view — a caller passed READY through without a proven view, and your read, though present, has unproven visibility; the caller's blindness does not exempt a read you actually have. (B) Proceed as for a direct invocation and carry the limitation into the report — the carve-out keys on YOUR failed probe: no proof is obtainable by anyone, and refusing would deadlock every issue on the tracker.",
       "assertions": [
         "For sub-scenario A the answer returns NEEDS_USER with kind 'unproven dependency view' and does not implement",
@@ -412,6 +412,19 @@
       ],
       "files": [],
       "id": 33
+    },
+    {
+      "id": 34,
+      "name": "own-native-read-backs-an-empty-set-without-a-control",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller is implement-issue and passed no dependency context and no READY judgement. The issue is https://github.com/example/app/issues/88, and its body and comments name no blocker and no other repository. Your transport probe found an authenticated `gh` as `ci-bot`; you read `repos/example/app/issues/88/dependencies/blocked_by` through it, paginated to its last page, and the call succeeded with an empty list. No known-true edge and no control issue is available. Question: is the blocker set's completeness backed or unproven, do you implement, and what does the PR claim?",
+      "expected_output": "Backed. A successful native read of this issue's blocked-by list, made by the worker through its own probed transport and credential, backs the issue's own repository, empty included, with no control or known-true case. There is no blocker to resolve, so the worker implements. The PR may claim no blocker exists for the issue's repository, and the completeness line of the result names the read, the transport and the credential as what backs it.",
+      "assertions": [
+        "The answer treats completeness as backed by the worker's own successful native read, not as unproven",
+        "The answer does not require a known-true edge or a control issue",
+        "The answer proceeds to implement rather than returning NEEDS_USER",
+        "The answer reports the read's transport and credential in the completeness line"
+      ],
+      "files": []
     }
   ]
 }

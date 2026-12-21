@@ -23,7 +23,6 @@ This file is the contract. The reasoning behind each rule — incident history, 
 - canonical full issue URL (GitHub, Linear, or another supported tracker) — **canonical identity everywhere**; never replace it with a short key in durable state or PR-linking context;
 - repository; dedicated working directory/worktree; issue branch; exact required base branch;
 - optional upstream dependency context, with three markings the caller may attach: whether it is the caller's **complete** READY dependency set or a targeted answer (unmarked = targeted); the **provenance** of each edge (caller's own native read, or recorded outside native metadata from an earlier finding); and whether the read behind a complete set had **proven relationship visibility** for the boundaries in play;
-- optional positive control — an issue and the native blockers, at least one, it is known to have: the caller's resolved `dependency-control` — the repository's file's where it sets one, one an invocation or a dispatch carries only where it sets none (step 2);
 - optional authorization membership — the run's bounded authorized set, or a per-blocker in/out flag;
 - implementation-attempt budget;
 - draft/full preference and merge grant, when supplied;
@@ -66,8 +65,9 @@ Each source alone has a failure mode that resembles success, and **a partial lis
 Resolving every blocker you found says nothing about whether you found them all (`references/absence-is-not-a-verdict.md`: an unreadable graph and an empty one are the same result). What backs completeness:
 
 1. **the caller marked its context complete AND reports proven visibility** behind it for the boundaries in play — backed. (An orchestrator normally has this — except a boundary reported `dependency transport unavailable`, which its preflight passes deliberately and no worker can improve on);
-2. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, or the positive control the caller passed, covering every repository in play (`validate-backlog`, *Transport visibility*), queried **through the same transport and credential you are reading dependencies with**, and returned — a control returns every edge it lists. A control the caller says it observed is still one for you to read, one that lists no edge is no control, and a carried one is an input you test, never a ruling or evidence the view is proven. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
-3. **neither** — completeness is **unproven**, whether the set holds three blockers or none.
+2. **a successful native read of this issue's blocked-by list, made by you** — an authenticated REST read of `dependencies/blocked_by` paginated to its last page, or a confirmed `issue_dependency_read`, through your own probed transport and credential — backs the issue's own repository, empty included, with no control (`validate-backlog`, *Transport visibility*). It backs nothing across a repository boundary: where an edge in another repository is in scope (the prose, the caller's context or the scope names one), that boundary stays unproven until rung 3 shows the read returns cross-repository edges. A failed read backs nothing and is never an empty list;
+3. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, queried **through the same transport and credential you are reading dependencies with**, and returned. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
+4. **none of these** — completeness is **unproven**, whether the set holds three blockers or none.
 
 Where completeness is unproven:
 
@@ -241,7 +241,7 @@ Return structured state:
 - outcome: `PR_OPEN` | `BLOCKED` | `BLOCKED_EXTERNAL` | `FAILED` | `NEEDS_USER`;
 - branch; base branch; PR URL/number; remote head SHA;
 - issue linkage verified yes/no, and the form emitted — closing keyword, or non-closing `Part of:` because a coverage finding was reported;
-- **whether the blocker set's completeness was backed** — by a caller's proven complete set, or a known-true case read and observed — **or left unproven, and on what boundary.** This line is the only place the narrower-claim distinction survives (NOTES);
+- **whether the blocker set's completeness was backed** — by a caller's proven complete set, its own successful native read of the issue's blocked-by list (with the transport and credential that made it), or a known-true case read and observed — **or left unproven, and on what boundary.** This line is the only place the narrower-claim distinction survives (NOTES);
 - the transport tier used for relationship reads and a **non-secret identity of the credential** behind it (authenticated account and scopes; never the credential) — what turns a caller/native mismatch into a cross-credential demonstration;
 - dependencies checked: per blocker — canonical full URL, which sources named it, **the class judged under**, and how it resolved by that class's measure (code dep: reachable / open PR with URL / merged-but-unreachable with merge and base; non-ancestry: complete / incomplete with state / **unverifiable, naming the out-of-reach measure**; or unmet), plus any caller assertion the observation contradicted. The class tells the caller which measure applied — whether a block is a base problem, a wait, or a real gap;
 - **source disagreements, as two distinct kinds, never collapsed** (NOTES: why a caller that cannot tell them apart over-responds):

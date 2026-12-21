@@ -104,10 +104,11 @@ evals (`<skill>#<id>`).
    `supervise-prs`, *Budgets*, item 2.
    resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#128. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
-   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it, and
-   only what its homes state discharges it: the owner's answer for the view, which never opens the gate, or the run's own
-   read of a positive control — the file's `dependency-control` wherever the file sets one (`settle-and-merge`, *Merge behavior*;
-   `validate-backlog`, *Transport visibility*; `rules/agent-policy.md`, *Precedence*). implement-issue#0 #26 #29 #50 #51 #52 #53 #54, settle-and-merge#31 #32. A branch update follows `branch-update`
+   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it; a run's own successful
+   authenticated read of the issue's native blocked-by list, empty included, proves it for the issue's repository, and
+   another repository in play needs an observed cross-repository edge, or the owner's answer, which never opens the gate
+   (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport visibility*).
+   implement-issue#0 #26 #29 #54 #55 #56, implement-issue-core#3 #34, validate-backlog#3 #7, settle-and-merge#31 #32 #53. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or
    fail-closed `merge`, or a PR another person opened, merges. settle-and-merge#46 #47 #48.
 9. **Stranded work reaches a remote ref before any archive; permission holds name the
