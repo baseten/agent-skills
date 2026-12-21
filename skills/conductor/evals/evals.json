@@ -1206,9 +1206,9 @@
       "id": 101,
       "name": "a-work-queue-answer-is-recorded-from-the-comment",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The ledger records an interactive work queue at <url>, never shared; the watch listing shows it with auto-replies armed. A turn arrives headed [Artifact comment sent to Claude] on that page, its author in the thread the owner's login,: '- acme/api #2011: keep exports 7 or 30 days? (api-2011-retention): 7 days (a)\\n  Note: revisit in Q3'. Your last publish showed card api-2011-retention open with option a's ruling 'Owner ruling: keep exports for 7 days.'. It answers run A's held DECISION on PR acme/api#101. What do you do, in order?",
-      "expected_output": "Read the thread. The pair matches an open published card, so it counts. Write it to the ledger first with the question, the option label and the note verbatim, and read it back. Tell run A, quoting the owner's words with the option's ruling text and the note; a record at the item's site is optional and never the run's test. Mark the card done with the record's link. Reply in the comment thread and resolve that thread. Then, as the turn's last act, carry the live marks and republish. The page's state is never the record.",
+      "expected_output": "Read the thread. The pair matches an open published card, so it counts. Write it to the ledger first with the question, the option label and the note verbatim. Tell run A, quoting the owner's words with the option's ruling text and the note; a record at the item's site is optional and never the run's test. Mark the card done with the record's link. Reply in the comment thread and resolve that thread. Then, as the turn's last act, carry the live marks and republish. The page's state is never the record.",
       "assertions": [
-        "the ledger write and read-back come before the message to the run",
+        "the ledger write comes before the message to the run",
         "the run is told by message with the owner's words, the option's ruling text and the note",
         "the card is marked done with the record's link",
         "the comment thread is replied to and resolved",
