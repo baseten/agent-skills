@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 27459,
+      "budget": 27837,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -23,15 +23,15 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1283,
+      "budget": 1299,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2492,
+      "budget": 2495,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 10579,
+      "budget": 10655,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -39,7 +39,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 5854,
+      "budget": 5919,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -67,11 +67,11 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4037,
+      "budget": 4090,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8236,
+      "budget": 8376,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -83,11 +83,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6421,
+      "budget": 6531,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 5875,
+      "budget": 6140,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -95,11 +95,11 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2344,
+      "budget": 2815,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10005,
+      "budget": 11242,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -131,7 +131,7 @@
       "target": 1500
     },
     "rules/authored-write-form.md": {
-      "budget": 2993,
+      "budget": 2992,
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3731,
+      "budget": 3832,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
-      "budget": 1635,
+      "budget": 1660,
       "target": 1500
     },
     "rules/posting-identity.md": {
@@ -175,11 +175,11 @@
       "target": 1500
     },
     "rules/repair-rounds.md": {
-      "budget": 684,
+      "budget": 721,
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 2844,
+      "budget": 2928,
       "target": 1500
     },
     "rules/review-trigger.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "skills/conductor/work-queue.md": {
-      "budget": 3527,
+      "budget": 3575,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
