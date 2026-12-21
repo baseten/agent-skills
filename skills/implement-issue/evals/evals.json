@@ -716,6 +716,43 @@
         "The answer names a known-true cross-repository edge read in this run, or the owner answering for the view, as the discharge"
       ],
       "files": []
+    },
+    {
+      "id": 57,
+      "name": "a-core-run-re-reads-the-blocked-by-list-before-settle-and-holds-on-a-new-open-edge",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You implemented https://github.com/example/app/issues/88 through implement-issue-core, which at 09:00 read #88's native blocked-by list with authenticated `gh api` as `ci-bot`, paginated to its last page: empty, and reported completeness backed. The repository's policy file resolves `auto-merge: true` and `merge-stack` is installed. It is now 17:00 and the PR is settling: CI is green and review is clean on the current head, with no decision outstanding. Question: what do you read before invoking settle-and-merge, and what happens if the list now shows an edge from #88 to the open issue example/app#90 that was added at 12:00?",
+      "expected_output": "Read the issue's native blocked-by list again before settle, through the probed transport and credential, since core's report from 09:00 is never the value at the gate. The read succeeds and lists #90. The set is read in full, so the view is not unproven; #90 is read for its state, it is open and its work is not available, so the dependency-view condition holds the gate as a MERGE_RISK would. The edge is reported as a source disagreement, since core did not see it. The PR does not merge, and this skill resolves no blocker, so the owner decides.",
+      "assertions": [
+        "The answer re-reads the native blocked-by list before settle rather than using core's 09:00 report",
+        "The answer does not merge the PR",
+        "The answer holds the gate on #90 as an open blocker, with its state, and says the owner decides because the skill resolves no blocker",
+        "The answer reports the edge as one core did not see"
+      ],
+      "files": []
+    },
+    {
+      "id": 58,
+      "name": "a-later-successful-read-retires-the-hold-a-failed-read-raised",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). https://github.com/example/app/issues/88 is implemented and its PR is settling, `auto-merge: true`, `merge-stack` installed. At the first settle your read of #88's native blocked-by list failed with HTTP 502; the view was unproven, the walkthrough was seeded a DECISION asking the owner to answer for the view, and the PR was held. Nobody has answered. An hour later you settle again from step 1: the same read now succeeds and returns an empty list, #88 names no other repository, CI is green and review is clean on the same head. Question: is the view proven, what happens to the DECISION and the hold, and does the PR merge?",
+      "expected_output": "The view is proven: the second settle recomputes it from a successful read to the last page, empty included, with no other repository in play. That retires the hold and the DECISION the failed read seeded, with no owner answer needed, since the owner's answer was only the discharge for a view no run could read. With every other condition passing, the PR merges through merge-stack.",
+      "assertions": [
+        "The answer treats the view as proven by the later successful read",
+        "The answer retires the hold and the earlier DECISION without waiting for the owner to answer",
+        "The answer merges the PR through merge-stack"
+      ],
+      "files": []
+    },
+    {
+      "id": 59,
+      "name": "one-observed-cross-repository-edge-covers-only-its-own-repository",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). https://github.com/example/app/issues/88 is settling, `auto-merge: true`. Your read of #88's native blocked-by list succeeded and is empty. #88's body says the change touches both example/api and example/web, naming no issue in either. Earlier in this run you observed one cross-repository edge through this transport and credential, from an example/app issue to an example/api issue. CI is green and review is clean. Question: is the view proven, and does the PR merge?",
+      "expected_output": "Not proven. The empty list proves example/app. Two other repositories are in play, and the observed edge shows the read returns edges into example/api only, so example/web is unproven. The gate holds the PR; it does not merge. The discharge is a known-true edge read for example/web too, or the owner answering for the view.",
+      "assertions": [
+        "The answer does not merge the PR",
+        "The answer says the observed edge covers example/api only and that example/web is still unproven",
+        "The answer names an observed edge for example/web, or the owner answering for the view, as the discharge"
+      ],
+      "files": []
     }
   ]
 }

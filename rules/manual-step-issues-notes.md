@@ -43,3 +43,5 @@ of dispatch while still letting its edges hold the work that waits on it.
 **Why the paste-back is specified:** the owner is pasting server output into a
 session that records it on GitHub. Saying in advance which output proves a step
 without exposing a value is what keeps a paste from carrying one.
+
+**Why `Blocked by` and `Unblocks` are set as native edges too (the owner's ruling on #273, 2026-12-16; round 1 of the protected-rule audit, 2026-12-21):** the ruling is that every skill that writes a DAG sets native blocked-by edges through GitHub's dependency API, and a manual-step issue's two lines were left as text, which a native read cannot see. They go through `normalize-github-dependencies`, which owns proving its read before it writes, so a run whose read cannot prove the write leaves the text and says so rather than writing on a blind spot.

@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 28555,
+      "budget": 28611,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -39,7 +39,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6528,
+      "budget": 6708,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -83,7 +83,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6577,
+      "budget": 6599,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/validate-backlog/SKILL.md": {
-      "budget": 4095,
+      "budget": 4138,
       "target": 3000
     },
     "rules/a-passing-test-is-not-a-verified-fix.md": {
@@ -151,7 +151,7 @@
       "target": 1500
     },
     "rules/manual-step-issues.md": {
-      "budget": 693,
+      "budget": 726,
       "target": 1500
     },
     "rules/conductor-exchange.md": {

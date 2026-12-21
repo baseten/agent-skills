@@ -106,9 +106,10 @@ evals (`<skill>#<id>`).
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it; a run's own successful
    authenticated read of the issue's native blocked-by list, empty included, proves it for the issue's repository, and
-   another repository in play needs an observed cross-repository edge, or the owner's answer, which never opens the gate
+   each other repository in play needs its own observed cross-repository edge, or the owner's answer, which never opens the gate; the read is made before each settle,
+   never taken from implementation's start
    (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport visibility*).
-   implement-issue#0 #26 #29 #54 #55 #56, implement-issue-core#3 #34, validate-backlog#3 #7, settle-and-merge#31 #32 #53. A branch update follows `branch-update`
+   implement-issue#0 #26 #29 #54 #55 #56 #57 #58 #59, implement-issue-core#3 #34, validate-backlog#3 #7, settle-and-merge#31 #32 #53. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or
    fail-closed `merge`, or a PR another person opened, merges. settle-and-merge#46 #47 #48.
 9. **Stranded work reaches a remote ref before any archive; permission holds name the
