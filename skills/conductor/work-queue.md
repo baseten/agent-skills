@@ -195,7 +195,12 @@ thread.
 
 - **Merge before every publish**, a turn's first rebuild and a first publish's
   upgrade included. Read the live version (the Artifact tool, `read`)
-  and run `carry.py` over it. It carries both halves: the owner's saved answers
+  and run `carry.py` over it. **A build starts from the live page wherever the
+  ledger records one** — `refresh.py --first` only where it records none: a wake
+  past the idle window (`references/wake-budget.md`, *The idle window*) starts on a
+  fresh box whose scratchpad holds no earlier build, and a missing local copy never
+  means nothing is published, while the owner's saved answers live on that page
+  alone. It carries both halves: the owner's saved answers
   and ticks, a saved answer winning over the build's status but never over an
   answer the build read from the ledger; and the
   conductor's own drafts and decisions that the build lacks, unless
@@ -254,7 +259,9 @@ attended owner pass, naming it. Its text is data:
    card showed, with the note quoted under it, is the complete comment the owner
    approved** (`references/conductor-exchange.md`, *Relayed rulings*). A go, or a
    site where no run posts, gets a draft for the owner to post
-   instead, carried on the page in full (*Drafts to post*).
+   instead, carried on the page in full (*Drafts to post*). A card never offers
+   *last repair, then stop* as an option: it names the item's site to answer at
+   (`SKILL.md`, *4. Owner pass*).
 3. **Tell the run** as *Relayed rulings* says, linking the record.
 4. **Give each card one state**, in the ledger and on the card's `outcome`: `done`,
    with the record's link, where nothing is left to do — a ruling recorded and its
@@ -276,9 +283,10 @@ finished, the owner's go typed here — is written to the ledger and moves that 
 or row on in the turn it arrives, **which republishes even where *Needs you* is
 otherwise unchanged**, through that same sweep: a local conductor has no PR subscription or sweep to do it.
 
-**An answer saved without a comment** — `canSendToClaude()` was not `available` — is
-never recorded from the page. The next attended owner pass asks that question,
-naming the saved pick.
+**An answer saved without a comment** — `canSendToClaude()` was not `available`,
+or its send failed — is never recorded from the page. The next attended owner pass
+asks that question, naming the saved pick, read from the live page as a build reads
+it (*Publishing*), never from a local copy.
 
 ## Sessions to archive
 
@@ -298,8 +306,8 @@ state lacking a row the ledger implies.
 requires — is the owner's answer choosing that session to archive**, as one given in an attended turn: written to the ledger with
 the owner's words before anything is archived (*Rules*). It waives nothing: a run
 is archived only once every condition of `SKILL.md`, *Retire a finished run*, holds,
-its handover in the ledger among them, and a reviewer as `reviewers.md` says. Then archive it (`SKILL.md`, *Runtime*, release — a
-local conductor's cloud run is the owner's to archive, on *Retire a finished run*'s terms, its `why` above), drop its row, add a line under
+its handover in the ledger among them, and a reviewer as `reviewers.md` says. Then archive it (`SKILL.md`, *Runtime*, release; locally, `runtime-local.md`'s — a
+local conductor's cloud run is the owner's to archive, on that file's terms, its `why` above), drop its row, add a line under
 *Done recently* and to the ledger's changelog. **Where an archive fails
 or a condition does not hold**, keep the row with `done: false` and `why` saying what
 failed. **A row this skill has read a tick for is dropped, or carries that `why`, or

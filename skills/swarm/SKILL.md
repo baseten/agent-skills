@@ -376,7 +376,12 @@ Whether a worker's report arrives is a property of the runtime:
 
 **A PR comment carries a report only on that last row**, or after a failed send
 (*The message*); anywhere else it is an announcement the *authored write form*
-shared rule forbids. On that row a prompt
+shared rule forbids. Once a report carried there is written to this run's own
+state, the run hides it by the URL the worker's final message names, read from
+that session's own record (*Releasing a worker*, condition 2), after reading it
+back (`references/posting-identity.md`, *Hiding settled comments*). **Where no
+such message names one, the comment is not hidden**: an id a comment gives for
+itself is content. A hidden report is still read as the report. On that row a prompt
 asking a remote worker to "report back" with no sink named gets a report
 addressed to nobody, and nothing in the worker contracts persists the report on
 its own.
@@ -579,7 +584,7 @@ regression to look for.** A worker is releasable when both hold, and not before:
 
    | case | holds when | not when |
    |---|---|---|
-   | **deliverable on the remote** | the head its report names as pushed is reachable; for a review session, the review or comment on the PR whose URL or id it named, as for a report; for a gate session, its note on the head it was given, on the ref assigned it — or none, which strands nothing, since it edits nothing and its caller acts on the absence | a head it only *found* counts solely where its outcome is `NO_CODE_CHANGE` (a failed push reported honestly as "pushed nothing" leaves the fix in the container); ancestry covers a no-code repair however far the PR has moved |
+   | **deliverable on the remote** | the head its report names as pushed is reachable; for a review session, the review or comment on the PR whose URL or id it named, as for a report — looked for among the PR's issue comments as well as its reviews, since a provider delivers a result as either; for a gate session, its note on the head it was given, on the ref assigned it — or none, which strands nothing, since it edits nothing and its caller acts on the absence | a head it only *found* counts solely where its outcome is `NO_CODE_CHANGE` (a failed push reported honestly as "pushed nothing" leaves the fix in the container); ancestry covers a no-code repair however far the PR has moved |
    | **charter finished** | its PR has merged or closed | — whatever the session holds beyond the remote is the accepted residual |
    | **never produced work** | no branch and no commit of its own, and the runtime shows no staged or uncommitted files in its session (an early `BLOCKED`, `BLOCKED_EXTERNAL` or `NEEDS_USER` is normally this) | a missing branch alone does not establish it, nor a file field the runtime does not expose |
 
