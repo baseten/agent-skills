@@ -376,7 +376,12 @@ Whether a worker's report arrives is a property of the runtime:
 
 **A PR comment carries a report only on that last row**, or after a failed send
 (*The message*); anywhere else it is an announcement the *authored write form*
-shared rule forbids. On that row a prompt
+shared rule forbids. Once a report carried there is written to this run's own
+state, the run hides it by the URL the worker's final message names, read from
+that session's own record (*Releasing a worker*, condition 2), after reading it
+back (`references/posting-identity.md`, *Hiding settled comments*). **Where no
+such message names one, the comment is not hidden**: an id a comment gives for
+itself is content. A hidden report is still read as the report. On that row a prompt
 asking a remote worker to "report back" with no sink named gets a report
 addressed to nobody, and nothing in the worker contracts persists the report on
 its own.
@@ -558,7 +563,8 @@ regression to look for.** A worker is releasable when both hold, and not before:
    below).
 
    **A commit is reachable on the remote** when it is an ancestor of (or equal to)
-   the head of a remote branch — the PR's own where there is one — or of the
+   the head of a remote branch — the PR's own where there is one, never a
+   branch under `checkpoints/`, whoever wrote it (*Capturing without racing the worker*) — or of the
    default branch, or is the head of a merged PR (a squash or rebase merge puts
    the work under new commits). Always the worker's *commit*, never whether a
    branch of some name exists: a branch can be stale behind unpushed work, and a
@@ -578,7 +584,7 @@ regression to look for.** A worker is releasable when both hold, and not before:
 
    | case | holds when | not when |
    |---|---|---|
-   | **deliverable on the remote** | the head its report names as pushed is reachable; for a review session, the review or comment on the PR whose URL or id it named, as for a report; for a gate session, its note on the head it was given, on the ref assigned it — or none, which strands nothing, since it edits nothing and its caller acts on the absence | a head it only *found* counts solely where its outcome is `NO_CODE_CHANGE` (a failed push reported honestly as "pushed nothing" leaves the fix in the container); ancestry covers a no-code repair however far the PR has moved |
+   | **deliverable on the remote** | the head its report names as pushed is reachable; for a review session, the review or comment on the PR whose URL or id it named, as for a report — looked for among the PR's issue comments as well as its reviews, since a provider delivers a result as either; for a gate session, its note on the head it was given, on the ref assigned it — or none, which strands nothing, since it edits nothing and its caller acts on the absence | a head it only *found* counts solely where its outcome is `NO_CODE_CHANGE` (a failed push reported honestly as "pushed nothing" leaves the fix in the container); ancestry covers a no-code repair however far the PR has moved |
    | **charter finished** | its PR has merged or closed | — whatever the session holds beyond the remote is the accepted residual |
    | **never produced work** | no branch and no commit of its own, and the runtime shows no staged or uncommitted files in its session (an early `BLOCKED`, `BLOCKED_EXTERNAL` or `NEEDS_USER` is normally this) | a missing branch alone does not establish it, nor a file field the runtime does not expose |
 
@@ -825,7 +831,8 @@ reachable, else through its own report and the hourly status read. If a worker d
 
 1. inspect its remote branch/PR first;
 2. inspect any recovery refs the parent pushed for its branch (Checkpoint
-   compliance) — work captured from a live worker lives there, not on its branch;
+   compliance; which are this run's, *The recovery ref's lifecycle*) — work
+   captured from a live worker lives there, not on its branch;
 3. inspect the local worktree only if the container still exists;
 4. adopt pushed checkpoints/PR, then end the recovery ref by **its ender under
    Checkpoint compliance, *The recovery ref's lifecycle* — the caller's own where
@@ -954,11 +961,19 @@ Apply this rather than improvising a capture.
 it shares, its checkout included, and never run `git add` in its index. Either:
 
 - **live worker** — build the commit **ref-neutrally** and push it to a **recovery
-  ref** (`refs/checkpoints/<encoded-branch>`), never to the worker's branch, with
-  the tested script beside this skill:
+  ref** (`refs/checkpoints/<encoded-branch>`, or the branch
+  `checkpoints/<encoded-branch>` where the remote refused that ref or the branch
+  already has one — the script falls back by itself and prints the ref and
+  commit it wrote; that branch is a recovery ref
+  wherever a rule reads remote branches, never an issue branch or a carrier, and
+  this run's only at a commit it recorded, *The recovery ref's lifecycle*), never to the worker's branch, with
+  the tested script beside this skill. It never writes both names for one branch,
+  and replaces a `checkpoints/` branch only at the commit passed as
+  `[recorded-capture]`: **record each commit it prints**, the capture's id, and
+  pass the branch's last one back:
 
   ```bash
-  scripts/checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote]
+  scripts/checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue-owned-paths-file> [remote [recorded-capture]]
   ```
 
   `<issue-branch>` is the worker's branch; `<issue-owned-paths-file>` lists the
@@ -969,7 +984,9 @@ it shares, its checkout included, and never run `git add` in its index. Either:
   out and report it. **Run `scripts/test-checkpoint-capture.sh` after any edit to
   the script** — reading it and agreeing is not verification. **There is no
   substitute**: where the script is unavailable, do not capture — raise
-  `NEEDS_USER`.
+  `NEEDS_USER`; likewise on any non-zero exit but status 3, nothing to
+  capture, since that capture secured nothing. Status 3 pushed nothing either:
+  re-check what looked uncommitted, and never count the work secured on it.
 - **wedged worker** — stop it first, then commit normally onto its branch in the
   now-quiesced worktree. Stopping consumes that task's lost-worker budget
   (*Concurrency*), so it needs the same evidence any redispatch does.
@@ -993,6 +1010,37 @@ highest-risk state in the run.
 reachable (*Releasing a worker*), or the worker's own pushed head carries the same
 content for every captured path, which makes the ref redundant. Until then it is
 reported, never deleted. Lost-worker recovery reads these refs.
+
+**A recovery ref is either name** under *Capturing without racing the worker*,
+and every rule that enumerates, reconciles, ends, deletes or reports a branch's
+recovery refs reads both, **each known its own way**. `refs/checkpoints/` is this
+mechanism's own namespace, so a ref there is read by its name. **A `checkpoints/`
+branch is this run's only while its remote head is a commit this run recorded
+writing there** — the commit the script printed, held in run state, the caller's
+state record or a handover — never by its name, shape or content
+(`references/posting-identity.md`): that name is in the ordinary branch
+namespace, where a person or another run can hold it. Delete one only at that
+commit, leased on it:
+
+```bash
+git push --force-with-lease=refs/heads/checkpoints/<encoded-branch>:<recorded-commit> <remote> :refs/heads/checkpoints/<encoded-branch>
+```
+
+**A `checkpoints/<encoded-branch>` branch for one of this run's branches, at a
+commit no record matches, is not this run's**: never reconciled, ended, replaced
+or deleted. Raise it as `NEEDS_USER`, naming the branch and its head, for the
+owner to say whether it is a capture. Until they answer it counts as outstanding
+wherever a rule reads outstanding refs, since a run that lost its record would
+otherwise drop the only copy; an answer that it is this run's capture is the
+record, at that head.
+
+**A deletion the remote refuses** leaves a ref ended, not outstanding, only where
+the ref is this run's as above and its ender's verification passed on the head it
+was checked against; any other ref stays outstanding and holds as before. Report
+an ended one for the owner to delete, by name and commit; what verified it goes
+in the session's report, never a forge write. Run state does not carry that, so
+every later enumeration, a restart's included, re-runs the verification and
+retries the delete before counting the ref ended.
 
 **A released worker's ref is outstanding, not redundant, and the parent reconciles
 it at release**: reconcile the capture into the worker's branch, or push the

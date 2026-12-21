@@ -14,6 +14,8 @@ Added in #154, from a field report on an `implement-issue` run in a Claude Code 
 
 ## The override
 
+**Why a spent budget admits one more push (#275, protected rule 5; the branch also touches the homes of rules 1, 3 and 8):** the owner's choice of *last repair, then stop* is one pass a person released, after which the PR is final; it is not a round limit the posture's "no round limit" could reach, and no wake text can choose it. It is exactly one pass, released by a choice the dispatching run observed by id, and where the record cannot show whether it ran it counts as run (the owner's blind protected-rule audit, 2026-12-11, finding 5). The reasoning is `supervise-prs/NOTES.md`, *Budgets*.
+
 **Why the invocation outranks the posture:** the posture defers to the user in its own text ("unless your user says otherwise"). So this is not a skill instruction arguing with a system prompt — the weaker side of that argument, as `swarm/NOTES.md` records for workers — but the user's own instruction, which is what the posture says wins. That is also why the rule states it as the user's instruction rather than as a preference of the skill: the authority is what makes it hold.
 
 **Why the prohibitions survive:** they are not drive-to-green policy but limits on what any session may do to a PR, and every one of them agrees with a rule the skills already hold — no skipped tests, no fake CI kicks, no history rewrites on someone else's branch (bar the owner's `branch-update` rebase, under a pinned lease and never on a PR another person opened — PR #201), no merge outside a gate. Overriding them would buy nothing and would read as licence.
@@ -47,6 +49,8 @@ Added in #154, from a field report on an `implement-issue` run in a Claude Code 
 **Why the check-in stays:** the posture's standing-down rules could be read as covering the backstop too. The check-in exists because the subscription is unreliable for exactly the events that end supervision, and the override is about fixing, not about watching.
 
 **Why resolving is named beside edit, push, reply and re-run (PR #201):** the platform's own posture triages and resolves review comments, and the override listed what a wake may not do without naming resolution. A session answering a wake after a compaction, holding only the posture line, could resolve a person's thread outside `resolve-pr-comment` and so outside its hold. Naming it closes that path; it adds a prohibition and removes none.
+
+**Why a resting run reads the posture line at every wake (the owner's ruling of 2026-12-14; the owner's blind protected-rule audit, 2026-12-11, rule 5):** this section already says why the check-in prompt carries the line: it is what reaches a firing after a compaction, and a session reading a posture with nothing beside it follows the posture. The settled-run exception then moved that one firing to day 7 and left the subscription armed, so for seven days every wake carried the platform's drive-to-green text and nothing delivered the override. The exception stays, and the wake now fetches the line itself, first, on every wake. The bullet also restates that only a dispatched `repair-pr` pass repairs, because this is where a rest-state wake is answered and the audit asked that the override be in view there, not only in *The override*. Home and mechanics: `rules/wake-budget.md`, *A settled run under a conductor*, and its notes.
 
 ## Saying so
 

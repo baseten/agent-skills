@@ -172,8 +172,9 @@ origin/<branch>` for each. A rebase or base refresh rewrites SHAs, so one captur
 before it can name a commit the branch no longer holds. **One that fails is
 corrected before anything goes out**, to the commit on `origin/<branch>` carrying
 the same change — the one whose `git show <commit> | git patch-id --stable`
-matches the old SHA's; where none does, nothing goes out for that thread and it is
-reported as its fix missing from the pushed head.
+matches the old SHA's; where none does, no reply is posted for that thread and it is
+reported as its fix missing from the pushed head — **a held reply is still handed
+over**, marked as `references/review-feedback.md`, *Held replies*, says.
 
 In a remote/web session, use `mcp__github__add_reply_to_pull_request_comment`
 with the resolved `owner`/`repo`, `pullNumber`, `commentId`, and a `body`
@@ -275,7 +276,7 @@ person's nit is still fixed and pushed; only the reply and the resolution wait.
 It is not the removed author gate come back.
 
 The **held reply** is the same one-line text, written as the owner will post it,
-its SHAs checked on the pushed head (step 5). **A thread has at most one**: a
+its SHAs checked on the pushed head (step 5), and marked where one is not found there. **A thread has at most one**: a
 newer fix on it replaces the earlier held reply. **A thread that also carries a
 reserved question never gets one** (*A comment can want both*). **It is handed
 over, never asked as an approval**:
@@ -406,7 +407,7 @@ first checking the head for a change already made, which the last row covers:
 | Wants a code change | The thread with the change it asks for — **not applied**. It comes back as a deferred-repair item, which is a kind of `NEEDS_USER` item and not an alternative to one (*Output*) |
 | Wants an answer | A `NEEDS_USER` item with its draft reply, exactly as unattended |
 | Wants nothing | A no-action entry, exactly as unattended |
-| Deferred under `review-defer-severity` | Filed or linked, replied to and resolved as *Findings deferred to a follow-up* states — the only writes this mode makes, because deferring is that thread's whole handling, not a repair — and returned as a follow-up filed entry |
+| Deferred under `review-defer-severity`, or on a `final` PR | Filed or linked, replied to and resolved as *Findings deferred to a follow-up* states — the only writes this mode makes, because deferring is that thread's whole handling, not a repair — and returned as a follow-up filed entry |
 | Wants both (*A comment can want both*) | Both entries for the one thread — the change unapplied as a deferred repair, and the question as a `NEEDS_USER` item with its draft. The thread is handled only once the caller has recorded both |
 | Wants a code change **already on the head**, with no comment newer than the fix but the request itself — otherwise the newest comment by anyone but this workflow is classified on every row, this one included, so a follow-up asking for a change already made lands here too | **Never a deferred repair or a budget `NEEDS_USER` item**: the work is done. A held-reply item naming the commit that made the change. **Held even where only bots are in the thread, deliberately**: this mode posts nothing but a deferred finding's writes, so the owner posts it (*Replies held for the owner*). A thread that also carries a question gets no held reply: only its question item comes back |
 
@@ -428,10 +429,12 @@ Where the caller passes `review-defer-severity` at a level other than `off`, wit
 - it is **not a security finding** — authentication, authorisation, secrets, injection, data exposure — whatever its label;
 - it is **not a regression of this PR's own repair**: no line it points at was written by a commit on this branch carrying a `Repair-Pass:` trailer (`repair-pr`, *Recovery / checkpointing*).
 
+**On a PR its caller marks `final`** (`supervise-prs`, *Budgets*, *Last repair, then stop*), **the owner's choice stands in for the key's level and source, and for nothing else**: with a follow-up site, a thread is deferred when it meets every condition above read at the level `P2` — the reviewer's own label P2 or P3 — whatever the key's level or source, `off` and an untrusted source included. **A P0 or P1, an unlabelled finding, a security finding and a regression of this PR's own repair are never deferred on that choice**: each is classified as without the key, so under the zero budget a final PR is passed with it comes back a deferred repair, its thread open (*Classify-only invocations*).
+
 A deferred thread is handled in this order, with no commit, no push and no cycle:
 
 1. **linked, not filed again**, where the caller's follow-ups already hold one for the same reviewer's finding at the same location — a re-raise on a newer head;
-2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity — an unattended write, footered (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key; no other run step opens a tracker issue;
+2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity — an unattended write, footered (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key, or on a `final` PR the owner's, for a finding at P2 or lower; no other run step opens a tracker issue;
 3. **the reply** `Deferred to <issue URL> — <severity>.`, footered, posted once the issue exists;
 4. **resolved** (step 6).
 
