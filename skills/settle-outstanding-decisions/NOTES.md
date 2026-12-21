@@ -24,7 +24,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why a retirement record is ticked only on a passed id (owner's ruling, 2026-11-04, that own writes are known by id only; `rules/posting-identity-notes.md`):** this skill ticked a held worker's permission item where its site carried a retirement record identified by write id or footer. The footer is pasteable, so a quoted record would have ticked the item on the owner's word, which the rule refuses. The id comes from the caller through `settle-and-merge`; invoked directly, this skill has none and ticks nothing.
 
-**Why a conductor-posted go never retires a question (blind audit of protected rule 3 on #215, 2026-11-12):** the already-ruled test retires a question on a dated record of an interactive owner choice, and a conductor-posted go — `Owner go (<UTC>, chosen in conductor session …)`, under the owner's account — reads exactly like one. It records a dispatch the owner chose, and its form never releases a held item or a merge gate (`rules/conductor-exchange.md`, *A conductor-posted go*); retiring a merge-gating item on it would open the gate on a comment the conductor wrote. This skill does not carry that rule, so the exclusion is stated at its own decision point.
+**Why a go never retires a question (blind audit of protected rule 3 on #215, 2026-11-12):** a go records a dispatch and rules nothing; retiring a merge-gating item on one would open the gate on a record that decided nothing, so the exclusion is stated at this skill's own decision point. The conductor-posted form it first guarded against is gone (2026-12-21, #309, PR #310).
 
 ## Discovery
 

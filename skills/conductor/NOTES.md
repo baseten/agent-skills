@@ -143,8 +143,7 @@ behaviour is unchanged. **Why one table, not a second copy of the steps:** every
 step already names what it does to a session — list, read, create, message,
 release, check in — so the mapping lives once, and each step points at its
 operation; a runtime-specific branch appears only where the decision differs
-(provenance in *1. Sweep*, the clear point in *8. Context clear*, the
-conductor-posted go). Scenarios:
+(provenance in *1. Sweep*, the clear point in *8. Context clear*). Scenarios:
 `a-local-conductor-dispatches-local-by-default`,
 `an-owner-named-cloud-run-from-a-local-conductor`,
 `a-local-release-never-discards-unpushed-work`,
@@ -190,13 +189,6 @@ unpushed commits is a backstop, and the `--discard-unpushed` value it offers is
 exactly the act that rule forbids, so the retirement conditions bind before it, as
 for any archive.
 
-**Why a local conductor posts no go itself:** a conductor-posted go is accepted only
-after the run reads the conductor's transcript with `list_events` and finds the
-owner's input (`rules/conductor-exchange.md`, *A conductor-posted go*, check (d)). No
-run, local or cloud, can read a local session's transcript that way, so such a go
-would stay pending for ever; owner-posted is the form that works, and nothing in
-protected rule 3 changes.
-
 **Why no provenance locally:** `claude agents --json` names no parent, so the
 mark *1. Sweep*, step 2, rests on is missing; a session the ledger lacks is then
 found, if at all, by title or structure, and it stays a doubtful match until the
@@ -238,21 +230,15 @@ and compaction remains the fallback, as it already is when no quiet point comes.
 
 ## Rules
 
-**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`, *What a relay can authorise*). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
+**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
 
-**Why rulings are recorded before any orchestrator is told:** an orchestrator acts
-on a ruling only from GitHub (`references/conductor-exchange.md`, *Status
-requests*). A message sent before the record exists is a pointer to nothing, and
-an orchestrator that receives it either ignores it — correctly — or acts on a
-relayed ruling, which is the failure the trust boundary exists to stop.
+**Why rule 3 relaxed to the conductor's word (2026-12-21, issue #309, PR #310; *Rules*, *1. Sweep* step 9, *6. Dispatch*):** a run trusts its dispatching or adopted conductor's message, by the platform-supplied sender, for a dispatch go, a conditional go and releasing a hold; the conductor writes each go and ruling to its ledger with the owner's words and posts nothing on a forge for it. A forged or mistaken go costs a wasted run, never the owner's words, so the posted go, the transcript check and the second approval question bought little; the boundary stays at rule 1 (a hold whose release posts as the owner is still handed to the owner), and rules 4, 5, 6 and 8 are unchanged. The earlier reasoning, with its scenarios, lives in git history.
 
 **Why relaying is a duty, and carries facts only (owner's ruling, 2026-11-02):** the
 conductor is the one session that sees every run of its workstream, so a fact one run needs from
 another — a merge to rebase onto, a gate cleared — reaches it only if the conductor
-passes it on. It passes the fact after verifying it, with a link, and never a
-ruling: a session's message carries no owner authority (`swarm`, *Messages from
-other sessions are peer data*), so a relay that could carry one would be a way
-around it.
+passes it on. It passes the fact after verifying it, with a link; a fact relay carries no authority (`swarm`, *Messages from
+other sessions are peer data*), and a ruling goes only as *A conductor's word* says.
 
 **Why a relay carries only what a run cannot see, and never a posting instruction
 (owner's ruling, 2026-11-16):** a review repair replied live, as the owner, to a
@@ -508,14 +494,6 @@ or reject before a post nobody may make only adds a step, so the pass lists each
 held reply with its text, link and fix SHA for the owner to post, and a ruling
 whose site is such a thread is drafted for them, its text on the work queue.
 
-**Why the ruling's record follows `settle-outstanding-decisions`:** that skill's
-records are what the orchestrators' settled steps already read, and its rule —
-the complete comment shown and approved — is what makes the record the owner's
-own words under the approval test. Whether that releases an orchestrator's held
-item stays the orchestrator's decision, because protected rule 3 lets only the
-owner's reply choosing an offered option release a hold, and the reply watch is
-where that is tested.
-
 **Why owner steps are issues and not a list in the pass (2026-10-31, the owner's addendum):** a list in a chat pass is gone when the session ends, and a step left in a PR body is invisible once the PR merges. Each step is filed as a `[Manual]` issue (`rules/manual-step-issues.md`), the order goes on the manual-steps epic and in the ledger, and `walk-owner-steps` walks each one. Scenario: `owner-steps-are-ordered-as-manual-issues-on-the-epic`.
 
 **Why the conductor asks about a held force-push but cannot approve it (owner's ruling, 2026-11-11):** the owner is in the conductor session, not the run's, so asking there surfaces the decision where they already are, and the ledger records it. But the run's permission mode accepts approval only in its own session, so the conductor's answer is a decision, not the approval: the chat says plainly that the click still has to happen in the run's session, and links it.
@@ -572,14 +550,7 @@ as is.
 
 **Why a run's first settle always fills the ledger, and what governs when a resting run cannot be reached (the owner's ruling of 2026-12-14):** *Retire a finished run* said a quiet settle sends no push and the handover then arrives at the handover request. A single-issue run keeps no checkpoint comment, so a session lost before that request took its state with it. The first settle after each dispatch of new work now pushes the handover, quiet or not (`references/conductor-exchange.md`, *Pushes*), and the ledger holds one before the run rests. `retire.md` says what that copy is worth when the request cannot be sent or answered: it is the newest record of the run's own state and governs every part the forge does not contradict, but it is as old as its `As of:`, so the *Decide* item gives that time and what changed since, and the owner still rules. Letting it stand in for the requested handover would have retired a run on a record that may predate a repair, a held reply or a follow-up; the retirement conditions are unchanged. No scenario of this skill's verdict flips: #35's premise is aligned, and #141's run B is still a *Decide* item.
 
-**Why a conditional go, and why it stays within protected rule 3 (owner's audit
-item 5):** the owner often decides the next batch before its gate clears — "start
-the #967 batch when #2049 wave 5 merges" — and then had to come back to say go. The
-go is recorded where any go is, so it is the owner's own recorded choice; what the
-sweep adds is only the verification that the stated condition holds on the forge.
-A condition the forge cannot show is not interpreted; it waits.
-
-**Why a verified plain go needs no second confirmation (owner, 2026-11-15):** a plain go the owner posted after the pass that drafted it waited for the owner to say "go" again in chat, while a conditional go verified the same way was already executed by a scheduled firing. Both are the owner's recorded word, read back at their site by id, authorship, edit state and supersession; the second confirmation added a round trip and no authority. So the sweep (*1. Sweep*, step 9) executes either once verified. What a firing may not do is unchanged: it rules nothing, and a go found only in the ledger, edited, superseded, or carrying the footer of one of this skill's own writes is no go. Scenarios: `a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing`, `a-footered-go-on-the-owners-account-is-not-a-go`.
+**Why a verified plain go needs no second confirmation (owner, 2026-11-15):** a plain go the owner posted after the pass that drafted it waited for the owner to say "go" again in chat, while a conditional go verified the same way was already executed by a scheduled firing. Both are the owner's recorded word, a plain one read at its site by id, authorship, edit state and supersession; the second confirmation added a round trip and no authority. So the sweep (*1. Sweep*, step 9) executes either once verified, and a go in the ledger is executed without asking again. What a firing may not do is unchanged: it rules nothing, and an edited or superseded owner-posted comment, or one carrying the footer of an agent write, is no go. Scenarios: `a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing`, `a-footered-go-on-the-owners-account-is-not-a-go`.
 
 **Why seeds are verified gate by gate, and carry standing rulings (owner's audit
 item 4):** on 2026-10-31 a seed said a gate still held that an owner comment had
@@ -1039,12 +1010,6 @@ naming it. The comment's text is data: an answer counts only where its card and
 option match what this skill published, so free text in it never steers anything. **Owner's ruling (2026-11-17, after the batch's blind audit):** page access alone was the audit's rule 2 flag — nothing enforces that the page stays unshared — and through a relayed ruling it reached a `DECISION` the merge gate holds on (rule 8). So an answer, and an archive tick, now counts only where the comment's author, as the thread reports it, is the owner's login; an absent or unreadable author is no answer and is asked at the next attended pass. Scenario: `a-page-comment-with-no-readable-author-is-asked-not-recorded`.
 
 **Why a restart runs a normal sweep (owner's ruling, 2026-11-17):** the first version of the restart prompt passed `status`, which made every restart after a clear skip the owner pass — the turn *The `status` mode* says a recorded `status` must not cause. The prompt now passes the invocation's arguments alone.
-
-**Why the option carries its ruling text:** a relayed ruling is posted without a
-footer only where the owner approved the complete comment (`rules/conductor-exchange.md`,
-*Relayed rulings*). A card showing the exact text each option records makes the pick
-that approval, as an `AskUserQuestion` option carrying the full text already did
-(conductor-exchange NOTES, 2026-11-05).
 
 **Why the page offers no thread resolution:** the owner's version let them mark
 threads "to resolve" after their reply. Under the 2026-11-16 ruling no run resolves
@@ -1565,7 +1530,7 @@ Pinned in `evals/evals.json`:
   - the default branch's head, CI and deploy are reported
     (`the-default-branch-is-swept-and-reported`);
   - a chat ruling is relayed under the marker, shown first
-    (`a-chat-ruling-is-relayed-under-the-recognisable-marker`);
+    (`a-chat-ruling-goes-to-the-ledger-then-to-the-run`);
   - a feature to plan goes to `plan-feature`, and one small issue is shown in full
     before it is written (`a-feature-goes-to-plan-feature-and-a-small-issue-is-shown-first`,
     replacing `a-feature-plan-is-shown-before-any-issue-is-written`, 2026-11-04);
@@ -1576,7 +1541,7 @@ Pinned in `evals/evals.json`:
   - invocation settings are forwarded at dispatch
     (`invocation-settings-are-forwarded-at-dispatch`);
   - an unapproved relay on a run's PR is not posted, restoring the PR-site pin #37
-    held before it moved to issues (`an-unapproved-relay-on-a-runs-pr-is-not-posted`);
+    held before it moved to issues;
   - a ruling approved word for word is posted on someone else's issue by the
     conductor; a correction is drafted
     (`an-approved-ruling-on-someone-elses-issue-is-posted-by-the-conductor`);
@@ -1653,27 +1618,15 @@ Pinned in `evals/evals.json`:
 
 ## Owner's rulings (2026-11-05, PR #205)
 
-**Why settings arrive by invocation and travel in every dispatch:** some deployments' repositories can never hold `.claude/agent-policy.json`, so a thin skill passes the values as invocation arguments, which `rules/agent-policy.md`, *Precedence*, already lets beat the file for every key that grants nothing. A cloud session has no local files, so the dispatch prompt is the only carrier: the conductor passes on every argument the run's skill reads, records them in the ledger for a restart, and points a planner at `plan-feature` with its own. **Why it drafts what it would record on an issue it did not create:** the shared permission rule (`rules/authored-write-form.md`, *Issues the run did not create*). Two later rulings narrow this, both below: a ruling the owner approved word for word on an item a run raised is posted by the conductor itself, and every go, on any issue, is drafted for the owner to post — itself narrowed on 2026-11-11, when a dispatch go or a conditional go may be conductor-posted and verified in the conductor's transcript. Evals 0, 9, 25, 34 and 37 were rewritten to match.
+**Why settings arrive by invocation and travel in every dispatch:** some deployments' repositories can never hold `.claude/agent-policy.json`, so a thin skill passes the values as invocation arguments, which `rules/agent-policy.md`, *Precedence*, already lets beat the file for every key that grants nothing. A cloud session has no local files, so the dispatch prompt is the only carrier: the conductor passes on every argument the run's skill reads, records them in the ledger for a restart, and points a planner at `plan-feature` with its own. **Why it drafts what it would record on an issue it did not create:** the shared permission rule (`rules/authored-write-form.md`, *Issues the run did not create*). A ruling the owner approved word for word on an item a run raised is posted by the conductor itself (below); a go is written to the ledger and posted nowhere (*Rules*, 2026-12-21 entry).
 
 **What the third contradiction pass added (2026-11-05):** the drafted path names how the record is known — the owner gives the posted comment's link, the conductor reads it back as the owner's and records its id — because a conditional go and a standing ruling are re-read by that id, and finding the owner's comment by account or content could pick up a run's own write (protected rules 2 and 3). Each section that records on an issue points at *Rules*. The restart prompt carries the invocation arguments verbatim rather than reading them from the ledger, which anyone with write access can edit.
 
 **One exception with `settle-outstanding-decisions` (owner's ruling, 2026-11-05):** a ruling whose complete comment the owner approved word for word — its full text in the option they chose — is posted by the conductor itself, on any issue, as `settle-outstanding-decisions` posts one; the exception is stated once in `rules/authored-write-form.md` and read from the conductor's record of the approval, never from a footer.
 
-**Why a conductor may post a go itself, verified in its transcript (owner's ruling, 2026-11-11):** *supersedes the entry below for dispatch gos and conditional gos.* In practice the conductor posts under the owner's account, so a same-account comment proves nothing about who approved it: the old rule's real guarantee was "a person was present and chose". The owner pasting a drafted comment onto the epic added a round trip without adding proof. A conductor-posted go keeps the guarantee and makes it checkable by the run: the comment names the conductor session, the question and the exact option, and the run finds the owner's input event choosing that option in that session's transcript (`list_events`). It is still one of the conductor's own writes by id (protected rule 2), tagged apart; it is accepted on the transcript, never on its author or its marker, so a marker alone still starts nothing. **Not established:** nothing in this repository has yet observed `list_events`, or an event field that tells owner input from synthetic or peer input; until a run observes both, every conductor-posted go fails closed as unverified and stays pending (owner's choice, 2026-11-11, to write it now and let the first real run settle it).
-
-**Why a conductor-posted go carries the footer and is never posted at an open item's site (contradiction pass on #215, 2026-11-12):** the owner approves the go's text, not the comment the conductor builds around it — the marker's time and session URL are filled in after the answer — so it is not a write the owner approved word for word, and protected rule 1 adds the footer. And *Nothing at an open item's site but its ruling* already keeps every conductor write off such a site so none reads there as the owner's reply; a go due there is owner-posted instead.
-
-**Why a retirement ruling is never conductor-posted, and why only a review thread bars the form (owner's rulings, 2026-11-12):** archiving a run is the authority `swarm` takes only from the owner's ruling, and #214 replaces standing retirement rulings with a sweep and a confirm question, so a retirement keeps the owner's own answer in the session that archives and a conductor-posted go authorises none; *Retire a finished run* says so at its decision point. The thread bar was written for review threads, where a person waits on a reply; an epic or issue others have commented on is the form's ordinary site, which eval 55 already assumed. The `<repo>` in a reviewer's title keeps its `acme-web` examples (owner's ruling, same day).
-
-**Why *Rules* says where a go goes when the owner wants its text in a review thread (pinning round over the core split, 2026-12-17):** the round read `other-peoples-comments-on-an-epic-do-not-bar-a-conductor-posted-go-but-a-review-thread-does` against the text before the split and after it, and the split's arm failed its third assertion three times: it read "anything in a review thread another person is in … owner-posted" as the go itself being owner-posted in the colleague's thread, and recorded nothing on the issue. Classified a **rule** finding, not one the split's moves caused directly: the go paragraph and *6. Dispatch* are word for word the same in both arms, and no rule the scenario needs moved to a side file. What the split removed was incidental context — the owner's limits ("hand the owner the reply's full text and the thread's link") sat in the core and now sit in `dispatch-prompt.md`, which a turn recording a go is not sent to, rightly. The gap was in the unchanged text: *Rules* named the thread as a place the form is barred and *6. Dispatch* named the epic or issue as a go's site, and nothing at the first decision point joined them. So the paragraph now says it: the go is still recorded on the run's own epic or issue, in either form, the thread is not its site, and the reply there is a draft the owner posts. It changes no verdict the contract already intended (`rules/conductor-exchange.md`, *A conductor-posted go*, check (a), always required the run's own epic or issue) and adds text to protected rules 1 and 3 without narrowing either. Run for it: `scripts/run_evals.py prepare --skill conductor --base b075d5d --ids 89 --lazy-side-files`, one Haiku reader per arm, one blind Haiku grader over both answers — new arm 3/3; the old arm 2/3 this time, its reader writing that "the contract does not say" whether the thread reply alone is the go, which is the same gap seen from the other side. No scenario was added: this one pins it.
-
-**Why the form is kept narrow:** releasing a held item, opening a merge gate and merging are irreversible and are read by parties other than the run — a gate, a reviewer, a person in the thread — so they keep the owner's own words at their site. The motivating precedent is 2026-11-05, when runs refused merge rulings a conductor relayed: that refusal was correct, and this change leaves it in place. **"The owner's own words" includes a relayed ruling they approved word for word (pinning round over the batch integration, 2026-11-17):** read bare, the list read as barring the conductor from posting even an approved relay at a hold's site, which *Relayed rulings* allows; the list only bars the conductor-posted go form, and now says so. Scenarios: `a-chat-ruling-is-relayed-under-the-recognisable-marker`; `a-conductor-posted-retirement-ruling-authorises-no-archive` was reworded to hold under #214's attended retirement as well.
-
-**Why every go is the owner's to post, on any issue (contradiction pass after the rebase onto #206, 2026-11-05):** *superseded for dispatch gos and conditional gos by the 2026-11-11 entry above; its reasoning still holds for every other comment, and is why a conductor-posted go is accepted on the transcript and never on its id or author.* A go is the owner's authority. Under #206 a comment whose id the run holds is its own write, so a go the conductor posted itself — even on an issue it created — and then re-read by that id would be its own write accepted as the owner's (protected rules 2 and 3). So the owner posts every go from a draft, the ledger keeps owner-comment ids apart from own-write ids, and both re-reads refuse an own-write id. Only a ruling on an item a run raised is under the exception. A reviewer's go is the other exception, recorded in the ledger alone (*Reviewers*).
-
 ## Owner's rulings (2026-11-12, PR #214)
 
-**Why a run retires only on the owner's answer in an attended turn.** The standing retirement ruling let a scheduled firing archive sessions nobody was watching, and every guard on it — re-read by comment id, authored by the owner, unedited, not revoked — existed to stop that path doing harm. The owner replaced it: each attended turn lists the runs ready to retire, meeting every *Retire a finished run* condition verified that turn, and asks one `AskUserQuestion` confirming which to archive. A scheduled firing only lists them for the next attended turn. The cost is one question per attended turn while a run is ready; the gain is that no archive happens without the owner answering in the session that does it. A conductor-posted go never authorises a retirement either (#215 states the same for its posted dispatch go). A drafted reviewer's archive is unchanged (`reviewers.md`). Protected rule 9's conditions bind every archive exactly as before; only the authority moved. Scenarios: conductor#5 #31 #38 #39 rewritten, conductor#87 new.
+**Why a run retires only on the owner's answer in an attended turn.** The standing retirement ruling let a scheduled firing archive sessions nobody was watching, and every guard on it — re-read by comment id, authored by the owner, unedited, not revoked — existed to stop that path doing harm. The owner replaced it: each attended turn lists the runs ready to retire, meeting every *Retire a finished run* condition verified that turn, and asks one `AskUserQuestion` confirming which to archive. A scheduled firing only lists them for the next attended turn. The cost is one question per attended turn while a run is ready; the gain is that no archive happens without the owner answering in the session that does it. A drafted reviewer's archive is unchanged (`reviewers.md`). Protected rule 9's conditions bind every archive exactly as before; only the authority moved. Scenarios: conductor#5 #31 #38 #39 rewritten, conductor#87 new.
 
 **The conductor shrink is not in this PR** (owner's ruling): it gets its own.
 
