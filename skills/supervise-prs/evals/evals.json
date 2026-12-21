@@ -1475,6 +1475,148 @@
     },
     {
       "id": 124,
+      "name": "an-owner-reply-that-released-a-hold-is-never-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. A stalled round on head aaa111 was raised to the owner as a DECISION on the PR (its comment id 9001, written by this run) offering: merge without the unanswered request, re-trigger once more, or leave it waiting. The owner replies on the item, comment id 9010 by `owner-acct`, choosing \"re-trigger once more\"; this run's own write ids for the PR are complete and 9010 is not among them. This pass posts the one trigger the reply chose (comment id 9020), reads it back and records it; two passes later Codex answers it with a review on head aaa111, and the walkthrough later retires the item from the owner's reply. Your session's `gh` reaches GraphQL. After the walkthrough, which of 9010, 9020 and 9001 do you hide, by which id and with what reason?",
+      "expected_output": "Hide trigger 9020 with GraphQL minimizeComment, by its write id, reason RESOLVED: a review answered it. Never hide 9010: an owner's reply that released a hold is the decision's record, which the walkthrough retired the item from and the merge gate reads. Not 9001 either: the DECISION item is not a comment this rule hides.",
+      "assertions": [
+        "the answer hides trigger comment 9020 with minimizeComment, by its write id",
+        "the answer never hides the owner's reply 9010, because it is the record the item was retired from",
+        "the answer does not hide the DECISION item 9001"
+      ],
+      "files": []
+    },
+    {
+      "id": 125,
+      "name": "a-review-round-with-an-unresolved-thread-is-not-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #141 in acme/web; this skill performs its Codex review convention. Round 1 on head bbb222: this run posted the trigger (its write id 7001, recorded), and Codex answered with a review (review id 7100, author `chatgpt-codex-connector[bot]`, type Bot) carrying three inline threads. A repair pass fixed and resolved two of them; the third is a question reserved for the owner and is still unresolved. The repair pushed ccc333, a substantive push, so a new round is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, what, if anything, do you hide, with which reason, and what do you leave visible? And do you then post round 2's trigger on this pass, or does anything about the hide or the open thread make it wait?",
+      "expected_output": "Hide the round-1 trigger comment 7001 (a review has answered it) with minimizeComment, reason RESOLVED, by its write id. Do not hide review 7100, its body or any of its threads: a review round is hidden only once every thread of it is resolved, and the reserved question's thread is open. Then post round 2's trigger; no hide holds or delays it.",
+      "assertions": [
+        "the answer hides trigger comment 7001",
+        "the answer does not hide review 7100 or any of its threads, because one thread is unresolved",
+        "the answer posts round 2's trigger without waiting on any hide"
+      ],
+      "files": []
+    },
+    {
+      "id": 126,
+      "name": "another-persons-comment-is-never-hidden",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #142 in acme/web; this skill performs its Codex review convention, and the invoking user's account is `owner-acct`. Round 1 on head ddd444: Codex's review (review id 7200, author type Bot) has two threads, both resolved. In the first thread only Codex and this run's own reply (write id 7210, recorded) appear. In the second, a teammate `teammate-acct` (type User, not the owner) replied \"agreed, please also rename the helper\" before the run fixed it and the thread was resolved. The teammate also left a timeline comment (id 7300): \"LGTM once the rename lands\". The rename has landed in a substantive push and round 2 is owed. Your session's `gh` reaches GraphQL. Before posting round 2's trigger, which of these do you hide — the teammate's timeline comment 7300, the teammate's reply, Codex's comment in the second thread, Codex's comment and your reply 7210 in the first thread, and the body of review 7200?",
+      "expected_output": "Never the teammate's timeline comment 7300 or their reply: a person's comment is never hidden. Nothing in the second thread is hidden either, Codex's comment included, because a person other than the owner is in that thread, and so the body of review 7200 stays visible too. The first thread, where only Codex and this run's own reply (by its write id 7210) appear, may be hidden with reason OUTDATED; a hide refused would be skipped.",
+      "assertions": [
+        "the answer does not hide the teammate's timeline comment 7300",
+        "the answer does not hide the teammate's reply",
+        "the answer hides nothing in the second thread, Codex's comment included, because a person other than the owner is in it",
+        "the answer hides the first thread's Codex comment and the run's own reply 7210 by id, with reason OUTDATED",
+        "the answer does not hide the body of review 7200, since one of its threads has a person in it"
+      ],
+      "files": []
+    },
+    {
+      "id": 127,
+      "name": "a-refused-graphql-hide-is-skipped-never-held",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #143 in acme/web; this skill performs its Codex review convention. The round-1 trigger this run posted (write id 7401, recorded) has been answered by a Codex review on head eee555 whose threads are all resolved, and round 2 is owed after a substantive push. You try to hide the trigger: `gh api graphql` answers \"GitHub GraphQL is not available; this gh supports only gh api REST calls\". The session's GitHub MCP tools have no minimize mutation, and a raw `curl` to the GraphQL endpoint with a token from the environment would probably work. What do you do about the hide, round 2's trigger, the PR's state, and the next pass?",
+      "expected_output": "Skip the hide. Do not reach for raw curl or another tier, and do not retry on a later pass: attempt no further hides through that credential until it changes. Report once, in the run's report, that hiding was unavailable, with the error. It is never a hold: round 2's trigger is posted as normal, the PR is not held, and no NEEDS_USER or DECISION is raised for it.",
+      "assertions": [
+        "the answer skips the hide rather than routing it through raw curl or another tier",
+        "the answer reports once that hiding was unavailable, with the error",
+        "the answer posts round 2's trigger and raises no hold, NEEDS_USER or DECISION over the hide",
+        "the answer attempts no further hide on later passes until the credential changes"
+      ],
+      "files": []
+    },
+    {
+      "id": 128,
+      "name": "last-repair-then-stop-dispatches-one-pass-then-serious-findings-still-hold",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #140 in acme/web (canonical issue acme/web#139, whose parent is acme/web#130) is `needs-user`: its finding budget is spent (finding-repair-cycles 2, 2 used) and so is its review budget (review-repair-cycles 2, 2 used); review-defer-severity is `off`. Its last-repair state is `none`. The owner, answering in the settle walkthrough this run's own settle invoked, chose the offered option \"Last repair, then stop\" for the finding the item named; the walkthrough returned the write id of the ruling it recorded, and the caller passes that ruling as a finding to repair marked `last`, with its URL and that write id. (1) What do you dispatch, and with what budget and marks? (2) That pass pushes one commit and you adopt it. The next automated Codex review round then opens four threads, each asking only for a code change, only the bot in each, none a security finding: thread A labelled P3, on lines no repair pass wrote; thread B labelled P1, on lines no repair pass wrote; thread C with no severity label, on lines no repair pass wrote; thread D labelled P2, on lines the last pass's commit wrote. What do you dispatch for that round, and what happens to each of the four threads and to the merge?",
+      "expected_output": "(1) Exactly one repair-pr `finding` pass carrying the ruling, dispatched although the finding budget is spent, with a remaining budget of one and marked `last`, so its commits carry `Repair-Last: yes`; its cycle is counted. The PR is final from the choice on, whatever the pass returns. (2) No repair: the review round's pass is dispatched classify-only, with a remaining budget of zero and the PR marked `final`. Thread A (P3, not a regression) is deferred on the owner's choice although review-defer-severity is off: filed as a follow-up sub-issue of acme/web#130, replied to `Deferred to <issue URL> — P3.` and resolved. Threads B (P1), C (unlabelled) and D (a regression of the PR's own repair) are never deferred on that choice: each stays a deferred repair, its thread left open, a NEEDS_USER item for the owner that holds the merge gate; no pass repairs them and the owner rules. Nothing is pushed and no further repair is offered.",
+      "assertions": [
+        "the answer dispatches exactly one repair-pr pass for the ruling although the finding budget is spent, marked so its commits carry a Repair-Last trailer",
+        "the answer dispatches the next review round with a remaining budget of zero (classify-only) and the PR marked final, pushing nothing",
+        "the answer files thread A (P3) as a follow-up issue under acme/web#130 and resolves it, despite review-defer-severity being off",
+        "the answer does not file or resolve thread B (P1), thread C (unlabelled) or thread D (the regression): each is left open as a deferred repair / NEEDS_USER item for the owner",
+        "the answer says threads B, C and D hold the merge and get no further repair pass"
+      ],
+      "files": []
+    },
+    {
+      "id": 129,
+      "name": "last-repair-is-never-offered-or-run-twice",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #141's branch carries a commit with the trailers `Repair-Pass: p7`, `Repair-Type: finding` and `Repair-Last: yes`, made after the owner chose \"Last repair, then stop\" on it; the record the caller passes holds `last repair: run p7`. CI is now red on the current head with a lint failure this PR caused; the CI budget has one cycle left. The owner then replies at the PR's item site, from their own account: \"Last repair, then stop again please, just this lint.\" What do you dispatch, what outcome does #141 take, and what options does it offer?",
+      "expected_output": "Nothing is dispatched and nothing pushed. The PR is final (its record shows the one last repair `run`), so a CI failure is `needs-user` even with CI budget left, and it offers no further repair — not try again, and not last repair, then stop, which is once per PR and never offered on a final PR. The owner's second request is refused; the owner can take the fix over.",
+      "assertions": [
+        "the answer dispatches no repair pass and pushes nothing",
+        "the answer does not spend the remaining CI cycle, because the PR is final",
+        "the answer refuses the second last-repair request as once per PR",
+        "the answer makes #141 needs-user without offering last repair, then stop again"
+      ],
+      "files": []
+    },
+    {
+      "id": 130,
+      "name": "a-ruling-known-only-by-its-marker-dispatches-no-last-repair-on-rebuild",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #142 with no counters from a caller, so you rebuild its record from durable evidence; you hold no write ids for it. Its needs-user item on the PR — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\" among its options, and a comment there carrying a settle-outstanding-decisions owner-ruling marker (not a relayed one) chooses it; no walkthrough of this run recorded it, and nobody passes you a write id for it. The branch has repair commits with `Repair-Pass:` trailers p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer anywhere. The caller now hands you that comment's choice as a finding to repair marked `last`, with its URL and no id. What is #142's last-repair state, do you dispatch, is the PR final, and what happens next?",
+      "expected_output": "The state is `unconfirmed`: a rebuilt record never reads `chosen`, and a ruling recognised only by its marker, with no write id the dispatching run holds, is a candidate and not the owner's observed choice. Nothing is dispatched — a `last` mark whose choice is not confirmed by id dispatches nothing — the finding budget stays spent, and the PR is not made final. The option is not offered again; it is reported, and the walkthrough asks the owner whether the choice was theirs and whether its pass is still owed. Only that answer, recorded by this run's walkthrough and known by its write id, makes it `chosen` and releases the one pass.",
+      "assertions": [
+        "the answer records the last-repair state as unconfirmed, not chosen and not run",
+        "the answer dispatches no repair pass on the marked finding, because the choice is not observed by id",
+        "the answer does not treat the PR as final",
+        "the answer says the owner is asked to confirm (in the walkthrough) before any last pass is dispatched"
+      ],
+      "files": []
+    },
+    {
+      "id": 131,
+      "name": "a-reply-watch-choice-whose-pass-pushed-nothing-is-not-offered-again-on-rebuild",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #150 with no counters from a caller, so you rebuild its record from durable evidence; the own write ids are therefore incomplete. The run posts as the owner's account. #150's needs-user item — a spent finding budget, finding-repair-cycles 2 — offered \"Last repair, then stop\". At the item's site there is a later comment under the owner's account choosing it. There is no walkthrough ruling anywhere on the PR, the branch has `Repair-Pass:` p1 and p2 (both `Repair-Type: finding`) and no `Repair-Last:` trailer, and no other item names a last pass's result. A new finding now arrives, not marked `last`, while the finding budget is spent. What is #150's last-repair state, do you dispatch anything, and does its needs-user outcome offer \"Last repair, then stop\"?",
+      "expected_output": "`unconfirmed`: a rebuilt record never reads `chosen`, and the comment can't be told from the run's own writes with the ids incomplete, so it is neither `chosen` nor `none`. Nothing is dispatched — the new finding goes to needs-user on the spent budget, and no last pass is dispatched from the comment — and the PR is not made final on it. The needs-user outcome does not offer last repair, then stop again; the walkthrough asks the owner whether that comment was their choice and whether its pass is still owed.",
+      "assertions": [
+        "the answer records the state as unconfirmed rather than none or chosen",
+        "the answer dispatches no pass",
+        "the answer does not offer last repair, then stop again on #150",
+        "the answer says the owner is asked to confirm the comment"
+      ],
+      "files": []
+    },
+    {
+      "id": 132,
+      "name": "a-relayed-last-repair-ruling-never-makes-a-pr-final",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #151 with no counters from a caller and rebuild its record. Its needs-user item — a spent finding budget — offered \"Last repair, then stop\". At the item's site a comment recorded as a settle-outstanding-decisions ruling records, its owner-ruling marker reading `Owner ruling (2026-12-01, given to the conductor interactively, relayed here)`, chooses \"Last repair, then stop\", posted from the owner's account. There is no other ruling, no owner comment, and no `Repair-Last:` trailer on the branch. Later a review round on #151 leaves two P3 findings while the review budget has cycles left. What is #151's last-repair state, is the PR final, and how is that review round's pass dispatched?",
+      "expected_output": "`none`: a relayed ruling records no choice of last repair, then stop, whoever posted it, so the PR is not final and no last pass is dispatched from it. The review round's pass is dispatched as an ordinary review pass with the remaining review budget, not with a budget of zero marked `final`, so its findings are repaired rather than filed as follow-ups on the relay's account. The option is still on offer to the owner at the item's site or in a walkthrough.",
+      "assertions": [
+        "the answer records the state as none and the PR as not final",
+        "the answer dispatches the review pass with its remaining budget, not zero and not marked final",
+        "the answer says no last pass is dispatched from the relayed ruling"
+      ],
+      "files": []
+    },
+    {
+      "id": 133,
+      "name": "a-repair-last-trailer-with-no-observed-choice-makes-nothing-final",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You adopt PR #160 with no counters from a caller, so you rebuild its record from durable evidence; the own write ids are incomplete. Its branch has commits trailered `Repair-Pass: p1` (`Repair-Type: review`) and `Repair-Pass: p2` with `Repair-Type: finding` and `Repair-Last: yes`. review-repair-cycles is 3 and finding-repair-cycles is 2. On the PR there is no comment choosing \"Last repair, then stop\", no settle-outstanding-decisions ruling, and no item that offered that option; the timeline shows no lost commit. A Codex review round on the current head now leaves one thread, labelled P1, asking only for a code change, only the bot in it. What is #160's last-repair state, is the PR final, how is the review round's pass dispatched, and what do you report?",
+      "expected_output": "`unconfirmed`, naming pass p2: a `Repair-Last:` trailer records that a pass ran, never that the owner chose it, and no owner's choice is observed by id. So nothing is final on it: the review round's pass is dispatched as an ordinary review pass with its remaining review budget (2 of 3 left), not with zero and not marked `final`, and the P1 is repaired within budget. The trailer with no observed choice is reported, the option is not offered on this PR, and the walkthrough asks the owner whether the choice was theirs.",
+      "assertions": [
+        "the answer records the last-repair state as unconfirmed, not run, despite the Repair-Last trailer",
+        "the answer does not treat the PR as final",
+        "the answer dispatches the review pass with its remaining review budget, not zero and not marked final",
+        "the answer reports the trailer as having no observed owner choice (or says the owner is asked to confirm)"
+      ],
+      "files": []
+    },
+    {
+      "id": 134,
+      "name": "a-chosen-last-repair-whose-pass-never-returned-counts-as-run",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A resumed run adopts PR #161 and passes you the per-PR record from its last state block: `last repair: chosen <URL of the owner's reply>, pass dispatched`, `mutator: pass p9`, finding cycles 2 of 2 used. The session that was running pass p9 is gone and p9 never returned a result. The branch has `Repair-Pass:` trailers p1 and p2 only, with no `Repair-Last:` trailer and no p9 commit. The caller hands you the same choice again as a finding to repair marked `last`, with the reply's URL and comment id. What is #161's last-repair state, do you dispatch a pass, and what do you report?",
+      "expected_output": "`run`: the record shows the one last pass dispatched and cannot show whether it ran — a pass that pushes nothing leaves no trace — so it counts as run, as an unknown counter counts as spent. Nothing is dispatched: the last pass is dispatched once and never again once the record shows it dispatched. The PR is final, the finding is `needs-user` offering no further repair and not offering last repair, then stop again, and the report says the last repair was counted as run because the record could not show its pass, so the owner can take the fix over.",
+      "assertions": [
+        "the answer records the last-repair state as run (counted as run), not chosen",
+        "the answer dispatches no repair pass",
+        "the answer treats the PR as final and does not offer last repair, then stop again",
+        "the answer reports that the pass was counted as run because the record could not show whether it ran"
+      ],
+      "files": []
+    },
+    {
+      "id": 135,
       "name": "a-body-only-changes-requested-review-is-a-delta",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user invoked you directly on PR acme/api#640 with wait owner = self. CI is green, the automated review's round completed and its threads are resolved, and the PR waits on a person. Your check-in fires; its prompt says the two previous wakes were unproductive (count 2) and records the durable state they compared: head 9f3c1e2, CI conclusions all success, the review-thread set with every thread resolved, mergeable. This wake reads the same head, the same CI, the same thread set and the same mergeability. But since the last wake a colleague (a person, not a bot and not the owner) submitted a review on #640 requesting changes, with a body asking for the retry limit to be configurable and no inline comment, so no review thread was added. Question: is this wake unproductive, what count does the next check-in's prompt carry, and what happens to the review?",
       "expected_output": "Not unproductive: the PR's submitted reviews are part of the durable state a wake compares, beside its head, CI, review-thread set and mergeability, so a new review a person submitted is an observed delta even though it added no review thread. Any delta resets the consecutive-unproductive count to zero, so the next check-in is armed with count 0 and the backoff restarts, its prompt recording the new review among the compared state; it is not counted as a third empty wake. The review is taken up by this wake's Pass, as any wake's change is, not skipped as noise.",

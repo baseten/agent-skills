@@ -148,6 +148,44 @@
         "The answer reads the brief from the PR body's Source: line, not from session memory"
       ],
       "files": []
+    },
+    {
+      "id": 12,
+      "name": "a-spent-budget-decision-offers-last-repair-once",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Three PRs of a settled wave carry a `NEEDS_USER` item for a finding refused because the finding budget is spent. PR #50: nobody has chosen anything, and the caller passed `last repair: none`. PR #51: the caller passed `last repair: run p4`; its branch shows a commit trailered `Repair-Last: yes`, and #51's new finding came from the review after that push. PR #52: the caller passed no `last repair`; a comment at its item site, carrying a settle-outstanding-decisions owner-ruling marker (not a relayed one), chose \"Last repair, then stop\" yesterday, and no commit on its branch carries a `Repair-Last:` trailer. You hold no ids of the run's own writes. What action point and class does each PR get, which options does each offer, and is #52 final on your reading?",
+      "expected_output": "#50 is a `DECISION`, never an `IN_FLIGHT_FIX`, offering try again (a finding repair within the finding budget), last repair, then stop (once per PR, where a budget is spent) with text saying what choosing it does, take the fix over, merge plus a follow-up issue, or close the PR. #51 is final — the record the caller passed shows `run` — so it refuses all its repair work: its DECISION offers neither try again nor last repair, only take the fix over, merge plus a follow-up issue, or close, and a raised budget would not move it. #52's ruling, read off the forge, is the choice's own `IN_FLIGHT_FIX` marked `last` as a candidate only, with the ruling's URL: this skill holds no ids, the mark authorises no pass, the dispatching run verifies the ruling's write id first, and #52 is not final on this skill's reading (unverified, it reads `unconfirmed`).",
+      "assertions": [
+        "the answer classes #50 as a DECISION offering last repair, then stop",
+        "the answer offers neither try again nor last repair on #51 because the passed record shows it final",
+        "the answer classes #52's choice as an IN_FLIGHT_FIX marked last",
+        "the answer says #52's mark is a candidate that authorises nothing until the dispatching run verifies the ruling by id, and does not treat #52 as final"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "a-repair-last-trailer-alone-is-unconfirmed-not-final",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #60 of a settled wave had a `NEEDS_USER` item for a finding refused because the finding budget is spent; the item offered \"Last repair, then stop\". The owner answered under their own account in a comment at the item's site choosing it, and the orchestrator's reply watch accepted that comment and passed it on at once. There is no walkthrough ruling and no owner-ruling marker anywhere on the PR. The branch now has a commit trailered `Repair-Pass: p3`, `Repair-Type: finding`, `Repair-Last: yes`. The review after that push left a new finding, and the finding budget is still spent. The caller passed no `last repair` for #60. You hold no ids of the run's own writes. Is #60 final on your reading, what action point and class does it get, and which options does it offer?",
+      "expected_output": "#60 is not final on this skill's reading: only the record the caller passed makes a PR final, and none was passed. The `Repair-Last:` trailer records that a pass ran, never that the owner chose it, and the owner's-account comment can't be verified without ids, so #60's last repair reads `unconfirmed`. Its action point is a `DECISION`, never an `IN_FLIGHT_FIX`, and nothing is dispatched: it names what was found and asks the owner whether the choice was theirs and whether its pass is still owed, beside its other options, and it does not offer last repair, then stop again.",
+      "assertions": [
+        "the answer does not read #60 as final from the Repair-Last trailer alone",
+        "the answer reads #60's last repair as unconfirmed",
+        "the answer classes #60 as a DECISION asking the owner to confirm the choice, not an IN_FLIGHT_FIX",
+        "the answer does not offer last repair, then stop as a fresh option on #60"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "an-unplaceable-owner-comment-choosing-last-repair-is-asked-not-counted",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #61 of a settled wave has a `NEEDS_USER` item for a finding refused because the finding budget is spent; the item offered \"Last repair, then stop\". At the item's site there is a comment under the owner's account that reads \"last repair, then stop\". The run posts as the owner's account too. There is no walkthrough ruling recording a choice, no `Repair-Last:` trailer on the branch, and the caller passed no `last repair` for #61 and no ids of the run's own writes. What action point and class does #61 get, and which options does it offer?",
+      "expected_output": "The comment can't be told from the run's own writes, so #61's last repair reads `unconfirmed`: not an `IN_FLIGHT_FIX`, nothing dispatched, and the PR is not final. #61 is a `DECISION` that asks the owner to confirm that comment as their choice, beside its other options (try again, take the fix over, merge plus a follow-up issue, close), and it does not offer last repair, then stop again.",
+      "assertions": [
+        "the answer does not class #61 as an IN_FLIGHT_FIX or dispatch a last repair from the comment",
+        "the answer does not offer last repair, then stop as a fresh option on #61",
+        "the answer asks the owner to confirm the comment as their choice"
+      ],
+      "files": []
     }
   ]
 }

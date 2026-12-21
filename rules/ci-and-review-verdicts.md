@@ -70,6 +70,12 @@ wrong order produces a confident wrong result. A clean review creates no review
 object and no threads, so no endpoint can distinguish *clean* from *never ran*
 without the second read.
 
+**Read hidden (minimized) comments, reviews and threads exactly as visible
+ones.** A run hides a trigger once answered and a round once superseded (the
+*posting identity* shared rule, *Hiding settled comments*), and a hide changes no
+verdict: a read that filters minimized items out under-reads, and is not this
+read.
+
 1. **Existence is the summary comment, always.** Require a `Reviewed commit:`
    matching the current head. No match → `NOT REVIEWED`: never merge — a
    stalled round an owner chose to merge without, its `DECISION` retired,

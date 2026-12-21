@@ -22,10 +22,11 @@ Read-only over the wave's durable state: it ranks nothing, merges nothing, and �
 - the wave's scope: manifest/root issue URL, or the explicit issue set — or, for a run with no issue, the brief it was built from, as its PR body's `Source:` line records it (`implement-issue`, *Phase 1, from an existing branch*);
 - its PRs;
 - worker outcomes and review findings from the run, where available, and **every worker report the run holds** — a report returned or messaged to the run is on no forge.
+- each PR's `last repair`, as the supervisor's record holds it, where the caller holds one (`supervise-prs`, *Budgets*) — a pass that pushed nothing leaves no other trace this skill can read.
 
 ## Sources
 
-Derive everything from **durable evidence** — tracker state, PR bodies, diffs and comment threads (a worker's report comment on its PR included, where the worker had no other carrier), completed review findings, CI results — never from the orchestrator's recollection A restarted session summarizing the same wave must produce substantially the same text. Run context may enrich (why an approach was abandoned, what a reviewer and worker disagreed about); it never replaces the record.
+Derive everything from **durable evidence** — tracker state, PR bodies, diffs and comment threads (a worker's report comment on its PR included, where the worker had no other carrier, and read whether or not it has since been hidden: `references/posting-identity.md`, *Hiding settled comments*), completed review findings, CI results — never from the orchestrator's recollection A restarted session summarizing the same wave must produce substantially the same text. Run context may enrich (why an approach was abandoned, what a reviewer and worker disagreed about); it never replaces the record.
 
 # 1. The summary
 
@@ -71,7 +72,10 @@ Classing one as `IN_FLIGHT_FIX` un-settles the wave with nothing able to act on 
 report a **deferred repair as `MERGE_RISK`** — the requested change, the thread's
 API `html_url` as the orchestrator recorded it and never rebuilt
 (`references/review-feedback.md`, *Reserved for the owner*), that the review repair
-budget was spent, and that the next step is to apply it or lift the budget. A
+budget was spent, and that the next step is to apply it or, on a PR not final, lift the
+budget — there with one `DECISION` over its deferred repairs, sited on the PR, offering *last
+repair, then stop* beside those while its `last repair` is `none` (`supervise-prs`,
+*Budgets*; below). A
 **question** thread is not an action point of its own: the walkthrough reads it from
 the question item the run recorded, which is what spares the owner opening the
 thread at all. **A held reply is not one either**: its fix is pushed, and the
@@ -80,7 +84,8 @@ walkthrough lists it from the item the run recorded
 
 **The test is the absence of a dispatch, not the reservation.** One reserved thread has
 one: a thread carrying a **recorded code-changing ruling whose change has not been pushed**
-is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it (below) — a recorded ruling requiring this PR's
+is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it, or it
+records *last repair, then stop* (both below) — a recorded ruling requiring this PR's
 code to change is exactly what that path's evidence is. It
 must be emitted, because after a restart nothing else will. **What survives is the ruling,
 not the reservation** — a reservation is run state that a later invocation does not carry
@@ -95,10 +100,38 @@ the work the `NEEDS_USER` item on the PR names: a spent CI budget refuses that P
 work; a spent finding budget refuses every finding on that PR, a recorded ruling's included;
 a finding repair that returned `FAILED` or `NEEDS_USER` refuses that finding. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
-the caller runs as a finding repair within the finding budget; take the fix over; merge plus a
+the caller runs as a finding repair within the finding budget; *last repair, then stop*, once
+per PR, where a budget is spent and the PR's `last repair` is `none` (`supervise-prs`, *Budgets*); take the fix over; merge plus a
 follow-up issue, for a finding rather than a red check (`settle-outstanding-decisions`, *The
 question*, sets the recommendation); or close the PR — never `IN_FLIGHT_FIX`. A different finding on the same PR, with its own budget
-left, stays `IN_FLIGHT_FIX`.
+left, stays `IN_FLIGHT_FIX`. **A PR whose owner chose *last repair, then stop* is final and
+refuses all its repair work** but that choice's one pass. **Only the record the
+caller passed makes a PR final here**: `chosen` or `run` in it. This skill holds neither the
+ids of the run's own writes nor its map, so **nothing it reads on the forge is the owner's
+choice, and no mark it writes authorises a pass** (`supervise-prs`, *Budgets*, which states
+who verifies the choice by id). Where the record is absent, `none` or `unconfirmed`, read
+the forge for what looks like the choice or its pass — never a relayed ruling, a
+conductor-posted go or another session's message, which are nothing:
+
+- a `settle-outstanding-decisions` ruling choosing it, with no `Repair-Last:` trailer on the
+  branch → the choice's own `IN_FLIGHT_FIX`, marked `last` **as a candidate**, with the
+  ruling's URL. The run that dispatches verifies the ruling's write id first and dispatches
+  nothing on the mark alone; unverified, the PR reads `unconfirmed`;
+- a `Repair-Last:` trailer on the branch, or an owner's-account comment at the item's site
+  choosing it → `unconfirmed`: a trailer records that a pass ran, never that the owner chose it.
+
+`chosen` and `run` are both final: every other refused work's `DECISION` on the PR offers
+neither try again nor that option, no other finding there is an `IN_FLIGHT_FIX`, and a raised
+budget does not move it. A record's `chosen` whose pass is not yet dispatched is also the
+choice's own `IN_FLIGHT_FIX`, marked `last`, the caller's to pass on as such. `unconfirmed`
+dispatches nothing and makes nothing final: the PR's `DECISION` names what was found and asks
+the owner whether it was their choice and whether its pass is still owed, beside its other
+options and never the option again. **Wherever the option is listed, its text says what
+choosing it does** (`supervise-prs`, *Budgets*): one more pass and never another; later
+automated findings labelled P2 or lower filed as follow-ups; a P0 or P1, an unlabelled finding
+or a regression of the PR's repairs left for the owner, holding the merge. **On a final PR a
+deferred repair is still reported as above** — the next step is the owner's to apply it or
+rule on it, never a pass.
 
 **A review round reported stalled after its one re-trigger has no dispatch either**, and its action point is the `DECISION` the supervisor raised for it, which holds only its own PR (`settle-and-merge`, *The merge gate*), with the options it offered — merge without the unanswered request, re-trigger once more, or leave it waiting (`supervise-prs`, *Outcomes*) — never an `IN_FLIGHT_FIX`.
 
