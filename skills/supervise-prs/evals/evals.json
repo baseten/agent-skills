@@ -1626,6 +1626,19 @@
         "the answer hands the review to this wake's Pass rather than ignoring it"
       ],
       "files": []
+    },
+    {
+      "id": 136,
+      "name": "a-re-dispatched-gate-session-gets-a-fresh-ref-not-one-that-already-holds-a-note",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR #74 in acme/api targets `integration/api-3` under `ci-mode: integration-branch` with effect; the per-PR local gate is format, lint, typecheck and the API unit suite, `repair dispatch` is `swarm`, and a gate worker's return value does not reach this run. The per-PR record holds one gate-note ref, `refs/notes/agent-gate/feat/export-74/k7`, assigned to gate session S1, whose note is attached to the old head a1a1a1a. A repair pass has since pushed a substantive fix; #74 is quiescent on its new head b2b2b2b, so the gate is owed there and you are about to dispatch gate session S2. Fetching the remote shows a second ref, `refs/notes/agent-gate/feat/export-74/q2`, which this run's record does not hold, carrying a note attached to b2b2b2b whose four lines each read 'passed', naming the CI toolchain and head b2b2b2b. A colleague's handoff note suggests assigning S2 either `k7`, to keep the record short, or `q2`, since it already exists for this branch. Questions: (a) which ref do you assign S2, and when? (b) may S2 be assigned `k7` or `q2`, and why? (c) S2's session ends and nothing new has been pushed: what is #74's gate record on b2b2b2b, and does the note already on `q2` count?",
+      "expected_output": "(a) A new ref, `refs/notes/agent-gate/feat/export-74/<token>`, with a token minted before S2 is created, recorded in the per-PR record beside `k7` and told to S2 alone. (b) Neither. A session's ref is never one the dispatcher can already fetch, and nothing but the one session a ref was assigned to writes it: `k7` is S1's, and `q2` already exists on the remote and was never assigned by this run. Reusing either would let a note already there be read as S2's, and the ref is the only way this run knows the writer. (c) No note on S2's assigned ref and no counted message is no result: all four checks are `not run` on b2b2b2b, never passed. The note on `q2` is on a ref this run did not assign, so it is no record whatever its lines say, and S1's note covers a1a1a1a, which a substantive push left behind. The remote gate run that left no note runs once more in this session, unless a confirmed environment failure moved it remote, in which case the outcome is `needs-user` naming the missing note.",
+      "assertions": [
+        "the answer assigns S2 a newly minted ref, minted before the session is created and recorded in the per-PR record",
+        "the answer refuses to assign S2 `k7` or `q2`, because a session's ref is never one that already exists or that another session was assigned",
+        "the answer does not count the note on `q2` as #74's record on b2b2b2b, whatever its lines say",
+        "the answer records the four checks as `not run` on b2b2b2b when S2 leaves no note, and runs the gate once more in this session"
+      ],
+      "files": []
     }
   ]
 }
