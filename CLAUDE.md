@@ -46,10 +46,10 @@ evals (`<skill>#<id>`).
    backlog-orchestrator#72, supervise-prs#34 #36 #56 #88, repair-pr#12, settle-and-merge#12,
    swarm#30, conductor#57, review-pr#0 #5, supervise-prs#126.
 2. **Identity is observed authorship; own writes are known by id, never by footer or content.**
-   `rules/posting-identity.md`; `swarm`, *Releasing a worker*, *Blocked workers*; `supervise-prs`, *Integration-branch CI*, step 3;
+   `rules/posting-identity.md`; `swarm`, *Releasing a worker*, *Blocked workers*, *The recovery ref's lifecycle*; `supervise-prs`, *Integration-branch CI*, step 3;
    `rules/conductor-exchange.md`, *Pushes*; `rules/wake-budget.md`, *A settled run under a conductor*.
    backlog-orchestrator#5 #58,
-   resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110, settle-and-merge#47 #48 #49, implement-issue#40 #41 #53, swarm#37 #38 #39,
+   resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110 #144, settle-and-merge#47 #48 #49, implement-issue#40 #41 #53, swarm#37 #38 #39,
    merge-stack#11, settle-outstanding-decisions#18, review-pr#3, supervise-prs#126, implement-issue#50,
    backlog-orchestrator#138 #139, swarm#53 #54, supervise-prs#130 #131 #133, summarize-wave#13 #14.
 3. **Only an owner reply choosing an offered option releases a hold or dispatch — or, for dispatch alone, a conductor-posted go whose choice the run verified in the conductor's transcript.**

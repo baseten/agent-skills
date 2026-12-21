@@ -402,8 +402,9 @@ going quiet bar a push `references/conductor-exchange.md`, *Pushes*, owes, its f
 (`references/conductor-exchange.md`, *The watch after settling*). **A stale run
 (*Report*) whose report says it handed its PR watch to this conductor**, as an
 older contract did, leaves those PRs watched by nothing: while any is open the
-check-in keeps its schedule and is not stopped by empty sweeps, until the 7-day bound
-`references/wake-budget.md` sets, when the PR becomes a *Needs you* item; the
+check-in keeps its schedule and is not stopped by empty sweeps, until 7 days after that
+run's first report following the hand-over, which no later report moves
+(`references/wake-budget.md` sets the bound), when the PR becomes a *Needs you* item; the
 report says those PRs are covered only by this check-in. This skill still arms no
 PR watch.
 A sweep prints as `references/operator-output.md`, *Quiet turns*, says, where it meets that rule's definition.
@@ -512,7 +513,9 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    at <site>"**: no relay chooses it (*Rules*), and neither does a walkthrough this session invokes for a run:
    the run dispatches only on a choice it observed by id (`supervise-prs`, *Budgets*).
    **Held replies are collected across runs and listed, never asked**: each one's
-   full text, thread link and fix SHA, with every comment posted in its thread
+   full text, thread link and fix SHA, the SHA re-checked and, where no commit
+   on the pushed head matches it, marked there and never withheld
+   (`references/review-feedback.md`, *Held replies*), with every comment posted in its thread
    since the fix, read fresh, for the owner to post and resolve — no run, this one
    included, posts there (`resolve-pr-comment`, *Replies held for the owner*). **Every
    other draft the owner posts is listed the same way**, and its post read where its
@@ -682,7 +685,10 @@ state block or result, or from a report it builds from durable state where the
 channel is open, is reachable on the remote, the listing shows no live worker of
 it, the session holds no uncommitted work (`swarm`, *Releasing a worker*),
 and its last state block reports no live worker session and no outstanding recovery
-ref; and it is not `RUNNING`.
+ref; and it is not `RUNNING`. **A recovery ref the block or the handover lists as
+left for the owner to delete does not hold a run back, and is not lost with it**:
+name each, with its head, in the option that offers the run and in the ledger's
+record of the retirement, since the archive takes the run's own copy.
 
 **A settle or watch-stop push carries the run's handover**
 (`references/conductor-exchange.md`, *Pushes*): write it to the ledger on receipt,

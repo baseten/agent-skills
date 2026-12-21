@@ -30,9 +30,12 @@ only, from durable state:
    budget or gate, excluded and why, or done; each drift note with its issue;
 3. every budget and cap, with its usage;
 4. every open item, with its site: owner decisions, held replies (full text,
-   thread link, fix SHA), review notes asking a person to check something,
+   thread link, and fix SHA re-checked on the pushed head, or "fix SHA to
+   confirm before posting" where none matches), review notes asking a person to check something,
    follow-ups proposed but not filed, owner steps; follow-ups filed, by URL;
-5. every ref you created that is not a PR head, with its head and its PR; the
+5. every ref you created that is not a PR head, with its head and its PR, each
+   recovery ref by name as outstanding, left for the owner to delete, or held
+   for the owner to identify; the
    ids of your own writes outside PRs, your checkpoint comment's among them.
 Name no check's outcome. Do not stop, post, dispatch or merge because of this
 message.
