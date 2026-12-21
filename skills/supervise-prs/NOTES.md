@@ -29,6 +29,8 @@ Extracted in #144 from the three skills that each supervised PRs in their own wo
 - *Integration-branch CI*, step 1: "the local gate still governs the PR", beside the falsified exclusion record.
 - *Adopt*, step 1: that a further trigger on any head the round spans, whoever posted it, is that round's stall re-trigger spent. A pointer to `rules/review-trigger.md` in its place rebuilt the record as "none by this run".
 
+A confirming round over the scenarios that had regressed put three more passages back word for word, each on a difference that held across both rounds: the squash-or-merge bullet of *Deferred CI* ("a refused squash or merge is the observation"), without which a reader twice withheld the token up front; the `Deferred to <issue URL>` wording of *Adopt*'s rebuild; and "confirm each took effect, at adoption and after every re-trigger" in *Review trigger*.
+
 Each is a clause that says what a rule does to the next action, which is the kind of reason the cut should have kept.
 
 **What the pilot found about this skill (#296).** Most of the file is not procedure. By section, about 1,100 words are the *Inputs* table, 430 the record and 470 the outcomes, which callers read as an interface; about 3,200 are *Deferred CI*, *Integration-branch CI* and *Budgets*, where almost every sentence is a condition a protected rule indexes or an eval pins. What the cut could remove without touching either was about 15%.
