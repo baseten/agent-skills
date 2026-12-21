@@ -6,7 +6,7 @@ Extracted in #144 from the three skills that each supervised PRs in their own wo
 
 ## What the pilot cut removed (#296)
 
-#296 cut this contract to its goal, limits and caller interface, as a pilot for doing the same to the other skills: 11,257 words to about 9,600. Nothing below was meant to change a verdict; the two-arm round recorded on the pull request is the evidence for whether it did. What went, by section, and why:
+#296 cut this contract to its goal, limits and caller interface, as a pilot for doing the same to the other skills: 11,257 words to about 9,700. Nothing below was meant to change a verdict; the two-arm round recorded on the pull request is the evidence for whether it did. What went, by section, and why:
 
 - **All sections — emphasis and rationale.** About four in ten bold spans went: bold now marks a limit, an input name or a term being defined, not stress. Sentences that only argued for a rule went where this file already holds the argument (the entries below, by section). A reason short enough to change how a rule is applied stayed beside it.
 - **Supervise PRs.** The preamble's "one supervisor per PR, and it is whoever invoked this skill" was a second statement of *One PR, one supervisor*, forty lines above its home; it is now a pointer. A goal paragraph was added, since the cut's premise is that the goal and the limits carry more than the procedure does.
@@ -21,6 +21,15 @@ Extracted in #144 from the three skills that each supervised PRs in their own wo
 - **Report.** The list repeated most of the per-PR record. It now names the record, everything a section says is reported or surfaced, and only what the record does not already carry.
 
 **What was left alone, and why (#296).** `rules/repair-rounds.md`, the one rule only this skill bundles, is 721 words and every paragraph of it is a limit protected rule 5 indexes, so it was not cut. Shared rules were out of the pilot's scope. The owner's grades for the pilot let protected rule 1 lose its footer clause; that clause's home is `rules/authored-write-form.md`, a shared rule, so here only the word "footered" in *Review feedback* went, and the gate note's footer line stayed, because `swarm`'s template writes it and a reader must not count it as a check.
+
+**What the two-arm round put back (#296).** The first cut went further in four places, and a Haiku reader of the cut text then decided differently from a reader of the old one, so the old wording returned:
+
+- *Deferred CI*, step 3: "a merge commit carries no skip token, so CI runs on that push". Without it a reader applied step 1 to the base update, tokened the merge, and pushed an empty commit on top: one push too many, on two scenarios.
+- *Deferred CI*, the third condition as its own paragraph. Listed as a third bullet under "each established", it read as not established until observed, and a reader withheld the token up front where the merge settings could not be read.
+- *Integration-branch CI*, step 1: "the local gate still governs the PR", beside the falsified exclusion record.
+- *Adopt*, step 1: that a further trigger on any head the round spans, whoever posted it, is that round's stall re-trigger spent. A pointer to `rules/review-trigger.md` in its place rebuilt the record as "none by this run".
+
+Each is a clause that says what a rule does to the next action, which is the kind of reason the cut should have kept.
 
 **What the pilot found about this skill (#296).** Most of the file is not procedure. By section, about 1,100 words are the *Inputs* table, 430 the record and 470 the outcomes, which callers read as an interface; about 3,200 are *Deferred CI*, *Integration-branch CI* and *Budgets*, where almost every sentence is a condition a protected rule indexes or an eval pins. What the cut could remove without touching either was about 15%.
 
