@@ -62,9 +62,12 @@ Source: #308, whose text is all this file was written from.
 One Haiku reader per arm over the 16 scenarios added or rewritten, 11 here and 5 in
 `conductor`, with a blind grader. The old arm read the conductor alone, since this skill did not exist
 there. The new text met every assertion in 15. The old text missed at least one in seven:
-#59 #161 #162 #165 here, and `conductor`'s #16 #98 #161. **Both arms missed #164**: the new text said a
+#59 #161 #162 #165 here, and `conductor`'s #16 #98 #162. **Both arms missed #164**: the new text said a
 bare-number `post` "gets a short label", and the reader labelled the card and left `1` as
-the text to post. It now says the label is in the text itself. The scenarios that moved
+the text to post. It now says the label is in the text itself, and a second reader, over the
+17 scenarios the later edits touch, got it right. That reader also dropped the thread's
+comments since the fix from `conductor`'s #40, because a trim had left them to this skill
+alone, so the owner pass names them again; #40 was not read again after that. The scenarios that moved
 unchanged were not run, and neither was the full pinning round.
 
 ## The work queue

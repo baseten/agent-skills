@@ -1509,6 +1509,18 @@
     },
     {
       "id": 161,
+      "name": "working-hours-move-the-regular-sweep-not-the-pulled-forward-one",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor's home repository sets `working-hours` to `09:00-18:00 Etc/UTC`. Two runs are active, and the runtime can cancel a pending check-in. (a) At 17:50 UTC the fallback check-in fires, finds a delta, sweeps and re-arms at the default interval: for when? (b) At 02:00 UTC the next morning, run A's message reports that its PR merged, and nothing else arrives that turn: when is that merge swept? (c) That firing sweeps and re-arms the check-in: for when?",
+      "expected_output": "(a) 40 minutes out would be 18:30, outside the window, so the regular sweep moves to 09:00 UTC the next day. (b) The conductor verifies the merge on the forge and pulls the one fallback check-in forward to about 02:05; that sweep answers an event, so it keeps its time and does not wait for 09:00. (c) The next regular sweep would be about 02:45, outside the window, so it is armed for 09:00.",
+      "assertions": [
+        "in (a) the answer arms the regular sweep for 09:00 UTC the next day, not 18:30",
+        "in (b) the answer sweeps at about 02:05 (or at once), not at 09:00",
+        "in (c) the answer arms the next regular sweep for 09:00"
+      ],
+      "files": []
+    },
+    {
+      "id": 162,
       "name": "a-ledger-links-what-has-a-home-and-a-no-change-sweep-writes-only-its-settings",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The ledger is the default github-issue kind. At 10:00 UTC a sweep finds: run A's PR acme/api#2045 opened since the last sweep, its session at 45% context; the owner chose option B in this chat for run B's held decision, which you have not posted on its issue; and epic #900's plan, already on the epic, expects 14 CI runs. At 11:00 the next sweep finds nothing changed. Question: what does each sweep write to the ledger, and what does it leave out?",
       "expected_output": "10:00: it edits in place only the rows that changed: run A's live-sessions row, its state with its PR linked; and run B's ruling, dated, in the owner's exact words with the question and the option, because the ledger is its only record. It leaves out run A's context use, read from its session's record, and the expected CI runs, which stay in the plan on the epic, linked. It adds no changelog line and names no check's outcome. 11:00: the snapshot changed no pointer or record, so the sweep writes only the settings it moved - its own time and the re-armed check-in's id, next time and empty count - and nothing else.",
