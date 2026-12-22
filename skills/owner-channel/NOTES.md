@@ -59,7 +59,7 @@ Source: #308, whose text is all this file was written from.
 
 **Where this departs from #308, on purpose:**
 
-- *Its item 4, checking a signature or package on an answer,* is left out: the tooling it needs is not there. An answer is the owner's by the author the server reports, or by the owner's word that nobody else can answer there, and `inbox.md` says no signature is checked.
+- *Its item 4, checking a signature or package on an answer,* is left out: the tooling it needs is not there. An answer is the owner's by the author the server reports, or, where it reports none, by what named the inbox saying that only the owner can answer there, and `inbox.md` says no signature is checked.
 - *Its item 2, a token file named in the restart prompt.* The tokens stay in the scratchpad, but the prompt names no path: a restart prompt is shown and pasted, a path to a secret is the kind of thing that then spreads, and raising a card again with its key recovers the token.
 - *Its item 7, runs raising their own cards.* #312 leaves what a run does unchanged, and a run's hold is raised at its site and pushed (`rules/conductor-exchange.md`, *Pushes*), its answer read there or from its conductor. A card of a run's own would be answered where neither reads it, so the first draft's clause allowing one came out in the contradiction pass.
 
