@@ -4,8 +4,9 @@ Part of `swarm`'s contract, read before a run gives a PR's watch to a worker, an
 one holds a watch. `SKILL.md`, *A worker that watches its PR*, says which PRs qualify.
 
 **Who holds it.** The worker that opened the PR keeps the watch where it runs on the mid
-tier, or the runtime can move its session there. Otherwise release it at `PR_OPEN` like
-any worker, and create a new mid-tier worker to hold the watch.
+tier, or the runtime can move its session there. Otherwise release it at `PR_OPEN`
+and create a mid-tier worker to hold it. Nobody, the parent included, subscribes
+between: the new worker's first *Pass* reads the PR.
 
 **What it runs**: `supervise-prs` on that one PR, its prompt carrying every input — the
 caps with their sources, the counters, `ci-mode`, `review-defer-severity` and its
@@ -44,8 +45,7 @@ is quiet as of the last message, however old.
 The PR is outside the parent's own `supervise-prs` set. The parent sends five things:
 
 - **its base moved**, whenever a merge, a restack or a push the parent made or learned of
-  moves the branch the PR targets, naming the branch and its new head; the conflict that
-  makes sends the worker no event. The worker reads mergeability, and treats a conflict or
+  moves the branch the PR targets, naming the branch and its new head. The worker reads mergeability, and treats a conflict or
   a moved stack parent as a refresh owed (`supervise-prs`, *Review feedback*);
 - **a finding to repair**, verbatim with its site, inside the finding budget;
 - **its own writes on the PR**: a notice before the parent writes there, and the write's id

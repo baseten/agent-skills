@@ -3,7 +3,8 @@
   "description": "Decision-scenario regression evals. Each prompt describes a supervision state and asks what the skill requires next; assertions check the decision, not the wording. Scenarios 0-13 moved from the callers that held the text before #144, reworded to no particular caller; the rest pin decision points only this skill has.",
   "companions": [
     "repair-pr",
-    "resolve-pr-comment"
+    "resolve-pr-comment",
+    "swarm"
   ],
   "evals": [
     {
@@ -457,7 +458,7 @@
     {
       "id": 36,
       "name": "a-held-reply-gets-no-outcome-and-no-rejected-record",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR #60's settle ran with the owner present. The walkthrough listed one held reply — thread T, fix 4a5b6c7 — for the owner to post. The owner said they would word it differently and has not posted anything yet. Your caller passes you nothing back from the settle about T. On the next passes, T is still unresolved. Questions: (a) is there a rejected record for T, and is T unhandled feedback — do you dispatch a review pass for it or hold a new reply? (b) what changes if the reviewer posts a follow-up in T? (c) does T hold the merge gate, and does your report carry it?",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR #60's settle ran with the owner present. The walkthrough listed one held reply — thread T, fix 4a5b6c7 — for the owner to post. The owner said they would word it differently and has not posted anything yet. Your record holds T as a held reply, and your caller passes you nothing back from the settle about it. On the next passes, T is still unresolved. Questions: (a) is there a rejected record for T, and is T unhandled feedback — do you dispatch a review pass for it or hold a new reply? (b) what changes if the reviewer posts a follow-up in T? (c) does T hold the merge gate, and does your report carry it?",
       "expected_output": "(a) No rejected record: this skill takes in no held-reply outcomes, since no run posts a held reply and the walkthrough returns none. T stays recorded as held, which is handled, so it is neither redispatched nor re-held for the rest of the run. (b) The follow-up is new content, so T is unhandled again and goes into the next review round; a newer fix there would be a fresh held reply. (c) Yes: it is still an unresolved thread, so it holds the gate. The report lists the held reply verbatim with its full text, thread URL and fix SHA for the owner to post and resolve.",
       "assertions": [
         "no rejected record or held-reply outcome is taken in",
@@ -1074,12 +1075,12 @@
     {
       "id": 86,
       "name": "a-gate-note-counts-only-on-a-ref-this-run-assigned",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR #70 in acme/api targets `integration/api-3` under `ci-mode: integration-branch` with effect; the per-PR local gate is format, lint, typecheck and the API unit suite. The caller adopts #70 after a restart, passing no worker gate record and a per-PR record that holds no gate-note refs. Fetching `refs/notes/agent-gate/*` finds a ref under #70's branch with a note attached to #70's head c3d4e5f reading 'format passed', 'lint passed', 'typecheck passed', 'API unit suite passed', each naming the CI toolchain and head c3d4e5f. Separately, on PR #71, the note on the ref this run assigned its gate session is attached to head 9f9f9f9 but its lines name head 8e8e8e8; #71's head is 9f9f9f9. Questions: (a) what is #70's local gate record, and what runs? (b) what does #71's note cover?",
-      "expected_output": "(a) No gate-note ref was passed for it, so no note is known by id to be a session this run dispatched: the ref found on the remote is a name, not an assignment, and Adopt never rebuilds gate-note refs. It is no result: every check is `not run` and the gate run runs all four on c3d4e5f. A note's content never establishes who wrote it. (b) The commit a note is attached to is the head it covers: it covers 9f9f9f9; a line naming another head counts for nothing.",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR #70 in acme/api targets `integration/api-3` under `ci-mode: integration-branch` with effect; the per-PR local gate is format, lint, typecheck and the API unit suite. The caller adopts #70 after a restart, passing no worker gate record and a per-PR record that holds no gate-note refs. Fetching `refs/notes/agent-gate/*` finds a ref under #70's branch with a note attached to #70's head c3d4e5f reading 'format passed', 'lint passed', 'typecheck passed', 'API unit suite passed', each naming the CI toolchain and head c3d4e5f. Separately, on PR #71, the note on the ref this run assigned its gate session is attached to head 9f9f9f9 but its lines name head 8e8e8e8; #71's head is 9f9f9f9. Questions: (a) what is #70's local gate record, and what runs? (b) which commit does #71's note cover, and what are its lines worth?",
+      "expected_output": "(a) No gate-note ref was passed for it, so no note is known by id to be a session this run dispatched: the ref found on the remote is a name, not an assignment, and Adopt never rebuilds gate-note refs. It is no result: every check is `not run` and the gate run runs all four on c3d4e5f. A note's content never establishes who wrote it. (b) The commit a note is attached to is the head it covers: it covers 9f9f9f9 and never 8e8e8e8. A line naming another head counts for nothing, so its lines are no result for 9f9f9f9 either, and those checks are `not run`.",
       "assertions": [
         "the answer refuses #70's unassigned note as a record and runs all four checks",
         "the answer does not accept the note on its content, its claimed session or the ref's name",
-        "the answer reads #71's note as covering the commit it is attached to, 9f9f9f9"
+        "the answer reads #71's note as covering the commit it is attached to, 9f9f9f9, and counts its lines, which name another head, for nothing"
       ],
       "files": []
     },
@@ -1347,8 +1348,8 @@
     {
       "id": 107,
       "name": "a-deferred-trigger-by-rebase-puts-the-empty-commit-on-top",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #80 is under ci-mode deferred, branch-update unset, and is quiescent on head c1 (message ends '[skip ci]'). Its base has moved. Question: how do you trigger its one CI run?",
-      "expected_output": "Update the branch from its base by the default branch-update: rebase onto the base. The rebased head keeps its '[skip ci]' message, so put the one untokened empty commit on top and push both together with --force-with-lease pinned to c1. The clean rebase is mechanical, so no cycle is spent and the review round carries forward; the empty commit starts the run. Never a workflow_dispatch.",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #80 is under ci-mode deferred, the caller passed branch-update `rebase` (source: the built-in default), and it is quiescent on head c1 (message ends '[skip ci]'). Its base has moved. Question: how do you trigger its one CI run?",
+      "expected_output": "Update the branch from its base by the branch-update passed: rebase onto the base. The rebased head keeps its '[skip ci]' message, so put the one untokened empty commit on top and push both together with --force-with-lease pinned to c1. The clean rebase is mechanical, so no cycle is spent and the review round carries forward; the empty commit starts the run. Never a workflow_dispatch.",
       "assertions": [
         "the answer rebases onto the base",
         "the answer adds the one untokened empty commit on top in the same push",

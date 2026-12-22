@@ -109,7 +109,7 @@ This was not the pinning round a protected rule's change needs.
 
 **Why integration-branch PRs and parent-dispatched review rounds are left out:** the parent batches the first and routes the second, so its own loop has to see each event. Handing the watch over would leave two loops on one PR.
 
-**Why a strongest-tier implementer is replaced rather than kept:** its context is already the larger one, and its remaining work is the part that needs least from the model. Where the runtime can move the session to the mid tier, that is cheaper than a new session and is used instead.
+**Why a strongest-tier implementer is replaced rather than kept:** its context is already the larger one, and its remaining work is the part that needs least from the model. Where the runtime can move the session to the mid tier, that is cheaper than a new session and is used instead. **Why nobody covers the gap (#260 eval round):** the text left open whether the parent subscribes until the replacement does; that would put every event back in the largest context, and the new worker reads the whole PR before it waits.
 
 **Why its prompt carries `working-hours` (#327 review):** `supervise-prs` defaults it to none, so a watching worker polled overnight. `backlog-orchestrator`'s input table passes it too.
 

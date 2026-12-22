@@ -144,6 +144,8 @@ restated at the decision point.
 
 **Why a ruling that needs a code change is recorded (#327 review):** a run repairs from a recorded ruling's URL, so a relay alone was taken as delivered and the PR never moved. `backlog-orchestrator`#157, `conductor`#177. `conductor`, *Rules*, and `owner-channel` had kept saying only the owner posts it, which would have handed back a text they had already approved (audit of #328).
 
+**Why the message carries the option's text and the note (#260 eval round):** the rule named only the ledger's copy, so a reader could send the run a bare choice, and a run without the question's text cannot tell what "option a" settled. The note goes as a quotation because it is data (`owner-channel`, *Taking an answer in*).
+
 ## Reports
 
 **Why the form is fixed (field feedback, 2026-11-02):** a day of running a conductor showed reports that ran on past the form, covered other issues, offered to start the next one, and called a missing link "blocked". Each cost the owner a read to find what, if anything, needed them. The three-link header lets a reader open the session, issue and PR without searching; the fixed state set makes a sweep's table mechanical; `blocked-on-owner` means the owner must act and nothing else; and choosing the next work is the conductor's, so a run never offers it. The final-status line exists because the platform's turn summary was seen reading "drafting…" on an idle session.

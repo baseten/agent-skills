@@ -232,6 +232,8 @@ and compaction remains the fallback, as it already is when no quiet point comes.
 
 **Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
 
+**Why the owner is told what stays open (#260 eval round):** the run moves on the message, so an owner who ruled in chat reads the item as closed while the merge gate still waits for the answer at its site.
+
 **Why rule 3 relaxed to the conductor's word (2026-12-21, issue #309, PR #310; *Rules*, *1. Sweep* step 8, *6. Dispatch*):** a run trusts its dispatching or adopted conductor's message, by the platform-supplied sender, for a dispatch go, a conditional go and releasing a hold; the conductor writes each go and ruling to its ledger with the owner's words and posts nothing on a forge for it. A forged or mistaken go costs a wasted run, never the owner's words, so the posted go, the transcript check and the second approval question bought little; the boundary stays at rule 1 (a hold whose release posts as the owner is still handed to the owner), and rules 4, 5, 6 and 8 are unchanged. The earlier reasoning, with its scenarios, lives in git history.
 
 **Why relaying is a duty, and carries facts only (owner's ruling, 2026-11-02):** the
@@ -756,6 +758,8 @@ A missing `context_usage` was a candidate and is not the cause in the cloud, who
 **Why no `Conductor:` session is ever a run (#322, review and audit):** a run is known by its parent, and the cut had dropped the line that kept conductors out of that test. Scenario 168. **Why `max_tokens` stands in for a missing threshold:** the audit's own cloud record had `context_usage` and no `autocompact_state`, where a 200,000 point on a 200,000 window would never fire and nothing would say so. Scenario 169.
 
 **Why the restart prompt carries a draft (the audit of #318, 2026-12-22):** a `github-issue` ledger names a Slack, Notion or Linear draft without its text. Until #312 a session with the Artifact tool built the page unasked, and a restart read the text back from it. With chat the default nothing kept it, and step 3 said to move it into the ledger, which *Rules* forbids. The prompt is private to the owner, who pastes it back, so it can hold the text. Holding the clear until each draft was posted was tried first and dropped: it could keep a session over its clear point for days. Scenario: `a-draft-only-this-session-holds-crosses-a-clear-in-the-prompt`.
+
+**Why the restart prompt never carries `status` (#260 eval round):** `status` skips the owner pass, and the prompt took "every invocation argument", so a session first invoked with it would restart into a sweep that asks nothing.
 
 ## 7. Ledger
 

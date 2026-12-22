@@ -62,16 +62,17 @@ Never force a clear, and never skip a step to beat compaction.
    paste back: one carrying a draft goes in no ledger and no forge write.
 
    ```text
-   Invoke <that skill> with: <every invocation argument, verbatim>. Before its
-   sweep: read the ledger body first: <ledger URL> — it supersedes its history.
+   Invoke <that skill> with: <every invocation argument, verbatim, never
+   `status`>. Before its sweep: read the ledger body first: <ledger URL> — it
+   supersedes its history.
    Read this session's record; if its id differs from the ledger's, send the new
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
    operator to /rename it to the ledger's. Confirm the fallback check-in <id> is
    still armed, re-arming it where it is gone. The owner's channel is <channel>: <the line its
    file gives for a restart, or nothing for chat>. <Each draft
-   only this session holds: its text in full and where to post it.> Read queued notifications. Check first: <the one or
-   two checks the dump named>.
+   only this session holds: its text in full and where to post it.> Read queued notifications. Check first: <the checks
+   the dump named>.
    ```
 
 5. **Propose**, writing the proposal's level and time to the ledger first, in a few lines: the context figure; that the ledger is written and
