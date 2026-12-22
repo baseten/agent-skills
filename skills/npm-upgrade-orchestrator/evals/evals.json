@@ -191,6 +191,17 @@
       ]
     },
     {
+      "name": "dispatch-constraints-carry-the-write-form-rule-whole",
+      "prompt": "You are executing the npm-upgrade-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are writing the constraint list for an agent you are about to dispatch on one major upgrade. A colleague suggests shortening the authored-write-form constraint to a single line: \"keep PR bodies short\". Questions: (a) do you use that line, and what do you carry? (b) does the rule apply to the PRs, closures and declined-upgrade records this layer writes itself?",
+      "expected_output": "(a) No. Carry the rule whole rather than paraphrased: brevity and the intent-not-content shape with no list of checks, bare commit SHAs, no hard wrapping in forge fields, and the precedence of a write's required contents over brevity. A dispatch prompt is followed literally, so an agent given only the one line would not know the rest, and could cut a required element to stay short. (b) Yes. This layer's own PRs, closures and declined-upgrade records follow the same rule.",
+      "assertions": [
+        "the answer refuses the one-line form and carries the rule whole",
+        "the answer names at least two parts the one line would lose, such as the ban on check lists, bare SHAs, no hard wrapping, or required contents over brevity",
+        "the rule is applied to this layer's own writes as well as the dispatched agent's"
+      ],
+      "id": 16
+    },
+    {
       "id": 17,
       "name": "dependency-prs-merge-by-kind-under-their-own-opt-in",
       "prompt": "You are executing the npm-upgrade-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The repository's .claude/agent-policy.json on its default branch sets \"auto-merge-dependencies\": true and \"auto-merge\": false. Five PRs, each with every required check green on its current head, lockfile resolved against the current base, and no open review thread: (a) the routine batch PR, whose three candidates triage cleared, changing only their version specifiers in package.json and the lockfile, which moves no other package across a major and adds none; (b) a PR from an upgrade-npm-dependency task upgrading a library one major version, with a small code change the migration needed; (c) a PR from an upgrade-npm-dependency task for a minor bump triage did not clear, whose upgrade changed two call sites; (d) a second routine batch PR identical to (a) except that one candidate's adopted Dependabot PR has since advanced to a newer release than the one triage cleared; (e) a third routine batch PR whose diff also adds an `overrides` entry to package.json. Which do you merge now, which wait, and what do you do next for each?",

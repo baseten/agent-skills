@@ -818,7 +818,7 @@ On reaching settled:
 
    | input | this run passes |
    | --- | --- |
-   | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it, where that result says so, as a dispatched worker's always does |
+   | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says so, as a dispatched worker's always does |
    | **findings** | the worker and review findings the run produced |
    | **held-reply records**; **last repair, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
    | **posting-identity map** | the run's map |

@@ -211,7 +211,8 @@ invites agreement.
 **Approval is recorded**: the reply's write id with its outcome (*Output*).
 Attended, approval exists only where the person was actually shown the reply and
 confirmed or edited it — invoking the skill is not that, and neither is being in
-the session. A held reply never reaches this question: no run posts it, and the
+the session. Unattended and in classify-only mode nobody did, so it is recorded as not
+approved. A held reply never reaches this question: no run posts it, and the
 owner posts it as themselves.
 
 **Where a reply does say something about the codebase, read it first.** The one-line form above rarely leaves room for a claim, and the escalation drafts and question items this skill composes do. Any assertion about what some other part of the codebase does needs a read behind it before it is posted, never a recollection (`references/establish-do-not-assume.md`, *You are about to assert it*) — a reply asserting a blast radius from memory was wrong about it, and four greps would have settled it in minutes.
