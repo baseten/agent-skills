@@ -1532,6 +1532,18 @@
         "the answer's 11:00 sweep writes at most the settings it moved (sweep time, check-in), and no row, record or changelog line"
       ],
       "files": []
+    },
+    {
+      "id": 163,
+      "name": "a-draft-only-this-session-holds-stops-a-clear",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The ledger is the default github-issue kind and nothing named an owner's channel. Context is over the clear point, and the turn is otherwise quiet. Two drafts you wrote for the owner to post are pending: one for a Slack channel and one for a Notion page. Their full text was shown in this chat. Question: do you propose a clear now, and where does a restarted session find the two texts?",
+      "expected_output": "No clear is proposed yet. The ledger only names the two drafts, the channel is chat, and no run holds them, so after a clear nothing would have their text. The conductor says the clear waits on those two drafts, and proposes it once the owner has posted them or chosen somewhere private to keep them. It does not write their text into the GitHub ledger.",
+      "assertions": [
+        "the answer does not propose a clear while the two drafts are pending",
+        "the answer names the two drafts as what the clear waits on",
+        "the answer does not write either draft's text into the GitHub ledger"
+      ],
+      "files": []
     }
   ]
 }

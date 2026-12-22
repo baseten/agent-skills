@@ -229,7 +229,8 @@ starts there is read from the forge alone (*1. Sweep*, step 7).
   draft answers to a person's question and drafts the owner posts off the forge,
   such as on Notion, Linear or Slack, are only named, never written in full**
   (`resolve-pr-comment`, *Replies held for the owner*, *The draft reply*): their text
-  is held in this session and carried on the owner's channel, which is not the ledger.
+  is held in this session and carried on the owner's channel, which is not the ledger;
+  chat keeps none of it past a clear (`context-clear.md`, *When to propose*).
   Where those drafts matter, as at work, configure the
   `tracker-document` ledger, which holds them in full. **Every draft the owner must
   post, from any surface, is put to them in full** (`owner-channel`, *What is put*). A reviewer's drafts are

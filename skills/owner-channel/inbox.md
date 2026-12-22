@@ -61,6 +61,13 @@ unchanged card is not raised again.
 
 ## Across a clear
 
+**A draft the ledger only names is kept by its card only where the server returns an
+open card's text.** Read it back from `inbox` once it is raised; where it does not come
+back whole, the card keeps nothing, and the draft holds a clear as one in chat does
+(`conductor`, `context-clear.md`, *When to propose*). After a clear, read such a draft
+back from its card.
+
+
 The ledger records the channel as `inbox`, with its server's name. The caller's restart
 prompt carries this line, so a clear cannot drop the inbox silently:
 

@@ -21,6 +21,10 @@ clear*.
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *4. Owner pass*, step 4), then
      carry on;
+   - **no draft whose text a clear would lose** — one the ledger only names (`SKILL.md`,
+     *Rules*) that no run can resupply, on a channel that does not keep it: chat never
+     does, another only as its file says. Say which draft the clear waits on, and
+     propose once the owner has posted it or chosen somewhere private to keep it;
    - no run mid-merge — a PR whose merge check is in progress;
    - no run start half done — a session created but not yet seeded, or seeded but
      its id not yet in the ledger.
@@ -49,8 +53,8 @@ Never force a clear, and never skip a step to beat compaction.
    (`SKILL.md`, *1. Sweep*) by id and next time, and any other check-in or PR subscription
    bound to it, with ids and times. Inventory too any scratchpad content the next
    context needs: **scratchpad files survive a clear, but the next context may be
-   given a different scratchpad path**, so move that content into the ledger, and
-   verify again.
+   given a different scratchpad path**, so move that content into the ledger — bar a draft it may only
+   name, which *When to propose* holds the clear for — and verify again.
 4. **Restart prompt.** Short, pointing at the ledger rather than restating it, and
    **never naming a scratchpad path**. It invokes the skill this session was first
    invoked as — the layer, where one extends this skill — since a clear drops the
