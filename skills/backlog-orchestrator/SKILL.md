@@ -533,7 +533,7 @@ review-session ids: per review session, the review id and its inline comment ids
 
 The settled report names the refresh PR as the owner's merge to make, with any removal item attached.
 
-**A stacked PR's inherited red** (*A stacked parent's red* there): once the parent's fix is pushed, restack the child the same way, and read CI again.
+**A stacked PR's inherited red** (`references/ci-attribution.md`, *A stacked parent's red*): once the parent's fix is pushed, restack the child the same way, and read CI again.
 
 ## A settle finding is the third repair shape
 
