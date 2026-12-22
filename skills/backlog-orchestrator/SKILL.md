@@ -118,87 +118,79 @@ Not requesting a Dynamic Workflow is no reason to abandon the orchestration.
 
 ## Runtime selection
 
-Choose the runtime at startup by detection, asking only `swarm`'s one subagents question (*1. Runtime: take what is there, and say which*), from what is actually callable in this session — never offering a runtime whose tools are absent here.
+Choose the runtime at startup by detection, from what is callable in this session, asking only `swarm`'s one subagents question (*1. Runtime: take what is there, and say which*) and never offering a runtime whose tools are absent. In preference order:
 
-Determine availability in preference order:
+1. **Dynamic Workflow** — only where this invocation opted in (see Invocation). It is not autodetectable, and without the opt-in it is unavailable, which is not a question for the user.
+2. **Remote worker sessions** — the session exposes a Claude Code Remote `create_session` tool, as a cloud session does whichever surface launched it; neither `origin` nor `environment_kind` gates worker creation. Confirm with one cheap read (`list_environments` or `get_session`), never a speculative create.
+3. **Subagents** — the session exposes the Agent tool, and the invocation named them or the preflight question chose them. Unattended, that question stops the run as `NEEDS_USER`; a tier lost mid-run without that answer goes to tier 4.
+4. **Serialized execution in this session** — always available, and correct where safe isolation cannot be provided.
 
-1. **Dynamic Workflow** — only if this invocation opted in (see Invocation). Not autodetectable; without the opt-in wording or `ultracode` effort it is unavailable, and that is not a question for the user.
-2. **Remote worker sessions** — available when the session exposes a Claude Code Remote `create_session` tool. A cloud session exposes it whichever surface launched it: `origin` records the launch surface (`desktop_app`, web, mobile), `environment_kind` records where the session actually runs, and neither gates worker creation. Confirm with one cheap read (`list_environments` or `get_session`) rather than a speculative create.
-3. **Subagents** — available when the session exposes the Agent tool, and taken only where the invocation named them or the preflight question chose them (`swarm`, *1. Runtime*). A local session usually reaches this question; unattended it stops with the question as `NEEDS_USER`, and a tier lost mid-run without that answer goes to tier 4.
-4. **Serialized execution in this session** — always available; correct when safe isolation cannot be provided.
+What decides between tiers 2 and 3 (a report reaches this run on either; `swarm`, *How a worker's report actually reaches you*):
 
-**That order trades invariant 5's enforcement for capacity and resilience, and the report is no longer part of the trade.** Where the return channel is present (`swarm`, *Remote worker session arguments*), a tier-2 worker's report arrives as its message to this run, as a tier-3 worker's arrives as its return value, and this run writes either to its state block; only where the channel is absent does a report go on the PR, where the pull finds it. What remains different, and decides between tiers 2 and 3:
+| | tier 2 | tier 3 |
+|---|---|---|
+| worker's checkout | out of the parent's reach, so no parent-side verification or capture | the parent verifies and captures |
+| isolation | its own container and toolset, and it outlives this session's compaction | shares this machine, its disk and its compaction |
+| cost | a container per worker, held until its session is archived (`swarm`, *Concurrency*) | its turns only |
 
-- **checkout reachability** — the parent cannot reach a tier-2 worker's checkout, so the parent-side verification and capture `swarm`, *Checkpoint compliance*, relies on is unavailable there, while on tier 3 it works;
-- **isolation** — tier 2 gives each worker its own container and toolset, and a worker that outlives this session's compaction; tier 3 workers share this machine, its disk and its compaction;
-- **cost** — a container per worker (see `swarm`, *Concurrency*), held until the session is archived, against subagents that cost only their turns.
+Report the tier selected and, on tier 2, which lever invariant 5 rests on. `runtime: subagents` selects tier 3 for an owner who would rather have the guarantee than the capacity.
 
-Report which tier was selected and, on tier 2, which lever invariant 5 rests on. Where an owner would rather have the guarantee than the capacity, `runtime: subagents` selects tier 3, and nothing here forbids it.
+**This run's session-name prefix is `bo`** — `bo/<run-id>: <issue>`, for example `bo/a41f: api#348` — under `swarm`'s naming rule, which says why a sweep never matches on the name. **This session's own title is `Orchestrator: <repo> · <epic or run>`**, set at startup where the session has `set_session_title` and is not already titled so, and again when it takes on a new epic (`references/conductor-exchange.md`, *The run's title*). Both are for finding a session, never for deciding what is this run's.
 
-**This run's session-name prefix is `bo`** — `bo/<run-id>: <issue>`, for example
-`bo/a41f: api#348`. The convention and the reason the name is never what a sweep
-matches on are `swarm`, *Runtime: take what is there, and say which*.
-
-**This session's own title is `Orchestrator: <repo> · <epic or run>`**, set at startup where the session has `set_session_title` and is not already titled so, and again when it takes on a new epic — the form and when it changes are `references/conductor-exchange.md`, *The run's title*. It is how a person and a conductor's sweep find orchestrators, and like a worker's name it is for finding, never for deciding what is this run's.
-
-`swarm`, *Remote worker session arguments*, owns the rest of what a worker session is created with and checked against — the explicit source, the checkout verification, ending a failed start, and the two capabilities, checkout reachability and the message channel, that the rest of this document divides on. Apply it from there.
+`swarm`, *Remote worker session arguments*, owns the rest of what a worker session is created with and checked against, and the two capabilities the rest of this document divides on: checkout reachability and the message channel.
 
 ### Review and repair sessions
 
-Where a repository's review or repair is performed by dispatched sessions rather than by a trigger comment — or, under `ci-mode: integration-branch`, a gate runs in one — those sessions are workers like any other: they carry the countermand (`swarm`, *Countermanding the worker's ambient supervision posture*), they are released by the releasable test (`swarm`, *Releasing a worker*) and reconciled by step 11, and they carry the report requirement (`swarm`, *How a worker's report actually reaches you*). Three shapes, and the difference between them is what the release test reads:
+Where dispatched sessions, rather than a trigger comment, perform a repository's review or repair — or, under `ci-mode: integration-branch`, a gate runs in one — they are workers like any other: `swarm`'s countermand, report requirement and releasable test apply, and step 11 reconciles them.
 
-- **a review session** is dispatched per PR head with `source_revision` set to the PR branch and **no `outcome_branch`**: it reads, posts one PR review with event `COMMENT`, never `APPROVE` or `REQUEST_CHANGES` — a body carrying the attribution, plus inline comments each rooting a thread — or one ranked comment, per the repository's convention, and pushes nothing. That review is the one carve-out from the run never rooting a thread (`references/review-feedback.md`, *The thread-root test*). **Its dispatch adds one requirement to `swarm`'s report: name the id of the review posted and the ids of its inline comments.** Record them from that report, or from a read of the review by its id where the report names only that — never by footer or content. **This run dispatches it**: the convention is passed to `supervise-prs` as performed by the `caller`, and each round that skill reports owed, with its head, is a review session this run dispatches — first hiding the round it supersedes, by those recorded ids, where `references/posting-identity.md`, *Hiding settled comments*, allows it;
-- **a repair session** is dispatched with `outcome_branch` set to the PR branch, and may only add commits and update the branch from its base as *Branch updates* says (`references/agent-policy.md`), never otherwise rewrite history. `supervise-prs` dispatches it, through `swarm`.
-- **a gate session**, under `ci-mode: integration-branch`, is dispatched with `source_revision` set to the head it gates and **no `outcome_branch`**: it edits nothing, and pushes only its probe and its gate note, to the notes refs its dispatcher assigned it alone — or, its probe refused, nothing, its check lines then in its message (`swarm`'s template, a gate worker's sides). `supervise-prs` dispatches one per PR head (*Integration-branch CI*, step 3), and this run one for the full tier (`integration-branch.md`).
+| session | dispatched by, with | what it may push |
+|---|---|---|
+| **review** | this run, one per PR head: `source_revision` the PR branch, **no `outcome_branch`** | nothing |
+| **repair** | `supervise-prs`, through `swarm`: `outcome_branch` the PR branch | new commits, and updates from the base as *Branch updates* says (`references/agent-policy.md`), never another rewrite of history |
+| **gate** | `supervise-prs` for a PR head (*Integration-branch CI*, step 3), this run for the full tier (`integration-branch.md`): `source_revision` the head it gates, **no `outcome_branch`** | its probe and its gate note only, to the notes refs its dispatcher assigned it alone; its probe refused, nothing, the check lines going in its message. It edits nothing |
 
-**Only the repair session spends `review-repair-cycles`**, which counts pushed repair passes (*Default usage safeguards*), and a review session pushes nothing. Review rounds draw on the provider's quota instead, which this key does not bound.
+**A review session** posts one PR review with event `COMMENT`, never `APPROVE` or `REQUEST_CHANGES` — a body carrying the attribution, plus inline comments each rooting a thread — or one ranked comment, per the repository's convention. That review is the one carve-out from the run never rooting a thread (`references/review-feedback.md`, *The thread-root test*). **Its report also names the id of the review posted and the ids of its inline comments**; record them from that report, or from a read of the review by its id where the report names only that — never by footer or content. The convention is passed to `supervise-prs` as performed by the `caller`, and each round that skill reports owed, with its head, is a review session this run dispatches, first hiding the round it supersedes, by those recorded ids, where `references/posting-identity.md`, *Hiding settled comments*, allows it.
+
+**Only the repair session spends `review-repair-cycles`**, which counts pushed repair passes. Review rounds draw on the provider's quota, which that key does not bound.
 
 ### Bounded runtime probing
 
-`swarm`, *Bounded runtime probing*, owns the attempt budget and when a tier is given up; apply it from there.
+`swarm`, *Bounded runtime probing*, owns the attempt budget and when a tier is given up. Also detect:
 
-Also detect:
-
-- native worktree isolation;
-- whether Claude Code's own background PR watch/notification behavior is active for this session (`supervise-prs`, *One PR, one supervisor*, acts on it) — and, if so, whether its auto-merge behavior is enabled, since a platform merging on green merges outside invariant 12's gate and should be disabled or reported before autonomous work proceeds;
-- local `git`;
-- authenticated `gh`;
-- GitHub MCP;
-- tracker-specific tooling (for example Linear);
+- native worktree isolation, local `git`, authenticated `gh`, GitHub MCP and tracker-specific tooling;
+- whether Claude Code's own background PR watch is active for this session (`supervise-prs`, *One PR, one supervisor*, acts on it) and, if so, whether its auto-merge is enabled: that merges outside invariant 12's gate, so it is disabled or reported before autonomous work proceeds;
 - installed required skills, listed bare or under a `<plugin>:` prefix.
 
-Prefer native/runtime capabilities when they implement the required behavior safely, but retain tracker + GitHub remote state as recovery truth.
+Prefer a native capability where it does the job safely; tracker and GitHub remote state stay the recovery truth.
 
 ## Transport precedence
 
-The detection above establishes what exists; this establishes which one to use. For every tracker/forge read and write, in order:
+For every tracker or forge read and write, in order:
 
-1. a first-class MCP tool for that operation, where one exists;
-2. an authenticated CLI (`gh`, `linear`, equivalent) when running locally under the user's own credential;
-3. raw HTTP against the API, only where neither of the above exposes the operation at all.
+1. a first-class MCP tool for that operation;
+2. an authenticated CLI (`gh`, `linear`, equivalent), running locally under the user's own credential;
+3. raw HTTP against the API, only where neither exposes the operation at all. **Record each descent to it**: which operation, and why no higher tier exposes it.
 
-Raw HTTP is a last resort, not a default. Reaching for it is a decision you record — which operation, and why no higher tier exposes it — never a habit.
+**A higher tier that cannot ask incrementally where a lower one can** — no `since` bound and no conditional request (`references/watch-and-read.md`, *Allowances belong to the credential*) — counts as not exposing it, recorded the same way.
 
-**A higher tier that cannot ask incrementally where a lower one can** — no `since` bound and no conditional request, where a lower tier offers one (`references/watch-and-read.md`, *Allowances belong to the credential*) — also counts as "no higher tier exposes it". Record that descent like any other.
+**Two operations never go to tier 3:**
 
-Two operations are carved out of tier 3 entirely. The first is a GitHub dependency-edge read over raw HTTP, which returns same-repository edges only, dropping cross-repository ones with no error, so where the scope spans repositories it is not the fallback for a missing higher tier — the result is the validator's `dependency transport unavailable` classification, with prose as the only source (see `validate-backlog`, *GitHub dependency reads depend on where you are running*). Falling back anyway turns that proceedable warning into an unproven boundary no proof can clear. **A hide is the second** (`references/posting-identity.md`, *Hiding settled comments*): where no higher tier sends it, it is skipped, since a cosmetic write is never worth a hand-built call.
+- **a GitHub dependency-edge read where the scope spans repositories.** Raw HTTP drops cross-repository edges with no error. With no higher tier, the result is the validator's `dependency transport unavailable`, with prose the only source (`validate-backlog`, *GitHub dependency reads depend on where you are running*): a proceedable warning, where the fallback would leave an unproven boundary no proof can clear;
+- **a hide** (`references/posting-identity.md`, *Hiding settled comments*): where no higher tier sends it, it is skipped.
 
-Precedence lowers the odds of a partial view; it does not remove the need to check for one. A first-class tool or a CLI can run on a directly scoped credential and under-report as quietly as a relayed one — the hazard is the **scope of the credential**, not the shape of the transport. So treat every relationship read as **provisional until validated below, whichever tier produced it**, and spend the extra scepticism on raw HTTP rather than reserving it for raw HTTP.
+**Every relationship read is provisional until validated below, whichever tier produced it**: what under-reports is the credential's scope, not the transport. Raw HTTP gets the extra scepticism.
 
 ## Proving a transport can see the graph
 
-Before a run depends on **relationship data** — dependency edges, hierarchy, cross-repository links, anything a server can legitimately return in part — prove the chosen transport can see it. A relayed, proxied, scoped, or short-lived credential returns a truthful-looking partial result — 200, no error, fewer rows — and any transport can do it. The shared model is stated canonically in `validate-backlog` (*Transport visibility*), and this skill's runs meet it through that preflight; these are the rules the rest of this document depends on:
+Before depending on **relationship data** — dependency edges, hierarchy, cross-repository links — prove the transport can see it: any transport can return a partial result with a 200 and no error. `validate-backlog`, *Transport visibility*, owns the model, and its rules bind every relationship read this run makes, not only the preflight's. What they decide here:
 
-- **A successful native read of an issue's blocked-by list is the proof for that issue's own repository**, empty included, with no control, through the transports and within the limits `validate-backlog`, *Transport visibility*, states. A failed read proves nothing and is never an empty list.
-- **Otherwise proof is a known-true case** — an edge this run just wrote, or one the user confirmed: its answer does not depend on any transport being trustworthy. It is what proves a repository boundary the native read does not cover, and every relationship that list does not carry.
-- **A second read corroborates at best, never proves.** Independence is a property of the credential, not the transport — `gh` and raw HTTP both reading `GITHUB_TOKEN` are one observation — and even two credentials can share insufficient scopes, a repository boundary, or a relationship transport. Where no known-true case is available, **that is the finding**: report the boundary as unproven rather than promoting agreement into a proof.
-- **Enumerating the bounded scope is itself one of these reads.** A scope obtained from a possibly-partial read cannot bound its own validation. Draw the boundary list from something independent of the enumeration: the issue set the user supplied, the manifest's own prose listing of its children, or a second enumeration — where **a differing count is the finding, and a matching count proves nothing** unless one of the enumerations had proven visibility.
-- **The control must match the shape of what the run consumes.** Cover each scope boundary the graph actually crosses, and where the graph spans repositories, at least one control must itself be a cross-repository edge.
-- **Record validation per credential, transport and boundary**, never per transport alone ("MCP works" is not a finding; "MCP, as this account, resolves edges from A into B" is), with a non-secret identity of the credential beside the proof (the authenticated account and its scopes, an expiry, a fingerprint — never the credential itself).
-- **Revalidate whenever that identity changes, whenever a transport reauthenticates, and always after a restart. An authorization error invalidates every proof bound to that credential, across every transport that uses it** — grants narrow server-side, so a `gh` 403 says nothing about `gh` and everything about the token.
-- **Absence observed through an unvalidated transport is not evidence of absence** (`references/absence-is-not-a-verdict.md`, of which this is the transport case). Report it as "not visible via `<transport>`", never as "does not exist".
+- **What proves**: a successful native read of an issue's blocked-by list, for that issue's own repository, empty included; for anything else, a known-true case — an edge this run just wrote, or one the user confirmed. **A failed read proves nothing and is never an empty list. A second read never proves**, whatever credential or transport made it. With neither proof, report the boundary as unproven.
+- **What must be covered**: each scope boundary the graph crosses, by a control of the same shape as what the run consumes, so a graph spanning repositories needs a cross-repository edge.
+- **Enumerating the scope is itself such a read.** Take the boundary list from something independent of it: the issue set the user supplied, the manifest's own prose listing, or a second enumeration, where a differing count is the finding and a matching one proves nothing unless one of them had proven visibility.
+- **What ends a proof**: a changed credential identity, a reauthentication, a restart. An authorization error ends every proof bound to that credential, across every transport using it.
+- **An absence seen through an unvalidated transport is "not visible via `<transport>`"**, never "does not exist" (`references/absence-is-not-a-verdict.md`).
 
-Record which transport was validated for which class of relationship read and across which boundaries, so a later read in the same run, or a restart, does not silently fall back to an unvalidated one.
+**Record each validation per credential, transport, boundary and class of read**, with a non-secret identity of the credential (account and scopes, an expiry, a fingerprint — never the credential itself), so a later read or a restart does not fall back to an unvalidated one.
 
 ## Posting identity
 
@@ -291,86 +283,81 @@ Projects are discovery surfaces, not execution graphs. Combine FE/BE/shared proj
 
 # Mandatory validation preflight
 
-Before dispatching any **new** implementation worker, invoke `validate-backlog` on the entire bounded scope — `shallow` by default, deeper over the nodes the escalation rules below reach.
+Before dispatching any **new** implementation worker, invoke `validate-backlog` on the entire bounded scope — `shallow` by default, deeper over the nodes *Escalating to deep validation* reaches.
 
-**The run's first preflight** is also where per-repository policy is read — each in-scope repository's `.claude/agent-policy.json`, per `references/agent-policy.md`, which owns the schema, resolution, and failure rules. **Later preflights do not re-read it, and reuse that snapshot.** A re-run after a frontier advance revalidates the *graph*, not policy (`references/agent-policy.md`, *Resolution*, fixes the read to the repository state the run started from). A restart is a new run and takes a fresh snapshot. **Where a repository resolves a merge grant** — `auto-merge: true`, or `ci-mode: integration-branch` for PRs into the run's integration branch — its PRs open ready (`create-pr`, *Creating and verifying the PR*), unless the gate is unreachable for the run (*Model and skill policy*). Where its `CLAUDE.md` or `AGENTS.md` mandates drafts, classify the rule as that section does and report it here, never silently: an open-as-draft rule yields to the policy file; a stays-in-draft-until rule, or one that cannot be told apart, holds its PRs as drafts, never published or merged. **When this invocation resumes an earlier run of this orchestration — the same manifest re-invoked after an interruption or session exit, or a checkpoint a previous run returned — read `restart-resume.md` (beside this file) before the preflight, and follow its steps in order.** Its step 2 is this preflight.
+**First, on entry to one of these, read its file and follow it:**
 
-**Under `ci-mode` `deferred` or `integration-branch`, the first preflight also checks CI hygiene** in each repository where it resolved so (`supervise-prs`, *Deferred CI*, *Integration-branch CI*), before the first parallel wave, reading the workflow files on the base: PR-only `concurrency` with `cancel-in-progress`; `timeout-minutes` on every job that runs steps — a job calling a reusable workflow (`uses:`) cannot take one, and is satisfied by the called workflow's jobs carrying theirs; heavy jobs kept off PRs that touch none of their inputs, by `paths` filters or by a change-detection job whose outputs gate them through job-level `if`, either of which satisfies it — never proposed for a job whose check branch protection requires by name, which a filter would leave blocking every PR it skips (the *CI and review verdicts* shared rule, *Path filters*). **Any missing → propose a one-PR fix to the owner and hold dispatch**, as a `NEEDS_USER` carrying the proposal — what is missing, in which workflow, and the change — with options to dispatch once the fix lands or without it. Only a choice *Arming the wait when nothing is in flight* accepts releases the hold. The run never makes the fix itself (`implement-issue-core`, *Hard constraints*, on workflow edits). **The same check reports what CI costs**, from the workflow files and, where readable, recent run history: jobs per run and estimated billed minutes per run — each job's minutes rounded up, summed; each scheduled workflow with its cadence and estimated monthly cost; each `pull_request` trigger not limited to the branches the mode needs — under `integration-branch`, a filter excluding the run's branch drops the token from every PR into it, so the audit proposes one; the minutes runs cancelled by `cancel-in-progress` billed; `workflow_dispatch` runs, by actor and branch, with their minutes — a dispatch satisfies no required check on a PR, so each was spent for nothing a merge needed; and each workflow that deploys on a push to the default branch — report only, never a hold by itself. **Under `integration-branch`, read `integration-branch.md` before this preflight**: it adds the conditions the mode needs, one established by pushing, and a missing one holds that repository's dispatch.
+| entry | file |
+|---|---|
+| this invocation resumes an earlier run of this orchestration — the same manifest re-invoked after an interruption or session exit, or a checkpoint a previous run returned | `restart-resume.md`, before the preflight, its steps in order; its step 2 is this preflight |
+| a repository's `ci-mode` resolved `integration-branch` | `integration-branch.md`, before this preflight: it adds conditions the mode needs, one established by pushing, and a missing one holds that repository's dispatch |
+| a repository's `ci-mode` resolved `deferred` or `integration-branch` | `ci-hygiene.md`, at the first preflight, before the first parallel wave: **a gap it finds holds dispatch** into that repository |
 
-Use the validator's normalized DAG as the scheduling graph. Do not let the execution runtime independently invent a competing decomposition. That prohibition is about re-planning, not evidence: a worker reporting a blocker it verified against its own issue is correcting the graph from a position the validator did not have (*Outcomes*). Accept an edge a worker verified; reject a runtime's attempt to reorder or re-scope the backlog.
+**The run's first preflight also reads policy**: each in-scope repository's `.claude/agent-policy.json`, per `references/agent-policy.md`. Later preflights, a frontier advance's included, reuse that snapshot and revalidate only the graph; a restart is a new run and takes a fresh one.
 
-**One validator warning is expected rather than exceptional, and must not be treated as a stop.** `dependency transport unavailable` says the probe found no dependency read on this run's transport — GitHub in a container without an authenticated `gh`, today; the same tracker elsewhere may not be in this class at all. It is not a boundary you can prove later, so holding paths for it would halt every GitHub backlog permanently. Dispatch may proceed, on three conditions: record it on the run's state; carry it into **every** dispatch prompt, so no worker reports a false visibility disagreement or waits for a proof that cannot exist; and state it wherever this run reports readiness, since a READY computed from prose alone is a narrower claim than one computed from a corroborated graph.
+**Where a repository resolves a merge grant** — `auto-merge: true`, or `ci-mode: integration-branch` for PRs into the run's integration branch — its PRs open ready (`create-pr`, *Creating and verifying the PR*), unless the gate is unreachable for the run (*Model and skill policy*). Where its `CLAUDE.md` or `AGENTS.md` mandates drafts, classify the rule as that section does and report it here, never silently: an open-as-draft rule yields to the policy file; a stays-in-draft-until rule, or one that cannot be told apart, holds its PRs as drafts, never published or merged.
 
-Results:
+**The validator's normalized DAG is the scheduling graph.** Reject any runtime's or worker's attempt to reorder or re-scope the backlog; accept an edge a worker verified against its own issue, which is evidence and not re-planning (*Outcomes*).
 
-- `PASS` -> proceed;
-- a node carrying `PREMISE_LIKELY_RESOLVED` -> **never dispatch it**, whatever the result value alongside it: its cited defect is absent on another repository's current default branch with the replacement positively present. It is **not** `DONE` — that needs completion evidence this pass does not have — so classify it `NEEDS_USER`, surfaced to the owner with the evidence and the revision it was read at, and it keeps its edges. `CITATION_UNVERIFIED` is a warning and changes nothing about dispatch;
-- `PASS_WITH_WARNINGS` -> proceed only where warnings do not make ordering unsafe;
-- `FAIL` -> stop affected paths; continue only validator-confirmed independent safe branches.
+| result | action |
+|---|---|
+| `PASS` | proceed |
+| a node carrying `PREMISE_LIKELY_RESOLVED`, whatever the result beside it | **never dispatch it**: its cited defect is absent on another repository's current default branch, with the replacement present. It is **not** `DONE`, which needs completion evidence this pass lacks: classify it `NEEDS_USER`, surfaced with the evidence and the revision it was read at. It keeps its edges |
+| `CITATION_UNVERIFIED` | a warning that changes nothing about dispatch |
+| `PASS_WITH_WARNINGS` | proceed only where the warnings do not make ordering unsafe |
+| `FAIL` | stop the affected paths; continue only branches the validator confirmed independent and safe |
+| **unproven relationship visibility over dispatchable scope**, from any validator or tool, at any level | blocking, always: you cannot weigh what you cannot see, so "it probably does not affect ordering" is not available |
+| **`dependency transport unavailable`**, the one exception to that row | proceed, on the three conditions below: what is missing is known, and uniform across every issue |
 
-One warning is never proceedable at any level: **unproven relationship visibility over dispatchable scope.** A current validator returns it as `FAIL`; treat it as blocking wherever it arrives, including from an older validator or another tool. Every other warning can be weighed because you can see what it is about; this one asks you to weigh what you cannot see, so "it probably does not affect ordering" is not a judgement available to you.
+**`dependency transport unavailable`** means no transport here exposes a dependency read, so it is never proven later and no path waits for it. Dispatch proceeds only where the run records it on its state; carries it into **every** dispatch prompt, so no worker reports a false visibility disagreement or waits for a proof that cannot exist; and states it wherever it reports readiness, since a READY computed from prose alone is a narrower claim.
 
-**The one exception is `dependency transport unavailable`, above** — where no transport in this environment exposes a dependency read, you know exactly what you cannot see, uniformly, for every issue, so it is not the invisible-weight case. Do not let the general rule swallow it.
+**Measure any baseline a ticket tells workers to diff against** — "~40 pre-existing type errors", "these tests already fail" — before it goes into a dispatch prompt, since a wrong one hides new failures. Measure once per **repository, base revision and check**, pass each worker only its own, and correct the ticket's claim in the checkpoint output. Run repo-relative checks from the repo root.
 
-Verify empirically any baseline a ticket tells workers to diff against — "~40 pre-existing type errors", "these tests already fail" — before it goes into a dispatch prompt; a wrong baseline hides genuinely new failures. Measure it at the parent level, keyed by **repository, base revision, and check**, never one number broadcast across the run: workers on stacked bases or in different repos do not share a baseline. Measure once per distinct base, pass each worker only its own, and correct the ticket's claim in the checkpoint output.
-
-Run repo-relative checks from the repo root; a `cd` partway through a validation sweep silently invalidates ticket paths.
-
-Do not automatically mutate the dependency metadata of the issues in scope: GitHub normalization of those is handled separately by `normalize-github-dependencies` when requested. **An issue this run files itself has its own `Blocked by:` set as native edges through that skill** (`references/manual-step-issues.md` for a manual step).
-
-`validate-backlog deep` is not run by default, because it can consume materially more model/code-reading budget. It remains available on request — and it is entered **automatically**, without asking, under the triggers below.
+**Never mutate the dependency metadata of the issues in scope**; `normalize-github-dependencies` does that when requested. An issue this run files itself has its own `Blocked by:` set as native edges through that skill (`references/manual-step-issues.md` for a manual step).
 
 ## Escalating to deep validation
 
-Shallow mode reads declared dependency metadata and issue text. It reads code in exactly one place — an issue's citations into *another* repository (`validate-backlog` owns that carve-out) — so it can establish that an edge is *satisfied* and nothing about whether the deliverable behind it covers what the consumer needs. Escalate from shallow to deep **automatically** — a documented default applied and reported, not a question for the user — when the bounded scope shows any of:
+Shallow mode can establish that an edge is *satisfied*, and nothing about whether the deliverable behind it covers what the consumer needs. So escalate **automatically** — applied and reported, never asked — when the bounded scope shows any of:
 
-- **a cross-repository consumer edge** — an in-scope issue in one repository depends on an issue in another. This is the primary trigger; a frontend consuming a backend built in an earlier wave is the canonical case, and that wave having merged is what makes shallow mode confident and wrong;
+- **a cross-repository consumer edge** — an in-scope issue depends on an issue in another repository, the primary trigger, an earlier wave's merged backend included;
 - **an issue whose text hedges about its inputs** — "may require", "additional providers may be needed", "assuming X exists" — or an acceptance criterion naming a capability no in-scope issue delivers;
-- **a dependency satisfied by an issue that closed in an earlier wave**, where nothing in this run verified what that issue actually exposes.
+- **a dependency satisfied by an issue that closed in an earlier wave**, where nothing in this run verified what that issue exposes.
 
-**A single-repository wave with no hedged inputs does not escalate.** Escalation answers a trigger and does not become the new baseline.
+**A single-repository wave with no hedged inputs does not escalate**; deep mode otherwise runs only on request.
 
-**When any trigger fires, read `deep-validation.md` (beside this file) before running the escalated preflight** — the first preflight, a restart's and a frontier advance's alike. It holds how the escalation is scoped, how its results are handled at either mode, what happens when deep mode is unavailable, why a coverage gap is not a visibility failure, and what the checkpoint reports.
+**When a trigger fires, read `deep-validation.md` (beside this file) before running the escalated preflight** — the first, a restart's and a frontier advance's alike.
 
 # Default usage safeguards
 
-Unless overridden (below):
+The limits and their defaults are the keys under *Policy keys and defaults*; an invocation argument and the repository's policy file override them as `references/agent-policy.md`, *Precedence*, states, including the keys an invocation can switch off but never on. Dynamic Workflows override none of them. What each bounds, where its name does not say:
 
-- maximum concurrent implementation workers (`concurrent-workers`): **4** — this skill's override of `swarm`'s default cap (*Concurrency: a ceiling, and the caller sets it*), which also says how many of them actually run;
-- maximum of this run's PRs open at once (`concurrent-open-prs`): **12**;
-- maximum newly started issues per invocation (`new-issue-budget`): **12**;
-- maximum implementation attempts per issue (`implementation-attempts`): **2 total**;
-- maximum strongest-model *implementation* escalations per issue (`model-escalations`): **1**;
-- maximum CI repair cycles per PR (`ci-repair-cycles`): **2**;
-- maximum review-fix cycles per PR (`review-repair-cycles`): **2** — **counted in pushed repair passes, not in review rounds**; see below;
-- maximum settle-finding repair cycles per PR (`finding-repair-cycles`): **2**;
-- maximum strongest-model repair rounds per PR (`repair-model-escalations`): **1**;
-- maximum lost-worker redispatches per issue (`lost-worker-redispatches`): **1**;
-- automatic merges (`auto-merge`): **disabled** — the opt-in invariant 12's gate requires;
-- requesting the `settle-outstanding-decisions` walkthrough at settle (`auto-request-settle`): **enabled**. The option gates only whether this run makes the request; whether the walkthrough may actually ask stays with that skill's attendance precondition (see `settle-and-merge`, *The settle sequence*, step 4).
+- `concurrent-workers` — implementation workers at once, in place of `swarm`'s default cap (*Concurrency: a ceiling, and the caller sets it*, which says how many of them run);
+- `concurrent-open-prs` — this run's PRs open at once; `new-issue-budget` — issues newly started per invocation;
+- `implementation-attempts` — attempts per issue in total, the first included; `model-escalations` — how many of an issue's implementation retries may use the strongest model;
+- the three `*-repair-cycles` keys — pushed repair passes per PR; `repair-model-escalations` — strongest-model repair rounds per PR;
+- `auto-request-settle` — only whether this run requests the walkthrough; whether that skill may ask stays with its own attendance precondition (`settle-and-merge`, *The settle sequence*, step 4).
 
-These are the built-in defaults. An invocation argument and the repository's policy file override them by the precedence `references/agent-policy.md`, *Precedence*, states — including the keys it lists that an invocation can switch off but never on.
+**The two budgets bound different things and both apply.** `concurrent-open-prs` is **flow control**; `new-issue-budget` is the **spend ceiling**, which no merge and no close ever restores. Never use cumulative starts as a proxy for how many PRs are open.
 
-Dynamic Workflows do not override these limits.
+**`concurrent-open-prs` is a count of what is open now, recomputed by counting on any pass, never a ledger:**
 
-**The two budgets bound different things and both apply.** `concurrent-open-prs` is **flow control**: how many of this run's PRs are open at one time — reviewer load, merge-order complexity, conflict surface. `new-issue-budget` is the **spend ceiling**: how much work one invocation is authorized to pay for. Never use cumulative starts as a proxy for how many PRs are open.
+- **a slot is held by** every open PR this run tracks, created or adopted, and by every implementation worker in flight from dispatch until its PR exists, it returns without one, or lost-worker recovery declares it lost. Repair workers hold none;
+- **a slot is released** the moment its PR is merged **or closed unmerged**, never deferred to settle;
+- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other;
+- **where the runtime gives a restart no session list** — subagents, a workflow fan-out, some remote runtimes — it cannot see workers a previous parent left running. It can then open up to `concurrent-workers` over the cap, and may resume an adopted branch beside a worker still on it: report that restart as possibly over the cap by that bound.
 
-**`concurrent-open-prs` is a count of what is open, not a ledger of what was spent:**
+**When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop.** Start that many in scheduling order — DAG readiness first, then how much downstream work each unblocks — and name the deferred ones in the checkpoint output, for the next invocation to adopt. A different cap comes from the invocation; a `0` there is treated as `references/agent-policy.md`, *Fail-closed handling*, treats one. Work already adopted is not newly started at a restart.
 
-- **this run's PRs are every PR this run tracks, created or adopted** — a restart that adopts twelve open PRs holds twelve slots;
-- **an implementation worker in flight holds a slot too, from dispatch until its PR exists, it returns without one, or lost-worker recovery declares it lost.** Repair workers hold none; they open nothing;
-- a slot is held while a PR of this run's is open and released the moment it is not — **merged, or closed unmerged; the reason is irrelevant to flow control**. Any pass, a restarted one included, recomputes it by counting this run's open PRs, so nothing about it can be lost to a checkpoint or laundered by a restart, and nothing is deferred to settle;
-- at restart both halves are re-derived from durable truth, never from run state — adopted PRs at step 6, and in flight what this parent dispatches plus each live implementation worker it adopts from a stopped predecessor by provenance (`restart-resume.md`, step 1), which holds a slot as its dispatch would have. An adopted branch holds a slot only once a worker resumes it, and **resuming an adopted branch is a dispatch like any other** (`restart-resume.md`, step 9, where it is decided);
-- **what a restart cannot see is a worker a previous parent left running where the runtime gives it no session list to read provenance from** — subagents, a workflow fan-out, a remote runtime without a list. There recovery reads no runtime state, so a restart can open up to `concurrent-workers` over the cap until those workers' PRs appear, and may resume an adopted branch with no PR beside a worker still on it. Report that restart as possibly over the cap by that bound;
-- **what stops a run dispatching forever is `new-issue-budget`**, which no merge and no close ever restores, so flow control needs no second mechanism to terminate.
+| reached | do |
+|---|---|
+| `new-issue-budget` | stop starting new issues, and keep supervising through to settle |
+| `concurrent-open-prs` | pause dispatch, keep supervising, and resume on the next release (*Frontier advance on merge*, step 5) |
 
-When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop. Start the first `new-issue-budget` issues in scheduling order — DAG readiness first, then how much downstream work each unblocks — and defer the rest, naming the deferred issues in the checkpoint output so the next invocation adopts them. A user who wants a different cap says so in the invocation; a `0` there is treated as the config rule treats one (`references/agent-policy.md`, *Fail-closed handling*).
+On neither does the run return a checkpoint, unless *Stop conditions* says the runtime cannot stay active. Say in the checkpoint which of the two is holding.
 
-**When `new-issue-budget` is reached**, stop starting new issues and keep supervising through to settle — the PRs already open still need their reviews, ranking and gated merges — and return a checkpoint only where *Stop conditions* says the runtime cannot stay active. **When `concurrent-open-prs` is reached, do not return** unless *Stop conditions* says the runtime cannot stay active: pause dispatch, keep supervising, and resume on the next release (see *Frontier advance on merge*, step 5); it clears within the invocation as PRs close or merge. Say which of the two is holding in the checkpoint. Restarting does not count already-adopted work as newly started.
+**`review-repair-cycles` counts pushed repair passes, not review rounds** (`supervise-prs`, *Budgets*, which says how both numbers are reported in every status line that mentions a repair round). Carry both into the checkpoint, and do not raise the default from a round count.
 
-**`review-repair-cycles` counts pushed repair passes, not review rounds** — `supervise-prs`, *Budgets*, states it, and how both numbers are reported in every status line that mentions a repair round. Carry both into the checkpoint, and do not raise the default from a round count.
-
-Budget exhaustion on a node -> `NEEDS_USER`, not another speculative attempt — as an **outcome** where an implementation budget is spent, and for a PR's repair budgets as `supervise-prs`, *Budgets*, states it. Continue unrelated DAG branches safely.
+**A budget exhausted on a node is `NEEDS_USER`, never another speculative attempt** — as an **outcome** where an implementation budget is spent, and for a PR's repair budgets as `supervise-prs`, *Budgets*, states. Continue unrelated DAG branches.
 
 ## Policy keys and defaults
 
@@ -541,80 +528,55 @@ Cross-repo dependencies are scheduler edges only and never Git stack ancestry.
 
 # Implementation worker contract
 
-Each implementation worker owns one isolated checkout for one issue.
+Each implementation worker owns one issue in one isolated checkout, cut from the exact calculated base: a dedicated worktree, runtime-native isolation, or an exclusive runtime clone. Concurrent workers never share a mutable checkout or index; where isolation cannot be provided, serialize that repository.
 
-For local repos, create a dedicated worktree from the exact calculated base. Use runtime-native worktree isolation where available. An exclusive runtime clone also qualifies.
-
-Concurrent workers must never share one mutable checkout/index. If isolation cannot be provided, serialize that repository.
+**Under `ci-mode: integration-branch`, `integration-branch.md`, *Worker gate records*, adds to steps 5, 7 and 11, to the gate the prompt carries, and to what a returned gate report counts for.**
 
 Before dispatch:
 
-1. calculate/fetch exact required base;
-2. create/identify issue branch;
-3. allocate isolated worktree/check-out;
-4. resolve shared-resource access details (see Shared environment, below);
-5. record canonical issue URL -> tracker -> repo -> worktree -> branch -> base -> worker — and, for a worker told to write a gate note (below), the gate-note ref this run assigns it, `refs/notes/agent-gate/<branch>/<token>` (`supervise-prs`, *Integration-branch CI*, step 3), carried in the state block from then on, with the `notes push:` answer its message gives (`swarm`, *How a worker's report actually reaches you*), through a restart that adopts the worker live (`restart-resume.md`, step 1), and told to that worker alone;
-6. compose the dispatch prompt so it carries every default the worker skills already own. **A design ruling this run writes into it states the ruling and links the record of it, and names the chosen shape's failure paths** — what persists if a later step fails, what a retry does — because the worker implements a ruling without re-deriving it, so nobody else is positioned to check them; the worker records it on the PR with the rest of its choices (step 8);
-7. state branch protection explicitly: the worker pushes **only** to its assigned branch, never to the repository's default branch or to any branch it was not assigned — including to fix or revert something it just broke — the gate-note ref assigned it in step 5 and its probe aside, where it is told to write one (`swarm`'s template), a push an `outcome_branch` mandate may refuse, which leaves the note's checks to the gate run. A worker convinced a change must land on the default branch directly stops and reports instead of pushing it. The branch assignment does not imply any of this;
-8. countermand interactive questions explicitly, and state the substitute. The worker never calls `AskUserQuestion` or otherwise stops to put a question to a human, and never waits for a reply or a confirmation either — **bar one question: a refused force-push, asked as `references/agent-policy.md`, *Branch updates*, says**, which the parent surfaces and never answers (`swarm`, *Blocked workers*). Nobody is there to answer an unattended worker's prompts — the parent can surface one (`swarm`, *Blocked workers*) but never answer it — so the call stops the worker until a human happens to look. Where a worker holding a genuine open question puts it depends on whether its own skill already owns that stop:
-   - `implement-issue-core` returns `BLOCKED`/`BLOCKED_EXTERNAL`/`NEEDS_USER` rather than guessing when scope is materially underspecified, a supplied base is invalid, a prerequisite cannot be observed, or a product decision needs approval; there the worker returns and documents that outcome. **The substitute never licenses implementing past a stop a worker skill prescribes** — a guess there produces a PR built against a missing dependency or invented product intent;
-   - for every other open question — the ordinary judgement calls a task leaves open, never a finding `review-loop` sets aside, which it leaves unimplemented and returns — it picks the most defensible option, implements that, and records the question, the choice, and the reasoning on the PR, where a human can overturn the call in review. **Where the choice is of a multi-step shape, it records its failure paths with it**: what persists if a later step fails, what a retry does, and whether the property that won the choice survives both.
+1. calculate and fetch the exact required base;
+2. create or identify the issue branch;
+3. allocate the isolated checkout;
+4. resolve shared-resource access details (Shared environment, below);
+5. record canonical issue URL -> tracker -> repo -> worktree -> branch -> base -> worker;
+6. compose the dispatch prompt so it carries every default the worker skills already own. **A design ruling this run writes into it states the ruling, links the record of it, and names the chosen shape's failure paths** — what persists if a later step fails, what a retry does — because the worker implements a ruling without re-deriving it; the worker records it on the PR with the rest of its choices (step 8);
+7. state branch protection explicitly, since the branch assignment does not imply it: the worker pushes **only** to its assigned branch, never to the default branch or any other, including to fix or revert something it just broke. A worker convinced a change must land on the default branch stops and reports instead;
+8. countermand interactive questions explicitly, and state the substitute. The worker never calls `AskUserQuestion`, and never waits for a reply or a confirmation, since nobody is there to answer — **bar one question: a refused force-push, asked as `references/agent-policy.md`, *Branch updates*, says**, which the parent surfaces and never answers (`swarm`, *Blocked workers*). In its place:
+   - **where its own skill prescribes a stop**, it returns that outcome. `implement-issue-core` returns `BLOCKED`/`BLOCKED_EXTERNAL`/`NEEDS_USER` where scope is materially underspecified, a supplied base is invalid, a prerequisite cannot be observed or a product decision needs approval, and **the substitute never licenses implementing past such a stop**;
+   - **for every other open question** — never a finding `review-loop` sets aside, which it leaves unimplemented and returns — it implements the most defensible option and records the question, the choice and the reasoning on the PR. **Where the choice is of a multi-step shape, it records its failure paths too**: what persists if a later step fails, what a retry does, and whether the property that won the choice survives both.
 
-   The prohibition on asking is absolute in both cases, the force-push question aside; what differs is whether the worker proceeds or returns. Where this countermand goes is decided with the others (see `swarm`, *Countermanding the worker's ambient supervision posture*);
-9. include **the dependency context used to judge this issue READY** — the blockers considered, how each was resolved, which transport and credential produced that view, and **the provenance of each edge**: your own native read, or a blocker you established from a previous worker's evidence and recorded outside native metadata. The worker compares its native read against yours, and an edge you deliberately kept out of native metadata is one its native read is supposed to lack; unmarked, it comes back as a visibility disagreement against your own corrections. **Mark the context as your complete READY dependency set**, because it is: unmarked context is treated as a targeted answer whose omissions mean nothing, so an edge you never saw would come back unreported. State too whether the read behind it had **proven visibility** for the boundaries this issue's blockers could cross; marked complete, that is what makes the worker's own silent read meaningful rather than three sources collapsing to one unproven native read. You will normally have the proof, since an unproven dispatchable boundary is a preflight `FAIL`; where you are dispatching without it, say so, so the worker can stop instead of building against it;
-10. include **authorization membership**: the bounded authorized set, or a per-blocker flag for whether each is inside it. Only you know this, and the worker's block outcome turns on it — without it, an external-looking prerequisite you did authorize comes back as an out-of-scope wait and you skip the frontier re-derivation it needed. A worker given nothing defaults to the stronger outcome. And where a sibling branch may claim the same migration number, that its number is provisional — **read `artifact-collisions.md` before this dispatch wherever more than one open branch targeting the base may generate a migration** (*Cross-branch artifact collisions*);
-11. include, only where neither a return value nor the return channel reaches this run, the requirement that it **record the judgment part of its result on its PR before returning** — not on the issue; see `swarm`, *How a worker's report actually reaches you*. Where the return channel reaches it, the same report travels in its message instead. **Never enumerate what the report contains; state it as a subtraction.** The report is `implement-issue-core`'s entire Output contract *minus* what this run can already read for itself — the branch, the PR, and the session record's `status_bucket`, `pending_action`, `task_summary` and `post_turn_summary` — and minus the gate report, which no forge write carries but a gate note (`references/authored-write-form.md`), required below where it applies — its check lines travel in the message only where the notes push is refused. Everything else in that contract is judgment, which has no other carrier. **The one fact it adds back is the head commit the worker pushed** — or that it pushed nothing, and the head it found (`swarm`, *How a worker's report actually reaches you*, says why).
+   `swarm`, *Countermanding the worker's ambient supervision posture*, says where this countermand goes;
+9. include **the dependency context used to judge this issue READY**, marked as **your complete READY dependency set** — unmarked, it is read as a targeted answer whose omissions mean nothing. It carries the blockers considered and how each resolved; the transport and credential behind the view; **the provenance of each edge**, your own native read or a blocker established from a previous worker's evidence and recorded outside native metadata, which the worker's native read is supposed to lack; and whether that read had **proven visibility** for the boundaries this issue's blockers could cross. Where you dispatch without that proof, say so, so the worker can stop instead of building against it;
+10. include **authorization membership**: the bounded authorized set, or a per-blocker flag for whether each is inside it. Only you know it, and without it an authorized prerequisite comes back as an out-of-scope wait. **Wherever more than one open branch targeting the base may generate a migration, read `artifact-collisions.md` before this dispatch**, and say the worker's migration number is provisional (*Cross-branch artifact collisions*);
+11. say where its report goes, by carrier (`swarm`, *How a worker's report actually reaches you*). **With the return channel present, the prompt carries `swarm`'s send clause with this session's id**, and the message is the report, which this run writes to its state block before release. **Only where neither a return value nor that channel reaches this run**, the worker records the judgment part of its result on its PR before returning — never on the issue, and nothing where no PR exists. **Never enumerate what the report contains; state it as a subtraction**: `implement-issue-core`'s entire *Output* contract *minus* what this run can read for itself — the branch, the PR, and the session record's `status_bucket`, `pending_action`, `task_summary` and `post_turn_summary` — and minus the gate report, which no forge write carries but a gate note (`references/authored-write-form.md`). It adds back one fact: the head commit the worker pushed, or that it pushed nothing and the head it found;
+12. dispatch the worker with `implement-issue-core`, named in the prompt with the issue branch and exact base steps 1–2 fixed — the inputs it knows a caller by (its *Invoked as a primitive, or not at all*) — on the model selected for this issue (see Model and skill policy), and with `review-loop: off` where this run's invocation gives it. **Where the fan-out runs as a Dynamic Workflow, read `dynamic-workflow.md` before writing its script**, state all of this to every workflow worker explicitly, and size it to the `concurrent-open-prs` headroom at launch (*Preferred runtime: Claude Code Dynamic Workflows*).
 
-    Any terminal outcome reached before a PR exists writes nothing and simply returns (`swarm`, *How a worker's report actually reaches you*, No PR). **Where the run's return channel is present, the prompt carries `swarm`'s send clause with this session's id** — the message that is the worker's report, which this run writes to its state block before release (`swarm`, *The message*);
-12. dispatch the worker with `implement-issue-core`, named in the prompt with the issue branch and exact base steps 1–2 fixed — the inputs it knows a caller by (its *Invoked as a primitive, or not at all*) — on the model selected for this issue (see Model and skill policy), and with `review-loop: off` where this run's invocation gives it. **Where the fan-out runs as a Dynamic Workflow, read `dynamic-workflow.md` before writing its script**, and size it to the `concurrent-open-prs` headroom at launch (*Preferred runtime: Claude Code Dynamic Workflows*).
+**A dispatch prompt is followed literally**: a default left out of it is a default skipped, and the fault is the prompt's, not the worker's. So every dispatched prompt carries each of these, and none lets a worker select another ticket when it finishes:
 
-**A dispatch prompt that enumerates a required process is followed literally**: a default left out of it is a default skipped, and the worker will accurately report that the task never asked for it. The same literalism decides what the worker does with instructions this run did not write (see `swarm`, *Countermanding the worker's ambient supervision posture*). So every dispatched prompt must carry each of the following.
-
-- **The automated review trigger instruction** — the worker's `create-pr` issues it under `references/review-trigger.md`, so do not restate the rule here — unless this run explicitly defers review. Deferral is a conscious choice recorded in run state, naming what review is owed and on which PRs; never an omission. **Record it as the per-PR `review trigger` value `deferred`** — that field is what `supervise-prs`, *Adopt*, reads, and a deferral left at `pending` is issued there as an unfinished trigger.
-- **The pre-PR gate, derived once per repository and written out in full** — under `ci-mode: integration-branch`, its per-PR tier (`integration-branch.md`, *The gate, in two tiers*). The parent derives it at preflight as `implement-issue-core`, *Final local verification* defines — the base branch's required status checks, mapped to the commands that produce them, with its fallback, its `not locally runnable` outcome and the per-change `filtered off` one; that skill owns the derivation — and puts the resulting set in the prompt, with each entry's outcome vocabulary, where the set came from, and the toolchain CI runs. **Under `ci-mode: integration-branch`, on a tier whose return value does not reach this run, the prompt also requires the gate report as a gate note** on the ref step 5 assigned that worker, its form written out as `supervise-prs`, *Integration-branch CI*, step 3, defines it, and the template's gate-note line with it, which opens on the probe (`swarm`, *Countermanding the worker's ambient supervision posture*) — a **best-effort** sink, whose absence leaves its checks to the gate run, so an unverified notes push does not move the worker off its tier (`swarm`, *How a worker's report actually reaches you*). Not a path to it, and not a pointer to `AGENTS.md`, which describes the gate and drifts from it (`swarm`, *Isolation*, on why a path is worse than useless here). Deriving it once also stops two workers disagreeing about what the gate is.
-- **The PR's merge grant**, where one resolves for it (Mandatory validation preflight), so its `create-pr` opens it ready; a grant left out is a draft the merge path must later publish. **Where the base's docs hold PRs of this kind in draft, a held-draft preference instead.**
+- **The automated review trigger instruction** — the worker's `create-pr` issues it under `references/review-trigger.md` — unless this run explicitly defers review: a choice recorded in run state, naming what review is owed and on which PRs, with the per-PR `review trigger` value **`deferred`**. Left at `pending`, `supervise-prs`, *Adopt*, issues it as an unfinished trigger.
+- **The pre-PR gate, derived once per repository at preflight and written out in full**: the base branch's required status checks mapped to the commands that produce them, as `implement-issue-core`, *Final local verification*, derives it, with each entry's outcome vocabulary (its `not locally runnable` and per-change `filtered off` included), where the set came from, and the toolchain CI runs. Never a path to it, which resolves to nothing in a worker's own container, nor a pointer to `AGENTS.md`, which drifts from it.
+- **The PR's merge grant**, where one resolves for it (Mandatory validation preflight), so its `create-pr` opens it ready. **Where the base's docs hold PRs of this kind in draft, a held-draft preference instead.**
 - **`charter`**, without which `create-pr` records no charter and the chartered-scope check is unavailable (*PR promotion and central supervision*).
-- **The shared-file hotspot rule** — `implement-issue-core`, step 4, states it; carry it, not a paraphrase.
-- **How a worker settles a checkout against an API response.** Both are observations with an age — `origin/main` is as old as its last fetch, which on a container tier can be when the container was built, and a held response is as old as when it was issued. Where the two disagree about something the worker is about to act on, it re-reads the forge at that moment and refreshes the checkout to match (see *Every read is a snapshot*).
-- **The outbound claim check, alongside the write-form rule** (`references/establish-do-not-assume.md`, *You are about to assert it*, which requires it in the prompt of every worker that authors a write) — about the codebase, and about the state of what the worker touched (*pushed* and *resolved* above all).
-- **The run's whole posting-identity map** — every (transport, credential) entry, not one selected pair — plus the instruction to read the worker's own first authored write back and report what it observed (see `references/posting-identity.md`). The worker's report is an authored write only where no other carrier reaches the run, as a PR comment: a prompt requiring it there while omitting the identity to report under gets it posted as the invoking user. A distinct identity observed at `create-pr` does not reach that write on its own.
-- **The authored-write-form rule** (see Authored write form) — the rule, not a paraphrase of it: brevity, no list of checks in a body or comment — a hold item names only the failed or unrun check it holds on, and its commits — bare commit SHAs, the no-wrap constraint on forge fields, the footer **with its approval test**, the required-contents precedence, and the trigger comment's exemption. A dispatched worker's own writes answer No to the test — nobody reads them — so in practice its report and its PR body are footered, and the test is still what it carries, because the worker is what discovers whether anyone approved a given text. **Carry with it that the report's contents are required in full** — the judgment step 11's subtraction defines — so brevity governs how the worker writes each item and never whether it writes one. The footer goes at the end.
+- **The shared-file hotspot rule** — `implement-issue-core`, step 4: the rule, not a paraphrase.
+- **How a worker settles a checkout against an API response**: each is as old as its last fetch or its request, so where they disagree about something it is about to act on, it re-reads the forge at that moment and refreshes the checkout to match (*Every read is a snapshot*).
+- **The environment hypothesis** — `implement-issue-core`, *Final local verification*: a worker inherits nothing of what the repository knows about a service that dies mid-session.
+- **The outbound claim check** (`references/establish-do-not-assume.md`, *You are about to assert it*), about the codebase and about the state of what the worker touched — *pushed* and *resolved* above all.
+- **The run's whole posting-identity map** — every (transport, credential) entry, not one selected pair — with the instruction to read the worker's own first authored write back and report what it observed (`references/posting-identity.md`). Where its report is a PR comment, the prompt names the identity it posts under; omitted, it posts as the invoking user.
+- **The authored-write-form rule** (see Authored write form) — the rule, not a paraphrase: brevity, no list of checks in a body or comment — a hold item names only the failed or unrun check it holds on, and its commits — bare commit SHAs, the no-wrap constraint on forge fields, the footer **with its approval test**, the required-contents precedence, and the trigger comment's exemption. **Carry with it that the report's contents are required in full**: brevity governs how each item is written, never whether it is.
 
-**A returned PR whose gate report is missing a derived check is rejected, not accepted and watched.** The gate report, in the worker's returned result (`implement-issue-core`, *Output*), is its report that it ran what it was given, and an incomplete one is the cheapest moment to catch a skipped step. Whether they passed is separate, and where CI runs on the pushed head it is CI's to say, never the worker's. **For a PR into the integration branch, which runs no CI, the report's passes are the evidence**: passed to `supervise-prs` as its worker gate record, they stand for those checks at the head and toolchain each ran at, and the local gate it runs covers only the rest (*Integration-branch CI* there, step 3). Where the worker's return does not reach this run (step 11), its gate report is the gate note on the ref step 5 assigned it (`supervise-prs`, *Integration-branch CI*, step 3), passed as that ref the same way — a note on any other ref is not this worker's, whatever it says — or, where its message reports the notes push refused, the check lines that message carries, held in the state block's worker reports and passed with the sender's session id, which `supervise-prs` verifies by sender and head (step 3 there); a check either lacks is left to that local gate rather than rejected. With neither, CI on the pushed head is the whole record — under `ci-mode: integration-branch`, the local gate `supervise-prs` runs on it.
+**A returned PR whose gate report is missing a derived check is rejected, not accepted and watched.** The report, in the returned result (`implement-issue-core`, *Output*), shows the worker ran what it was given; whether the checks passed is for CI on the pushed head to say, never the worker. Where its return does not reach this run there is no gate report to read, and that CI is the whole record.
 
-Issuing the review trigger is not the end of it: confirming it took effect, at adoption and after every re-trigger, and reading every PR's CI and review verdicts from then on, are `supervise-prs`'s (*Adopt*, *Review trigger*).
-
-This generalizes past review triggers: every write's transport follows *Transport precedence*, and its identity is established as `references/posting-identity.md` states.
-
-Under Dynamic Workflows, provide these constraints to every workflow worker explicitly. Do not let a worker select another backlog ticket when it finishes.
+Confirming that a trigger took effect, and reading every PR's CI and review verdicts from adoption on, are `supervise-prs`'s (*Adopt*, *Review trigger*). Every other write's transport follows *Transport precedence*, and its identity `references/posting-identity.md`.
 
 ## Shared environment
 
-Filesystem isolation is necessary but not sufficient. Workers with private checkouts still contend over shared mutable resources — a shared backing service instance, a fixed port, a shared cache or state directory, one set of credentials, a single external sandbox account.
+Workers with private checkouts still contend over shared mutable resources: a backing service instance, a fixed port, a cache or state directory, one set of credentials, an external sandbox account. At startup, enumerate the ones this run's workers will contend for, from repository configuration (`CLAUDE.md`/`AGENTS.md`, the session startup hook, the environment manifest), never from assumption. A rule that names a concrete technology belongs there, not here.
 
-At startup, enumerate the shared mutable resources workers in this run will contend for. That inventory is repository- and environment-specific: take it from repository configuration (`CLAUDE.md`/`AGENTS.md`, the session startup hook, the environment manifest), never from assumption. If a rule cannot be expressed without naming a concrete technology, it belongs in that configuration, not here.
-
-For each enumerated resource, either give every worker its own namespace/instance, or serialize access to it. If neither is possible, serialize the affected workers.
-
-Pass the resolved access details explicitly in each dispatch prompt so no worker has to guess them. A worker that guesses wrong reports failures that are not real.
-
-**Carry the environment-hypothesis rule in every dispatch prompt** — `implement-issue-core`, *Final local verification*, states it and this run does not restate it. A worker inherits none of the repository's own context about a service that dies mid-session.
-
-Standing rule in every dispatch prompt: never stop, reset, reconfigure, or clean up a concurrently shared resource — a sibling worker may be using it. A worker holding serialized exclusive access may perform the lifecycle operations the repository's own configuration sanctions, since nothing else holds the resource during its turn.
+Give every worker its own namespace or instance of each, or serialize access to it; where neither is possible, serialize the affected workers. Every dispatch prompt carries the resolved access details, since a worker that guesses reports failures that are not real, and this rule: **never stop, reset, reconfigure or clean up a concurrently shared resource**. A worker holding serialized exclusive access may perform the lifecycle operations the repository's configuration sanctions.
 
 ## Remote checkpoint requirement
 
-`implement-issue-core` must:
-
-1. push the issue branch early so it has remote identity (`implement-issue-core`, step 3, says when);
-2. commit/push meaningful coherent checkpoints during substantial implementation;
-3. push final implementation state before returning;
-4. create/verify the PR;
-5. return remote branch/PR/head SHA.
-
-Do not create meaningless checkpoint commits merely as heartbeat activity. Checkpoint after meaningful completed work so container loss discards only the most recent unfinished chunk.
-
-Treat all five as best-effort on the worker's part. They belong in every dispatch prompt, but do not count them as satisfied because they were instructed — `swarm`, *Checkpoint compliance*, is what actually enforces them.
+Every dispatch prompt requires `implement-issue-core`'s durability duties: push the issue branch early (its step 3 says when), commit and push coherent checkpoints after meaningful completed work — never one merely as a heartbeat — push the final state before returning, create and verify the PR, and return branch, PR and head SHA. **Instructed is not satisfied**: `swarm`, *Checkpoint compliance*, is what enforces them.
 
 # PR promotion and central supervision
 
@@ -904,30 +866,21 @@ A report must never land in an issue comment: three skills read issue comments f
 
 ## Checkpoint compliance
 
-`swarm`, *Checkpoint compliance*, owns what the parent observes of every in-flight worker each cycle and when it nudges or captures (its *Enforce, do not re-ask*), how it captures and names the recovery ref (its *Capturing without racing the worker*), and the ref's generic lifecycle (its *The recovery ref's lifecycle*). Apply them from there; here the worker's branch is its issue branch, and its task-owned paths are the issue-owned paths. Which ref is this run's, and how one is deleted, are that lifecycle's: a `checkpoints/` branch by the commit this run recorded, never its name. This section is what becomes of a ref this run captured: an ender keyed on PR state, the issue's completeness and invariant 12, which replaces `swarm`'s generic reachability ender (the rest of that lifecycle — redundancy, release-time reconciliation — still applies).
+`swarm`, *Checkpoint compliance*, owns what the parent observes of every in-flight worker each cycle, when it nudges or captures, how it captures and names the recovery ref, and the ref's generic lifecycle, which ref is this run's included. Here the worker's branch is its issue branch, and its task-owned paths are the issue-owned paths.
 
-**The principle is `swarm`'s — a recovery ref is dropped only once a durable carrier the run will actually read holds its contents.** The four PR states differ solely in whether such a carrier exists, and all four are enumerated deliberately: a missing case leaves a ref with no ender, which invariant 12 then converts into a PR that can never merge. Its consumers are the release-time reconciliation and the blocked-worker archive (`swarm`, *The recovery ref's lifecycle* and *Blocked workers*), and lost-worker recovery (Lost worker / workflow recovery). A delete below that the remote refuses is handled as that lifecycle says: **only a ref that is this run's there, and that its check passes for, stays ended** — the check re-run and the delete retried at each later enumeration, and the ref reported for the owner to delete. **Where that re-run finds the PR merged since and its branch gone, it reads the merged PR's head, which the forge keeps** (on GitHub, `refs/pull/<n>/head`), in the branch head's place — for the ancestor check and for `swarm`'s same-content redundancy alike: a ref either ends there ended before the merge, so it holds nothing back and the issue completes on its other evidence. **Every other ref that still exists is outstanding and holds as it always did**: one neither ends takes the *already merged* row, and a `checkpoints/` branch no record matches is never ended here:
-
-| PR state | ender |
-|---|---|
-| **open** | Reconciling advances the branch, so the PR's CI and review evidence now describes a head that no longer exists: that PR re-enters ordinary supervision and is re-evaluated on a later pass. Until the reconciliation lands the PR carries an outstanding recovery ref, which the gate excludes. Once it is on the branch, **verify the capture's commit is an ancestor of the branch head, then delete the ref.** |
-| **none yet** — a worker that returned `BLOCKED` or `FAILED` before creating one | PR state is irrelevant to release (`swarm`, *Releasing a worker*), so this worker is as released as any other. Reconcile as `swarm`'s release-time reconciliation says (*The recovery ref's lifecycle*); then verify and delete as above. The branch is a carrier the run reads — item 3 of the durable-evidence order — so a redispatch picks the work up, and nothing here looks like completion. |
-| **closed without merging** | Same handling as no PR: the branch is still the carrier, nothing merged, the issue is not complete. Reconcile, verify, delete — and **report it**, because a closed PR usually means a person decided against that line of work. Do not treat the closure as authority to discard the capture; that decision is theirs and this path does not ask them for it. |
-| **already merged** | **Branch reconciliation is not a fix and must not be performed as though it were**: the merge commit is already in the base, the branch of a merged PR is not read again, no CI or review runs on a merged PR, and the gate has nothing left to withhold. This is common — a wake armed at PR creation outlives the PR that armed it (`swarm`, *Releasing a worker*). So this case is `NEEDS_USER`, and **that issue is not complete**, whatever the merged PR implies, and must not be reconciled to complete while the ref is outstanding. Surface the issue, the merged PR, and the ref name. Do not open a follow-up PR automatically — the capture is a WIP snapshot of unknown completeness (`swarm`, *Capturing without racing the worker*), and landing it under the authority of a review that never saw it is worse than reporting it. **Delete nothing** until the owner decides; here the ref is the only copy. |
+**Once a recovery ref exists for an issue's branch, read `recovery-refs.md` (beside this file)** before reconciling, ending or deleting it, before classifying the issue on a restart, and before its PR reaches the merge gate: it holds the four-state rule, which replaces `swarm`'s reachability ender with one keyed on PR state. **Until that rule ends the ref it is outstanding: it keeps its PR out of the gate and its issue out of `DONE`, a merged PR included.**
 
 ### Where the parent cannot reach
 
-This contract assumes the parent can **see** a worker's checkout and **send it an instruction**, and the two come apart by tier. Both are established at startup rather than assumed (`swarm`, *Remote worker session arguments*):
+Whether the parent can **see** a worker's checkout and **send it an instruction** comes apart by tier, and both are established at startup, never assumed (`swarm`, *Remote worker session arguments*):
 
 | tier | see the checkout | send an instruction | what enforces invariant 5 |
 |---|---|---|---|
-| subagents in parent-created worktrees | yes | yes | the escalation (`swarm`, *Checkpoint compliance*), as written |
-| remote worker sessions | normally no, and never assumed — the session record hands out a repository and no path, and the container is not shared | whichever the recorded capability says — absent for every worker session the observed runtime was asked about; never assumed | only the worker's own pushes, via its dispatch prompt, plus `NEEDS_USER` |
-| Dynamic Workflow fan-out | no — its worktrees are not paths the parent was given | no — workflow agents accept no input mid-run | the script's structure (below) |
+| subagents in parent-created worktrees | yes | yes | the escalation (`swarm`, *Checkpoint compliance*, *Enforce, do not re-ask*) |
+| remote worker sessions | normally no | as the recorded capability says | only the worker's own pushes, via its dispatch prompt, plus `NEEDS_USER` |
+| Dynamic Workflow fan-out | no | no — workflow agents accept no input mid-run | the script's structure, and only at its stage boundaries |
 
-So the remote-session tier sits beside the workflow tier for this section's purposes, not beside subagents: nothing in the parent's reach interposes on it, so the checkpoint output says which lever holds, as invariant 5 requires.
-
-Under a workflow, work is checkpointed only at stage boundaries; report invariant 5 as holding only there.
+The checkpoint output says which lever holds, as invariant 5 requires.
 
 ## Cross-branch artifact collisions
 
@@ -945,7 +898,7 @@ Dependency edges and stack ancestry do not detect any of these — the branches 
 
 `swarm`, *Lost workers*, owns the procedure and applies here as written, with the issue as the task, `lost-worker-redispatches` as its budget, and tracker state among what a resume reads when the whole cloud container/workflow disappears.
 
-Its step 4 ends the recovery ref by **the four-state rule under Checkpoint compliance — apply it, do not restate it here.** All four states reach this consumer: a worker can disappear before opening a PR, after its PR was closed unmerged, while it is open, or after it merged. Unconsumed, the ref blocks invariant 12's gate over work that has already landed.
+Its step 4 ends the recovery ref by **the four-state rule (`recovery-refs.md`) — apply it, do not restate it here.** All four states reach this consumer: a worker can disappear before opening a PR, after its PR was closed unmerged, while it is open, or after it merged. Unconsumed, the ref blocks invariant 12's gate over work that has already landed.
 
 # Stack mutation while PRs are open
 

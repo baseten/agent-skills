@@ -24,6 +24,17 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 - The truncation recovery does not reach a `dependency transport unavailable` boundary because its steps 2 and 3 would demand re-establishing something that cannot be established.
 - An unclassified prose edge is never persisted because persistence is what makes every future restart re-adopt it.
 
+## What the second cut removed (#278) — runtime, transport, preflight, safeguards, worker contract, checkpoint compliance
+
+*Runtime selection*, *Transport precedence*, *Proving a transport can see the graph*, *Mandatory validation preflight*, *Default usage safeguards*, *Implementation worker contract* and *Checkpoint compliance*, with their subsections, went from 8,134 words to 4,768 in `SKILL.md`. About 1,260 more are in files a run opens only on entry. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*. Nothing here was meant to change a verdict. Each condition was listed before the cut and looked for after it. What went, by section:
+
+- **Runtime selection.** The tier 2 and 3 trade and the three dispatched session shapes became tables. What `origin` and `environment_kind` each record went, since neither gates anything.
+- **Proving a transport can see the graph.** `validate-backlog`, *Transport visibility*, is the canonical statement, and this section had restated it bullet for bullet. What stays is what this run decides on for reads the validator does not make. Why each rule holds is there and under this section's own entry below.
+- **Mandatory validation preflight.** The CI-hygiene check moved to `ci-hygiene.md`, because `per-pr` is the default and never reads it; that a gap holds dispatch stayed. What to read on entry, and the results, became tables. "No dependency read" today means GitHub in a container without an authenticated `gh`; the text no longer says so, because the same tracker elsewhere may not be in that class.
+- **Default usage safeguards.** The list of defaults repeated *Policy keys and defaults*, one section down. What stays is what a key's name does not say.
+- **Implementation worker contract.** Everything about gate notes and the worker's passes as evidence moved to `integration-branch.md`, *Worker gate records*, which a run in that mode has already opened. The step numbers stay, because `swarm` and that file cite them. The reasons beside a prompt item went where an entry below already holds them.
+- **Checkpoint compliance.** The four-state ender and the refused delete moved to `recovery-refs.md`: most runs never capture. What stays is the trigger and the ref's effect while it is outstanding, because a run that never opens the file must still keep such a PR from merging and its issue from `DONE`.
+
 ## Autonomy and interactive prompts
 
 **Why a review-thread `NEEDS_USER` item never interrupts (moved in #157):** interrupting on one would stop a run that has work left and, on a fired trigger, ask a question with nobody present to answer it. The other `NEEDS_USER` kinds are surfaced in the closing output for the same reason — they need a person eventually, not now, and the run still has work to do meanwhile; the settled step is the one point where the run has nothing left to do, which is why the decision-shaped items get their sanctioned exception there.
@@ -80,7 +91,7 @@ The notification half is deliberately subordinate. A subscription dies with the 
 
 ## Tracker abstraction
 
-## Mandatory validation preflight
+## Mandatory validation preflight — the CI-hygiene check in `ci-hygiene.md`
 
 **Why a resolved-premise node is `NEEDS_USER` and not a new state (Sept 2026):** it has to be somewhere the existing machinery already reaches, or it wedges the run — a node that is neither READY nor blocked-by-unmerged-work satisfies no settled condition, no stop condition and no restart classification, so the run can neither settle nor stop and a reader resolving that the cheap way dispatches it. `NEEDS_USER` is already surfaced in the closing output rather than asked mid-run, already handled by the settled predicate and the stop conditions, and already the right meaning: a person decides whether the issue is done, because this pass concluded it from outside the issue's own history.
 
@@ -156,7 +167,7 @@ The spend ceiling deliberately does not move on a merge. Merging work already pa
 
 **Why a run started from a handover keeps its predecessor's order and budgets (same incident):** a fresh orchestrator on the epic replaces a retired one (`conductor`, `retire.md`, *The replacement for an orchestrator*). Started cold it would re-derive a frontier the retired run had already ordered, refund the budget the owner set for the epic by counting from zero, and lose the drift notes. So it resumes from the handover, as a resume does from a last state block, and the preflight still decides where its fresh read disagrees, since the handover is a report and the forge is the truth. A PR the conductor gave to a single-issue run is named in the prompt as owned elsewhere and left alone, so two runs never push to one branch. Scenario: `a-run-started-from-a-handover-keeps-its-order-and-leaves-owned-prs-alone`.
 
-## Implementation worker contract
+## Implementation worker contract — gate notes and the worker gate record in `integration-branch.md`, *Worker gate records*
 
 **Why the gate note is best-effort, why a gate session is a third shape, and why settle is passed the per-PR tier (pre-merge audit of #197, round 1):** the audit found three gaps.
 
@@ -393,7 +404,7 @@ The argument for `finding-repair-cycles` being its own counter moved to `rules/r
 
 **Consequences moved in #157:** a tooling `FAILED`'s missing blocker URL is legitimate, not unanswerable. Invalidating visibility over a same-transport state change holds every sibling on the boundary for a prerequisite that merely changed state since the caller last checked. Treating the block as disproof of the run's own view is what stops the redispatch loop forming, and demanding a known-true case on a `dependency transport unavailable` boundary converts a limitation accepted at preflight into an indefinite hold. A worker can steer `needs_action` only by ending its turn saying these things, and it is the one place a terminal no-PR outcome can still say something specific. A report on an issue manufactures the permanent blockers the persistence rule exists to prevent as designed behaviour, not as a mistake someone might make.
 
-## Checkpoint compliance
+## Checkpoint compliance — the trigger in `SKILL.md`, the four-state rule in `recovery-refs.md`
 
 **The capture itself, and the reasoning for it, moved to `swarm` (#136):** the defect history of the capture sequence is in `swarm` NOTES, *Checkpoint compliance*; why validation precedes the push, why one ref per branch, and why the branch name is encoded are in the header comment of `swarm`'s `scripts/checkpoint-capture.sh` (#49). What stays here is the reasoning for the ender this skill keeps.
 

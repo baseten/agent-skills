@@ -1056,7 +1056,7 @@ read holds its contents.** A caller with no PR-state ender of its own —
 `npm-upgrade-orchestrator`, and this skill invoked directly — uses the
 ending rule above as written. A caller that keys its ender on PR state replaces
 its reachability half, and the rest of this lifecycle still applies; for
-`backlog-orchestrator`, that is its four-state rule under *Checkpoint compliance*.
+`backlog-orchestrator`, that is its four-state rule (`recovery-refs.md`).
 
 #### Enforce, do not re-ask
 
