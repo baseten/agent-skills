@@ -6,7 +6,7 @@ whenever its text is not in context, after a clear or a compaction, before the
 next session operation. Every operation
 a step of `SKILL.md` names takes its route from this file, and its rules bind a
 local conductor only; a cloud conductor never reads it. `SKILL.md` points here
-from *Runtime*, *On every event*, *2. Ask*, *6. Dispatch* and *Report*, and its rules assume
+from *Runtime* and *Rules*, and `retire.md` does, and its rules assume
 `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Runtime*.
 
 ## Routes
@@ -56,6 +56,14 @@ a run whose push failed meanwhile has ended its pushes, though status requests s
 **A CLI conductor's gos and releases, a reviewer's go aside, are the owner's to post**: its
 runs know it only by a name (`references/conductor-exchange.md`, *A conductor's word*). Each is
 drafted in full, and its run dispatched, or told, once the posted comment is read there.
+
+**A run is known by which session created it here too** (`SKILL.md`, *1. Sweep*, step 2):
+in the app a row's `startedBy` is that session. **A CLI listing carries no provenance**:
+there a session the ledger does not record is doubtful, never asked for status, until the
+owner's go adopts it. **No local title can change after creation**: a wrong one is
+reported. A held push or prompt is read as *read one* above says. A stale run's version
+from a run in the cloud (below) is `not reported`, unless a state block it posted on the
+forge carries one.
 
 ## A run in the cloud
 

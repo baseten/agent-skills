@@ -2,12 +2,36 @@
 
 Part of `conductor`'s contract, read before a run's handover request is sent —
 once its other retirement conditions hold, or the owner has chosen to retire it —
-or found unsendable, and again when its reply arrives; wherever a sweep finds a
-run stale (`SKILL.md`, *1. Sweep*, step 6), for its *Decide* item and what the
+or found unsendable, and again when its reply arrives; before a run is listed or offered
+as ready to retire; wherever a sweep cannot compare a run's version, or finds a
+run stale (`SKILL.md`, *1. Sweep*, step 5), for its *Decide* item and what the
 owner's choice sets going; and before writing the dispatch that choice, or a
-replacement, starts. `SKILL.md` points here from *On every event*, *1. Sweep*, *3.
-Reconcile*, *4. Owner pass*, *6. Dispatch* and *Report*; its rules assume `SKILL.md` has been read. The
+replacement, starts. `SKILL.md` points here from *On every event*, *1. Sweep*, *6. Dispatch* and *Rules*; its rules assume `SKILL.md` has been read. The
 reasoning is in `NOTES.md`, under *6. Dispatch* and *The run handover*.
+
+## Retire a finished run
+
+**The owner's answer choosing it is the authority** (`SKILL.md`, *6. Dispatch*); it
+waives none of these. **A run is ready, and so offered, only where every one holds, read
+on the forge this turn:**
+
+- it is this conductor's, dispatched or adopted, never a peer's, and not `RUNNING`;
+- **its wrap-up is posted** on its epic or issue: an orchestrator's checkpoint comment as
+  of its last settle or watch stop, or its state block's record of why it may post none; a
+  single-issue run's `merged` report with its PR merged on the forge stands in for one;
+- **its handover is in the ledger** (below), and every issue in its set, as the forge
+  reads, is accounted for there;
+- every PR of it is merged, closed, or recorded as moved to another run;
+- **nothing of it is stranded**: each branch's head — from its last state block or result,
+  or a report it builds from durable state — is reachable on the remote; no live worker of
+  it is listed, and its last state block reports none and no outstanding recovery ref; and
+  its session holds no uncommitted work (`swarm`, *Releasing a worker*).
+
+**A recovery ref left for the owner to delete does not hold a run back**: name each, with
+its head, in the option that offers the run and in the ledger's record of the retirement,
+since the archive takes the run's own copy. A run left unchosen is listed again next
+attended turn. Locally, release never passes the discard flag `claude rm` offers, and a
+cloud run is offered as `runtime-local.md` says.
 
 ## The handover request
 
@@ -59,9 +83,20 @@ route. An answer retiring it anyway waives
 the handover alone, every other condition still binding, and is written to the ledger
 with those parts named as lost.
 
+## Reading a version
+
+Where the compare cannot be read — `gh api` not permitted, REST included, an instruction
+limiting it to search counting as that, or no repository named by the install's stamp —
+compare `committed` dates in UTC: the run's from `repos/<repo>/commits/<sha>` where it
+reads, else its line's date, in its committer's offset, so a gap under two days orders
+nothing. An install later is `stale (by date, unconfirmed)`; anything else, and a compare
+reading `diverged`, is unsettled. No version line, or no installed version, is
+unreadable. The installed version is read in `references/run-start.md`'s order, never a
+workstream's repository. Only a stale run, confirmed or not, reaches *Needs you*.
+
 ## A stale run
 
-**A stale run** (`SKILL.md`, *1. Sweep*, step 6) is a *Decide* item, "running an older
+**A stale run** (`SKILL.md`, *1. Sweep*, step 5) is a *Decide* item, "running an older
 contract", naming its version and the installed one, marked unconfirmed where only
 dates decided it, and saying that a review the
 owner submits on its PR, or the owner's merge of it, wakes it under the old
