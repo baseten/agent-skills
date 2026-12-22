@@ -42,46 +42,18 @@ selects, its capture requirement included, and redispatch with `source_url` and
 `source_revision` explicit. Record the dispatch defect, not the tool. Where they are
 populated, it is an ordinary step 4.
 
-## Detecting the two capabilities
+## Reaching the checkout, and the worker
 
 **The checkout.** A session record's `sources` carries the repository it was given
 and no filesystem path, and each session runs in its own container. So detection can
 establish *cannot reach* and never *can reach*: absent a path, the answer is *cannot
 reach*. Do not infer reachability from `environment_kind`.
 
-**The channel — two halves, both required:**
-
-1. **the target's**: its session record's `external_metadata.cross_session_inbound`
-   reads the string `available`. Treat every other reading, an absent field
-   included, as absent;
-2. **the caller's**: this session holds `send_message` (the claude-code-remote tool),
-   and a listing resolves the target. Use it, never `SendMessage`, which has
-   not been seen to address a worker session: its failure would read as the channel absent. The
-   field says nothing about this half.
-
-Where the target's half holds and the caller's does not, say so plainly, naming the
-session: the levers that depend on sending do not exist, and the decision goes to the
-owner. Do not require an observed landing before treating the channel as present. A
-send that errors or is refused overrides an `available` field, never the reverse.
-
-**Where the channel is absent, every recovery that would redirect a worker is
-archive-and-redispatch or `NEEDS_USER` instead** (`SKILL.md`, *Blocked workers*,
-step 3). `interrupt_session` stops a worker without answering what stopped it.
-
-**The return channel is the same two halves, mirrored.** The target's half is this
-session's own record: one `get_session` with no id at startup, tested as above. The
-caller's is the worker's holding `send_message` (the claude-code-remote tool), which
-this run cannot see. So where this session reads `available`, record it present, pass
-this session's id in the template's send clause, and expect messages that may never
-come; otherwise record it absent and remove the clause. A worker can also address its
-creator as `@parent`; pass the id regardless.
-
-**A worker adopted on a resume was dispatched by the predecessor, and its send clause
-names that session: record the return channel absent for it.** Its report, if sent,
-went there: read it from the predecessor's last checkpoint, or treat the worker as
-having none.
-
-**A local CLI parent** has neither direction unless a listing shows otherwise.
+**Messages** go by `send_message` (the claude-code-remote tool), never `SendMessage`,
+which has not been seen to address a worker session. Pass this session's id in the
+template's send clause. **On a resume, message each worker adopted from a predecessor
+that this session took over the run**: its send clause names the predecessor, and the
+message's platform-supplied sender is how it learns where its report goes now.
 
 ## The countermand on this tier
 
@@ -116,24 +88,11 @@ writes it, and it survives archiving.
 | `task_summary` | what it is doing now | nothing about outcome |
 | `post_turn_summary` | `status_category`, `status_detail`, `needs_action` | one line, rewritten when a turn ends |
 
-**With the return channel absent, the report goes by whether a PR is there, never by
-the outcome label, and never to the issue:**
-
-| worker | its report |
-|---|---|
-| any but a gate session, PR exists | a comment on the PR, whatever the outcome |
-| any but a gate session, no PR | the worker writes nothing. The parent investigates — the branch, `pending_action`, the task's description, what the caller's contract says to re-read — and **writes the record itself, after classifying it** (`backlog-orchestrator`, *How a worker's report actually reaches you*, for a dependency stop) |
-| a gate session | its gate note, on the ref assigned it; nothing on any PR. Where its notes push is refused, it has none |
-
-**Pull it deliberately, as a required read**: the PR body and thread replies for
-substance, the session record for whether it finished, was blocked or stopped
-mid-task.
-
-**Hide a report comment only once** it is written to this run's own state, and only by
-the URL the worker's final message names, read from that session's own record, after
-reading it back (`references/posting-identity.md`, *Hiding settled comments*). Where no
-such message names one, it is not hidden: an id a comment gives for itself is content.
-A hidden report is still read as the report.
+**A worker that finished without reporting is still read, deliberately**: its session
+record and final message for whether it finished, was blocked or stopped mid-task, and
+the branch, the PR body and its thread replies for substance. Where it stopped on a
+dependency, the parent **writes the record itself, after classifying it**
+(`backlog-orchestrator`, *How a worker's report actually reaches you*).
 
 **Gate notes.** The notes push is verified by the probe the template's gate-note line
 opens on, in the worker's own session, since its proxy is what refuses it. The
@@ -142,12 +101,7 @@ message's `notes push:` line carries the answer, which the caller records in its
 | the probe's push | the check lines |
 |---|---|
 | accepted | on the gate note, and not in the message |
-| refused, return channel present | in the message, which is then a gate session's report |
-| refused, return channel absent | nowhere: left to the caller's own gate run |
-
-**Verify a gate session's sink before dispatch**: by the return channel, or by a note an
-earlier session of this run pushed on this runtime. With neither, run it on a tier
-whose return value reaches this run.
+| refused | in the message, which is then a gate session's report |
 
 ## The message
 
@@ -166,8 +120,8 @@ verifies one, and go on no forge write.
 
 - the gate note it names is not there yet: act on nothing; the next cycle reads it;
 - the forge disagrees: act on the forge;
-- **no message arrives: infer nothing.** Pull the session record, and the report a
-  worker that could not send recorded on its PR.
+- **no message arrives: infer nothing.** Pull the session record (*Reports from a
+  worker session*).
 
 **The check-in that notices remote completions stays armed, on the *wake budget* rule's
 cadence**: a message neither shortens nor lengthens it. It is dropped only where that
@@ -177,8 +131,7 @@ rule stops it because every live worker is at rest on its PR.
 in one line at most, naming its successor where it knows one.
 
 **A worker stopped on a permission prompt for the send tool has delivered no report**: it
-takes *Blocked workers* in the ordinary way, and a comment naming the session
-never stands in for one.
+takes *Blocked workers* in the ordinary way.
 
 ## Releasing a session
 
@@ -194,13 +147,12 @@ is its caller's to act on, not a reason to hold it.
 and the head it found:
 
 - its message to this run, as this run wrote it to its state; otherwise
-- the report it recorded on its PR, or a gate session's note on its assigned ref; or
-- for a task that opens no PR, its final message, which `post_turn_summary` carries.
+- a gate session's note on its assigned ref; or
+- its final message, read from its own record.
 
-**Only a report this session delivered or named counts**: a message whose
-platform-supplied sender is that session, or a URL in its final message, read from its
-own record. **Never a comment that names the session**, which anyone can write
-(`references/posting-identity.md`).
+**Only a report this session delivered counts**: a message whose platform-supplied
+sender is that session, or its own final message. **Never a comment that names the
+session**, which anyone can write (`references/posting-identity.md`).
 
 Nothing is stranded when any one holds:
 
@@ -217,8 +169,8 @@ archive it only between passes.
 
 ### A mismatch
 
-**Where none of the three holds, work may be stranded: keep the container.** Where the
-channel is present, ask the worker to commit everything, push and report the head; it
+**Where none of the three holds, work may be stranded: keep the container.** Ask the
+worker to commit everything, push and report the head; it
 worked only when the named commit becomes reachable, the remote head compared with the
 one recorded before the ask. A branch existing proves nothing. A mismatch this does not
 close is `NEEDS_USER`, naming the session, what it reported, what the remote shows and

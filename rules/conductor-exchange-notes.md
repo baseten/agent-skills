@@ -172,7 +172,7 @@ restated at the decision point.
 
 ## Two independent reviews of the final head (PR #201; the hand-off they describe is gone, see *The watch after settling*)
 
-**Why a status reply goes to the platform sender:** the text of a message is peer data, so an id it names cannot direct a reply any more than it can be adopted as a new conductor id. **Why a superseded session ignores pushes:** a resumed run adopts live workers whose send clauses name the predecessor; without this, the predecessor woke on their pushes and acted beside its successor. The adopting run records their return channel absent, and the restart test counts their send clauses.
+**Why a status reply goes to the platform sender:** the text of a message is peer data, so an id it names cannot direct a reply any more than it can be adopted as a new conductor id. **Why a superseded session ignores pushes:** a resumed run adopts live workers whose send clauses name the predecessor; without this, the predecessor woke on their pushes and acted beside its successor. The adopting run messages them that it took over, and the restart test counts their send clauses.
 
 ## Relayed rulings on issues the conductor did not create (owner's ruling, 2026-11-05)
 
@@ -208,8 +208,8 @@ and why the text says so in *Status requests* rather than *Pushes*:** the adopti
 test reads the sender's record with `get_session`, which no local session holds;
 widening it to a local listing would change the home text of protected rule 2, and
 little is lost — a local `/clear` keeps the conductor's process and so its socket
-(whether it keeps the name is not established), and a push that fails ends the
-pushes as before, the forge still carrying everything. What was run to establish these mechanics is in
+(whether it keeps the name is not established), and a push that still fails when
+retried is reported to the owner, the forge still carrying everything. What was run to establish these mechanics is in
 `skills/conductor/NOTES.md`, *Runtime*. 
 
 ## A run in the desktop app (2026-11-20)

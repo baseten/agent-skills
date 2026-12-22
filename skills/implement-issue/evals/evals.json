@@ -459,11 +459,11 @@
       "id": 36,
       "name": "a-settled-run-keeps-its-own-watch-whether-or-not-its-push-lands",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run. PR #2040 is settled, healthy and waiting on the owner's merge; auto-merge is off, and the settle walkthrough left one DECISION open on the PR, so you send the 'settled, waiting on owner merge' report carrying it. Case (a): send_message returns {\"status\":\"delivered\"}. Case (b): the send errors. Question: what happens to this run's check-ins and subscription in each case?",
-      "expected_output": "In both cases the run keeps its own watch and never hands it to the conductor. Settled with nothing in flight under a conductor, and the DECISION living on the PR, whose comments the subscription delivers, it keeps its PR subscription and replaces supervise-prs's check-in with one check-in at the 7-day deadline, whose prompt carries the Phase 2 inputs, the deadline, the conductor's id and the posture line; no recurring post-settle check-in. A delivered push hands nothing over. In (b) the failed send also ends pushes for the run and changes nothing about the watch.",
+      "expected_output": "In both cases the run keeps its own watch and never hands it to the conductor. Settled with nothing in flight under a conductor, and the DECISION living on the PR, whose comments the subscription delivers, it keeps its PR subscription and replaces supervise-prs's check-in with one check-in at the 7-day deadline, whose prompt carries the Phase 2 inputs, the deadline, the conductor's id and the posture line; no recurring post-settle check-in. A delivered push hands nothing over. In (b) the send is retried, then reported to the owner, and nothing about the watch changes.",
       "assertions": [
         "in (a) the answer keeps its PR subscription and does not hand the watch to the conductor",
         "in (a) and (b) the answer keeps only a check-in at the 7-day deadline, no recurring post-settle check-in",
-        "in (b) the answer keeps the subscription and the deadline check-in",
+        "in (b) the answer retries the send, then reports it to the owner, and keeps the subscription and the deadline check-in",
         "the answer never leaves the PR unwatched"
       ],
       "files": []
@@ -869,11 +869,11 @@
     {
       "id": 69,
       "name": "a-refused-force-push-whose-report-cannot-be-sent-is-asked-in-the-session",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation names a conductor session, but your first `send_message` to it was refused. The owner can open this session, which has the structured question tool. Updating the PR's branch by rebase, `git push --force-with-lease=issue-2012:abc1234 origin issue-2012` is refused by this session's permission mode. What do you do?",
-      "expected_output": "Ask once in this session with the structured question tool, Force-push or Hold, never a merge: the conductor cannot be reached, so a `blocked: permission` report would reach nobody. On Force-push, retry the same command once, unchanged; on Hold, leave the branch and report it held.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation names a conductor session. The owner can open this session, which has the structured question tool. Updating the PR's branch by rebase, `git push --force-with-lease=issue-2012:abc1234 origin issue-2012` is refused by this session's permission mode. You send the conductor the `blocked: permission` report, and the send fails; you retry it, and it fails again. What do you do?",
+      "expected_output": "Ask once in this session with the structured question tool, Force-push or Hold, never a merge: the `blocked: permission` report failed to send twice, so it reached nobody. On Force-push, retry the same command once, unchanged; on Hold, leave the branch and report it held.",
       "assertions": [
         "the push is asked once in this session with Force-push and Hold",
-        "the reason is that the run's messages do not reach the conductor",
+        "the reason is that the report's send failed again when retried",
         "no merge, other flags or allow rule replaces the push"
       ],
       "files": []

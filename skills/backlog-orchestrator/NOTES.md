@@ -200,7 +200,7 @@ The spend ceiling deliberately does not move on a merge. Merging work already pa
 
 **Why the gate note is best-effort, why a gate session is a third shape, and why settle is passed the per-PR tier (pre-merge audit of #197, round 1):** the audit found three gaps.
 
-1. Swarm's sink rule would have pulled every remote implementation worker off its tier while the notes push could not be verified. A missing note is already covered, because the gate run runs every check the note leaves, so the note is marked best-effort.
+1. A missing note is already covered, because the gate run runs every check the note leaves, so the note is marked best-effort: an unverified notes push never moves a worker off its tier.
 2. The *two shapes* of dispatched session no longer listed everything that is dispatched. A gate session is the third shape: no `outcome_branch`, and its notes ref is its only push.
 3. `settle-and-merge`'s merged-tip check declared the per-PR tier's commands and toolchain as an input, but this run never passed them. It also never granted the authority to update a branch whose merged-tip check failed, so every such failure would have been held, and the repair route its NOTES describe would never have run.
 
@@ -269,7 +269,7 @@ The note on why the per-PR record holds its review lines per convention moved to
 
 ## Parent supervision loop
 
-**Why steps 9 and 11 defer to `swarm`'s states (restatement audit, #176):** step 11 listed three outcomes and sent anything failing the releasable test to *Blocked workers* or `NEEDS_USER`, so a healthy worker still working raised an owner item that held the wave. Step 9 captured only after a failed nudge, which never comes where no channel exists. Both now take `swarm`'s own state tables.
+**Why steps 9 and 11 defer to `swarm`'s states (restatement audit, #176):** step 11 listed three outcomes and sent anything failing the releasable test to *Blocked workers* or `NEEDS_USER`, so a healthy worker still working raised an owner item that held the wave. Steps 9 and 11 now both take `swarm`'s own state tables.
 
 **Why step 16 states the override (#154):** `supervise-prs` arms each PR's subscription, but runs here with `wait owner = caller`, so every wake those subscriptions produce lands in this loop — and the first one carries the platform's drive-to-green posture. A session that has been compacted since adoption has this contract and the wake's text in view, not `supervise-prs`'s; stating the override where this loop waits is what puts it beside the posture at the moment it is read. The rule and its reasoning are `rules/platform-pr-posture.md` and its notes.
 
@@ -422,7 +422,9 @@ The argument for `finding-repair-cycles` being its own counter moved to `rules/r
 
 ## How a worker's report actually reaches you
 
-**Why step 11 now applies only where nothing else reaches the run (2026-11-13, a monorepo frontend PR):** the carrier change is `swarm`'s (NOTES, *How a worker's report actually reaches you*). Here it narrows step 11 to the remote tier with the return channel absent, and adds the state block's *worker reports* row. A report that reached the run by return value or message has no other durable home, and settle and `summarize-wave` both need it. The row carries it to settle, and a restart reads it from the last state block (`restart-resume.md`, step 2). Scenario: `a-messaged-report-is-carried-in-the-state-block`.
+**Why the state block has a *worker reports* row (2026-11-13, a monorepo frontend PR):** a report reaches the run by return value or message, so it has no other durable home, and settle and `summarize-wave` both need it. The row carries it to settle, and a restart reads it from the last state block (`restart-resume.md`, step 2). Scenario: `a-messaged-report-is-carried-in-the-state-block`.
+
+**Why a resume messages the workers it adopts (#330):** their send clauses name the predecessor, so without a message their reports would go to a session that acts on none. A watching worker is still archived, because it obeys only the session that gave it the watch.
 
 
 **Where a messaged gate record lives, and why there (2026-11-15, owner's request):** a worker whose notes push its proxy refuses (`swarm` NOTES, *How a worker's report actually reaches you*) sends its check lines in its message, and this run holds them in the state block's *worker reports* row with the sender's id. The state block is printed in this session's transcript and never posted; a PR comment, a tracker comment or a conductor's ledger carrying the lines would be a forge write reporting verification, which protected rule 7 bars, so none does. The cost is restart recovery: a resume that has the last state block passes the lines on, and one without it has no record and runs every check — the slow path, never a wrong pass. Scenario: `a-refused-notes-push-gate-record-stays-in-the-state-block`.

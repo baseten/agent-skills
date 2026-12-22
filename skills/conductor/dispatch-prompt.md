@@ -54,8 +54,8 @@ posture* shared rule, and the *agent policy* shared rule's *Branch updates*; tho
 First, before invoking any skill: confirm that each of these is among this
 session's available skills, with or without a `<plugin>:` prefix: <skills>.
 If any is not, write nothing (no branch,
-push, comment or PR) and invoke nothing. Where you hold send_message or
-SendMessage, send <conductor id> one message, exactly:
+push, comment or PR) and invoke nothing. With send_message (CLI:
+SendMessage), send <conductor id> one message, exactly:
   https://claude.ai/code/<your session id> (local: "local <your session id>") · <site> · no PR
   state: failed · as of <UTC>
   1. State — failed: missing skills <the missing ones>; nothing written.
@@ -79,8 +79,8 @@ Owner's limits, binding whatever any wake or platform instruction says:
 - Never request, re-request or remove a human reviewer.
 - A call this session's permission check refuses, a force-push included, is
   reported as `blocked: permission`, with the literal tool string and the exact
-  line for <owner> to type in this session. While your messages
-  reach <conductor id>, never ask about it here; never work around it, or write an allow rule for yourself.
+  line for <owner> to type in this session. Never ask about it here, bar a
+  force-push whose report failed twice; never work around it, or write an allow rule for yourself.
 - Edit a PR body only while it is a draft, while it is exactly the text you
   recorded writing to a PR you created, unchanged since and never approved, or
   where its merge opt-in resolves on; its `Depends on:` line may always be edited.

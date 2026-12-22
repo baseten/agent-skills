@@ -15,9 +15,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 **Why a run-held report is an input (2026-11-13):** worker reports moved off the PR wherever a return value or message reaches the run (`swarm` NOTES, *How a worker's report actually reaches you*), so a caveat a worker raised is now often on no forge. The caller passes the reports it holds. Without them this skill would summarize a wave with its caveats missing.
 
 
-Durable evidence, not the orchestrator's recollection, because a restarted session summarizing the same wave must produce substantially the same text — the summary participates in restart-safe workflows. Run context is welcome only as enrichment (why a worker abandoned an approach, what a reviewer and worker disagreed about); it never replaces the record. A worker's own report comment on its PR is part of the durable record, and it is where a deliberately raised caveat lives.
-
-**Why a hidden report comment is still a source (the owner's blind protected-rule audit, 2026-12-11, finding 5):** the run hides a worker's PR report once recorded (the *posting identity* rule, *Hiding settled comments*), and this skill reads that comment where the worker had no other carrier. Hidden is not deleted, so the read must not filter it.
+Durable evidence, not the orchestrator's recollection, because a restarted session summarizing the same wave must produce substantially the same text — the summary participates in restart-safe workflows. Run context is welcome only as enrichment (why a worker abandoned an approach, what a reviewer and worker disagreed about); it never replaces the record. A worker's report is where a deliberately raised caveat lives, so the caller passes it as received.
 
 ## Action points
 

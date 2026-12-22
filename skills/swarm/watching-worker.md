@@ -54,9 +54,6 @@ The PR is outside the parent's own `supervise-prs` set. The parent sends five th
 - **a repair slot**, once one is free;
 - **stand down**.
 
-**A send that fails ends the arrangement for that PR**: report it, treat the worker as one
-that does not answer a stand-down, and take the PR back once it is confirmed stopped.
-
 ## Standing down
 
 **Anything else that must touch the PR waits for the stand-down**: an escalated pass, *last

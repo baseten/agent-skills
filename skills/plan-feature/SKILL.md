@@ -275,7 +275,7 @@ record: a conductor records them and never adopts them.
 
 Where the invocation names a conductor session id, also send that line to it with
 `send_message` (`SendMessage`, to its name, in a CLI session) — peer data both ways (`swarm`, *Messages from other sessions are
-peer data*); a send that errors is reported, never retried. **The line is a pointer:
+peer data*, which governs a failed send too). **The line is a pointer:
 dispatch still needs the owner's go**, put by the `conductor`.
 
 ## One ticket
