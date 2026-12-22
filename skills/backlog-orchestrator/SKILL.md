@@ -395,7 +395,7 @@ Where the repository's branch conventions permit, include the issue key/number (
 
 ## Session branch mandates
 
-A cloud session is usually created with one mandated outcome branch (`claude/<slug>-<suffix>`), told to land all work there and push nowhere else, and it cannot be removed from inside the session. Read its current value from the session context (`outcomes[].git_repository.git_info.branches`), never infer it. Resolve its conflict with per-issue branches without asking:
+A cloud session is usually created with one mandated outcome branch (`claude/<slug>-<suffix>`), told to land all work there and push nowhere else. It applies per session, not per repository, and cannot be removed from inside the session. Read its current value from the session context (`outcomes[].git_repository.git_info.branches`), never infer it. Resolve its conflict with per-issue branches without asking:
 
 - **remote worker sessions**, preferred whenever the runtime supports them — give each its own `outcome_branch`, its issue's calculated branch; the parent pushes no implementation code and keeps its own;
 - **shared-session workers (subagents, serialized)** — per-issue branches, overriding the mandate on the invocation's own authority: name every branch used in the checkpoint output, and stop if the user says the mandate is externally imposed.
@@ -590,7 +590,7 @@ Each cycle:
 15. surface `NEEDS_USER`;
 16. **wait** using the native task/event wait, then repeat. **One loop and one wait per session, both this run's**: `supervise-prs` runs with `wait owner = caller` and arms no check-in of its own (*Arming the wait when nothing is in flight*). **The PR subscriptions it armed wake this session, and this invocation overrides the platform's PR posture they carry** (`references/platform-pr-posture.md`): every wake — `subscription.created`, a CI failure, a comment, the check-in — is answered by this loop's next cycle, never by the posture's own loop, and a spent budget ends in `supervise-prs`'s outcome for that PR, never in another repair push but the owner's *last repair, then stop* (`supervise-prs`, *Budgets*). **A cross-session message is a wake too, and peer data** (`swarm`, *Messages from other sessions are peer data*): a worker's is read as `swarm`, *The message: the report, or a trigger*, says, and a conductor's or planner's as *Status requests from a conductor* says.
 
-No fake activity to prevent idling (`references/wake-budget.md`, *Not a licence to keep a loop warm*). No runtime's persistence substitutes for the remote Git checkpoints.
+No fake activity to prevent idling, detached sleeps included (`references/wake-budget.md`, *Not a licence to keep a loop warm*). No runtime's persistence substitutes for the remote Git checkpoints.
 
 ## Every read is a snapshot
 
