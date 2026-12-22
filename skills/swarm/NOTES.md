@@ -72,6 +72,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the parent announces its own writes (same audit):** the ids travelled only from worker to parent. A ruling the parent posts from the owner's account would read to the worker as a new comment by the owner, and start a round that spends no budget. The notice comes first because the comment's wake can beat the message carrying its id.
 
+**Why an unpushed-work flag is not the test for archiving a watcher:** on 2026-12-22 a session holding nine local commits its branch's remote lacked read `unpushed_work: false`, while the same record's list of checked-out commits did show the new head. So the commits are compared, never the flag.
+
 **Why the counters travel in every milestone:** protected rule 5 bounds repairs per PR, not per session. A watch that moved without its counters would start again from zero, which is the unbounded loop with an extra step. The trailers on the branch are the fallback where the record is lost.
 
 **Why integration-branch PRs and parent-dispatched review rounds are left out:** the parent batches the first and routes the second, so its own loop has to see each event. Handing the watch over would leave two loops on one PR.
