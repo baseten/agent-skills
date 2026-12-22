@@ -7,7 +7,7 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 Execute a prepared implementation wave autonomously.
 
-This file is the contract. `NOTES.md` beside it holds the reasoning, keyed by section; it explains and never overrides. The other files beside it are part of the contract too, each read where a pointer here says its situation has arisen, and `schemas/checkpoint-output.md` holds the fields of the state block and the closing report, binding as this file is.
+This file is the contract. `NOTES.md` beside it holds the reasoning, keyed by section; it explains and never overrides. The other files a pointer here names are part of the contract too, each read where that pointer says its situation has arisen, and `schemas/checkpoint-output.md` holds the fields of the state block and the closing report, binding as this file is.
 
 **First, `references/run-start.md`**: hand off to an installed skill that extends this one where that rule says to, then print the version line before this run's first state block.
 
