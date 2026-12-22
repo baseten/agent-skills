@@ -377,8 +377,8 @@ remote state stands in, by `runtime-remote.md`, *Condition 2 on this tier*;
 anything that passes none of its cases is a **mismatch**, held as it says.
 
 **A commit is reachable on the remote** when it is an ancestor of, or equal to, the
-head of the default branch or of another remote branch, never one under
-`checkpoints/`, or is the head of a merged PR. Test the worker's *commit*, never
+head of a remote branch — **the PR's own where there is one**, never one under
+`checkpoints/` — or of the default branch, or is the head of a merged PR. Test the worker's *commit*, never
 whether a branch exists.
 
 **The order is fixed**: the cycle's checkpoint-compliance step first, then the
