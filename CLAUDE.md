@@ -77,7 +77,9 @@ evals (`<skill>#<id>`).
    create-pr#11 #22, resolve-pr-comment#17, supervise-prs#85 #120, swarm#27 #28 #29 #50,
    backlog-orchestrator#92 #93 #94 #97 #130, settle-and-merge#35 #37 #38, conductor#24 #32, owner-channel#64, walk-owner-steps#6.
 8. **Merges are opt-in, through the one gate, failing closed.** `settle-and-merge`, *The
-   merge gate*; `rules/agent-policy.md`. backlog-orchestrator#0 #2 #148, conductor#125 #160, owner-channel#122 #163, implement-issue#64 #70. The gate reads review on the current
+   merge gate*; `rules/agent-policy.md`. backlog-orchestrator#0 #2 #148, conductor#125 #160, owner-channel#122 #163, implement-issue#64 #70. Under a conductor, the owner's
+   own answer at an item's site clears that item alone for the gate, and a conductor's message clears none
+   (`settle-and-merge`, *The settle sequence*, step 4). settle-and-merge#56 #57, backlog-orchestrator#157. The gate reads review on the current
    head: a publish changes no head and is inert unless the repository's own configuration (policy file,
    `CLAUDE.md`/`AGENTS.md`, a `ready_for_review` workflow) says it starts a review or a check, never a
    bot's comment; a push after review still needs re-review; a review request on a head the round spans, unanswered under its provider's mark or still inside its confirmation window, keeps it unclean, and a
@@ -107,7 +109,7 @@ evals (`<skill>#<id>`).
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it, as does an unavailable
    blocker in it; the caller's own read of the issue's native blocked-by list, made for each settle, proves the issue's
-   repository, empty included, and no other, and the owner's answer for the view, bar under a conductor, retires that condition alone and never opens the gate
+   repository, empty included, and no other, and the owner's answer for the view retires that condition alone and never opens the gate
    (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport visibility*).
    implement-issue#0 #26 #29 #54 #55 #56 #57 #58 #59, implement-issue-core#3 #34, validate-backlog#3 #7, settle-and-merge#31 #32 #53 #54,
    backlog-orchestrator#145. A branch update follows `branch-update`

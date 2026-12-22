@@ -141,7 +141,7 @@ there from the forge alone.
   ruling against it before sending; one it lists is answered at its site: by the owner, with
   the text and link this skill hands them, or, for a repair's start or an item the merge gate
   reads, by the record this skill posts once they approved its complete text (*Relayed
-  rulings* there). The owner is told that every merge it holds stays theirs. **This skill posts no go on a forge.** One it
+  rulings* there). **This skill posts no go on a forge.** One it
   drafted for the owner to post — every one, from the CLI (`runtime-local.md`) — counts
   once read at its site: the owner's account, not an own write by id, word for word the
   draft with nothing added, unedited, not superseded.

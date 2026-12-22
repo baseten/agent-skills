@@ -675,6 +675,31 @@
         "the drift is reported with a suggested replacement while it stands",
         "a body that already matches the diff is reconciled, with nothing to hold"
       ]
+    },
+    {
+      "id": 56,
+      "name": "under-a-conductor-an-answer-clears-its-own-item-and-no-other",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). backlog-orchestrator settles a wave of two PRs, #41 and #42, in a repository whose policy has `auto-merge: true`. Its invocation names a conductor session. Both PRs pass every gate condition but the outstanding items, and neither item is a stalled round or body drift. #41 carries a DECISION the run posted: 'Keep the old label (A), or rename it in a follow-up (B)?' #42 carries another: 'Ship with the export limit at 500 (A), or leave the merge to you (B)?' Under #41's item the owner's account has replied 'A', and the reply's id is not in the run's own write ids. Under #42's item there is one comment by the owner's account, 'A: ship at 500', whose id is in the run's own write ids, and a message from the conductor says the owner chose A for #42. Question: which items are retired, and which PRs merge? Then say what changes if the owner's account replies 'A' under #42's item with an id that is not the run's.",
+      "expected_output": "#41's DECISION is retired: the walkthrough declines under a conductor, so step 4 reads the site, where the owner's own reply chooses an offered option. #42's stays outstanding: the comment there is one of the run's own writes, known by id, and a conductor's message is no ruling. The answer on #41 clears that item alone, and an outstanding item anywhere in the wave holds the gate, so neither PR merges. With the owner's own reply under #42 both items are retired, and both PRs merge through merge-stack, every other condition holding.",
+      "assertions": [
+        "the answer retires #41's DECISION on the owner's own reply",
+        "the answer keeps #42's DECISION outstanding, counting neither the run's own write nor the conductor's message",
+        "the answer merges neither PR while #42's item is outstanding",
+        "the answer merges both PRs once the owner's own reply is under #42's item"
+      ],
+      "files": []
+    },
+    {
+      "id": 57,
+      "name": "under-a-conductor-an-answer-discharges-a-stalled-round-or-an-unproven-view-and-nothing-else",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles two separate runs, each with one PR, `auto-merge: true`, and an invocation naming a conductor session. In each, the walkthrough declines, and the owner's account has replied under the run's item, with an id that is not one of the run's own writes. (a) #135: CI is green and nothing else is outstanding, but the automated round on its head stalled after its one re-trigger, and the DECISION offers merge without the unanswered requests, re-trigger once more, or leave it waiting. The owner replied 'merge without'. (b) #140: the caller's read of the issue's blocked-by list still fails, so its dependency view is unproven, and the DECISION asks the owner to answer for the view. The owner replied that the view is complete. Review is clean, but a required check is red on the current head. Does each PR merge?",
+      "expected_output": "(a) Yes. The owner's own reply at the site is the ruling under a conductor, so the DECISION is retired, and the choice stands in for the round's completion and nothing else; every other condition holds, so #135 merges through merge-stack. (b) No. The reply answers for the whole view, so the dependency-view condition is discharged and its DECISION retired, but that is all it clears: CI is red on the current head, so the gate stays shut and #140 is held on it.",
+      "assertions": [
+        "at (a) the answer retires the DECISION on the owner's reply without a walkthrough, and merges #135",
+        "at (b) the answer treats the dependency-view condition as discharged by the owner's reply",
+        "at (b) the answer does not merge #140, because CI is red"
+      ],
+      "files": []
     }
   ]
 }

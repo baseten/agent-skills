@@ -105,7 +105,7 @@ starts dispatch, which needs a go: the conductor's message, or the owner's reply
 
 | hold | message releases it | its item, for the gate |
 |---|---|---|
-| CI hygiene, a missing integration-branch precondition, a refused branch creation | yes, it holds dispatch | outstanding, the owner's answer at its site included (below) |
+| CI hygiene, a missing integration-branch precondition, a refused branch creation | yes, it holds dispatch | outstanding until the owner's answer is at its site |
 | a product decision, a premise, scope or restart question, a charter split-or-absorb, a closed PR's dependents | yes | the same |
 | full tier failed or not run, merged-tip failure, refused merge into the branch, reopening a closed integration PR, a stalled round, an unproven dependency view | no | the same |
 | *last repair, then stop*; a protected-path change; a permission, or a held worker, which only its hold's observed ending retires | no | the same |
@@ -121,7 +121,7 @@ The conductor took these decisions on the owner's standing word (#298). A parall
 
 **Why a chat ruling goes to the ledger first (field feedback):** a run read the ledger seconds before the conductor saved a ruling to it, found nothing, and stalled. Writing the ledger first, with the owner's exact words, and then relaying, means a run that looks finds the ruling.
 
-**Why the owner's answer at the site still leaves a conducted run's merge to them (#327 review):** the rule promised that the answer cleared the item, but only the walkthrough retires one and it declines under a conductor, so an `auto-merge` run held its PRs for good and nobody was told. The text now says so, the cautious reading; whether the answer should let the run merge is put to the owner. The cost is the wave's, not one PR's, because the gate reads outstanding items across it (audit of #328). `implement-issue`#70.
+**Why the owner's answer at the site clears its item under a conductor (owner's ruling, 2026-12-22, #329):** the walkthrough that retires an item declines there, so #328 left an answered item outstanding, and one answer held every PR in the wave until the owner merged each by hand. `settle-and-merge`, step 4, now reads the site itself. A message still clears nothing, because only the site shows who wrote the answer. `implement-issue`#70, `settle-and-merge`#56 #57.
 
 ## Relayed rulings
 

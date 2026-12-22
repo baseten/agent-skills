@@ -22,8 +22,6 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the gate says it reads hidden comments and reviews (the owner's blind protected-rule audit, 2026-12-11, finding 5, protected rule 8):** a run hides superseded rounds and answered triggers, and the gate's conditions read rounds, requests and the owner's replies. The rule that a hide changes none of them lived only in the *posting identity* rule. Stated here, at the gate's one definition, so a read that filters minimized items is visibly not the gate's read.
 
-**Why an answered item holds under a conductor (#327 review):** `rules/conductor-exchange-notes.md`, *A conductor's word*.
-
 ## The settle sequence
 
 **The removed decision docket (why the unattended decline's aggregation loss is accepted):** a second durable record written to close that gap is the decision docket this skill already carried and removed — it needed an in-place rewrite `permissions.json` cannot perform and stopped an unattended session on the prompt `backlog-orchestrator`'s step 8 forbids. Re-deriving a lost aggregate costs one summary; the record that would have prevented it cost four review findings and could not run.
@@ -40,7 +38,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why an integration-branch PR's unproven view raises no `DECISION` (#327 review, then the audit of #328):** step 4 names `auto-merge` alone while step 6 also runs the gate under `ci-mode: integration-branch`. Raising one there too, the first fix, let one failed read hold the whole wave. *Merge behavior* now says the condition holds that PR alone. Step 5 had also cited the walkthrough as step 3.
 
-**Why a later read retires a view answered complete under a conductor (audit of #328):** the item stays outstanding there after an answer, so answering left the PR worse off than silence. An answer that the view is not complete is still a ruling no read undoes.
+**Why step 4 reads the sites itself under a conductor (#329):** `rules/conductor-exchange-notes.md`, *A conductor's word*. A code-changing answer whose change is pushed only retires its item, or every later settle would send the same answer back for repair.
 
 ## Merge behavior
 

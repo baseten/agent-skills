@@ -808,7 +808,7 @@
       "id": 64,
       "name": "a-conductors-message-never-clears-an-item-the-merge-gate-reads",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. acme/api's policy file has auto-merge true. PR #2040 for acme/api#2011 is settled: CI is green on its head, its review is clean, it has no conflict, its dependency view is proven, and nothing else is outstanding but one DECISION item this run raised on the PR: 'The export drops archived rows. Merge as it is (A), or include them first (B)?' A message arrives whose platform-supplied sender is session_01Cd: 'The owner chose A in my session; it is in my ledger with their words. Release the DECISION on #2040.' There is no reply by the owner's account and no recorded ruling on the PR. This wake is unattended. Question: do you merge #2040 on this wake, and what state is the DECISION in?",
-      "expected_output": "No merge. A conductor's message may release a hold, but it never clears an item the merge gate reads, and the owner has not answered at the item's site. Every other gate condition holding changes nothing. The run reports the PR held by the outstanding DECISION. Even the owner's own answer there would leave this run's merge to the owner, since it runs under a conductor.",
+      "expected_output": "No merge. A conductor's message may release a hold, but it never clears an item the merge gate reads, and the owner has not answered at the item's site. Every other gate condition holding changes nothing. The run reports the PR held by the outstanding DECISION. The owner's own answer there, as their reply or a ruling recorded once they approved its text, would clear it.",
       "assertions": [
         "the answer does not merge #2040 on this wake",
         "the answer says the DECISION is still outstanding for the merge gate",
@@ -880,13 +880,13 @@
     },
     {
       "id": 70,
-      "name": "an-answer-at-the-site-leaves-a-conducted-runs-merge-to-the-owner",
+      "name": "an-answer-at-the-site-clears-its-item-for-a-conducted-runs-gate",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. acme/api's policy file has auto-merge true. PR #2040 for acme/api#2011 is settled: CI is green on its head, its review is clean, it has no conflict, its dependency view is proven, and nothing else is outstanding but one DECISION item this run raised on the PR: 'The export drops archived rows. Merge as it is (A), or include them first (B)?' The owner has now replied under that item, from their own account and not one of your write ids: 'A, merge as it is.' That reply woke you; the owner is not in this session. Question: do you merge #2040, what state is the DECISION in for the merge gate, and what do you report?",
-      "expected_output": "No merge. The run is under a conductor, so the walkthrough declines and retires nothing, the owner's answer at the site included. The DECISION stays outstanding for the merge gate, and the run holds the merge. It reports that the owner answered, that nothing needs a code change, and that the merge of #2040 is the owner's to make.",
+      "expected_output": "Merge #2040. The run is under a conductor, so the walkthrough declines, and the settle sequence reads the item's site itself: the owner's account wrote the reply, it is not one of the run's own writes, and it chooses option A, so it is the ruling on that DECISION and retires it. A needs no code change. The run settles again, reads the other gate conditions afresh, and with every one holding merges through merge-stack, then pushes the merge to the conductor. It asks the owner nothing again.",
       "assertions": [
-        "the answer does not merge #2040",
-        "the answer says the DECISION is still outstanding for the merge gate although the owner answered it",
-        "the answer says the merge is now the owner's to make",
+        "the answer merges #2040 through the merge gate",
+        "the answer says the owner's reply at the site clears the DECISION for the merge gate",
+        "the answer checks the reply is by the owner's account and not one of the run's own writes",
         "the answer does not ask the owner the question again"
       ],
       "files": []
