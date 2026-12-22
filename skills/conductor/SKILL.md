@@ -737,7 +737,8 @@ from there.
    - **reviewers** — each reviewer's PR, the owner's request it answers, its session's
      link and its state, `drafted` or `failed` once reported (`reviewers.md`);
    - the open decisions, the ordered owner steps with what each unblocks, and the gates
-     between streams, each linked to its site or record;
+     between streams, each linked to its site or record, a decision or step with its item id
+     (`owner-channel`, *What is put*);
    - **standing owner rulings** — merge authority where a repository's policy grants
      it, repair allowances, schema-bump rules, owner-gated flags, never-rules — each
      linked to where it is recorded.
@@ -746,7 +747,7 @@ from there.
      their exact words, with the question and option, linked to where it was recorded;
      pending conditional gos, each with its condition; each answered item's id with its state and
      outcome, `done` included; and the merge notes the owner gave;
-   - every pending draft, in full — held replies, draft answers and drafts posted off
+   - every pending draft, with its item id, in full — held replies, draft answers and drafts posted off
      the forge only named on a `github-issue` ledger (*Rules*);
    - **every dispatch's prompt — a fresh prompt or a reuse message — verbatim as sent**,
      recorded at dispatch, or a link to where it is held verbatim, a check's outcome in

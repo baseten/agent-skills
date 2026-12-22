@@ -45,8 +45,10 @@ outcome may stand on it, since it is no forge write.
 
 ## What is put
 
-Every item carries its links, its recorded URLs only, never one built from a name,
-and one of these kinds:
+**Every item has an id, fixed when it is first put and recorded beside its link in the
+caller's record before it goes on a channel**, so a restart puts the same item and not a
+second one; a session to archive's id is its session's. Every item carries its links, its
+recorded URLs only, never one built from a name, and is one of these kinds:
 
 - **a decision** — one question, what makes it answerable, its options, each with one
   determinate meaning, and a recommendation (`references/operator-output.md`,

@@ -23,6 +23,8 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 **Why a draft and a held reply are stated here once.** The conductor's *Rules*, its owner pass and the page each said that a draft goes to the owner in full. An inbox would have been the fourth copy. The rule they repeat is protected rule 1's, whose home for held replies stays `rules/review-feedback.md`.
 
+**Why the id is recorded before the item is put (the audit of #318, 2026-12-22):** an inbox card's key is built from it, and an answer is matched on it. The ledger kept ids only for answered items, so a restarted session would have made up a new id, raised a second card, and left the first with no token to withdraw it. Scenario: `an-open-items-id-survives-a-restart`.
+
 **Why *last repair, then stop* is only ever "answer at <site>":** the run acts on a choice it observed by id at its site (`supervise-prs`, *Budgets*), so an answer given on a channel would read as chosen and do nothing.
 
 ## Taking an answer in
