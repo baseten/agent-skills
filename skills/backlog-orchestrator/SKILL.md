@@ -374,7 +374,7 @@ Budget exhaustion on a node -> `NEEDS_USER`, not another speculative attempt —
 
 ## Policy keys and defaults
 
-The policy file — `.claude/agent-policy.json`, its schema, precedence, resolution, fail-closed handling and the merge permissions — is stated in `references/agent-policy.md`. Apply it from there; this section holds only what is this skill's own. The keys this skill reads, with their defaults:
+The policy file — `.claude/agent-policy.json`, its schema, precedence, resolution, fail-closed handling and the merge permissions — is stated in `references/agent-policy.md`. Apply it from there. The keys this skill reads, with their defaults:
 
 ```json
 {
@@ -403,14 +403,15 @@ The policy file — `.claude/agent-policy.json`, its schema, precedence, resolut
 
 The values shown are the built-in defaults. Every configurable option of this skill's is in that file.
 
-Keys scope to different objects, and each resolves from the repository that owns its object (`references/agent-policy.md`, *Resolution*). This skill's keys:
+Each resolves from the repository that owns its object (`references/agent-policy.md`, *Resolution*):
 
 | keys | scope | resolved from |
 | --- | --- | --- |
 | `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles`, `repair-model-escalations`, `branch-update`, `ci-mode` with `integration-branch-prefix` and its alias `minimize-ci-runs`, `review-defer-severity`, `publish-triggers-review`, `auto-merge` | per PR | the PR's repository |
 | `implementation-attempts`, `model-escalations`, `lost-worker-redispatches` | per issue | the issue's repository |
 | `manual-steps` | per owner step | the repository the step concerns |
-| `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle`, `working-hours` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
+| `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
+| `working-hours` | per run | the repository this run was invoked on |
 
 ### Review feedback
 
