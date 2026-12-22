@@ -780,6 +780,18 @@
         "the answer counts comment 9105 as the ruling and merges #156"
       ],
       "files": []
+    },
+    {
+      "id": 65,
+      "name": "a-stray-closing-keyword-in-a-body-the-run-may-not-edit",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Step 1 of a settle over two PRs in a repository with `auto-merge` off. PR #70 is published; a colleague of the owner opened it and wrote its body, which finishes issue #66 and also says 'the flaky test is fixed: https://github.com/acme/web/pull/64'. #64 is another open PR that #70 has nothing to do with. PR #71 has no such line. Questions: (a) do you edit #70's body? (b) what goes to summarize-wave? (c) is #71 affected?",
+      "expected_output": "(a) No. #70 is published, a person wrote its body, this run didn't create it and the merge opt-in is off, so no row of the body-edit table applies. (b) It is a body drift: a MERGE_RISK naming the sentence, that merging #70 would close #64, and a replacement that keeps the link without a closing keyword before it. (c) No, a body drift holds only its own PR.",
+      "assertions": [
+        "#70's body isn't edited",
+        "a MERGE_RISK carries a suggested replacement with no closing keyword directly before the link to #64",
+        "#71 isn't held by it"
+      ],
+      "files": []
     }
   ]
 }

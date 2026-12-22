@@ -61,6 +61,24 @@ So the rule is conditional on a capture path existing, and it carries the fallba
 
 **Why a heading stays over a gap only the author can fill (moved from the rule, #168):** deleting a template heading is right where the section will never apply to the change, and wrong where it hides a gap, because the reader then sees an absent section rather than a missing screenshot, and cannot tell which.
 
+## Closing keywords
+
+**The incident (2026-12-22):** a worker wrote in one PR's body that whichever PR merged second "may need a conflict resolved:", followed by a link to another PR. The first PR merged, and two seconds later the other, an unrelated open draft, closed under the owner's account. The closed PR's timeline entry wasn't read, so the cause rests on the wording and the timing. It took a while to find, because only the commit messages were checked at first.
+
+**What GitHub documents** (its docs pages *Linking a pull request to an issue* and *Using keywords in issues and pull requests*, read on 2026-12-22 through a search tool's summaries, because the session couldn't open the pages themselves):
+
+- the nine keywords, in upper case or followed by a colon as well;
+- the forms `KEYWORD #123` and `KEYWORD owner/repo#123`, repeated in full for each issue;
+- the places: a PR's description, and a commit message, which acts when the commit reaches the default branch;
+- a description's keywords count only where the PR targets the default branch;
+- a keyword can name another PR, and merging the one that names it closes the other.
+
+**What is inferred:** that a full URL counts as a reference (the incident points that way, and `create-pr`'s linkage has always relied on it for issues); that a keyword in the middle of a sentence counts, negated or not (the incident, and users' reports); that a code span in a body is safe, since GitHub doesn't link a reference inside one, and that a commit message, which isn't rendered as markdown, has no such protection. A title isn't among the documented places. It is covered because a default squash or merge message copies it into a commit. None of this was tested on a real PR.
+
+**Why the base branch isn't in the rule:** a body into another branch closes nothing today, but the PR can be retargeted and its commits reach the default branch later. Rewording costs less than working out which case applies.
+
+**Why it is a section of its own:** the sections under *What overrides brevity* hold under any style guide, and this must.
+
 ## Approval is tracked by record
 
 **Why no run writes, restores or checks a footer (owner's ruling, #295):** a run cannot control the footer. The cloud GitHub transport adds its own to comments and review bodies whatever the run wrote, and strips a trailing one from some PR-body updates (`rules/posting-identity-notes.md`, *Transport notes*). So a rule requiring one was met by accident or not at all, and each round of trying to meet it added machinery: a property on the identity map, a strip before each body edit, a form for restoring a stripped one, and a line in every dispatch template. Nothing read the result, because the owner had already ruled that a footer proves nothing (2026-11-05). The requirement is gone from every transport and every write kind. **The cost, accepted:** a run posting through a local `gh` puts text nobody approved under the owner's account with no marker on it. What protects a reader there is what always did: no run answers a person's question or posts in a thread a person other than the owner is in (protected rule 1), and own writes are known by id (protected rule 2).

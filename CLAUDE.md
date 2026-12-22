@@ -70,9 +70,9 @@ evals (`<skill>#<id>`).
    repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69, merge-stack#13, implement-issue-core#26,
    supervise-prs#128 #129 #130 #131 #132 #133 #134 #137, backlog-orchestrator#140, summarize-wave#12 #13 #14, swarm#56 #59.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, under a resolved merge
-   opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement.
+   opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement. A title is reworded on the same terms, for a closing keyword only.
    `rules/authored-write-form.md`; `conductor`, *4. Owner pass*, `dispatch-prompt.md`. settle-and-merge#6 #9 #49 #50 #55, merge-stack#5,
-   backlog-orchestrator#71, implement-issue#35, conductor#57 #172, create-pr#6.
+   backlog-orchestrator#71, implement-issue#35, conductor#57 #172, create-pr#6, settle-and-merge#65.
 7. **No forge write reports verification, bar a gate note under `refs/notes/agent-gate/*` and, in a `NEEDS_USER` or `DECISION` hold item, the failed or unrun check it holds on with its commits; SHAs are bare.** `rules/authored-write-form.md`; `conductor`, *Rules*, *7. Ledger*, `retire.md`; `owner-channel`, *Which channel*; `walk-owner-steps`, *4. Record*.
    create-pr#11 #22, resolve-pr-comment#17, supervise-prs#85 #120, swarm#27 #28 #29 #50,
    backlog-orchestrator#92 #93 #94 #97 #130, settle-and-merge#35 #37 #38, conductor#24 #32, owner-channel#64, walk-owner-steps#6.
@@ -112,7 +112,9 @@ evals (`<skill>#<id>`).
    repository, empty included, and no other, and the owner's answer for the view retires that condition alone and never opens the gate
    (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport visibility*).
    implement-issue#0 #26 #29 #54 #55 #56 #57 #58 #59, implement-issue-core#3 #34, validate-backlog#3 #7, settle-and-merge#31 #32 #53 #54,
-   backlog-orchestrator#145. A branch update follows `branch-update`
+   backlog-orchestrator#145. A closing keyword that would close something the merge isn't meant to holds its own PR until it is reworded or, in a
+   commit the merge would land, the owner chooses a squash or says the close is meant (`merge-stack`, *Readiness before each merge*;
+   `settle-and-merge`, *Merge behavior*). merge-stack#14 #15, settle-and-merge#65. A branch update follows `branch-update`
    (`rules/agent-policy.md`, *Branch updates*): a rebase pushes only with a pinned lease; a configured or
    fail-closed `merge`, or a PR another person opened, merges. settle-and-merge#46 #47 #48.
 9. **Stranded work reaches a remote ref before any archive; permission holds name the

@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
-      "budget": 2740,
+      "budget": 2758,
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
@@ -55,11 +55,11 @@
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6541,
+      "budget": 6556,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
-      "budget": 2499,
+      "budget": 2681,
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
@@ -83,11 +83,11 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4050,
+      "budget": 4058,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8258,
+      "budget": 8270,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -103,7 +103,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6717,
+      "budget": 6786,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2769,
+      "budget": 2804,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/authored-write-form.md": {
-      "budget": 2259,
+      "budget": 2430,
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
