@@ -103,7 +103,8 @@ A mark or option to archive is the owner's answer choosing that session, and wai
 caller's conditions for it.
 
 **Every item answered gets one outcome**, in the record and on the channel: done, with
-its link; in progress, naming who has it; or the owner's, with their exact next act.
+its link — for an item the merge gate reads, only once the answer is at its site, and until
+then the owner's, with the text and link; in progress, naming who has it; or the owner's, with their exact next act.
 
 ## Showing
 

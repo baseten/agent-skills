@@ -1893,6 +1893,18 @@
         "(b) the answer does not merge #31 before the repair is pushed and the gate is read on the new head"
       ],
       "files": []
+    },
+    {
+      "id": 158,
+      "name": "one-prs-incomplete-write-ids-make-its-site-incomplete-at-settle",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation names a conductor session. The wave is settled: PR acme/web#61, which this run adopted from an earlier run, and PR acme/web#62, which it created. The state block's own write ids read complete. supervise-prs's record for #61 marks that PR's own write ids incomplete, since an earlier run wrote there; its record for #62 marks them complete. The map has observed the run's comments going out under the owner's account. Each PR carries one DECISION this run raised, offering A or B, and under each a newer comment by the owner's account, in none of the ids you hold: 'Went with A.' Question: what do you pass settle-and-merge as own write ids, and which item is retired?",
+      "expected_output": "Pass the state block's own ids and both PRs' supervision-record ids, incomplete at #61, where that PR's record is, and complete at #62. The comment on #61 may be an earlier run's own write, so its item stays outstanding and the owner is told why and what would work. The comment on #62 is the owner's answer and retires its item. #61's outstanding item still holds every merge in the wave.",
+      "assertions": [
+        "the answer passes the PRs' supervision-record write ids as well as the state block's own",
+        "the answer treats the ids as incomplete at #61",
+        "the answer retires #62's item and keeps #61's outstanding"
+      ],
+      "files": []
     }
   ]
 }

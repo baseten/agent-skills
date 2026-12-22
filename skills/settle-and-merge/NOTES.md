@@ -42,7 +42,11 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why step 4 carries the reply watch's whole test (blind audit of #331, 2026-12-22; a shape finding):** step 4 took over retiring an item from the walkthrough but not the test that says which comment is an answer. So a run's own write with a lost id, a reply to an earlier stalled round, one "A" under two items, or an answer since taken back could each merge a PR. The own write ids are an input because no other passed the ids of timeline comments, and step 6 reads the sites again because an answer can be withdrawn after step 4.
 
+**Why both routes share one author test, and an uncounted reply is named (second blind audit of #331, 2026-12-22):** the recorded-ruling clause named no author, so a bot's "owner ruling" passed on its wording. Walking every clearing route against both callers found the rest: a wave passed no PR's supervision ids, a re-raised dependency-view item outdated its own answer, and nothing supplied a conductor's record id, options an item never offered, or a way out once a restart lost the ids. A record known by id is that way out, since it needs no complete set.
+
 ## Merge behavior
+
+**The tool-bump rule's incident (moved from the contract, #331):** two such one-line, green, conflict-free bumps sat three merges behind a default branch that had gained several thousand lines in between.
 
 **Why a view accepted for dispatch is not discharged for merge (moved from the contract, #331):** The acceptance argument does not carry over, because both of its premises stop at the gate. Blocking dispatch on the warning would halt every run over a forge whose dependency graph the transport cannot read, permanently, while holding a merge degrades exactly to the default no-merge behavior the run has anyway — the PRs still get built, reviewed, summarized and ranked. And dispatch leaves a person standing between every PR and the default branch, which the gate is precisely the removal of. A READY computed from prose alone is a narrower claim than one computed from a corroborated graph, and the merge is where the difference stops being reportable and starts being landed: a blocker nobody wrote into prose is undetectable by construction, and nobody is left downstream to catch it.
 

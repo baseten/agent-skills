@@ -35,6 +35,8 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 **Why a mark is not a fact:** see *Drafts to post*, below.
 
+**Why an answer to a gate item is not done until it is at its site (second blind audit of #331, 2026-12-22):** the run releases dispatch on the conductor's message, but the item still holds every merge in the wave. A card marked done then told the owner they had answered it.
+
 ## Showing
 
 **Why "never deferred until the owner is back":** see *The work queue left stale after a merge*, below. It binds every channel, since an owner reads one precisely when they are away from the session.

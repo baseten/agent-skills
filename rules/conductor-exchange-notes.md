@@ -121,7 +121,7 @@ The conductor took these decisions on the owner's standing word (#298). A parall
 
 **Why a chat ruling goes to the ledger first (field feedback):** a run read the ledger seconds before the conductor saved a ruling to it, found nothing, and stalled. Writing the ledger first, with the owner's exact words, and then relaying, means a run that looks finds the ruling.
 
-**Why the owner's answer at the site clears its item under a conductor (owner's ruling, 2026-12-22, #329):** the walkthrough that retires an item declines there, so #328 left an answered item outstanding, and one answer held every PR in the wave until the owner merged each by hand. `settle-and-merge`, step 4, now reads the site itself. A message still clears nothing, because only the site shows who wrote the answer. `implement-issue`#70, `settle-and-merge`#56 #57.
+**Why the owner's answer at the site clears its item under a conductor (owner's ruling, 2026-12-22, #329):** the walkthrough that retires an item declines there, so #328 left an answered item outstanding, and one answer held every PR in the wave until the owner merged each by hand. `settle-and-merge`, step 4, now reads the site itself. A message still clears nothing, because only the site shows who wrote the answer. The conductor sends its record's comment id because the run otherwise knows the record only by its wording, which proves nothing (second blind audit of #331); the id says which comment to read, and the comment is still tested at the site. `implement-issue`#70, `settle-and-merge`#56 #57.
 
 ## Relayed rulings
 
