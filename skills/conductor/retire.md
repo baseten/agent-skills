@@ -18,7 +18,8 @@ on the forge this turn:**
 - it is this conductor's, dispatched or adopted, never a peer's, and not `RUNNING`;
 - **its wrap-up is posted** on its epic or issue, bar a stale run's (below): an orchestrator's checkpoint comment as
   of its last settle or watch stop, or its state block's record of why it may post none; a
-  single-issue run's `merged` report with its PR merged on the forge stands in for one;
+  single-issue run's `merged` report with its PR merged on the forge stands in for one, as
+  does, for a folded run that may post none, the wrap-up in its report;
 - **its handover is in the ledger** (below), and every issue in its set, as the forge
   reads, is accounted for there;
 - every PR of it is merged, closed, or recorded as moved to another run;

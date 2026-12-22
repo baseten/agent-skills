@@ -16,6 +16,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the unattended path writes nothing:** a durable record of unanswered questions is a different feature with different requirements. This skill once had one and it was deleted — unimplementable (no comment-edit capability exists to maintain it) and unnecessary (the decisions persist at their own sites, so a durable *aggregate* is a convenience, not the thing keeping them alive). Every ambiguity in the unattended rules is an invitation to rebuild it; resist. **The rejected-draft record is not that record, and the distinction is the aggregate:** it is written per thread at the thread's own site, only where an attended exchange actually ended in a refusal, and it is read back at exactly one point — wherever a draft is offered, which is what would otherwise re-offer the discarded text. What was deleted was a run-level index of unanswered questions maintained across sessions, which needed comment editing and duplicated what the sites already hold. A per-site record of something that happened is not an index of things that have not.
 
+**Why the decline retires nothing under a conductor (#327 review):** `rules/conductor-exchange-notes.md`, *A conductor's word*.
+
 ## What qualifies / Owner action items
 
 **Why the bar is trust-shaped:** an owner asked to ratify things the run could have decided itself stops reading the questions, and then the one that mattered gets a skimmed answer. The same failure drives the action-item segregation: a non-choice put through a question prompt ("create the token / don't") teaches the owner the prompt is padding.

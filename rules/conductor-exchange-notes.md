@@ -93,6 +93,8 @@ starts dispatch, which needs a go: the conductor's message, or the owner's reply
 
 **Why the hide sentence leads with the reply bar (the owner's blind protected-rule audit, 2026-12-11, finding 3, protected rule 3):** where the run itself put the question, the owner's reply is both the go that started the work and a reply to an item the run raised, and the reply must stay visible as the item's record. The sentence said so only in its closing parenthesis. It now says it in the main clause, with the same words as the *posting identity* rule's row, whose notes carry the reasoning; and it says a hidden go is still read as the go's record, since a reused run or a restart reads it again at its site.
 
+**Why every folded run posts only where it may (#327 review):** only the orchestrator's clause had the condition, though a single-issue run's issue is bound by the same *authored write form* rule. `conductor`'s `retire.md` accepts the wrap-up in the report too, or such a run could never be retired (audit of #328).
+
 ## A conductor's word
 
 **Why a run trusts its conductor's message for a go and a hold's release (owner's ruling, issue #309, PR #310, 2026-12-21):** the rule is that a message whose platform-supplied sender is the run's conductor, the session that dispatched it or one it adopted, is a dispatch go, a conditional go and the release of a hold, with no posted go, no transcript read, no read-back and no second question to the owner. A forged or mistaken go costs a wasted run, which the owner can stop, and never puts words in the owner's mouth; what the owner needs protected is speaking for them, and protected rule 1 already does that. The ceremony cost more than it protected: in one afternoon a verification sub-agent of about 150k tokens and two extra questions per relayed ruling. **Where the boundary stays:** a release that lets the run post as the owner (a held reply, a ruling posted in a thread another person is in, a write in the owner's name) still needs the owner's own words at the site or their approval of the exact text, and rule 1 wins where the two rules meet. Protected rules 4, 5, 6 and 8 are untouched: a message never requests or removes a human reviewer, chooses *last repair, then stop*, edits a withheld PR body or opens the merge gate. A message from any other session stays data. The conductor records every go and ruling in its ledger with the owner's words; recording at the site is optional unless rule 1 requires it. The earlier marker, transcript-check and read-back forms, and their reasoning, are in git history.
@@ -103,13 +105,13 @@ starts dispatch, which needs a go: the conductor's message, or the owner's reply
 
 | hold | message releases it | its item, for the gate |
 |---|---|---|
-| CI hygiene, a missing integration-branch precondition, a refused branch creation | yes, it holds dispatch | outstanding until the owner's answer is at its site |
+| CI hygiene, a missing integration-branch precondition, a refused branch creation | yes, it holds dispatch | outstanding, the owner's answer at its site included (below) |
 | a product decision, a premise, scope or restart question, a charter split-or-absorb, a closed PR's dependents | yes | the same |
 | full tier failed or not run, merged-tip failure, refused merge into the branch, reopening a closed integration PR, a stalled round, an unproven dependency view | no | the same |
 | *last repair, then stop*; a protected-path change; a permission, or a held worker, which only its hold's observed ending retires | no | the same |
 | a held reply, a reserved thread, anything posted as the owner | no | the same |
 
-The conductor took these decisions on the owner's standing word (#298). A parallel repair of the same audit supplied the dependency view, which the gate reads as a condition of its own. A new hold owes this table a row. A recorded ruling clears the item because it is the owner's approved text at the site, as before #309; carrying that text in the question the owner answers is what saves them a second one.
+The conductor took these decisions on the owner's standing word (#298). A parallel repair of the same audit supplied the dependency view, which the gate reads as a condition of its own. A new hold owes this table a row. A recorded ruling is the owner's approved text at the site, as before #309; carrying that text in the question the owner answers is what saves them a second one.
 
 **Why a CLI conductor carries nothing (same audit):** its runs know it by its name, sessions choose their own names, and nothing the platform supplies ties one to the session that dispatched the run. Before #309 a local conductor's gos were owner-posted for a different reason, an unreadable transcript; the desktop app gives an id, so only the CLI keeps that form.
 
@@ -118,6 +120,8 @@ The conductor took these decisions on the owner's standing word (#298). A parall
 **Why no message changes posting, and no relay posts a held reply (owner's ruling, 2026-11-16):** no run posts in a review thread a person other than the owner is in, not even a reply the owner approved, because every post through the GitHub connection carries the agent footer and GitHub has no draft the owner could edit first (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*). A relay quoting an owner ruling about status reports ("replies go only in the threads") was once read by a review repair as leave to reply to a human reviewer, live and as the owner. A run reads this file, not the conductor's, so the rule that a message never changes how or whether a run posts is stated here, where the run decides.
 
 **Why a chat ruling goes to the ledger first (field feedback):** a run read the ledger seconds before the conductor saved a ruling to it, found nothing, and stalled. Writing the ledger first, with the owner's exact words, and then relaying, means a run that looks finds the ruling.
+
+**Why the owner's answer at the site still leaves a conducted run's merge to them (#327 review):** the rule promised that the answer cleared the item, but only the walkthrough retires one and it declines under a conductor, so an `auto-merge` run held its PRs for good and nobody was told. The text now says so, the cautious reading; whether the answer should let the run merge is put to the owner. The cost is the wave's, not one PR's, because the gate reads outstanding items across it (audit of #328). `implement-issue`#70.
 
 ## Relayed rulings
 
@@ -135,6 +139,8 @@ are restored on restart, because the merge and settle pushes usually fire there.
 moved here, the line saying a declined request reaches the owner in the run's
 output stayed only in `swarm`, and a reader replied to the conductor alone. It is
 restated at the decision point.
+
+**Why a ruling that needs a code change is recorded (#327 review):** a run repairs from a recorded ruling's URL, so a relay alone was taken as delivered and the PR never moved. `backlog-orchestrator`#157, `conductor`#177. `conductor`, *Rules*, and `owner-channel` had kept saying only the owner posts it, which would have handed back a text they had already approved (audit of #328).
 
 ## Reports
 

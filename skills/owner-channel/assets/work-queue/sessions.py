@@ -28,7 +28,7 @@ import json
 import sys
 
 RECORDED = ("dispatched", "adopted", "reviewer")
-# a run's state as the live-sessions table records it from its last report, or the
+# a run's state as the ledger's run row records it from its last report, or the
 # predicate's own word; a reviewer's as the reviewers list records it
 READY_STATE = {"reviewer": ("drafted", "failed")}
 RUN_READY = ("merged", "closed", "failed", "finished")

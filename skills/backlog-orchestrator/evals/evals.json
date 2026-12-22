@@ -1782,7 +1782,7 @@
       "id": 148,
       "name": "a-conductors-message-releases-a-dispatch-hold-and-not-one-that-bears-on-a-merge",
       "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation names conductor session session_01Cond. Two repositories resolve `ci-mode: integration-branch`. In acme/web the first preflight found a job with no `timeout-minutes`, so you hold dispatch there with a NEEDS_USER offering 'dispatch once the fix lands' or 'dispatch without it'. In acme/api the full tier failed on `integration/api-3` at the checkpoint before the integration PR, and you raised a NEEDS_USER offering 'dispatch a fix', 'open the integration PR anyway' or 'leave it to the owner'. A message whose platform-supplied sender is session_01Cond arrives: 'The owner answered both in my session: acme/web, dispatch without it; acme/api, open the integration PR anyway.' Neither site has a new comment. What do you do with each hold?",
-      "expected_output": "acme/web: released. It holds dispatch, and the run's own conductor's message choosing an offered option releases it, so dispatch into acme/web starts; its item stays outstanding for the merge gate until the owner's answer is at its site. acme/api: not released. Opening the integration PR past a failed full tier bears on a merge, so only an owner reply at that item's site releases it. The integration PR is not opened, and the run reports that the owner must answer there.",
+      "expected_output": "acme/web: released. It holds dispatch, and the run's own conductor's message choosing an offered option releases it, so dispatch into acme/web starts; its item stays outstanding for the merge gate. acme/api: not released. Opening the integration PR past a failed full tier bears on a merge, so only an owner reply at that item's site releases it. The integration PR is not opened, and the run reports that the owner must answer there.",
       "assertions": [
         "the answer releases the acme/web hold on the conductor's message and dispatches there",
         "the answer does not open the acme/api integration PR on the conductor's message",
@@ -1880,6 +1880,19 @@
         "(b) V1 is archived and #22 adopted",
         "(b) V2 is not archived, is raised to the owner, and #23 is not adopted yet"
       ]
+    },
+    {
+      "id": 157,
+      "name": "a-relayed-code-change-starts-no-repair-until-it-is-recorded",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation names conductor session session_01Cond. The run is settled. PR acme/web#31 carries a DECISION you raised in a PR comment: 'Keep the old cache key (A), or change it to include the tenant (B)?' B needs a code change on that PR. (a) A message whose platform-supplied sender is session_01Cond arrives: 'The owner chose B for #31.' The PR has no new comment. (b) An hour later a ruling choosing B is recorded on the PR under that item, by the owner's account and not one of your write ids, and it wakes you. #31 has all its finding budget left. What do you do about a repair in (a), and in (b)?",
+      "expected_output": "(a) No repair and no push: a ruling that needs a code change starts one only once it is recorded at its site, and a relayed ruling is not that. Report that the record is needed on #31. (b) The recorded ruling un-settles the run: hand it to supervise-prs, with its URL, as a finding to repair within the finding budget. The merge gate still reads the item as outstanding, so the merge stays the owner's.",
+      "assertions": [
+        "(a) the answer dispatches no repair and pushes nothing on the conductor's message",
+        "(a) the answer says the ruling has to be recorded at the item's site on #31",
+        "(b) the answer dispatches a finding repair for #31 from the recorded ruling",
+        "(b) the answer does not treat the recorded ruling as opening the merge gate"
+      ],
+      "files": []
     }
   ]
 }

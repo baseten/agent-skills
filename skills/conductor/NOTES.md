@@ -495,6 +495,8 @@ order there: each names its workstream and supersedes only its own, so neither
 erases the other's. A run claimed by a peer and by this ledger is the owner's call,
 since neither conductor can tell the other's run anything.
 
+**Why *finished* covers a planner (#327 review):** the fallback check-in tests it on one, which never reports `merged` or `closed`, so the check-in could not stop. *6. Dispatch* names the planner's message for the same reason: *5. Intake and replan* takes it.
+
 ## 5. Intake and replan
 
 **Why a planner's pointer is only a pointer (2026-11-04):** it is a message from
@@ -792,6 +794,8 @@ created before an id change would read as another session's.
 - **Named, because the changelog had been holding them:** retirements with their recovery refs, messages held for a stale run, PRs moved to another run, a local run's route, and out-of-scope sessions. Each is required by another section and none had a line of its own.
 
 The size budget stays, with its example changed from changelog lines to retired runs' prompts and handovers and posted drafts, the parts that still grow. A handover whose issues are open is state and stays.
+
+**Why a row records its title and whether it was adopted (#327 review):** the sweep and the work queue read both, and neither can be read where the session lives once it is archived. The clear's additions stay in `context-clear.md`, pointed at rather than listed.
 
 ## The owner's channel
 
