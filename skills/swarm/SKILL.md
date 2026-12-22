@@ -337,8 +337,11 @@ reaches you*): its first side where the worker is a remote session and the retur
 channel is absent, its second where it is present, its fourth wherever the return
 value reaches this run — and, for a gate worker that writes a gate note, its third.
 **The watch bracket's second side goes only to a worker given its PR's watch**,
-with `supervise-prs`'s inputs after it, the send clause's milestone line kept, and the
-report bracket's second side. Of the other brackets, an implementation worker keeps the first side of each; a
+with `supervise-prs`'s inputs after it and the send clause's milestone line kept.
+Whether it opened the PR or was created to hold the watch, it takes the second
+side of the report bracket, the third of the trigger bracket and the first of the
+push and question brackets. Of the brackets after the watch and the report, any
+other implementation worker keeps the first side of each; a
 repair worker the second side of the trigger bracket (this run requests review
 after a repair) and the first of the others; a review session the second side of
 the trigger and push brackets and the first of the others; a **gate worker** — a
@@ -380,7 +383,9 @@ the contrary.
   GitHub for CI, review, comment, thread, issue or merge state after that.
 - [Post the review trigger only where the skill you were dispatched to run
   prescribes it, and only once. | Do not post a review-trigger comment. The
-  orchestrating run decides when a review is requested.]
+  orchestrating run decides when a review is requested. | Post a review trigger
+  or re-trigger exactly where supervise-prs prescribes one, each time it does,
+  and at no other time.]
 - [Push only to <branch>. Never push to the default branch or to any branch you
   were not given, including to fix or revert something you broke; stop and
   report instead. | Push nothing. This is a review session: your deliverable is

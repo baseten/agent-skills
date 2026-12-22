@@ -674,6 +674,18 @@
         "the new worker does not repair the red CI",
         "the strongest-model pass is the parent's to dispatch, after a stand-down"
       ]
+    },
+    {
+      "id": 60,
+      "name": "a-watching-worker-re-triggers-review-after-its-repair",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present; your caller's contract hands PR watches to workers. The repository's review runs only when `@codex review` is commented. You are filling the countermand template for two workers: P, an implementation worker on a mid-tier model that will open its PR and keep its watch, and Q, a new mid-tier worker created only to hold the watch on PR #820, which another worker opened and whose first review was already requested. For each, which side of the trigger bracket and of the push bracket do you keep? Later Q's repair-pr pass pushes a fix for a review finding: who requests the re-review?",
+      "expected_output": "Both P and Q hold a watch, so both take the trigger bracket's third side - post a trigger or re-trigger exactly where supervise-prs prescribes one, each time it does - and the push bracket's first side, their one branch. Q requests the re-review itself after its repair: the parent does not supervise a watched PR and would not.",
+      "assertions": [
+        "both P and Q get the trigger side that permits triggers and re-triggers where supervise-prs prescribes them",
+        "neither P nor Q gets the side limiting it to one trigger or the side forbidding triggers",
+        "both get the push side naming their own branch",
+        "Q itself requests the re-review after its repair"
+      ]
     }
   ],
   "companions": []
