@@ -99,7 +99,7 @@ the owner; for each of those the owner answers at the item's site, and the item 
 **A mark is not a fact.** "Posted" or "done" is read at its site where this session
 can read it — a PR body edit in the PR's body, a Linear comment in the issue's comments; where it cannot, the owner is asked once, all such marks in one question, and their
 answer counts it.
-A mark to archive is the owner's answer choosing that session, and waives none of the
+A mark or option to archive is the owner's answer choosing that session, and waives none of the
 caller's conditions for it.
 
 **Every item answered gets one outcome**, in the record and on the channel: done, with

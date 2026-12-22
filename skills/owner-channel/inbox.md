@@ -19,12 +19,15 @@ not the owner is present:
 | item | card |
 |---|---|
 | a decision | `decision`, its options as put |
-| an owner step, a tidy-up, a failure to clear, a session to archive | `owner_step` |
+| a session to archive | `decision`, its options *archive it* and *leave it open* |
+| an owner step, a tidy-up, a failure to clear | `owner_step` |
 | a draft the owner posts themselves | `post`, with the exact text and the link to post at |
 | a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, so they decide and post in two taps; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
 
 - **Its idempotency key is the ledger's scope and the item's recorded id**
   (`SKILL.md`, *What is put*), so raising an item twice is one card, after a restart too.
+- **Only *archive it* chooses the archive.** A session the owner archived themselves is
+  read in its own record, and its card withdrawn.
 - **`blocks_refs` lists every issue and PR the card holds up.**
 - **A `post` whose whole text would be a bare letter or number is labelled in the text
   itself**: what the owner posts reads `Decision: 1`, never `1`. Runs have refused a bare

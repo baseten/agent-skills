@@ -55,6 +55,8 @@ Source: #308, whose text is all this file was written from.
 
 **Why the author is read (the audit of #318, 2026-12-22):** the first version counted any answer returned for this session's card, so on a server a teammate can use, their "Go" would have been recorded as the owner's ruling and could have started a run. That is protected rule 2's test, observed authorship, which the page already applied. #312 rules out proof checks, and reading an author the server reports is not one. Scenario: `a-teammates-answer-on-a-card-is-not-the-owners`.
 
+**Why a session to archive is a `decision` card (the audit of #318, 2026-12-22):** on an `owner_step` card, "done" could mean "archive it" or "I've archived it". Two named options leave one reading.
+
 **Where this departs from #308, on purpose:**
 
 - *Its item 4, checking a signature or package on an answer,* is left out: the tooling it needs is not there. An answer is the owner's by the author the server reports, or by the owner's word that nobody else can answer there, and `inbox.md` says no signature is checked.
