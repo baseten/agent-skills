@@ -252,6 +252,9 @@ Each skill's `SKILL.md` description says when to use it. This is the map.
 
 - `conductor`: the owner's daily view across repositories. Which epics run, in
   what order, dispatching and checking on every run.
+- `owner-channel`: how a conductor puts a decision, a draft or a step to its
+  owner and takes the answer back. Chat by default, or a private work queue page
+  or an owner inbox where one is named.
 - `write-spec`: turns a brief into one spec document and returns its link.
 - `plan-feature`: plans a parent issue, epic or brief into PR-sized child
   issues, each a full spec.
@@ -418,7 +421,7 @@ python3 scripts/report_startup_load.py                # what a session holds aft
 python3 scripts/test_report_startup_load.py           # and its declaration guards
 python3 scripts/test_run_evals.py                    # the eval runner's own tests
 bash skills/swarm/scripts/test-checkpoint-capture.sh
-python3 -I scripts/test_work_queue_prdata.py          # conductor's work-queue scripts, against a stubbed gh
+python3 -I scripts/test_work_queue_prdata.py          # owner-channel's work-queue scripts, against a stubbed gh
 bash scripts/test_bootstrap_stamp.sh                  # bootstrap.sh's install stamp, against a scratch HOME
 bash scripts/test_bootstrap_instructions.sh          # bootstrap.sh's managed block in ~/.claude/CLAUDE.md
 bash scripts/test_session_instructions.sh            # the plugin's SessionStart hook

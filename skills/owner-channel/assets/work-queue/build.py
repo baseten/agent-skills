@@ -19,7 +19,7 @@ and prsteps.py; a PR item carries `stepsReadAt` too. Each must be within
 FRESH_MINUTES of this build's own clock. A stamp that is missing or older means the
 PR list was reused rather than read this turn: re-run refresh.py, which reads the
 PRs again and builds. The window is no proof the rest of the state is this
-turn's (conductor, work-queue.md, *Building it*), only that the PR list is.
+turn's (owner-channel, work-queue.md, *Building it*), only that the PR list is.
 **Drafts are checked by kind** (drafts.py): each carries its id, kind, label, gist
 and text, and what its kind needs to be posted (a PR-bound draft its repo, PR and
 url; a PR body edit its old line; every kind but slack its url, https). One that

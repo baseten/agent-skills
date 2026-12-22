@@ -175,12 +175,12 @@ restated at the decision point.
 
 **Why a coordinated run never asks in its own session:** a dispatched run's session
 has nobody in it, and where the owner happens to be, the question still bypasses the
-one place they answer everything, the conductor's work queue. So a question the
+one place they answer everything, the channel their conductor uses (`owner-channel`). So a question the
 run's skill would put to a person becomes a hold at its site, pushed, and the answer
 is read there by the run's own test (protected rule 3). Tool-permission prompts stay:
 only the session that asks can be granted one. The owner also asked that a run might
 verify an answer by reading the conductor's page; that was not adopted, since the
-page cannot show who wrote a pick (`conductor` NOTES, *The work queue page*), and a
+page cannot show who wrote a pick (`owner-channel` NOTES, *The work queue page*), and a
 dispatched session may hold no Artifact tool.
 
 ## Local sessions (owner's request, 2026-11-19)

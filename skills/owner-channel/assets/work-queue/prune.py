@@ -9,7 +9,7 @@ stays too: an unread PR is unknown, never merged or closed, as on a draft
 refresh.py stamped `prUnread`. **A draft bound to no PR — Notion, Linear, Slack, any other site — is
 never pruned on a PR's state**: it leaves the page only when the build omits it
 and lists its id under `closed`, once its posted tick is read back into the ledger
-(conductor, work-queue.md, *Drafts to post*). A draft whose id `closed` lists is
+(owner-channel, work-queue.md, *Drafts to post*). A draft whose id `closed` lists is
 dropped whatever its kind, since the ledger shows it finished. **Each draft it
 prunes is added to `closed`**, so carry.py, which runs next, does not carry it back
 from the live page; the ids are printed for the ledger. A state carrying

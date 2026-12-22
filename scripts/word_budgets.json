@@ -35,7 +35,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 10459,
+      "budget": 10040,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -61,6 +61,10 @@
     "skills/npm-upgrade-orchestrator/SKILL.md": {
       "budget": 5518,
       "target": 8000
+    },
+    "skills/owner-channel/SKILL.md": {
+      "budget": 1197,
+      "target": 3000
     },
     "skills/walk-owner-steps/SKILL.md": {
       "budget": 1310,
@@ -187,7 +191,7 @@
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 3141,
+      "budget": 3138,
       "target": 1500
     },
     "rules/review-trigger.md": {
@@ -231,11 +235,15 @@
       "target": 3000
     },
     "skills/conductor/reviewers.md": {
-      "budget": 1029,
+      "budget": 1025,
       "target": 1500
     },
-    "skills/conductor/work-queue.md": {
-      "budget": 3641,
+    "skills/owner-channel/work-queue.md": {
+      "budget": 3890,
+      "target": 1500
+    },
+    "skills/owner-channel/inbox.md": {
+      "budget": 1025,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
@@ -251,7 +259,7 @@
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
-      "budget": 878,
+      "budget": 918,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run conductor's work-queue prdata.py and mergeq.py against a stubbed `gh`,
+"""Run owner-channel's work-queue prdata.py and mergeq.py against a stubbed `gh`,
 and build.py and prsteps.py against fake states.
 
     python3 -I scripts/test_work_queue_prdata.py
@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WQ = os.path.join(ROOT, "skills", "conductor", "assets", "work-queue")
+WQ = os.path.join(ROOT, "skills", "owner-channel", "assets", "work-queue")
 REPO, N, OWNER = "acme/api", "101", "owner"
 
 FAKE_GH = r'''#!/usr/bin/env python3 -I

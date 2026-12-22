@@ -36,9 +36,10 @@ owner merging, alike: what differs is each repository's policy file, which this
 skill reads and never overrides.
 
 This file is the contract. The reasoning lives in `NOTES.md`, keyed by section;
-NOTES explains, never overrides. Files beside it are part of the contract on their
+NOTES explains, never overrides. `owner-channel` carries everything between this
+skill and the owner (*The owner's channel*). Files beside it are part of the contract on their
 situation, each read only when it arises, and the pointer at each decision point
-says when: `reviewers.md` (a reviewer), `work-queue.md` (the work queue),
+says when: `reviewers.md` (a reviewer),
 `runtime-local.md` (a local conductor), `dispatch-prompt.md` (writing a run's
 dispatch), `retire.md` (a run's handover, or a stale run) and `context-clear.md`
 (a clear). `swarm` owns the cross-session mechanics — the
@@ -67,8 +68,8 @@ version line.
 
 **`/conductor status`** — or `status` passed back by a layer extending this skill;
 the client's own `/status` is not this skill — runs one sweep on demand, *1. Sweep*
-to *3. Reconcile*, and renders its outputs (*The status snapshot*), **republishing
-the work queue even where it is unchanged. It skips *4. Owner pass*, asking and
+to *3. Reconcile*, and renders its outputs (*The status snapshot*), **shown on the
+owner's channel even where unchanged. It skips *4. Owner pass*, asking and
 ruling nothing, and acts only as a scheduled firing may** (*The fallback
 check-in*). A mode, never a recorded argument; with no ledger found, it says so
 and stops. **It also runs unasked**, after an event that owes it (*On every
@@ -76,32 +77,23 @@ event*).
 
 ## On every event
 
-**A turn woken by an event** — a run's reply or push, a work-queue comment, a
-deferred outcome — **takes it in this order, and skips none**:
+**A turn woken by an event** — a run's reply or push, an answer from
+the owner's channel, a deferred outcome — **takes it in this order, and skips none**:
 
 1. **Verify it on the forge** (*3. Reconcile*); a reply or push reporting a merge
    re-verifies every pending conditional go it could satisfy (*2. Ask*). **A reply
    answering a handover request, or its refusal, is verified so too, and then
    taken in as `retire.md`, *The handover request*, says** — read it first.
-2. **Sweep, where it changed *Needs you*** — a run's reply or push, a work-queue
-   answer — **or took in a work-queue submission or deferred outcome**
-   (`work-queue.md`, *Answers*): the `status` sweep runs at the turn's end, once
-   however many events the turn took in, where the turn took no snapshot of its
-   own. Its ledger update (*7. Ledger*) and its work-queue publish, built by
-   `assets/work-queue/refresh.py` (`work-queue.md`, *Building it*), are the
-   event's record and publish. Other changes wait for the next sweep.
+2. **Sweep, where it changed *Needs you*, or took in an answer or a deferred outcome**
+   — what an answered item was waiting for: a helper's or session's report, a draft
+   finished or posted. The `status` sweep runs at the turn's end, once however many
+   events the turn took in, where the turn took no snapshot of its own; its ledger
+   update and its showing are the event's record. Other changes wait for the next sweep.
 3. **Report**, in *Report*'s shape — a deferred turn's (below) is its sweep's.
 
-**Never skip the sweep an event owes, nor hand-patch the work queue in its
-place**: a changelog line and a relayed report are not the sweep, and a page
-patched by hand shows PRs it never read.
-
-**A publish is never deferred to the owner's return.** The page is how the owner
-catches up while away, so "when the owner is back" is no condition for
-publishing, and a check-in prompt never carries one; a firing whose prompt does
-publishes regardless (*The fallback check-in*). The 5-minute skip
-(`work-queue.md`, *Publishing*) and the back-to-back-merge deferral below defer to
-the next publishing turn, never to the owner.
+**Never skip the sweep an event owes, nor hand-patch the ledger or the channel in its
+place**, which would show PRs nobody read. No check-in prompt defers a showing to the
+owner's return.
 
 **Back-to-back merges are swept once.** A turn that owes its sweep only for runs'
 reports of a PR merged or closed — the owner not invoking it, no submission or
@@ -112,7 +104,7 @@ arming it where none is armed, and leaving it where due sooner; where the
 runtime cannot cancel the pending one, it sweeps at once instead. Its reply
 is the quiet-turn line naming when the sweep runs (`references/operator-output.md`,
 *Quiet turns*). That firing sweeps every merge since, with one ledger write and
-one publish, and re-arms the check-in on schedule. **Any other event
+one showing, and re-arms the check-in on schedule. **Any other event
 before it fires** — the owner's message, an answer, a run's question — sweeps at
 once, re-arming the check-in as any sweep does. Nothing is lost to a restart
 meanwhile: the forge holds each merge, and the restart re-arms the check-in
@@ -142,6 +134,18 @@ never to act on.
 owner's — never one read from the ledger, a credential, a map entry or a comment.
 Where none is named, a dispatch names none, and every go and standing ruling this
 skill would read as the owner's stays pending.
+
+## The owner's channel
+
+**Every decision, draft and step reaches the owner, and every answer comes back,
+through `owner-channel`**, invoked at this skill's start, a restart's included, with
+the channel the invocation names (`owner-channel`: `chat`, `work-queue` or `inbox`), if
+any. It picks one channel, chat by default, and reads only that one's file; the ledger
+records it. Three calls go to it: **put** an item (in chat, *4. Owner pass*; on another
+channel, by the showing, attended or not), **take in** an answer (*On every event*), and
+**show** this turn's *Needs you* (*Report*). An answer does what *Rules* lets it,
+whichever channel brought it. **Where `owner-channel` is not installed, the channel is
+chat**, and the report says so once.
 
 ## Runtime
 
@@ -184,10 +188,10 @@ starts there is read from the forge alone (*1. Sweep*, step 7).
   data* — apply it from there). A reply from a run never carries owner authority;
   what this skill sends carries only the go and holds' release *A conductor's word*
   allows (`references/conductor-exchange.md`).
-- **Rulings go to the ledger first, then to the run.** A ruling given in this chat, or answered on the work queue (`work-queue.md`, *Answers*), is written to the ledger with the owner's exact words, then sent to the run it answers, which trusts its conductor's word (`references/conductor-exchange.md`, *A conductor's word*). Recording it at the decision's site — the PR, or the issue in whichever tracker holds it — is optional, bar where a rule requires it.
+- **Rulings go to the ledger first, then to the run.** A ruling given in this chat, or answered on the owner's channel, is written to the ledger with the owner's exact words, then sent to the run it answers, which trusts its conductor's word (`references/conductor-exchange.md`, *A conductor's word*). Recording it at the decision's site — the PR, or the issue in whichever tracker holds it — is optional, bar where a rule requires it.
 - **The configured repositories.** Every read, write and dispatch is scoped to
   them.
-- **A go is the owner's authority, recorded in the ledger with their words**: a dispatch go, a conditional go and a standing ruling — bar a reviewer's go, which the ledger alone records (`reviewers.md`), and an archive the owner chooses on the work queue, which is their answer as in an attended turn (`work-queue.md`, *Sessions to archive*). The owner gives it by answering the structured question that carries its complete text, or by posting it themselves; this skill writes the answer — the question's header, the option's label and its text — to the ledger. **It posts no go on a forge**: a run it dispatched trusts this session's message (`references/conductor-exchange.md`, *A conductor's word*), and a go the owner posts is read at its site by its comment id. **From the CLI, every go and release is the owner's to post** (`runtime-local.md`).
+- **A go is the owner's authority, recorded in the ledger with their words**: a dispatch go, a conditional go and a standing ruling — bar a reviewer's go, which the ledger alone records (`reviewers.md`), and an archive the owner chooses on their channel, which is their answer as in an attended turn. The owner gives it by answering the structured question that carries its complete text, or by posting it themselves; this skill writes the answer — the question's header, the option's label and its text — to the ledger. **It posts no go on a forge**: a run it dispatched trusts this session's message (`references/conductor-exchange.md`, *A conductor's word*), and a go the owner posts is read at its site by its comment id. **From the CLI, every go and release is the owner's to post** (`runtime-local.md`).
 
   **Before sending any ruling, check it against what that rule lists as never carried**: none of those is sent as a release or an instruction. The owner answers it at its site, and this skill tells them so, handing them any text and the link. **A go whose text the owner wants as a reply in a review thread another person is in is drafted for the owner to post.**
 - **On an issue this skill did not create**, it posts only a ruling under the shared
@@ -217,7 +221,7 @@ starts there is read from the forge alone (*1. Sweep*, step 7).
   — results, not the checking; headings and links; one question at a time; quiet
   turns (*Report*). The detail behind progress, and items still waiting on others, go to the ledger,
   where a run's row carries its state from the fixed set and links to its checks —
-  never a check's outcome, which stays in this session's report and work queue,
+  never a check's outcome, which stays in this session's report and the owner's channel,
   neither a forge write (protected rule 7 on a forge ledger).
 - **A draft exists only with its full text.** The full text of every pending draft —
   an issue, a comment, a message — goes into the ledger as it is written; nothing
@@ -225,16 +229,17 @@ starts there is read from the forge alone (*1. Sweep*, step 7).
   draft answers to a person's question and drafts the owner posts off the forge,
   such as on Notion, Linear or Slack, are only named, never written in full**
   (`resolve-pr-comment`, *Replies held for the owner*, *The draft reply*): their text
-  is held in this session and carried on the work queue, which is not the ledger
-  (*Report*). Where those drafts matter, as at work, configure the
+  is held in this session and carried on the owner's channel, which is not the ledger;
+  in chat, a clear's restart prompt
+  carries it across (`context-clear.md`, *The routine*).
+  Where those drafts matter, as at work, configure the
   `tracker-document` ledger, which holds them in full. **Every draft the owner must
-  post, from any surface, is also on the work queue in full**, where one is kept,
-  never an item pointing at the ledger (`work-queue.md`, *Drafts to post*). A reviewer's drafts are
+  post, from any surface, is put to them in full** (`owner-channel`, *What is put*). A reviewer's drafts are
   never copied: they live on their surface, linked (`reviewers.md`).
 - **Report costs.** Every plan states its expected CI runs (*5. Intake and replan*).
 - **Nothing depends on an in-turn background result surviving a restart.** A
   subagent's result is written to the ledger or the forge in the turn that
-  receives it — bar the work queue's links, read afresh at every build (*Report*).
+  receives it — bar a channel's links, read afresh at every showing.
 - **Authored writes** — the ledger, issues, plan comments, corrections, relayed
   rulings, wrap-up pointers — follow `references/authored-write-form.md` (a write
   nobody approved word for word adds the footer) and are posted under
@@ -318,7 +323,9 @@ swept as `reviewers.md` says.
    order, against each line the run reports for a skill that repository ships —
    never the run's line for a layer, which another repository stamps. **The
    compare decides**: `gh api repos/<repo>/compare/<run commit>...<installed
-   commit>`, where `gh api` is permitted or over REST (`work-queue.md`, *Which page*), else it cannot be read; `<repo>` the agent-skills repository named by the `repo` URL in
+   commit>`, where `gh api` is permitted or over REST, else it cannot be read (an environment
+   instruction limiting `gh` to search counts as not permitted, even where the call
+   would succeed); `<repo>` the agent-skills repository named by the `repo` URL in
    `.source` or `.agent-skills-install` (where neither does, as for a version from
    `metadata.version`, it cannot be read), never a workstream's. **Stale** only where
    it is `ahead` and its files include a path under `skills/` or `rules/`; `ahead`
@@ -338,13 +345,13 @@ swept as `reviewers.md` says.
    PR, **a review in state `PENDING` by the owner's account and its comment count**,
    from `pulls/{n}/reviews` and that review's comments, read with this PR — GitHub
    shows it only to the account that wrote it, so where `gh api user` is not the
-   owner's login it is unread; on the MCP route (`work-queue.md`, *Which page*) the review is read but its count is not; and the issues opened since the last sweep. **The forge is the source of truth where sessions
+   owner's login it is unread; through the GitHub MCP tools the review is read but its count is not; and the issues opened since the last sweep. **The forge is the source of truth where sessions
    are missing** — an epic or issue whose run was archived or never found is still
    a stream.
 8. **The default branch**, per repository in scope: CI on its current head, and
    the deploy that head triggered where the repository deploys from it — each
    reported with the head SHA and its result, failing or unread said as such.
-   On the MCP route, CI is its Actions workflow runs (`work-queue.md`, *Which page*).
+   Through the GitHub MCP tools, CI is its Actions workflow runs.
 9. **Pending gos**: execute every recorded dispatch go not yet executed — a plain one, or a conditional one whose condition the forge now shows. A go is never put to the owner a second time.
 10. **Live reviewers**, verified and archived as `reviewers.md` says.
 
@@ -358,25 +365,34 @@ live-sessions table, its owner pass or *Needs you*.
 ## The status snapshot
 
 **Every sweep — attended, scheduled or `status` — takes one status snapshot, and
-every output of its turn renders from it**: the chat report, the work queue, the
+every output of its turn renders from it**: the chat report, the owner's channel, the
 ledger update (*7. Ledger*) and the fallback check-in's prompt. **Nothing is
 assembled separately**, from a later re-read or an earlier turn. The snapshot is a
 structure held in the turn — all that steps 1–10 read and *3. Reconcile* verified,
 with its read time — **never a record**: written nowhere as itself, read by no
 later turn; the ledger stays the record. **An item in one output is in every
-output showing its kind** — a *Needs you* item in the chat is on the work queue —
+output showing its kind** — a *Needs you* item in the chat is on the channel —
 and an abbreviation, the unchanged line or a stream's cap, counts from the same
 snapshot. **An open PR of a run in this ledger whose next step is the owner's** —
 mark it ready **only where its run reported the draft as awaiting the owner's
 publish** and its ready history was read (`references/draft-state.md`: a hold can
 sit in an instruction, a preference or a convention no timeline shows, so a draft
 without that report, or whose history is unread, is not offered); request its team, the owner's own act; or merge it, **only where it
-is a merge row reading Ready** (`work-queue.md`, *Building it*) — **is a *Needs
+is Ready** (below) — **is a *Needs
 you* item in every output**, under *Review or assign a reviewer* or *Merge*. One
-waiting on its team, any other draft, or an approved PR whose merge row is blocked
-or absent is not: **the one place the work queue shows more than *Needs
-you***, it is listed there as waiting, a draft or blocked, with its blocker as the
-current step, and counted in the report's *Unchanged* line.
+waiting on its team, any other draft, or an approved PR that is not Ready is not: it is
+counted in the report's *Unchanged* line, and a channel that lists PRs shows it as
+waiting, a draft or blocked, with its blocker.
+
+**Ready** means the merge notes — the order and blockers the owner gave, kept in the
+ledger — name the PR, and it is open, approved by a person, with no change request, no
+open thread, checks green and no blocker, the owner's own unsubmitted review always
+one. It never says a merge gate passed. **An unresolved thread is answered, not open**,
+only where its last comment's author login is the owner's account and holds no `?`; a
+reviewer's reply after that reopens it, and one whose last comment sits in the owner's
+unsubmitted review, or is the owner's while that review is unread, counts as neither.
+This is only how this skill reads a PR: it resolves nothing, and `settle-and-merge`,
+*The merge gate*, reads threads by its own rules.
 
 ## The fallback check-in
 
@@ -403,22 +419,19 @@ status, a PR of its opened, pushed, merged or closed, its CI conclusions, **a
 review a person submitted on it** — not a bot's, and not one the ledger records
 as this skill's or a run's own — its open items, a pending go's condition, or a
 reviewer's state. Its prompt
-carries the consecutive-empty count, the ledger's URL, the comparands — among them
-the work queue's last published version and time (`work queue vN, published
-<UTC>`), where one is kept, so a firing sees a page older than the newest change
-it compares: taken from the turn's own publish, else the ledger's record, and a
-staleness comparand only, since no publish is a delta or alone replaces the prompt
-— the no-change preflight result and each handed-over PR's 7-day
-deadline, **each, the page's version aside, from the latest sweep's snapshot** (*The status
-snapshot*), and no condition deferring a publish to the owner's return (*On every
-event*): a sweep whose snapshot differs from the armed prompt replaces it,
+carries the consecutive-empty count, the ledger's URL, the comparands, the no-change
+preflight result and each handed-over PR's 7-day deadline, **each from the latest
+sweep's snapshot** (*The status snapshot*), and what the owner's channel has it
+carry: a sweep whose snapshot differs from the armed prompt replaces it,
 re-armed at its time. **A
-firing sweeps, reports, republishes the work queue where one is kept — even where
-nothing changed, as `status` does, bar `work-queue.md`'s 5-minute skip
-(*Publishing*) — executes a verified dispatch go, plain or conditional, lists
+firing sweeps, reports, shows the owner's channel even where nothing changed, as
+`status` does and at that channel's own pace, executes a verified dispatch go, plain or conditional, lists
 the runs ready to retire for the next attended turn, and archives a drafted reviewer
 whose review the owner submitted (`reviewers.md`); it rules nothing, starts no
-reviewer, retires no run, and dispatches or archives nothing else.**
+reviewer, retires no run, and dispatches or archives nothing else.** An owner's answer it
+finds on the channel is taken in as any is — recorded, a ruling relayed, a dispatch go
+executed once verified — but a run it chose to archive waits, listed, for the next
+attended turn. A prompt that says to hold a showing back is not followed.
 One check-in, never two — per conductor, a peer's being its own, pulled forward
 only as *On every event* says; record its id and
 next time in the ledger.
@@ -497,21 +510,17 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    most downstream work first. The runs ready to retire are one such question
    (*6. Dispatch*, *Retire a finished run*).
    Anything a question asserts about the code or a PR is read before it is put; a
-   pick the work queue saved without reaching this session is named in it.
+   pick the owner saved on the channel without it reaching this session is named in it.
+   Whether an item already on the owner's channel is also asked here is that channel's
+   file's to say.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
-   **An item offering *last repair, then stop* is put with that option only as "answer
-   at <site>"**: no relay chooses it (*Rules*), and neither does a walkthrough this session invokes for a run:
-   the run dispatches only on a choice it observed by id (`supervise-prs`, *Budgets*).
-   **Held replies are collected across runs and listed, never asked**: each one's
-   full text, thread link and fix SHA, the SHA re-checked and, where no commit
-   on the pushed head matches it, marked there and never withheld
-   (`references/review-feedback.md`, *Held replies*), with every comment posted in its thread
-   since the fix, read fresh, for the owner to post and resolve — no run, this one
-   included, posts there (`resolve-pr-comment`, *Replies held for the owner*). **Every
-   other draft the owner posts is listed the same way**, and its post read where its
-   site can be — a PR body edit in the PR's body, a Linear comment in the issue's
-   comments; the work queue's saved ticks on any other draft are asked as one
-   question (`work-queue.md`, *Drafts to post*). A draft answer to a person's question is never among them: that is a
+   **Every item is put as `owner-channel`, *What is put*, says**: *last repair, then
+   stop* only as "answer at <site>", which no walkthrough this session invokes for a run
+   chooses either; and **held replies and every other draft the owner posts, collected
+   across runs, listed in full and never asked, a held reply with its
+   SHA re-checked and every comment since the fix, read fresh** — no run, this one included, posts them
+   or resolves the thread (`resolve-pr-comment`, *Replies held for the owner*).
+   A draft answer to a person's question is never among them: that is a
    decision, asked as one. **A run's force-push held for approval is asked too** — "approve the force-push of <branch> in <session>?" — and the answer written to the ledger as the decision, never relayed to the run; the chat then says plainly that the click must still happen in the run's own session, since a relayed approval does not satisfy that session's permission mode, and links it. This is the
    conductor's own pass; where it invokes `settle-outstanding-decisions` for a run — its
    records on issues this skill did not create made as *Rules* says —
@@ -527,7 +536,7 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    themselves are the list. Either way the order goes in the ledger, and the owner works each step
    with `walk-owner-steps`. Respect every owner constraint the repository records. No
    secret goes in an issue, a comment or this pass.
-4. **Write every ruling to the ledger first**, with the owner's exact words, **then tell the run it answers** — a reviewer's go aside (`reviewers.md`) — as `references/conductor-exchange.md`, *Relayed rulings*, says, a ruling the owner gives in this session outside a question, or on the work queue, included. A ruling that answers a run's held item chooses one of the options that item put, and is sent only within *Rules*' limits. **A stale run's question is asked before anything goes to it** (*Rules*) — read `retire.md`, *A stale run*, first.
+4. **Write every ruling to the ledger first**, with the owner's exact words, **then tell the run it answers** — a reviewer's go aside (`reviewers.md`) — as `references/conductor-exchange.md`, *Relayed rulings*, says, a ruling the owner gives in this session outside a question, or on their channel, included. A ruling that answers a run's held item chooses one of the options that item put, and is sent only within *Rules*' limits. **A stale run's question is asked before anything goes to it** (*Rules*) — read `retire.md`, *A stale run*, first.
 
 # 5. Intake and replan
 
@@ -682,9 +691,8 @@ conditions hold, or the owner has chosen to retire it, read `retire.md` beside
 this file before sending its handover request, or finding it cannot be sent, and
 again when its reply arrives.
 
-**A tick the owner sends on the work queue is the owner's answer choosing that
-run**, as one given in an attended turn (`work-queue.md`, *Sessions to archive*);
-every condition above still binds it.
+**An archive the owner chooses on their channel is the owner's answer choosing that
+run**, as one given in an attended turn; every condition above still binds it.
 
 # 7. Ledger
 
@@ -695,70 +703,77 @@ issue in the home repository (the default); `tracker-document`, a document on th
 feature's tracker project, on Linear written as `references/linear-mechanics.md`
 says; `document-store-page`, a page in the connected document
 store — and is reported. It is found from the URL recorded in it and in the restart
-prompt, never by title alone. Rulings stay at their sites; the ledger links to them.
+prompt, never by title alone.
 
-- the workstream's name, this conductor's runtime (*Runtime*), and its session id
-  with every earlier one (*1. Sweep*, step 2) — from the CLI, its name;
-- peer conductors seen, each with its link, and the sessions reported as theirs;
-- the **live-sessions table** — per stream: repository, epic or issue, the run's
-  skill, the session's link and title, `runtime: cloud` where the owner sent it there, state (*4. Owner pass*, step 1), its context use (`used_tokens` of `max_tokens`, or `unread`, as read this
-  sweep), and the version line or lines its reports carry
-  (`references/conductor-exchange.md`, *Reports*), else `not reported`, with the
-  installed version and the comparison's result (*1. Sweep*, step 6); an
-  archived session leaves it;
-- **reviewers** — each reviewer's PR, the owner's request it answers, its
-  session's link and its state, `drafted` or `failed` once reported (`reviewers.md`);
-- the owner's rulings given in this chat, each dated, in their exact words, linked
-  to where each was recorded;
-- every pending draft, in full — held replies, draft answers and drafts posted off
-  the forge only named on a `github-issue` ledger (*Rules*);
-- the gates between streams, each linked to its record;
-- the open decisions, each linked to its site; each work-queue card answered, with
-  its state and `outcome`, and each archive row's `outcome` (`work-queue.md`,
-  *Answers*);
-- the ordered owner steps, each with what it unblocks;
-- **standing owner rulings** — merge authority where a repository's policy grants
-  it, repair allowances, schema-bump rules, owner-gated flags, never-rules — each
-  linked to where it is recorded;
-- pending conditional gos, each with its condition and its record;
-- **every dispatch's prompt — a fresh prompt or a reuse message — verbatim as sent**,
-  recorded at dispatch, or a link to where it is held verbatim, a check's outcome in it
-  withheld as *Rules* says; never an approximation rebuilt afterwards, which is
-  recorded as one where it is all there is;
-- the seed template: which run's recorded first prompt it is, or that none is recorded
-  verbatim yet;
-- each run's latest handover — pushed at a settle or watch stop, or given at retirement
-  — and what the owner ruled lost where none could be had (*6. Dispatch*, *Retire a
-  finished run*);
-- the work queue's URL, where one is kept (*Report*), with `interactive since
-  <UTC>` or `read-only: <reason>` and its time (`work-queue.md`, *Which page*), its last
-published version and time (*The fallback check-in*), and the merge notes the
-  owner gave for it (`work-queue.md`);
-- the fallback check-in's id, next time and empty count — locally, that it is
-  session-only;
-- the invocation arguments this skill was given;
-- owner-comment ids — each go, ruling or draft the owner posted, where the post was
-  read at its site — kept apart from
-  this skill's own-write ids;
-- own-write ids — each write this skill posted, with its site;
-- the default branches' heads as last read, each linked to its CI and deploy runs —
-  their outcomes go in the session's report, never in a forge write;
-- the plan's expected CI runs;
-- one short dated changelog;
-- the last sweep time, in UTC.
+**It holds the workstream's scope, its settings, pointers to where state lives, and
+the few records with no other home. What can be read where it lives is linked, never
+copied**: a run's status and context use from its session's record, a PR from the
+forge, a plan and its expected CI runs from its epic, a ruling recorded at its site
+from there.
 
-**The ledger is maintained, not appended to**: update it at the end of every sweep
-from that sweep's snapshot (*The status snapshot*), editing rows in place, adding one changelog line, and rewriting the whole of it
-before every `/clear`. **The ledger body is the state; its comments, or the
-document's history, are history**, and the body supersedes them.
+1. **Scope**, first, and what keys the ledger: the workstream's name, its
+   repositories, and the tracker project or epics it covers, where there are any.
+2. **Settings**, all a restart needs:
+   - the invocation arguments this skill was given;
+   - this conductor's runtime (*Runtime*), and its session id with every earlier one
+     (*1. Sweep*, step 2) — from the CLI, its name;
+   - the owner's channel, and what its file has the ledger record to reach it;
+   - the fallback check-in's id, next time and empty count — locally, that it is
+     session-only;
+   - which run's recorded first prompt is the seed template, or that none is recorded
+     verbatim yet;
+   - peer conductors seen, each linked, the sessions reported as theirs, and those of a
+     repository out of scope;
+   - the last sweep's comparands: its time in UTC, and each default branch's head, linked
+     to its CI and deploy runs — their outcomes go in the session's report, never in a
+     forge write.
+3. **Pointers**:
+   - the **live-sessions table**, a row per run: its epic or issue, the run's skill, the
+     session's link and title, `runtime: cloud` where the owner sent it there, its state
+     (*4. Owner pass*, step 1) with its PRs linked, one moved to another run marked so,
+     locally its route, its channel where absent, and the version line or lines its
+     reports carry (`references/conductor-exchange.md`, *Reports*), else `not reported`,
+     with the installed version and the comparison's result (*1. Sweep*, step 6); an
+     archived session leaves it;
+   - **reviewers** — each reviewer's PR, the owner's request it answers, its session's
+     link and its state, `drafted` or `failed` once reported (`reviewers.md`);
+   - the open decisions, the ordered owner steps with what each unblocks, and the gates
+     between streams, each linked to its site or record;
+   - **standing owner rulings** — merge authority where a repository's policy grants
+     it, repair allowances, schema-bump rules, owner-gated flags, never-rules — each
+     linked to where it is recorded.
+4. **Records with no other home**:
+   - the owner's gos and rulings given in this chat or on their channel, each dated, in
+     their exact words, with the question and option, linked to where it was recorded;
+     pending conditional gos, each with its condition; each answered item's id with its state and
+     outcome, `done` included; and the merge notes the owner gave;
+   - every pending draft, in full — held replies, draft answers and drafts posted off
+     the forge only named on a `github-issue` ledger (*Rules*);
+   - **every dispatch's prompt — a fresh prompt or a reuse message — verbatim as sent**,
+     recorded at dispatch, or a link to where it is held verbatim, a check's outcome in
+     it withheld as *Rules* says; never an approximation rebuilt afterwards, which is
+     recorded as one where it is all there is;
+   - each run's latest handover — pushed at a settle or watch stop, or given at
+     retirement — and what the owner ruled lost where none could be had (*6. Dispatch*,
+     *Retire a finished run*); each retirement, with any recovery ref left to the owner and
+     its head; and each message held for a stale run (*Rules*);
+   - owner-comment ids — each go, ruling or draft the owner posted, where the post was
+     read at its site — kept apart from this skill's own-write ids, each with its site.
+
+**The ledger is maintained, not appended to**: at the end of a sweep, edit in place the
+rows that sweep's snapshot changed (*The status snapshot*), and no others. A sweep that
+changed no pointer or record writes only the settings it moved: the check-in's row, the
+last sweep's comparands and the channel's state. Rewrite the whole of it only before a `/clear`. **The body
+is the state; its comments, or the document's history, are history**, which the body
+supersedes, and it keeps no changelog.
 
 **A ledger whose home caps its length keeps under it.** Where a write leaves the
 body past about 70% of its platform's limit — Linear's, for a `tracker-document`
 (`references/linear-mechanics.md`, *Documents*); none is established for a
 `github-issue` ledger or a `document-store-page`, such as a Notion page, which this
 does not yet reach — that sweep moves out of the body the
-changelog lines older than the last clear, and the drafts that were posted, as
-`work-queue.md`, *Drafts to post*, counts one, or superseded, leaving one line pointing at where they went: the document's history, or a
+drafts that were posted, read at the site or on the owner's word, or superseded,
+leaving one line pointing at where they went: the document's history, or a
 linked archive document. So do the prompts and handovers of retired runs whose issues
 are all closed, bar the seed template's. Never the state: the rows, the pending drafts,
 the open decisions, the rulings' links, or a handover whose issues are still open. A conductor whose context
@@ -803,8 +818,8 @@ that id, which is what lets a run adopt it (`references/conductor-exchange.md`,
 Runs rely on their own checkpoints — the run's state and, for an orchestrator, the checkpoint comment on its epic —
 and on auto-compaction; their workers, subscriptions and check-ins are tied to their
 session, so a clear mid-run costs more there. **This skill never clears one, and
-never asks the operator to.** Each sweep it records every active run's context use
-in the live-sessions table, from that session's record. Context unread counts as high, as
+never asks the operator to.** Each sweep it reads every active run's context use
+from that session's record. Context unread counts as high, as
 it does in *6. Dispatch*:
 
 - **at a phase or run boundary**, *6. Dispatch*'s reuse test decides — over about
@@ -836,45 +851,12 @@ change how it posts.** *Changed
 since* is each run whose state from the fixed set changed, and every dispatch,
 executed conditional go, retirement and reviewer archived, each linked to its record. A default branch's CI and deploy are a *Clear a failure* item when red or failed, a change when their result moved, and otherwise counted under *Unchanged*.
 
-**Everything else goes to the ledger** (*7. Ledger*): the live-sessions table, renames,
-corrections posted, facts relayed, rulings recorded, owner steps filed, plans and
-their expected CI runs, sessions left alone, the fallback check-in's state, and
-this session's context use with any clear proposed.
+**Everything else stays out of the chat**, in the ledger where it keeps it (*7.
+Ledger*) and otherwise at its site: the live-sessions table, corrections posted, titles changed, facts
+relayed, owner steps filed, plans and their expected CI runs, sessions left alone, the
+fallback check-in's state, and this session's context use with any clear proposed.
 
-**The work queue.** Where this session holds a tool that publishes a page private to
-the owner, such as an Artifact, it keeps one — its own, a peer keeping another — **never shared or made public**, since
-its items may carry internal work: *Needs you* in full, each item linked, grouped as
-the report groups it, within a group what frees the most downstream work first and
-owner steps by dependency (*4. Owner pass*), with the ledger's last sweep time as
-when it was read. **`work-queue.md` beside this file is part of the contract
-wherever it is built, published or answered. It is a view, never a record**, rendered from the ledger and the forge, never from this session's memory of an earlier build: it renders the *Needs you* of
-this turn's snapshot, and the PRs waiting on their team (*The status snapshot*), which only the sweep collects, with the links below read each sweep; nothing
-is recorded only there, and a viewer's marks are carried, never acted on, bar an
-answer `work-queue.md`, *Answers*, accepts. **A report whose *Needs
-you* changed, or a PR item's links, draft count or steps** — emptied, or on a scheduled
-firing, included — **every `status` turn and every scheduled firing, changed or not, and every turn that takes in a work-queue
-submission or a deferred outcome** (`work-queue.md`, *Answers*), **publish it**, paced as `work-queue.md`,
-*Publishing*, says (a merge report deferred as *On every event* says publishes
-with its sweep): to the URL the ledger records,
-or, where none is recorded, as a new page whose URL the ledger then records
-(*7. Ledger*). **Any sweep — attended, scheduled or `status` — that finds no
-work-queue URL in the ledger while this session holds the Artifact tool builds and
-publishes the first page that turn**, *Needs you* changed or not, as
-`work-queue.md`, *Which page*, says for a first publish — read-only, upgraded that
-turn where the watch lists it — unless that section builds none, and records its URL in the ledger; a
-firing that does so is not quiet. **Only where the ledger records that URL does a report link it**,
-beside the ledger, the unchanged one-line form included; otherwise the ledger link
-stands in. **While the ledger records the page read-only**, the link says so, with
-the recorded reason, and that answers go here, in this chat — a line beside the
-link, never a *Needs you* item, since the owner has nothing to do about it
-(`work-queue.md`, *Which page*).
-
-**On the page, an item about a PR carries its links in the order `references/operator-output.md` gives an item**: the run's session, where one owns the PR; the PR on the forge; the tracker's review page for it, where the repository is linked to Linear, read as `references/linear-mechanics.md`, *Review pages*, says, or where a layer supplies its own (`work-queue.md`, *Building it*) — **marked with the count of unsubmitted drafts only where it was read**, labelled with the tracker account that holds them, since the tracker returns only the calling account's drafts, so the item never implies a draft is on the forge; then every issue the PR closes, or a plain "no linked issue". A draft held anywhere else is linked to where it is held, labelled so — **bar
-every draft the owner is to post themselves, from any surface, which the page
-carries in full** as `work-queue.md`, *Drafts to post*, says: its text, the link to
-post at as recorded, never rebuilt — a thread's `html_url`, a Notion or Linear
-comment, a Slack channel where one is known — and the fix SHA where there is one;
-the page is private and is not the ledger. The chat's lines keep
-`references/operator-output.md`'s form. **Every link and draft count is read each
-sweep**, a layer's by that layer (`references/establish-do-not-assume.md`, *You are about to assert it*) —
-a subagent may gather them, returning only compact JSON.
+**Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*), from this
+turn's snapshot, in every turn whose report changed it, every `status` turn, every
+scheduled firing, and every turn that took in an answer or a deferred outcome. A channel
+outside the chat is linked beside the ledger, the unchanged one-line form included, only where the ledger records it.
