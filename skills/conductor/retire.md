@@ -70,20 +70,21 @@ message.
 Only a reply whose platform-supplied sender is the run's recorded session is its
 handover. Write it to the ledger under the run's row, held replies and any check's
 outcome as `SKILL.md`, *Rules*, says, and read it back. **Its set is accounted for** only where every issue of the run's set on
-the forge has a state in it. **Where it cannot be had** — the channel absent, the session
+the forge has a state in it. **Where it cannot be had** — the session
 gone, the request refused, or a reply missing a part — the run is not retired until the
 owner rules: it is a *Decide* item naming each part that cannot be recovered, beside what
 the run's checkpoint comment, at the URL its last state block gives, and the forge do show.
-**The handover the ledger already holds** — from the run's first settle, or a later settle
-or watch-stop push (`SKILL.md`, *6. Dispatch*) — **is the newest record of the run's own
+**The handover the ledger already holds** **is the newest record of the run's own
 state and governs every part the forge does not contradict**, but it is as old as its
 `As of:` and never stands in for the one requested: the item gives that time and what the
-forge shows changed since, the owner still rules, and a resting run that cannot be reached
-is retired on nothing less.
-A run with no channel back, such as a local conductor's cloud run, always takes this
-route. An answer retiring it anyway waives
+forge shows changed since, and the owner still rules, on an unreachable resting run too.
+An answer retiring it anyway waives
 the handover alone, every other condition still binding, and is written to the ledger
 with those parts named as lost.
+
+**A local conductor's cloud run is sent no request** (`runtime-local.md`, *A run in the
+cloud*): its last pushed handover counts, the option giving its age and what it cannot
+confirm; with none, it is the *Decide* item.
 
 ## Reading a version
 

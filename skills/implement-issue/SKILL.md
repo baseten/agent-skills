@@ -223,5 +223,5 @@ Return:
 - the routed documentation review's result, exactly as core — or, from an existing branch, `create-pr` — reported it — round, status, and any findings with their evidence. It reaches `summarize-wave` through this line and nowhere else, and **no routed review** is a different state from **a routed review that found nothing**;
 - dependencies checked and any source disagreements, exactly as core reported them — including on `PR_OPEN` (NOTES) — and the pre-settle read's transport, credential and result, each time one was made, returned here, to the caller, and written in no PR body, comment or commit (`references/authored-write-form.md`: no write reports verification); from an existing branch with no read made, none checked;
 - blocker/failure details, including the dependency class each block was judged under;
-- where a conductor coordinates the run: its session id and home repository, any id adopted and the message it came from, the requests answered and the pushes sent, and any failed send (*Status requests from a conductor*);
+- where a conductor coordinates the run: its session id and home repository, any id adopted and the message it came from, the requests answered and the pushes sent (*Status requests from a conductor*);
 - recommended user action when needed.

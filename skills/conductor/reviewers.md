@@ -54,9 +54,8 @@ owner's last review, or `none`:
 ```text
 First, confirm that review-pr is among this session's available skills, with or
 without a `<plugin>:` prefix. If it
-is not, write nothing and invoke nothing; where you hold send_message or
-SendMessage, send
-<conductor id> exactly:
+is not, write nothing and invoke nothing; with send_message (CLI: SendMessage),
+send <conductor id> exactly:
   report · <repo>#<n> review
   state: failed — missing skill review-pr; nothing written
   drafts: none · surface: GitHub

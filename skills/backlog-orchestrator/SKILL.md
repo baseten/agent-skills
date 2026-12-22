@@ -99,7 +99,7 @@ Report the tier selected and, on tier 2, which lever invariant 5 rests on. `runt
 
 **This run's session-name prefix is `bo`** — `bo/<run-id>: <issue>`, for example `bo/a41f: api#348` — under `swarm`'s naming rule, which says why a sweep never matches on the name. **This session's own title is `Orchestrator: <repo> · <epic or run>`**, set at startup where the session has `set_session_title` and is not already titled so, and again when it takes on a new epic (`references/conductor-exchange.md`, *The run's title*). Both are for finding a session, never for deciding what is this run's.
 
-`swarm`, *Remote worker session arguments*, owns the rest of what a worker session is created with and checked against, and the two capabilities the rest of this document divides on: checkout reachability and the message channel.
+`swarm`, *Remote worker session arguments*, owns the rest of what a worker session is created with and checked against, and whether its checkout is reachable, which the rest of this document divides on.
 
 ### Review and repair sessions
 
@@ -435,7 +435,7 @@ Before dispatch:
    `swarm`, *Countermanding the worker's ambient supervision posture*, says where this countermand goes;
 9. include **the dependency context used to judge this issue READY**, marked as **your complete READY dependency set** — unmarked, it is read as a targeted answer whose omissions mean nothing. It carries the blockers considered and how each resolved; the transport and credential behind the view; **the provenance of each edge**, your own native read or a blocker established from a previous worker's evidence and recorded outside native metadata, which the worker's native read is supposed to lack; and whether that read had **proven visibility** for the boundaries this issue's blockers could cross. Where you dispatch without that proof, say so, so the worker can stop instead of building against it;
 10. include **authorization membership**: the bounded authorized set, or a per-blocker flag for whether each is inside it. Only you know it, and without it an authorized prerequisite comes back as an out-of-scope wait. **Wherever more than one open branch targeting the base may generate a migration, read `artifact-collisions.md` before this dispatch**, and say the worker's migration number is provisional (*Cross-branch artifact collisions*);
-11. say where its report goes, by carrier (`swarm`, *How a worker's report actually reaches you*). **With the return channel present, the prompt carries `swarm`'s send clause with this session's id**, and the message is the report, which this run writes to its state block before release. **Only where neither a return value nor that channel reaches this run**, the worker records the judgment part of its result on its PR before returning — never on the issue, and nothing where no PR exists. **Never enumerate what the report contains; state it as a subtraction**: `implement-issue-core`'s entire *Output* contract *minus* what this run can read for itself — the branch, the PR, and the session record's `status_bucket`, `pending_action`, `task_summary` and `post_turn_summary` — and minus the gate report, which no forge write carries but a gate note (`references/authored-write-form.md`). It adds back one fact: the head commit the worker pushed, or that it pushed nothing and the head it found;
+11. say where its report goes, by carrier (`swarm`, *How a worker's report actually reaches you*). **A remote worker's prompt carries `swarm`'s send clause with this session's id**, and the message is the report, which this run writes to its state block before release. **Never enumerate what the report contains; state it as a subtraction**: `implement-issue-core`'s entire *Output* contract *minus* what this run can read for itself — the branch, the PR, and the session record's `status_bucket`, `pending_action`, `task_summary` and `post_turn_summary` — and minus the gate report, which no forge write carries but a gate note (`references/authored-write-form.md`). It adds back one fact: the head commit the worker pushed, or that it pushed nothing and the head it found;
 12. dispatch the worker with `implement-issue-core`, named in the prompt with the issue branch and exact base steps 1–2 fixed — the inputs it knows a caller by (its *Invoked as a primitive, or not at all*) — on the model selected for this issue (see Model and skill policy), and with `review-loop: off` where this run's invocation gives it. **Where the fan-out runs as a Dynamic Workflow, read `dynamic-workflow.md` before writing its script**, state all of this to every workflow worker explicitly, and size it to the `concurrent-open-prs` headroom at launch (*Preferred runtime: Claude Code Dynamic Workflows*).
 
 **A dispatch prompt is followed literally**: a default left out of it is a default skipped, and the fault is the prompt's, not the worker's. So every dispatched prompt carries each of these, and none lets a worker select another ticket when it finishes:
@@ -490,7 +490,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | counters | 0 for a PR this run created; otherwise those in `supervise-prs`'s last returned record for it, with its `last repair` (*Budgets* there), from the last printed state block |
 | posting-identity map | the run's whole map; merge back the one it returns (`references/posting-identity.md`) |
 | review routing and trigger state | as each worker's `create-pr` left it, with the trigger comment's id its report carried; `deferred` where this run deferred review (*Implementation worker contract*); a convention dispatched review sessions perform as performed by the `caller`, with the ids *Review and repair sessions* records |
-| repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, and whether its return channel is present, with this session's id where it is |
+| repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, and this session's id |
 | head checks | the chartered-scope check below |
 | caller pushes | since the last pass: every restack (*Stack mutation while PRs are open*) and renumber (`artifact-collisions.md`, *Performing the renumber*) this run pushed, every restack `merge-stack` performed with a gate-authorized merge, and every branch update `settle-and-merge` returned, tagged as *Mechanical pushes do not consume review* says; and each branch this run is about to mutate, held locked |
 | findings to repair | settle findings (*A settle finding is the third repair shape*) |
@@ -572,14 +572,14 @@ Each cycle:
 6. recompute the READY frontier;
 7. fill available worker slots, up to the `concurrent-open-prs` headroom (a fresh Dynamic Workflow fan-out only if the user re-opts in for the batch — read `dynamic-workflow.md` before writing it);
 8. inspect stack ancestry changes;
-9. **inspect every in-flight worktree for uncommitted work and enforce checkpoints** (`swarm`, *Checkpoint compliance*), capturing on the worker's behalf as its *Enforce, do not re-ask* decides for the recorded capabilities — on first observation where no channel reaches the worker — by its *Capturing without racing the worker*; the ref then ends under *Checkpoint compliance* here. **Mandatory wherever worktrees are reachable.** Where the run established they are not, this step is the remote-head reading and the report saying so, never a skipped step recorded as a passed one;
+9. **inspect every in-flight worktree for uncommitted work and enforce checkpoints** (`swarm`, *Checkpoint compliance*), capturing on the worker's behalf as its *Enforce, do not re-ask* decides, by its *Capturing without racing the worker*; the ref then ends under *Checkpoint compliance* here. **Mandatory wherever worktrees are reachable.** Where the run established they are not, this step is the remote-head reading and the report saying so, never a skipped step recorded as a passed one;
 10. read every worker's runtime state, not only its work state: release the finished (`swarm`, *Releasing a worker*) and act on the blocked (`swarm`, *Blocked workers*);
 11. **reconcile released-vs-alive against the runtime, never against the run's memory** (`swarm`, *Runtime: take what is there, and say which*). On a runtime with a session list, compare the per-PR records with the sessions whose provenance marks them as this run's: `parent_session_id` on Claude Code Remote, or on a resume the stopped predecessor's (`restart-resume.md`, step 1), never "sessions that look like workers":
 
     | session | action |
     |---|---|
     | **mine and archived** | done |
-    | **mine and still alive** | **archive every session that passes the releasable test**, this cycle; where its worktree is never inspectable, the remote state stands in (`swarm`, *Releasing a worker*, condition 2), so that is no reason to keep it. One that fails takes the state that section gives it: **still working is left and re-checked next cycle**, stopped goes to *Blocked workers*, lost to *Lost workers*, and a mismatch tries the commit-and-push lever where a channel exists. A mismatch with no channel, or that the lever does not close, is `NEEDS_USER` |
+    | **mine and still alive** | **archive every session that passes the releasable test**, this cycle; where its worktree is never inspectable, the remote state stands in (`swarm`, *Releasing a worker*, condition 2), so that is no reason to keep it. One that fails takes the state that section gives it: **still working is left and re-checked next cycle**, stopped goes to *Blocked workers*, lost to *Lost workers*, and a mismatch tries the commit-and-push lever. One the lever does not close is `NEEDS_USER` |
     | **not mine** — provenance proves it another run's or the user's | report it and never reclaim it, whether or not its worktree is inspectable |
 
     **Report each session left alive by its diagnostics, never as a count**: the issue it was chartered for; **its reachability** — whether its head commit is reachable on the remote, as `swarm`, *Releasing a worker*, defines it, and where it is not, how far the remote head has got; and whether it carries staged or uncommitted files. **A branch existing is not progress**: compare the worktree's local head with the remote's, or where the worktree is unreachable, record the remote head and **how long since it last advanced**. Where the tracked remote branch is absent, check whether its PR merged before reading anything as stranded. Name a field that cannot be read from here as unread; unread is not clean.
@@ -651,7 +651,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 
 A `conductor` session, or a planning session, may message this run at any time. **`references/conductor-exchange.md` states how the run answers a status or handover request, what it pushes unprompted, when it adopts a new conductor id, and how it takes on a new epic or is folded into another; apply it from there.** What is this run's own:
 
-- the conductor's id, the requests answered, the pushes sent and any failed send go in the state block (`schemas/checkpoint-output.md`, its conductor row);
+- the conductor's id, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
 - workers never message the conductor, and everything one turn owes it, a hold and a settled report included, goes in one push (*Pushes* there);
 - a hold is released only by the reply watch (*Arming the wait when nothing is in flight*), and a fold's authorship test is that watch's;
 - **a new epic** is a new run of this skill over the epic's bounded scope, from the validation preflight; **a fold** ends the watch and disarms every wake as *Stop conditions* requires on any return.
@@ -692,7 +692,7 @@ The advance relaxes nothing it dispatches under:
 
 ## How a worker's report actually reaches you
 
-`swarm`, *How a worker's report actually reaches you*, owns the carrier and the routing of a report by whether a PR exists. This is the dependency-specific half.
+`swarm`, *How a worker's report actually reaches you*, owns the carrier. This is the dependency-specific half.
 
 **Where a worker stopped on a dependency before any PR existed, read `graph-evidence.md`, *A worker that stopped with no PR*, before acting on it.** Where only its session's `needs_action` line reached this run, that line is a pointer: its silence about further blockers proves nothing, and re-reading under this run's credential reproduces its blind spot. A stop that is not on a dependency takes its own outcome: a tooling or implementation `FAILED` follows the retry policy, a product-decision `NEEDS_USER` its own handling.
 
@@ -702,7 +702,7 @@ The advance relaxes nothing it dispatches under:
 
 | | written by | says | restart treats it as |
 |---|---|---|---|
-| worker report | the worker — returned, messaged, or on its PR where neither reaches this run | what I observed | input awaiting classification — never a blocker |
+| worker report | the worker — returned or messaged | what I observed | input awaiting classification — never a blocker |
 | blocker record | the parent, after classifying | what was established, and how it was verified | an established blocker |
 
 **Restart adopts blockers only from parent-written records** (`restart-resume.md`, step 2).
@@ -721,12 +721,12 @@ Apply `swarm`, *Verifying what workers report*. For a PR, the durable evidence i
 
 ### Where the parent cannot reach
 
-Whether the parent can **see** a worker's checkout and **send it an instruction** comes apart by tier, and both are established at startup, never assumed (`swarm`, *Remote worker session arguments*):
+Whether the parent can **see** a worker's checkout and **send it an instruction** comes apart by tier (`swarm`, *Remote worker session arguments*):
 
 | tier | see the checkout | send an instruction | what enforces invariant 5 |
 |---|---|---|---|
 | subagents in parent-created worktrees | yes | yes | the escalation (`swarm`, *Checkpoint compliance*, *Enforce, do not re-ask*) |
-| remote worker sessions | normally no | as the recorded capability says | only the worker's own pushes, via its dispatch prompt, plus `NEEDS_USER` |
+| remote worker sessions | normally no | yes | only the worker's own pushes, asked for in its dispatch prompt or a message, plus `NEEDS_USER` |
 | Dynamic Workflow fan-out | no | no — workflow agents accept no input mid-run | the script's structure, and only at its stage boundaries |
 
 The checkpoint output says which lever holds, as invariant 5 requires.

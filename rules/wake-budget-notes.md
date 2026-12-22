@@ -91,7 +91,7 @@ One consequence is worth stating: a wake that could not read never clears the co
 **Harness facts recorded for this section (#267, observed in the field, not re-run here):**
 
 - a running background command keeps an idle cloud container up — 110 minutes observed — where an idle one otherwise stops within about 6 minutes;
-- a routine run (a scheduled task firing a fresh session) cannot message another cloud session, so a check-in arranged that way cannot push to a conductor.
+- as observed then, a routine run (a scheduled task firing a fresh session) cannot message another cloud session, so a check-in arranged that way cannot push to a conductor.
 
 ## Working hours
 
@@ -113,6 +113,8 @@ One consequence is worth stating: a wake that could not read never clears the co
 
 **Why a watching worker rests as a settled run does (#302):** once its PR is ready, only a person or a merge changes anything, and the subscription delivers both. Hourly check-ins from every watcher would rebuild the cost the change removes.
 
-**Why the parent's hourly read stops when only resting watchers are live:** the read exists for a worker that cannot report. If it kept running for a resting watcher, a run waiting on human review would never leave the hourly cap. The cost is that a watcher whose container dies at rest is found late, at the parent's own check-in or its deadline. That bounds the wait, and the PR is still open with its work pushed.
+**Why the parent's hourly read stops when only resting watchers are live:** the read exists for a worker that is frozen or dead. If it kept running for a resting watcher, a run waiting on human review would never leave the hourly cap. The cost is that a watcher whose container dies at rest is found late, at the parent's next check-in for anything else, which lists the watchers' sessions beside their PRs. The PR is still open with its work pushed.
+
+**Why a watcher's failed message is sent again on its check-ins (blind audit of #332, 2026-12-22; a shape finding):** the hourly read stops once every live worker is at rest, and an idle watcher is never read as returned, so a final message carrying an undelivered blocker had no reader until the 7-day deadline. The retry takes the ordinary budget rather than a schedule of its own, and the parent's listing covers what is left once that is spent.
 
 **Why a returning parent stands its watchers down (protected rule 9):** a watcher that outlives its parent reports to a session that will act on nothing, and still wakes. That is the leaked-session shape the countermand was written for.

@@ -37,8 +37,7 @@ Never force a clear, and never skip a step to beat compaction.
 ## The routine
 
 1. **Dump.** Rewrite the ledger body with the full run state: each stream's state
-   and next step; each run's session id, last known PR or head, its channel state
-   (absent for the run, or not), and whether it answered this sweep; each reviewer's
+   and next step; each run's session id, last known PR or head, and whether it answered this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
    record, or that none of it is recorded yet; the resolved `conductor-clear-at` and its source; the
    last clear proposal's level and time, if unanswered (step 5 adds this one's); what the next sweep must do

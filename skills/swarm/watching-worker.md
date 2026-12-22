@@ -35,9 +35,9 @@ at a milestone, several reached in one turn going in one:
 Each carries the PR's `supervise-prs` record: counters, own write ids, held replies in
 full, `last repair`. The parent checks it against the forge once before acting on it.
 
-**Between milestones the parent reads only whether the PR is merged or closed**, on its own
-check-ins. With the worker's session read alive, everything else is quiet as of the last
-message, however old.
+**Between milestones the parent reads only whether the PR is merged or closed, and whether
+the worker's session died or ended on a failed send**, on its own check-ins. With it alive, everything else
+is quiet as of the last message, however old.
 
 ## What the parent sends it
 
@@ -54,8 +54,8 @@ The PR is outside the parent's own `supervise-prs` set. The parent sends five th
 - **a repair slot**, once one is free;
 - **stand down**.
 
-**A send that fails ends the arrangement for that PR**: report it, treat the worker as one
-that does not answer a stand-down, and take the PR back once it is confirmed stopped.
+**A send to it that fails twice**: tell the owner, write nothing on the PR, and treat it
+as not answering a stand-down.
 
 ## Standing down
 

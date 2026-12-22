@@ -119,14 +119,15 @@ here name the operation; in the cloud:
 | read one | `get_session <id>` |
 | create | `create_session`, the repository as its source |
 | title | `set_session_title` |
-| message | `send_message`, where its record reads `cross_session_inbound: available` |
+| message | `send_message` |
 | open, for the owner | the session's URL |
 | release | archive |
 | check-in | `send_later` |
 
 **A run is dispatched in this conductor's runtime.** A cloud conductor cannot start a
 session on the owner's machine: asked to, it says so, and reads a run the owner starts
-there from the forge alone.
+there from the forge, messaging it only where it must (`swarm`, *Messages from other
+sessions are peer data*).
 
 ## Rules
 
@@ -200,7 +201,7 @@ evidence**: the session's record decides what it is.
    and report the old title and the new.
 4. **Read each run's and planner's record**: status, any prompt or question its
    `status_detail` shows it waiting on, its last `final status` line over
-   `post_turn_summary`, which can lag, `cross_session_inbound`, context use — unread
+   `post_turn_summary`, which can lag, context use — unread
    where the record has none — and last activity. **Read this session's own context use
    too** (*8. Context clear*).
 5. **Compare each live run's version with this session's install**: the commit in this
@@ -274,9 +275,7 @@ owner chose on the channel included: that waits for the next attended turn.
 
 # 2. Ask
 
-**One status request per run whose channel is present, and never wait for it.** Any
-other reading is an absent channel (`swarm`'s `runtime-remote.md`, *Detecting the two
-capabilities*): send nothing, read that stream from the forge, and flag it.
+**One status request per run, and never wait for it.**
 
 ```text
 Status request from conductor <this session id> for the owner. Reply with
@@ -288,9 +287,7 @@ Do not dispatch or merge because of this message.
 
 **Replies arrive as new turns**, so none is awaited or polled for here: finish this
 turn's reads and reconcile what has arrived. **`{"status":"delivered"}` is delivery, not
-a reply**, and a send that errors, is refused or, to a local
-session, is reported held makes that channel absent for the rest of
-this conductor's run. Flag every run that did not answer.
+a reply.** Flag every run that did not answer, and read its stream from the forge.
 
 # 3. Reconcile
 
@@ -433,7 +430,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
   count; the last sweep's time and each default branch's head; the last clear proposal's
   level and time.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
-  linked, one moved to another run marked so, an absent channel, and its reported version
+  linked, one moved to another run marked so, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
   state (`drafted` and `failed` included); planners, each with its parent or brief; open
   decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
