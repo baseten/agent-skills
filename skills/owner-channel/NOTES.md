@@ -23,8 +23,6 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 **Why a draft and a held reply are stated here once.** The conductor's *Rules*, its owner pass and the page each said that a draft goes to the owner in full. An inbox would have been the fourth copy. The rule they repeat is protected rule 1's, whose home for held replies stays `rules/review-feedback.md`.
 
-**Why the id is recorded before the item is put (the audit of #318, 2026-12-22):** an inbox card's key is built from it, and an answer is matched on it. The ledger kept ids only for answered items, so a restarted session would have made up a new id, raised a second card, and left the first with no token to withdraw it. Scenario: `an-open-items-id-survives-a-restart`.
-
 **Why *last repair, then stop* is only ever "answer at <site>":** the run acts on a choice it observed by id at its site (`supervise-prs`, *Budgets*), so an answer given on a channel would read as chosen and do nothing.
 
 ## Taking an answer in
@@ -55,12 +53,14 @@ Source: #308, whose text is all this file was written from.
 
 **Why the author is read (the audit of #318, 2026-12-22):** the first version counted any answer returned for this session's card, so on a server a teammate can use, their "Go" would have been recorded as the owner's ruling and could have started a run. That is protected rule 2's test, observed authorship, which the page already applied. #312 rules out proof checks, and reading an author the server reports is not one. Scenario: `a-teammates-answer-on-a-card-is-not-the-owners`.
 
+**Why an item's id is derived from its site (the audit of #318, 2026-12-22):** a card's key is built from it. The ledger kept ids only for answered items, so a restarted session would have made up a new id, raised a second card, and left the first with no token to withdraw it. Derived, it needs nothing more in the ledger, which already links each open item to its site. Scenario: `an-open-items-id-survives-a-restart`.
+
 **Why a session to archive is a `decision` card (the audit of #318, 2026-12-22):** on an `owner_step` card, "done" could mean "archive it" or "I've archived it". Two named options leave one reading.
 
 **Where this departs from #308, on purpose:**
 
 - *Its item 4, checking a signature or package on an answer,* is left out: the tooling it needs is not there. An answer is the owner's by the author the server reports, or by the owner's word that nobody else can answer there, and `inbox.md` says no signature is checked.
-- *Its item 2, a token file named in the restart prompt.* The tokens stay in the scratchpad, but the prompt names no path: a restart prompt is kept in the ledger, a path to a secret is the kind of thing that then spreads, and raising a card again with its key recovers the token.
+- *Its item 2, a token file named in the restart prompt.* The tokens stay in the scratchpad, but the prompt names no path: a restart prompt is shown and pasted, a path to a secret is the kind of thing that then spreads, and raising a card again with its key recovers the token.
 - *Its item 7, runs raising their own cards.* #312 leaves what a run does unchanged, and a run's hold is raised at its site and pushed (`rules/conductor-exchange.md`, *Pushes*), its answer read there or from its conductor. A card of a run's own would be answered where neither reads it, so the first draft's clause allowing one came out in the contradiction pass.
 
 **Why open cards do not keep the check-in armed (contradiction pass before the PR):** nothing wakes the session on an answer, so an answer given after the check-in stops waits for the owner's next turn. Keeping the check-in for as long as a card is open would unbound a wake protected rule 9 bounds, so the gap is said in the report instead. The owner can decide otherwise.

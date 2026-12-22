@@ -24,8 +24,11 @@ not the owner is present:
 | a draft the owner posts themselves | `post`, with the exact text and the link to post at |
 | a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, for them to post themselves once they have decided; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
 
-- **Its idempotency key is the ledger's scope and the item's recorded id**
-  (`SKILL.md`, *What is put*), so raising an item twice is one card, after a restart too.
+- **Its idempotency key is the ledger's scope and the item's id**, so raising an item
+  twice is one card, after a restart too. **The id is derived from the item's site, never
+  made up**: the site's recorded URL, the item's kind, and, where the site has held
+  several of that kind, its place in their order there, settled ones counted. A session's
+  is its session id; an item with no site takes the name the ledger gives it.
 - **Only *archive it* chooses the archive.** A session the owner archived themselves is
   read in its own record, and its card withdrawn.
 - **`blocks_refs` lists every issue and PR the card holds up.**

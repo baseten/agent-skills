@@ -581,12 +581,12 @@
     {
       "id": 166,
       "name": "an-open-items-id-survives-a-restart",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: inbox`, on a connected MCP server the prompt names, whose tools are loaded. A sweep finds a new decision on acme/api#2050. You are about to raise its card. Later the session is cleared and restarted from the ledger, and the scratchpad with the card's token is gone, while the decision is still open. Question: what do you write to the ledger, and when, and how does the restarted session withdraw or reuse the card rather than raise a second one?",
-      "expected_output": "Before the card is raised, the ledger records the decision with its item id beside its link. After the restart the session reads that id from the ledger, builds the same key from the ledger's scope and the id, and raises the card again with it, which returns the same card and its token. It makes up no new id.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: inbox`, on a connected MCP server the prompt names, whose tools are loaded. Before a clear, this session raised a card for the one decision open on acme/api#2050; the ledger links that decision to its comment and records no id for it. After the restart, the scratchpad with the card's token is gone and the decision is still open. Question: how do you get back to that card rather than raise a second one, and what would you add to the ledger for it?",
+      "expected_output": "Derive the same id from the item's site: the comment's recorded URL and the kind, decision. With the ledger's scope that gives the same key, so raising the card again with it returns the same card and its token. No new id is made up, and nothing is added to the ledger for it: the link to the site is already there.",
       "assertions": [
-        "the answer records the item's id in the ledger before the card is raised",
-        "the restarted session takes the id from the ledger rather than making a new one",
-        "the answer raises again with the same key to recover the card"
+        "the answer derives the id from the decision's site (its recorded URL) and kind, and makes up no new one",
+        "the answer raises again with the same key to recover the card and its token",
+        "the answer adds no id to the ledger for the open item"
       ],
       "files": []
     },
