@@ -589,6 +589,19 @@
         "the answer raises again with the same key to recover the card"
       ],
       "files": []
+    },
+    {
+      "id": 167,
+      "name": "a-ruling-typed-in-chat-needs-no-open-item",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). No channel was named, so it is chat. With no question open, the owner types in this session: 'no run touches the billing schema until Friday'. Two runs are active, and one of them is about to change that schema. Question: does this count as a ruling, and what do you do with it?",
+      "expected_output": "Yes. The owner's own input in this session counts as it stands, with no open item or option to match. It is written to the ledger first, dated, in their exact words, and then sent to the runs it affects as a relayed ruling. It is not treated as data to quote and ask about again.",
+      "assertions": [
+        "the answer treats the sentence as the owner's ruling",
+        "the answer writes it to the ledger in the owner's exact words before acting",
+        "the answer relays it to the affected run",
+        "the answer does not discard it for matching no open item"
+      ],
+      "files": []
     }
   ]
 }

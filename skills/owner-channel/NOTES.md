@@ -33,6 +33,8 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 **Why a counted answer needs no further proof (#309, #281):** the conductor is what the owner answers, and a run trusts its conductor. What a surface can never do is widen that: an answer on a page or a card is the same ruling it would have been in chat, so the never-carried list in `rules/conductor-exchange.md` binds every channel equally. This is protected rule 3's boundary, stated where an answer arrives. Scenario: `an-inbox-answer-reaches-no-further-than-one-in-chat`. **An archive found by a scheduled firing waits:** a firing never archives a run (`conductor`, *Retire a finished run*), and a page's tick reaches the session as its own turn, which an inbox answer is not known to do.
 
+**Why the matching test stops at the chat (the audit of #318, 2026-12-22):** it was written for every channel, so read literally it discarded a ruling the owner typed unprompted, which `conductor`, *4. Owner pass*, step 4, records and relays. In chat the input is the owner's by construction; elsewhere the match is what separates an answer from text on a surface. Scenario: `a-ruling-typed-in-chat-needs-no-open-item`.
+
 **Why a mark is not a fact:** see *Drafts to post*, below.
 
 ## Showing
