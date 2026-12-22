@@ -467,7 +467,9 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
             bp["instructions"] = (
                 "Read the contract once, then answer each scenario below on its own, as if it "
                 "were the only one. Put each answer under a heading `## eval <id>`, in the order "
-                "given. No scenario's facts carry into another.")
+                "given. No scenario's facts carry into another. Each section is a whole answer, "
+                "graded without the others: whatever the contract or this packet asks for in or "
+                "at the end of an answer goes inside every section, never once for them all.")
             bp["scenarios"] = [{k: v for k, v in packets[c["id"]].items() if k != "contract_note"}
                                for c in group]
             (bdir / "packet.json").write_text(json.dumps(bp, indent=2) + "\n", encoding="utf-8")

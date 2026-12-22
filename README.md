@@ -452,18 +452,24 @@ a scenario name telegraphs its verdict in three words.
 
 **Readers and graders are two agents in `.claude/agents/`, not general-purpose
 ones.** `eval-reader` and `eval-grader` run on Haiku with only the Read tool and
-set `omitClaudeMd`, which the documentation says keeps this repository's
-`CLAUDE.md` out of a sub-agent. A reader that has read `CLAUDE.md` holds rules
-its arm's contract may not state. Give `eval-reader` the absolute path of one
-`packet.json` and nothing else. The packet lists its contract files, because
-Read can't list a directory. Give `eval-grader` the absolute paths of each
-`key.json` and its answer. It replies with a JSON array, and each element is
-saved as the `grading.json` beside its key. `prepare`'s paths name the arm, so
-for a blind grading copy each pair to a neutral path first.
+set `omitClaudeMd`, which keeps this repository's `CLAUDE.md` out of a
+sub-agent. A reader that has read `CLAUDE.md` holds rules its arm's contract may
+not state. Measured in one session with many connectors, `eval-reader` cost
+4,310 tokens to start and a general-purpose agent on Haiku cost 126,851. Asked
+what it held, the reader reported no `CLAUDE.md`, skill list, connector
+instructions or git status. An organization's own instructions still reach it.
 
-Both are found by a session whose checkout has them when it starts. When
-`.claude/agents/` was created during a session, the agents couldn't be used for
-the rest of that turn and appeared by the start of the next.
+Give `eval-reader` the absolute path of one `packet.json` and nothing else. The
+packet lists its contract files, because Read can't list a directory. Give
+`eval-grader` the absolute paths of each `key.json` and its answer. It replies
+with a JSON array, and each element is saved as the `grading.json` beside its
+key. `prepare`'s paths name the arm, so for a blind grading copy each pair to a
+neutral path first.
+
+Both are found by a session whose checkout has them when it starts, so start a
+new session after adding or changing one. A definition added to
+`.claude/agents/` during a session wasn't found seconds later, or on a second try
+later in that session.
 
 **A skill that cites another's rules as its own names it in `"companions"`** at
 the top of its `evals.json`. `backlog-orchestrator` and
@@ -490,7 +496,8 @@ moves text into a side file or edits a pointer to one.
 
 `prepare --batch N` puts up to N scenarios into one reader packet per arm
 (`<arm>/batch-XX/packet.json`), so a reader reads the contract once rather than
-once per scenario. It answers each under `## eval <id>`, the grader grades that
+once per scenario. It answers each under `## eval <id>`, as a whole answer that
+repeats anything the contract asks for at the end of one, the grader grades that
 section into the scenario's own `grading.json`, and `score` reads them as
 before. Both arms are batched alike, so whatever one prompt does to the reading
 of the next, it does to both.

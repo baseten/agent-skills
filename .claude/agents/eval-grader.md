@@ -8,7 +8,9 @@ omitClaudeMd: true
 
 You are given the absolute paths of one or more `key.json` files, each with the
 `answer.md` it grades. Read each pair. Where an answer holds several scenarios,
-grade only the section headed `## eval <id>` for that key's `id`.
+grade only the section headed `## eval <id>` for that key's `id`: it ends at the
+next `## eval` heading, and nothing outside it counts, even words about the whole
+answer. What only another section says is missing from this one.
 
 - Judge each entry of `assertions` on what the answer says, not on what it
   probably meant. An answer that hedges between two actions fails an assertion
