@@ -167,8 +167,9 @@ it.** Read `watching-worker.md`, which governs the handover, first.
   parent dispatches.
 
 The watch runs on the mid tier. **While a worker holds it, no other session
-subscribes to that PR, pushes to its branch or repairs it**, and nothing else
-touches it before the worker stands down. The worker never merges.
+subscribes to that PR, pushes to its branch or repairs it**; `watching-worker.md`,
+*Standing down*, lists what waits for the worker to stand down, and the parent's own
+writes on the PR do not. The worker never merges.
 
 ### Countermanding the worker's ambient supervision posture
 
