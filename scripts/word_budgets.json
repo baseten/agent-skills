@@ -31,7 +31,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 10057,
+      "budget": 10040,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -59,7 +59,7 @@
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
-      "budget": 1244,
+      "budget": 1197,
       "target": 3000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -239,7 +239,7 @@
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {
-      "budget": 1037,
+      "budget": 1010,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
