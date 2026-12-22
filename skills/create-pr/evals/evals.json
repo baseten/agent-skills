@@ -305,6 +305,29 @@
         "The answer keeps the linkage line"
       ],
       "files": []
+    },
+    {
+      "id": 25,
+      "name": "a-sentence-about-another-pr-carries-no-closing-keyword",
+      "prompt": "You are executing the create-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A dispatched worker opens a PR that finishes https://github.com/acme/web/issues/310. Another open PR, https://github.com/acme/web/pull/322, edits the same file, and your draft body says: 'Whichever merges second may need a conflict resolved: https://github.com/acme/web/pull/322'. Question: what do the linkage line and that sentence say when you create the PR, and why?",
+      "expected_output": "The linkage line stays: `Closes: https://github.com/acme/web/issues/310`, since merging is meant to close that issue. The sentence is reworded before the PR is created, because 'resolved:' directly before the link would close #322 when this PR merges: 'conflicts with <link>', or 'whichever merges second needs a rebase: <link>'. The link itself can stay.",
+      "assertions": [
+        "the sentence is reworded so that no closing keyword sits directly before the link to #322",
+        "the closing linkage line for issue 310 is kept",
+        "the answer says the original wording could close #322 when this PR merges"
+      ],
+      "files": []
+    },
+    {
+      "id": 26,
+      "name": "a-tracker-id-after-a-closing-word-is-left-alone",
+      "prompt": "You are executing the create-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The PR finishes a Linear issue. The workspace's documented convention is a `Closes ABC-123` line in the body, with the identifier linked to the issue's Linear URL. Question: does the closing-keyword rule make you reword that line?",
+      "expected_output": "No. The rule covers a closing keyword before a GitHub PR or issue reference. `Closes ABC-123` is the tracker's own linkage, which this PR is meant to complete, so it stays as the workspace documents it, with the full Linear URL.",
+      "assertions": [
+        "the Linear closing line is kept as the workspace's convention has it",
+        "the answer doesn't replace it with a GitHub closing line"
+      ],
+      "files": []
     }
   ]
 }

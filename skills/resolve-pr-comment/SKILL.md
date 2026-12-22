@@ -143,7 +143,8 @@ then push once, `git push -u origin <branch>`, after every thread's commit is ma
 
 Commit messages should describe the
 fix, not reference the review comment ("Fix off-by-one in pagination", not
-"Address PR comment"). **A commit message that asserts something about existing
+"Address PR comment"), and follow *Closing keywords*
+(`references/authored-write-form.md`). **A commit message that asserts something about existing
 code needs the same read behind it as a reply does**
 (`references/establish-do-not-assume.md`, *You are about to assert it*) — a
 message is a durable claim nobody re-reads later, and a wrong one about why a

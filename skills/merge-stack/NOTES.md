@@ -30,6 +30,12 @@ A rebase can invalidate approvals or rerun CI, so the status a PR had before its
 
 **A default for every repository, with or without `minimize-ci-runs` (#179):** a squash merge's default message concatenates the PR's commit messages, and under the key those carry `[skip ci]` — so the merge commit would skip CI on the base, the one run nothing defers. Writing the message explicitly, without any skip token, keeps base CI unconditional; it costs nothing where no PR commit carried one.
 
+## Why a closing keyword holds a merge (2026-12-22)
+
+The incident, and what GitHub documents, are in `rules/authored-write-form-notes.md`, *Closing keywords*. The read sits here because every merge the skills make goes through this one, the gate's and a direct request's alike, and because a body can change after a settle read it. Only messages the merge would land are read: a squash message is written here, so the branch's own messages never reach the base. A squash made by hand is different, and the shared rule's closing-report sentence covers it. Where the method lands them, the choice is the owner's: a pushed commit isn't rewritten to fix its message, and picking a squash unasked would be inventing a method.
+
+The re-read after the merge is there because that incident took a while to trace. The closed PR's own timeline names what closed it, and the first search covered only commit messages.
+
 ## Failure and recovery
 
 Remote branches and GitHub PR state are the durable record; a resumed session's memory of "what step I was on" is not. Rediscovering actual bases and head SHAs first — and stopping when state is ambiguous — is what prevents replaying a rebase against a branch that was already rewritten, which would rewrite it a second time and corrupt the very diffs the first pass preserved.
@@ -38,11 +44,11 @@ Remote branches and GitHub PR state are the durable record; a resumed session's 
 
 **Why the identity read-back is per write kind through each pair:** a merge, a base retarget, and a body edit are distinct write kinds a platform may author differently, and one stack operation routinely performs several through the same (transport, credential) pair. Reading back only a pair's first write would return the merge author while silently losing the retarget or body-edit author — and later operations would then consume the wrong kind's evidence. The full rule lives in `rules/posting-identity.md`.
 
-## Why the form rule reaches only the body edit
+## Why brevity reaches only the body edit
 
-`references/authored-write-form.md`, applies to every authored write, and this skill makes three kinds. Two of them — a merge and a base retarget — author no body at all, so brevity has nothing to govern there; reading the rule as covering them makes it unsatisfiable for two thirds of what this skill does.
+`references/authored-write-form.md` applies to every authored write, and this skill makes three kinds. Two of them — a merge and a base retarget — author no body at all, so brevity has nothing to govern there. That is true of brevity alone: a merge message is text this skill writes, and the rule's skip-token and closing-keyword parts bind it. This section and *Output* once said the whole rule stopped at the body edit, which contradicted the merge step (the first item of #337).
 
-The third is the case that matters, and it narrows the rule rather than applying it. A descendant PR is frequently a person's, and the retarget touches their body. Shortening it would be editing their prose. So the restriction is stated at the edit itself (*Update `Depends on:` after parent merge*) and not only in the Output section that names the rule: a worker reading the general rule and then the edit step has to meet the narrow version last, or it reads the two as a conflict and picks one.
+The body edit is the case that matters, and it narrows brevity rather than applying it. A descendant PR is frequently a person's, and the retarget touches their body. Shortening it would be editing their prose. So the restriction is stated at the edit itself (*Update `Depends on:` after parent merge*) and not only in the Output section that names the rule: a worker reading the general rule and then the edit step has to meet the narrow version last, or it reads the two as a conflict and picks one.
 
 **Whether the edit is made at all (#163, owner's rulings 2026-09-30):** always. The write-form rule limits body edits after creation to a draft, the unapproved, unedited body of a PR the run created, or a PR whose merge opt-in (`auto-merge`, or `auto-merge-dependencies` for a dependency PR under that gate) is resolved on, and exempts the `Depends on:` line, which is stack metadata the run may always update. So this edit is made on every descendant, including on a direct invocation, and only reported where the PR is published — which keeps the worked examples and a rerun's rediscovery consistent with the body a rerun finds.
 

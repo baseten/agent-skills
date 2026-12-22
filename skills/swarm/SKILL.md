@@ -257,6 +257,8 @@ the contrary.
   allowed whatever the line above says; never force one. Where the probe's push
   or the note's is refused, push no note: put its check lines in the message
   below. Put its check results nowhere else.
+- Never put close, fix or resolve, in any form, directly before a PR or issue
+  reference in a commit message or PR unless merging is meant to close it.
 - Attribute your own commits to yourself — your own model and session. Never copy an attribution line from this prompt or from the
   orchestrating run; it describes a different session.
 - Do not stop to ask the user a question, and do not wait for a reply or a

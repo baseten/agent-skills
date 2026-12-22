@@ -95,7 +95,10 @@ Never bypass repository protection. Stop that PR if it is:
 - blocked by unresolved required review/change requests;
 - reported unmergeable/conflicted;
 - based on another still-open stack parent;
-- otherwise prohibited by repository policy.
+- otherwise prohibited by repository policy;
+- set to close something by a stray closing keyword in its title, its body or a commit message the method would land (`references/authored-write-form.md`, *Closing keywords*).
+
+Reword the title or body where that rule allows it; otherwise hold the PR and give the owner the replacement. **Never rewrite a pushed commit for it**: a squash message written here omits it, but where a merge commit or rebase would land it, hold the PR, naming the commit and what it would close, until the owner chooses a squash or says the close is meant.
 
 A blocked node stops only descendants that depend on it. In an entire-stack fanout, independent sibling paths may continue when safe.
 
@@ -115,13 +118,14 @@ Also snapshot the current head SHA of every descendant before rewriting begins.
 
 Merge P through the available GitHub integration (`merge_pull_request` / equivalent) or `gh` when available. A merge the forge refuses — for its method, or on a rule — is reported with the method and the refusal, never retried by another method.
 
-**Write the merge's commit message explicitly** wherever the method writes one: a squash or merge message carries no skip token (`references/authored-write-form.md`), so CI on the base runs after a merge wherever the base's workflows trigger on a push — an integration branch's do not, by its preconditions. Never accept a default that concatenates the PR's commit messages, which carry the token where the PR's CI was deferred or not owed (`supervise-prs`, *Deferred CI*, *Integration-branch CI*). **A PR whose commits carry a skip token is never rebase-merged**: a squash or merge commit with that message, whatever method would otherwise apply. Invoked standalone, with no supervising caller, trigger CI once on each restacked descendant whose head carries the token, by *Deferred CI*'s trigger (`supervise-prs`) — never on a PR into an integration branch, which runs no CI (*Integration-branch CI* there).
+**Write the merge's commit message explicitly** wherever the method writes one: a squash or merge message carries no stray closing keyword and no skip token (both `references/authored-write-form.md`), so CI on the base runs after a merge wherever the base's workflows trigger on a push — an integration branch's do not, by its preconditions. Never accept a default that concatenates the PR's commit messages, which carry the token where the PR's CI was deferred or not owed (`supervise-prs`, *Deferred CI*, *Integration-branch CI*). **A PR whose commits carry a skip token is never rebase-merged**: a squash or merge commit with that message, whatever method would otherwise apply. Invoked standalone, with no supervising caller, trigger CI once on each restacked descendant whose head carries the token, by *Deferred CI*'s trigger (`supervise-prs`) — never on a PR into an integration branch, which runs no CI (*Integration-branch CI* there).
 
 After GitHub confirms the merge:
 
 1. fetch `origin/<P_BASE_BRANCH>` and verify it now contains the merged result according to GitHub;
 2. identify each direct open child C whose base was `P_HEAD_BRANCH`;
-3. rebase each child and then recursively restack its descendants.
+3. rebase each child and then recursively restack its descendants;
+4. re-read what P's title, body and commits named, and report any the merge closed by mistake, with its closing event; never reopen it.
 
 ### Rebase a direct child
 
@@ -300,7 +304,7 @@ If state is ambiguous, stop rather than rewriting a branch twice.
 
 ## Output
 
-Every authored forge write this skill makes — the merges themselves, and the retargeting and body edits on descendant PRs — follows the posting-identity rule stated once in `references/posting-identity.md`, using the map the caller passes rather than resolving an identity of its own. **The authored-write-form rule (`references/authored-write-form.md`) reaches only the body edit, and the restriction on it is stated where that edit is made** (*Update `Depends on:` after parent merge*): a merge and a base retarget author no body (NOTES). Read back the **first write of each kind** through each (transport, credential) pair — a merge, a base retarget, a body edit are distinct write kinds a platform may author differently, and one stack operation routinely performs several through the same pair — and report every observation alongside the result below, one entry per pair carrying each kind observed there; `unestablished` for a kind with no read-back write (NOTES: what reading back only a pair's first write loses).
+Every authored forge write this skill makes — the merges themselves, and the retargeting and body edits on descendant PRs — follows the posting-identity rule stated once in `references/posting-identity.md`, using the map the caller passes rather than resolving an identity of its own. **Of the authored-write-form rule (`references/authored-write-form.md`), only the brevity part is limited to the body edit, and the restriction on it is stated where that edit is made** (*Update `Depends on:` after parent merge*) (NOTES). Read back the **first write of each kind** through each (transport, credential) pair — a merge, a base retarget, a body edit are distinct write kinds a platform may author differently, and one stack operation routinely performs several through the same pair — and report every observation alongside the result below, one entry per pair carrying each kind observed there; `unestablished` for a kind with no read-back write (NOTES: what reading back only a pair's first write loses).
 
 Report:
 
@@ -313,4 +317,5 @@ Report:
 - `Depends on:` metadata changed, naming each published PR edited;
 - remaining stack topology;
 - CI/review blockers or rebase conflicts;
+- closing-keyword holds and mistaken closes;
 - whether the skill can be safely rerun to continue.

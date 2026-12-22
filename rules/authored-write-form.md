@@ -42,6 +42,17 @@ The one write with a budget, since a reviewer reads it before starting:
 
 **Contents the write's own site mandates win over brevity**: `create-pr`'s linkage and `Depends on:` lines, `settle-outstanding-decisions`'s ruling record, a worker report's judgment. Brevity governs how each required element is written, never whether: one dropped to shorten a write is a defect.
 
+## Closing keywords
+
+**In a PR title, a PR body or a commit or merge message, never put a closing keyword directly before a PR or issue reference unless merging is meant to close it**; any other is *stray*. The keywords are close(s/d), fix(es/ed) and resolve(s/d), any case, colon or not; a reference is `#123`, `owner/repo#123` or a full GitHub URL.
+
+- Bad: `whichever merges second may need a conflict resolved: <PR link>`
+- Good: `whichever merges second needs a rebase: <PR link>`
+
+**Not stray**: linkage for each issue the PR finishes; a tracker's own form (`Closes ABC-123`); a keyword in a body's code span or block, but not a commit message's; and, before a merge, a reference it can't close, already closed or where the merger can't write.
+
+A created PR's title is reworded on the rows below, tested on its own text. **A run leaving the merge to the owner names every stray one, commits and code spans included, in its closing report**, to keep out of a hand-made squash message.
+
 ## Editing a PR body after it is created
 
 Creating a PR is not an edit. After creation:

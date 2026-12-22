@@ -323,7 +323,7 @@ decisions wait. Questions this turn acts on come before the report; the rest fol
    question is a decision, asked as one.
    **A run's `blocked: permission` is never asked here**: only the owner, in that run's
    session, lifts it (*Report*, *Confirm in a session*).
-   **A PR body change its run may not make, on a PR it created, is one decision per PR**: the whole replacement,
+   **A PR body or title change its run may not make, on a PR it created, is one decision per PR**: the whole replacement,
    shown as a diff, with *apply*, *edit* or *skip*. On *apply*, this skill writes that exact
    text once and reads it back (`references/authored-write-form.md`, *Editing a PR body
    after it is created*).

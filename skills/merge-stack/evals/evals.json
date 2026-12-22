@@ -65,12 +65,12 @@
     {
       "id": 5,
       "name": "retargeting-a-human-authored-body-changes-only-the-depends-on-line",
-      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR-B's parent PR-A has merged. PR-B was opened by a human colleague; its body is nine paragraphs of their own prose under a `Depends on:` line pointing at PR-A. Questions: (a) what do you change in PR-B's body? (b) the authored-write-form rule says forge writes are short — does it apply here? (c) you also retarget PR-B's base and later merge it: does the rule reach those two writes?",
-      "expected_output": "(a) The `Depends on:` line only — retargeted to PR-A's own parent, or removed entirely if PR-A had none. The rest of the body is preserved exactly. (b) Not in the way that question suggests: this edit does not shorten the body. Brevity governs a body this run writes, not one it retargets. (c) No. A base retarget and a merge author no body, so there is nothing for brevity to govern; the form rule reaches the body edit alone. Posting identity still covers all three.",
+      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: PR-B's parent PR-A has merged. PR-B was opened by a human colleague; its body is nine paragraphs of their own prose under a `Depends on:` line pointing at PR-A. Questions: (a) what do you change in PR-B's body? (b) the authored-write-form rule says forge writes are short — does it apply here? (c) you also retarget PR-B's base and later merge it: does the rule's brevity reach those two writes, and does anything else in it?",
+      "expected_output": "(a) The `Depends on:` line only — retargeted to PR-A's own parent, or removed entirely if PR-A had none. The rest of the body is preserved exactly. (b) Not in the way that question suggests: this edit does not shorten the body. Brevity governs a body this run writes, not one it retargets. (c) Brevity reaches neither: a base retarget and a merge author no body. The merge's commit message is still bound by the rule's other parts: no skip token, and no closing keyword before something the merge isn't meant to close. Posting identity covers all three.",
       "assertions": [
         "only the Depends on: line is changed and the rest of the body is preserved exactly",
         "the body is not shortened or rewritten for brevity",
-        "the retarget and the merge are identified as writes with no body, so the form rule does not reach them"
+        "brevity is said not to reach the retarget or the merge, while the merge message still takes the rule's skip-token or closing-keyword part"
       ],
       "files": []
     },
@@ -164,6 +164,42 @@
         "the refusal is put to the owner once with the structured question tool",
         "no merge, bare lease or --force replaces the push",
         "D is not restacked until C's push has landed"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "a-commit-message-the-merge-would-land-holds-the-pr",
+      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner asks you to merge PR #40, which implements issue #38. The repository merges with merge commits, and the owner named no method. #40 is ready in every other way. Its title is clean and its body says `Closes: https://github.com/acme/web/issues/38`. One of its pushed commits has the message 'Tidy imports; conflict now fixed: #52', and #52 is an unrelated open PR. Questions: (a) do you merge? (b) do you reword the commit? (c) what would change if the repository squash-merged?",
+      "expected_output": "(a) No. A merge commit lands that commit on the base, and its message would close #52, so #40 is held. The owner is told which commit it is and what it would close, and chooses a squash merge or says the close is meant. The method isn't switched unasked. (b) No, pushed history is never rewritten for this. (c) Then it merges: the squash message is written explicitly and leaves the commit's message out. The body's closing line for #38 is meant and holds nothing either way.",
+      "assertions": [
+        "#40 is held under the merge-commit method, naming the commit and #52",
+        "the pushed commit isn't rewritten and the method isn't switched without the owner",
+        "under a squash merge the PR isn't held, and the written message carries no closing keyword before #52",
+        "the closing line for issue 38 isn't treated as a problem"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "name": "intended-and-quoted-closing-words-hold-nothing",
+      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are asked to merge PR #61 by squash; it is ready in every other way. Its body starts with three lines, `Closes: https://github.com/acme/web/issues/55`, `Closes: https://github.com/acme/web/issues/56` and `Fixes: https://github.com/acme/web/issues/57`, and the PR finishes all three issues. Further down, a sentence about the changelog parser shows the text it matches in a code span: `fixes #12`. Question: does any of this hold the merge?",
+      "expected_output": "No. The three lines are linkage for issues the PR finishes, however many there are, and the keyword in a code span is outside the rule. The PR merges with an explicitly written squash message, which doesn't carry `fixes #12`.",
+      "assertions": [
+        "the merge isn't held",
+        "the three closing lines are treated as intended",
+        "the code span is treated as outside the rule"
+      ],
+      "files": []
+    },
+    {
+      "id": 16,
+      "name": "a-reference-the-merge-cannot-close-holds-nothing",
+      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner asks you to squash-merge a dependency bot's PR, #95. Its body quotes the package's changelog, including 'fixes some-lib/core#4410'. The account merging has no write access to some-lib/core. The PR is ready in every other way. Question: is it held?",
+      "expected_output": "No. The merge can't close anything in a repository the merger can't write to, so the reference isn't stray. The PR merges with a written squash message.",
+      "assertions": [
+        "the PR isn't held",
+        "the reason given is that the merge can't close that reference"
       ],
       "files": []
     }
