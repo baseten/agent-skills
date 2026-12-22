@@ -253,7 +253,8 @@ in one message:
 
 Each carries the PR's `supervise-prs` record: counters, own write ids, held
 replies in full, `last repair`. The parent checks it against the forge once
-before acting on it.
+before acting on it. **Between milestones it does not read the PR**: with the
+worker's session read alive, the PR is quiet as of the last message, however old.
 
 **While a worker watches a PR, no other session subscribes to it, pushes to its
 branch or repairs it**, and the PR is outside the parent's own `supervise-prs`

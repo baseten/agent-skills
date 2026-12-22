@@ -60,6 +60,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the parent announces a moved base:** observed in a cloud session: a review comment and a CI completion each woke the subscribed worker, and a merge conflict caused by its base moving sent nothing. The parent made or learned of the move, so it is the one party that can say so.
 
+**Why the parent does not read a watched PR between milestones:** in this change's own eval round a reader treated two days without a message as a gap and read the PR again. That puts back the cost the move takes out. The live-session read is what tells a quiet worker from a gone one.
+
 **Why nothing touches the PR before a stand-down:** also observed: a settled worker, still subscribed, woke on a new review and pushed a fix while a second session had been sent to repair the same PR. Neither was wrong by its own contract. Silence cannot stand in for the stand-down, because an idle watcher and a gone one look the same from outside, and the idle one wakes.
 
 **Why escalated and last passes go back to the parent:** both are judgement under *Model*, and a mid-tier session invoking `repair-pr` in its own context cannot raise its own tier. It also keeps the owner's word on *last repair, then stop* with the session that heard it.

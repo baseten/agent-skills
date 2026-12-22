@@ -30,7 +30,7 @@ Added in #154, from a field report on an `implement-issue` run in a Claude Code 
 
 **Why the swarm sentence changed from a reassurance to a rule:** "it does not reach a worker a swarm dispatches" was written on the countermand holding. `runtime-remote.md` records residue — a worker that arms a wake anyway — and a worker in that state was outside the rule by its own wording. The countermand still keeps workers from arming; the rule now covers the one that does.
 
-**Why a watching worker is outside this section (#302):** it runs `supervise-prs`, so it has a policy to answer a wake with. The override binds it as it binds any supervising session: only a dispatched `repair-pr` repairs.
+**Why a watching worker is outside this section (#302):** it runs `supervise-prs`, so it has a policy to answer a wake with. The override binds it as it binds any supervising session: only a dispatched `repair-pr` repairs. *The watch ends with the run* allows the hand-over between parent and worker for the same reason: each side runs a supervising skill, and unsubscribing first means the PR never has two watchers.
 
 ## Answering a wake
 
