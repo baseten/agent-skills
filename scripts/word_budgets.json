@@ -43,7 +43,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 5053,
+      "budget": 5195,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -175,7 +175,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3734,
+      "budget": 3751,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -187,7 +187,7 @@
       "target": 1500
     },
     "rules/posting-identity.md": {
-      "budget": 3162,
+      "budget": 3173,
       "target": 1500
     },
     "rules/prose-review-round-budget.md": {
@@ -211,7 +211,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3695,
+      "budget": 3712,
       "target": 1500
     },
     "rules/watch-and-read.md": {
@@ -263,11 +263,11 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1447,
+      "budget": 1458,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
-      "budget": 1367,
+      "budget": 1654,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

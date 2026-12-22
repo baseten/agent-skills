@@ -186,7 +186,8 @@ evidence**: the session's record decides what it is.
    only by the owner's go naming its id**. One whose parent is any other session is that
    session's — a run's worker, or a peer's run — and is left alone. One with no parent
    titled `Orchestrator:` or `Worker:` is **doubtful**: reported once and offered for
-   adoption, never asked for status or retitled before that go. A session recorded or
+   adoption, the offer naming any other `Conductor:` session with the same repository among
+   its sources, whose run it may be; never asked for status or retitled before that go. A session recorded or
    titled as a reviewer is never a run (step 9), nor is a conductor: this session, its
    earlier ids, and every successor the ledger records, a withdrawn one included, whatever
    their parent.
@@ -259,7 +260,8 @@ any 7-day deadline, and what the owner's channel has it carry, all from the late
 snapshot; one that differs replaces it at its time. Its id and next time go in the ledger.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
-defines one — and shows the owner's channel even where nothing changed. It executes a
+defines one — and shows the owner's channel even where nothing changed. It proposes a clear, and hands over on the
+owner's standing go (`context-clear.md`; a `status` turn does neither). It executes a
 pending dispatch go once verified, takes in an answer found on the channel, archives a
 drafted reviewer whose review the owner submitted (`reviewers.md`), and lists runs ready
 to retire. It asks and rules nothing, starts no reviewer, and archives no run**, one the
@@ -281,7 +283,8 @@ Do not dispatch or merge because of this message.
 
 **Replies arrive as new turns**, so none is awaited or polled for here: finish this
 turn's reads and reconcile what has arrived. **`{"status":"delivered"}` is delivery, not
-a reply**, and a send that errors or is refused makes that channel absent for the rest of
+a reply**, and a send that errors, is refused or, to a local
+session, is reported held makes that channel absent for the rest of
 this conductor's run. Flag every run that did not answer.
 
 # 3. Reconcile
@@ -385,7 +388,7 @@ redispatch, or drop it. Nothing is redispatched for that work before their go.
 
 **Retire a finished run** by archiving its session, **only on the owner's answer choosing
 it**, in an attended turn or on their channel; no standing ruling, go or scheduled firing
-stands in. **Before listing or offering any run as ready, a scheduled firing
+stands in. **Before listing, offering or archiving any run as ready, a scheduled firing
 included, read `retire.md`, *Retire a finished run*, and check every condition there on the
 forge this turn**: nothing of a run may be stranded, and its handover comes first. An
 attended turn asks one `AskUserQuestion` over the ready runs. Archive exactly the runs chosen. A
@@ -407,14 +410,17 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count; the last sweep's time and each default branch's head.
+  count; the last sweep's time and each default branch's head; the last clear proposal's
+  level and time, the standing go for a hand-over or its refusal, any successor's id, and
+  the hand-over count.
 - **Pointers**: a row per run — epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, an absent channel, and its reported version
-  (`not reported` where none) with step 5's result; reviewers, each with its PR; open
+  (`not reported` where none) with step 5's result; reviewers, each with its PR, session link and
+  state (`drafted` and `failed` included); open
   decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
   linked to its record.
 - **What nothing else holds**: the owner's gos and rulings, dated, in their exact words,
-  each with its item's id, question, option and outcome; the merge notes; every pending draft; **every dispatch's
+  each with its item's id, question, option and outcome, and a link where posted; the merge notes; every pending draft; **every dispatch's
   prompt verbatim as sent**, never rebuilt afterwards, and which one seeds the next; each
   run's latest handover, and what the owner ruled lost; each retirement, with any recovery
   ref left to the owner and its head; messages held for a stale run; and this skill's
@@ -436,13 +442,19 @@ checked, so past a point this skill hands its state to the ledger and starts cle
 window.** Compare it each sweep with `external_metadata.context_usage.used_tokens`. It
 stands wherever it is below `autocompact_state.threshold`, as 200,000 is below 360,000.
 Only a point at or above that threshold, which could never fire, is replaced, by 60% of
-the threshold, and reported. **Where the record carries no context use, the report says once that it is
+the threshold, and reported. A record with no threshold is read with `max_tokens` in its
+place. **Where the record carries no context use, the report says once that it is
 unread**, and the routine runs when the operator asks.
 
 **Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
 the routine, the field feedback it drafts (`references/field-feedback.md`), and the
 hand-over to a fresh conductor where nobody is there to clear. Only
 the operator can type `/clear`; no tool runs it.
+
+**An unattended hand-over needs the owner's standing go.** In the first attended turn
+where the ledger holds neither that go nor a refusal, ask once: "When my context is full
+and you don't answer, may I hand over to a fresh conductor session?" Record the answer in
+their words.
 
 **After a restart** where this session's id is not the ledger's, **and after every
 hand-over**, whose successor has already put its id there, first send
