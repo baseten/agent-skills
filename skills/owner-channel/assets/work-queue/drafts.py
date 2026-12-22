@@ -4,7 +4,7 @@ Not run on its own: build.py, carry.py, prune.py and refresh.py load it from
 their own directory by path, so `python3 -I` still imports nothing from the
 working directory.
 
-A **draft** is text the owner posts themselves, wherever it goes (conductor,
+A **draft** is text the owner posts themselves, wherever it goes (owner-channel,
 work-queue.md, *Drafts to post*). Every entry carries `id`, `kind`, `label` (where
 it goes, as the page groups it), `gist` (one line) and `text` (the exact text,
 shown verbatim), and may carry `who` (whom it answers) and `note`. By kind:

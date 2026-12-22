@@ -35,7 +35,7 @@ saved from inside the page, nor what the conductor put there in an earlier turn.
 Both sides are read through drafts.py, so a live page built before drafts, whose
 state holds `replies`, carries its replies and their ticks as review-thread drafts.
 
-It never turns a mark into a ruling — conductor, work-queue.md, *Answers*.
+It never turns a mark into a ruling — owner-channel, work-queue.md, *Answers*.
 """
 import argparse
 import importlib.util

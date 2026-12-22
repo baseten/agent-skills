@@ -62,7 +62,7 @@ a conductor's reviewer only drafts on a PR no run owns.
 
 **Why *Post yourself* is its own group (owner's ruling, 2026-11-16):** no run posts in a review thread a person other than the owner is in, not even a reply the owner approved (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*). Listed under *Approve drafts*, such a reply would ask for an approval that changes nothing; what the owner does is copy, edit, post and resolve, so the group names that act.
 
-**Why *Post yourself* covers every draft the owner posts (a live conductor, 2026-11-27):** the group named only review threads, so a reply the owner had to post on a Notion comment thread, a Slack message or a line of a published PR body had no group, and a conductor listed nineteen Notion replies and two Slack messages as plain items with their text pointing at the ledger. What the owner does is the same wherever the text goes, and nobody's approval lets a run post any of them, so they share the group; the full text goes on the work queue (`conductor`, `work-queue.md`, *Drafts to post*).
+**Why *Post yourself* covers every draft the owner posts (a live conductor, 2026-11-27):** the group named only review threads, so a reply the owner had to post on a Notion comment thread, a Slack message or a line of a published PR body had no group, and a conductor listed nineteen Notion replies and two Slack messages as plain items with their text pointing at the ledger. What the owner does is the same wherever the text goes, and nobody's approval lets a run post any of them, so they share the group; the full text goes on the owner's channel (`owner-channel`, *What is put*; the work queue's own form is its `work-queue.md`, *Drafts to post*).
 
 **Why *Changed since* is in the chat at all:** PR #201's conductor rule kept every
 change out of chat, and a sweep with nothing for the owner was one line. The
@@ -94,8 +94,9 @@ A question returns only when its item is new or changed.
 a page rendering *Needs you* in full, so the one-line unchanged form and the closing
 link stay short while the full list is one click away. The rule names the slot only;
 what the page holds, when it is republished, and that it is private to the owner are
-the consumer's (`conductor`, *Report*, *The work queue*), and where no page is kept
-the ledger link alone stands, as before.
+`owner-channel`'s, and where no page is kept the ledger link alone stands, as before.
+Since #312 the rule says the owner's channel, of which the work queue is one kind, so
+it binds an inbox the same way.
 
 ## Records
 
@@ -161,7 +162,7 @@ where one run's news stopped and another's began; context switches between runs
 and between issues were unmarked. A heading with the session, repository and epic
 makes every block self-locating.
 
-**Why an item's links run worker, PR, review page, issue (owner's ruling, 2026-11-11):** the issue line used to lead with the issue and the PR, the worker session last, and the conductor's work-queue page used a different order again. The owner acts on a run in its session, then reads its PR, then its diff in the tracker, then the issue for context, so that is the order, and it is one order in the chat and on the page so each link is always in the same place. A link an item lacks is dropped rather than replaced, so a missing review page never shifts the issue into its slot unannounced.
+**Why an item's links run worker, PR, review page, issue (owner's ruling, 2026-11-11):** the issue line used to lead with the issue and the PR, the worker session last, and the conductor's work-queue page (now `owner-channel`'s) used a different order again. The owner acts on a run in its session, then reads its PR, then its diff in the tracker, then the issue for context, so that is the order, and it is one order in the chat and on the page so each link is always in the same place. A link an item lacks is dropped rather than replaced, so a missing review page never shifts the issue into its slot unannounced.
 
 **Why every reference is a link, and the repository once:** references were
 written three ways in one message — a full `org/repo#N`, a bare `#N`, and plain
