@@ -44,14 +44,14 @@ The one write with a budget, since a reviewer reads it before starting:
 
 ## Closing keywords
 
-**In a PR title, a PR body or a commit or merge message, never put a closing keyword directly before a PR or issue reference unless merging is meant to close it.** The keywords are close, closes, closed, fix, fixes, fixed, resolve, resolves and resolved, in any case, with or without a colon; a reference is `#123`, `owner/repo#123` or a full GitHub URL. GitHub matches the words, not the sentence, and closes a PR as readily as an issue.
+**In a PR title, a PR body or a commit or merge message, never put a closing keyword directly before a PR or issue reference unless merging is meant to close it**; any other is *stray*. The keywords are close(s/d), fix(es/ed) and resolve(s/d), any case, colon or not; a reference is `#123`, `owner/repo#123` or a full GitHub URL.
 
 - Bad: `whichever merges second may need a conflict resolved: <PR link>`
-- Good: `conflicts with <PR link>`, or `whichever merges second needs a rebase: <PR link>`
+- Good: `whichever merges second needs a rebase: <PR link>`
 
-**Meant**: a linkage line for each issue the PR finishes, however many. **Outside the rule**: a tracker's own form (`Closes ABC-123`), and a keyword in a code span or block in a PR body; a commit message has no such shelter.
+**Not stray**: linkage for each issue the PR finishes; a tracker's own form (`Closes ABC-123`); a keyword in a body's code span or block, but not a commit message's; and, before a merge, a reference it can't close, already closed or where the merger can't write.
 
-A created PR's text is reworded only where the table below allows a body edit, its title on the same rows.
+A created PR's title is reworded on the rows below, tested on its own text. **A run leaving the merge to the owner names every stray one, commits and code spans included, in its closing report**, to keep out of a hand-made squash message.
 
 ## Editing a PR body after it is created
 

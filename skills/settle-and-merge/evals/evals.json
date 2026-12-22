@@ -792,6 +792,30 @@
         "#71 isn't held by it"
       ],
       "files": []
+    },
+    {
+      "id": 66,
+      "name": "a-commit-keyword-is-a-decision-that-holds-its-own-pr",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). backlog-orchestrator settles two PRs under a conductor, in a repository with `auto-merge: true` that merges with merge commits. Every gate condition holds for both, bar this: a pushed commit on #80 says 'Tidy imports; conflict now fixed: #75', and #75 is an unrelated open PR. Questions: (a) what do you raise for #80, and where? (b) does #81 merge? (c) the owner's account then replies 'squash' on the item, and that comment isn't one of the run's writes. What happens at the next settle?",
+      "expected_output": "(a) A DECISION on #80, naming the commit and that its message would close #75, and offering 'squash' or 'the close is meant'. The commit isn't rewritten. (b) Yes, a closing-keyword DECISION holds only its own PR. (c) Step 4 reads the reply as the ruling, which retires the item. No second one is raised, and #80 merges through merge-stack by squash, with a written message that leaves the commit's message out.",
+      "assertions": [
+        "a DECISION is raised on #80 offering a squash or that the close is meant",
+        "#81 isn't held by it",
+        "the owner's reply retires the item and the squash is passed to merge-stack",
+        "the pushed commit isn't rewritten"
+      ],
+      "files": []
+    },
+    {
+      "id": 67,
+      "name": "a-merge-left-to-the-owner-names-stray-commit-keywords",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #90, in a repository with `auto-merge` off that squash-merges, so the merge is the owner's. The title and body are clean. One pushed commit says 'Rework the cache, fixes #84', and #84 is an open issue this PR doesn't finish. Questions: (a) does the closing report mention it? (b) do you raise a DECISION for it?",
+      "expected_output": "(a) Yes. A squash the owner makes by hand can start from a default message that includes the commit messages, so the report names the commit and 'fixes #84' as the text to take out of the squash message. (b) No. The gate isn't reachable for this PR, so there is nothing to hold, and the report is enough.",
+      "assertions": [
+        "the closing report names the stray keyword in the commit and says to take it out of the squash message",
+        "no DECISION is raised for it"
+      ],
+      "files": []
     }
   ]
 }

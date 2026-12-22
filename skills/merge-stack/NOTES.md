@@ -32,7 +32,7 @@ A rebase can invalidate approvals or rerun CI, so the status a PR had before its
 
 ## Why a closing keyword holds a merge (2026-12-22)
 
-The incident, and what GitHub documents, are in `rules/authored-write-form-notes.md`, *Closing keywords*. The read sits here because every merge the skills make goes through this one, the gate's and a direct request's alike, and because a body can change after a settle read it. Only messages the merge would land are read: a squash message is written here, so the branch's own messages never reach the base. Where the method lands them, the choice is the owner's: a pushed commit isn't rewritten to fix its message, and picking a squash unasked would be inventing a method.
+The incident, and what GitHub documents, are in `rules/authored-write-form-notes.md`, *Closing keywords*. The read sits here because every merge the skills make goes through this one, the gate's and a direct request's alike, and because a body can change after a settle read it. Only messages the merge would land are read: a squash message is written here, so the branch's own messages never reach the base. A squash made by hand is different, and the shared rule's closing-report sentence covers it. Where the method lands them, the choice is the owner's: a pushed commit isn't rewritten to fix its message, and picking a squash unasked would be inventing a method.
 
 The re-read after the merge is there because that incident took a while to trace. The closed PR's own timeline names what closed it, and the first search covered only commit messages.
 

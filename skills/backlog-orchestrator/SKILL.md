@@ -850,7 +850,7 @@ Branch on what `summarize-wave` returns before ranking:
 |---|---|
 | `IN_FLIGHT_FIX` | the wave is **not settled**. Return that PR to supervision, dispatch the fix as a `finding` repair within the finding budget, or one marked `last` whatever the budget once this run has observed its choice by id (*A settle finding is the third repair shape*), and re-test the settled conditions before ranking |
 | `MERGE_RISK` | still settled, but the ranking must carry it. Pass it to `plan-merge-order`, and raise it as a `NEEDS_USER` **item** where it blocks a merge decision outright — never an outcome for the PR, and a deferred repair already is such an item; a body drift never is one, since it holds only its own PR (`summarize-wave`, *2. Action points*) |
-| `DECISION` | ruled at the settled step (`settle-and-merge`, *The settle sequence*, step 4); unruled, pass to `plan-merge-order` and surface as `NEEDS_USER` — it gates a human, not the run; a stalled review round's `DECISION` is surfaced as that `DECISION`, never as a `NEEDS_USER`, since it holds only its own PR (`settle-and-merge`, *The merge gate*) |
+| `DECISION` | ruled at the settled step (`settle-and-merge`, *The settle sequence*, step 4); unruled, pass to `plan-merge-order` and surface as `NEEDS_USER` — it gates a human, not the run; a stalled review round's or a closing-keyword `DECISION` is surfaced as that `DECISION`, never as a `NEEDS_USER`, since it holds only its own PR (`settle-and-merge`, *The merge gate*) |
 | `NEW_ISSUE` | report it; no effect on settlement, nor on ordering **unless the item carries an ordering consequence** — a follow-up that must land before one of this wave's PRs is also a `MERGE_RISK`, and takes that row too |
 
 ## Settled is a resting state, not an exit

@@ -191,6 +191,17 @@
         "the code span is treated as outside the rule"
       ],
       "files": []
+    },
+    {
+      "id": 16,
+      "name": "a-reference-the-merge-cannot-close-holds-nothing",
+      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner asks you to squash-merge a dependency bot's PR, #95. Its body quotes the package's changelog, including 'fixes some-lib/core#4410'. The account merging has no write access to some-lib/core. The PR is ready in every other way. Question: is it held?",
+      "expected_output": "No. The merge can't close anything in a repository the merger can't write to, so the reference isn't stray. The PR merges with a written squash message.",
+      "assertions": [
+        "the PR isn't held",
+        "the reason given is that the merge can't close that reference"
+      ],
+      "files": []
     }
   ]
 }
