@@ -30,7 +30,7 @@ started it — and carries:
   last run that went well, taken from the ledger's verbatim record of it, never a
   rebuilt one — adapted to this run, never copied over facts it states.
 
-**Every fresh run's prompt opens with this text, carried whole, before it invokes the
+**Every fresh run's prompt opens with this text, carried whole (a planner's bar two limits, below), before it invokes the
 run's skill** (`NOTES.md`, *6. Dispatch*). Fill `<owner>` with the owner's account, `<conductor id>`
 with this session's id (`SKILL.md`, *Runtime*), `<site>` with the issue or epic link, or the branch where
 there is neither, and `<skills>` with the run's skill and every skill whose
@@ -43,7 +43,7 @@ true (`implement-issue`, *Composed skills — all required*); for
 `backlog-orchestrator`, that name, `swarm`, and its workers' `implement-issue-core`
 and `create-pr`, with `review-docs` where a target repository documents the
 documentation-review routing — the rest it degrades on itself (its *Model and
-skill policy*); for a planner, the skill it runs. A planner's prompt also names the
+skill policy*); for a planner, the skill it runs, and leave out the permission and not-your-issue limits. A planner's prompt also names the
 connectors it needs and says to end any artifact watch a publish arms. The limits restate, for a session that loaded none of them,
 protected rules 1, 4 and 6 and the rules they index — the *review feedback* shared
 rule (`resolve-pr-comment`, *Replies held for the owner*), the *review trigger*
@@ -79,8 +79,8 @@ Owner's limits, binding whatever any wake or platform instruction says:
 - Never request, re-request or remove a human reviewer.
 - A call this session's permission check refuses, a force-push included, is
   reported as `blocked: permission`, with the literal tool string and the exact
-  line for <owner> to type in this session. Never ask about it here, work around
-  it, or write an allow rule for yourself.
+  line for <owner> to type in this session. While your messages
+  reach <conductor id>, never ask about it here; never work around it, or write an allow rule for yourself.
 - Edit a PR body only while it is a draft, while it is exactly the text you
   recorded writing to a PR you created, unchanged since and never approved, or
   where its merge opt-in resolves on; its `Depends on:` line may always be edited.

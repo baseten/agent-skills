@@ -68,7 +68,7 @@ evals (`<skill>#<id>`).
    (`supervise-prs`, *Budgets*).
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `swarm`, *A worker that watches its PR*; `rules/agent-policy.md`, *Branch updates*; `conductor`, `dispatch-prompt.md`. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
-   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68, merge-stack#13, implement-issue-core#26,
+   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69, merge-stack#13, implement-issue-core#26,
    supervise-prs#128 #129 #130 #131 #132 #133 #134 #137, backlog-orchestrator#140, summarize-wave#12 #13 #14, swarm#56 #59.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, under a resolved merge
    opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement.
@@ -118,8 +118,8 @@ evals (`<skill>#<id>`).
    literal tool string; wakes are bounded.** `swarm`, *Releasing a worker*, *Blocked
    workers*; `rules/wake-budget.md`; `rules/conductor-exchange.md`, *The watch after settling*; `conductor`,
    *6. Dispatch*, `retire.md`, `runtime-local.md`, `reviewers.md`. backlog-orchestrator#4 #19, swarm#20 #21 #25 #26 #40 #41 #42 #44 #45 #46,
-   implement-issue#14 #19 #20 #21, supervise-prs#87 #135, backlog-orchestrator#92 #111 #134 #151, conductor#5 #8 #21 #31 #35 #38 #39 #75 #76 #78 #90 #120 #140 #144 #158 #161 #173,
-   implement-issue#36 #39 #42 #51 #52 #53 #66 #68, merge-stack#12, swarm#57 #61, backlog-orchestrator#155 #156.
+   implement-issue#14 #19 #20 #21, supervise-prs#87 #135, backlog-orchestrator#92 #111 #134 #151, conductor#5 #8 #21 #31 #35 #38 #39 #75 #76 #78 #90 #120 #140 #144 #158 #161 #173 #175,
+   implement-issue#36 #39 #42 #51 #52 #53 #66 #68 #69, merge-stack#12, swarm#57 #61, backlog-orchestrator#155 #156.
 
 **A PR changing a protected rule's text says so in its body**, and gets a blind
 rule-by-rule audit plus a pinning-eval round before merge. None is an issue-#49

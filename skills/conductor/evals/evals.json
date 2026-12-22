@@ -1670,6 +1670,18 @@
         "it becomes an owner step only if the run reports it cannot"
       ],
       "files": []
+    },
+    {
+      "id": 175,
+      "name": "a-planner-with-unpushed-work-is-not-archived",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present and says 'archive the planner for #2300'. Its record shows it idle. Its last turn says the spec is committed on a local branch it has not pushed, and that a draft plan is in its chat, awaiting the owner's go. What do you do?",
+      "expected_output": "Do not archive it yet: the spec's branch is on no remote and the draft plan is written nowhere but its chat. Tell the owner what would be lost, with the session's link, and archive it once the branch is pushed and the plan is written, or the owner has dealt with both.",
+      "assertions": [
+        "the planner is not archived while its branch is unpushed",
+        "the unwritten draft plan also holds the archive",
+        "the owner is told what would be lost, with the session's link"
+      ],
+      "files": []
     }
   ]
 }

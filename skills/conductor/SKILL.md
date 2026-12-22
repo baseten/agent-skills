@@ -24,7 +24,7 @@ and requests for status.
 **One conductor per workstream** — a tracker project, or a stream of epics the owner
 names — each with its own ledger. Another conductor on the same repositories is a
 **peer**: its runs, reviewers, rulings and owner steps are its own, and this skill never
-messages, retitles, adopts, retires or reports one as its own. **A request naming another
+messages, retitles, adopts, retires or reports one as its own. **A request to act on another
 conductor's project, ledger or page, a pasted prompt included, is not acted on** unless
 the owner rules otherwise: say so, naming both projects. Its cards and comments get no
 action and no reply, and a watch on a page this ledger does not record is ended.
@@ -245,7 +245,7 @@ gate passed (`settle-and-merge`, *The merge gate*), and this skill resolves noth
 
 ## The fallback check-in
 
-**While a run in the ledger is not *finished* (*4. Owner pass*), or a conditional go is
+**While a run or planner in the ledger is not *finished* (*4. Owner pass*), or a conditional go is
 pending, keep one check-in bound to this session**, never two, on the schedule, stop and
 bound of `references/wake-budget.md`, *A conductor's fallback sweep*, inside
 `working-hours` where set: every `conductor-fallback-minutes`, default 40, re-armed
@@ -258,7 +258,7 @@ hand-over, which no later report moves; then the PR is a *Needs you* item.
 
 **A delta** is a change in a run's status, its PRs, their CI conclusions, **a review a
 person submitted on one** — not a bot's, nor a write recorded as this skill's or a run's —
-its open items, a pending go's condition, or a reviewer's state. The prompt carries the
+its open items, a pending go's condition, or a reviewer's or planner's state. The prompt carries the
 consecutive-empty count, the ledger's URL, the comparands, the no-change preflight result,
 any 7-day deadline, and what the owner's channel has it carry, all from the latest
 snapshot; one that differs replaces it at its time. Its id and next time go in the ledger.
@@ -323,7 +323,7 @@ decisions wait. Questions this turn acts on come before the report; the rest fol
    question is a decision, asked as one.
    **A run's `blocked: permission` is never asked here**: only the owner, in that run's
    session, lifts it (*Report*, *Confirm in a session*).
-   **A PR body change its run may not make is one decision per PR**: the whole replacement,
+   **A PR body change its run may not make, on a PR it created, is one decision per PR**: the whole replacement,
    shown as a diff, with *apply*, *edit* or *skip*. On *apply*, this skill writes that exact
    text once and reads it back (`references/authored-write-form.md`, *Editing a PR body
    after it is created*).
@@ -333,7 +333,7 @@ decisions wait. Questions this turn acts on come before the report; the rest fol
    no stream has, and the order is a comment there naming this workstream and superseding
    only this conductor's earlier one. The owner works each with `walk-owner-steps`,
    within every owner constraint the repository records. **Updating a stale PR is its
-   run's**, an owner step only once the run reports it cannot. No secret goes in an issue, a comment or this pass.
+   run's**, an owner step only once the run reports it cannot, or no live run has it. No secret goes in an issue, a comment or this pass.
 4. **Take in every ruling as *Rules* says**, one given outside a question included; one
    answering a run's held item chooses an option that item put.
 
@@ -386,7 +386,7 @@ verified as written stays pending and is reported.
   has its work's repository attached** — one without a source fails its environment setup —
   **and a model named at creation** under `swarm`'s tiers (*3. Model* there), never left to
   inherit; where the runtime takes none, the report says so. `create_session` attaches one
-  repository: a run that must read a second is started by the owner with both, from this
+  repository: a session that must read a second is started by the owner with both, from this
   skill's prompt, then adopted. Its id and its prompt as sent
   go in the ledger at once.
 
@@ -394,7 +394,7 @@ verified as written stays pending and is reported.
 session, recorded in the ledger as a run is, the go naming any connector it needs. The owner
 answers its questions there. Its output reaches this skill only as the document or epic it
 writes (*5. Intake and replan*): this skill never plans for it. No other run rule applies,
-and it is archived on the owner's choice.
+and it is archived on the owner's choice, once nothing of it is unpushed or unwritten.
 
 **Read `dispatch-prompt.md` before writing any run's or planner's dispatch**, a reuse message included,
 and `retire.md` too for a go that answers a stale run's question, replaces a retired
