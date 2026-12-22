@@ -30,7 +30,9 @@ in the same words as a real one.
 
 **Why the reviewer gets no earlier findings.** Given the last list, a reviewer
 checks that list. Given only the diff, it reads the new head. The cost is a
-dropped finding coming back, which step 2 answers without a second argument.
+dropped finding coming back, which step 2 answers without a second argument,
+unless a fix since has changed the code the first answer rested on: a fix that
+removes a guard is what the next round is there to catch.
 
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
@@ -60,7 +62,11 @@ findings already set aside, so a decision could miss the merge gate; a clean
 round left no trailer, so the count was wrong anyway; and a stacked child could
 inherit its parent's trailers and skip its review. Starting over costs a few
 review calls, on a branch whose earlier fixes are already in. It is bounded by
-what bounds the restarts and the implementation attempts.
+what bounds the restarts and the implementation attempts. A second reviewer may
+still miss a trade-off the first one raised, which is the price of keeping no
+state. From the PR on that can't happen: `implement-issue-core` has `create-pr`
+put each decision in the body, where the settle steps read it, so a worker lost
+after opening the PR takes none with it (round 3).
 
 ## Report
 
