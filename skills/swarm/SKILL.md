@@ -288,7 +288,9 @@ then adopts the PR from that record, and may later give the watch to a new
 worker with the counters carried over. **Silence is not a stand-down**: until
 the worker says so or is archived, no second session is sent to the PR. One that
 does not answer by the next check-in takes *Blocked workers* or *Lost workers*,
-or is interrupted, captured and archived, and the counters are rebuilt from the PR's trailers.
+or is interrupted. It is archived only once *Releasing a worker*'s second condition
+holds, and is a mismatch otherwise, its PR not taken over. The counters are then
+rebuilt from the PR's trailers.
 
 **Moving a watch resets no counter and raises no cap:**
 
@@ -715,7 +717,7 @@ regression to look for.** A worker is releasable when both hold, and not before:
 **The residual risk is accepted, as a choice.** Edits a worker made after its
 reported push are lost at archival — bounded by `implement-issue-core`'s promise
 of at most the work since the last checkpoint, and near nil where each session has
-one deliverable. Staged or uncommitted files a delivered worker's session still
+one deliverable. A watching worker pushes many, so it is archived only between passes. Staged or uncommitted files a delivered worker's session still
 reports are this residual, not a reason to hold it, and so is anything a session
 holds for a PR that merged or closed.
 
