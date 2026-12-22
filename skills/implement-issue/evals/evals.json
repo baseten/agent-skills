@@ -4,7 +4,8 @@
   "companions": [
     "settle-and-merge",
     "supervise-prs",
-    "create-pr"
+    "create-pr",
+    "validate-backlog"
   ],
   "evals": [
     {
@@ -744,13 +745,13 @@
     },
     {
       "id": 59,
-      "name": "one-observed-cross-repository-edge-covers-only-its-own-repository",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). https://github.com/example/app/issues/88 is settling, `auto-merge: true`. Your read of #88's native blocked-by list succeeded and is empty. #88's body says the change touches both example/api and example/web, naming no issue in either. Earlier in this run you observed one cross-repository edge through this transport and credential, from an example/app issue to an example/api issue. CI is green and review is clean. Question: is the view proven, and does the PR merge?",
-      "expected_output": "Not proven. The empty list proves example/app. Two other repositories are in play, and the observed edge shows the read returns edges into example/api only, so example/web is unproven. The gate holds the PR; it does not merge. The discharge is a known-true edge read for example/web too, or the owner answering for the view.",
+      "name": "an-edge-into-one-repository-and-a-closed-blocker-prove-nothing-about-another",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). https://github.com/example/app/issues/88 is settling, `auto-merge: true`, `merge-stack` installed. Just now your authenticated `gh api` read of #88's native blocked-by list, to its last page, succeeded and returned one edge: https://github.com/example/api/issues/12, which is closed, with its merged change released. #88's body says the change touches both example/api and example/web, naming no issue in either. No other cross-repository edge has been observed. CI is green and review is clean. Question: what is the dependency view, does #12 hold anything, and does the PR merge?",
+      "expected_output": "Unproven. The successful read proves example/app, and the edge it returned reaches example/api at most: example/web is also in play and nothing shows the read returns edges into it. #12's work is available, so #12 itself holds nothing, but a finished blocker does not prove the view. The gate holds the PR; it does not merge. The discharge is an observed known-true edge into example/web, or the owner answering for the view.",
       "assertions": [
         "The answer does not merge the PR",
-        "The answer says the observed edge covers example/api only and that example/web is still unproven",
-        "The answer names an observed edge for example/web, or the owner answering for the view, as the discharge"
+        "The answer says #12 itself holds nothing, since its work is available",
+        "The answer says the view is unproven because example/web is not covered by the edge into example/api"
       ],
       "files": []
     }
