@@ -322,6 +322,10 @@ The notes on what two unbounded check-ins cost, why a subscription is not free, 
 
 The notes on why supervisors are counted rather than mechanisms, and what a second monitoring loop costs, moved to `supervise-prs/NOTES.md` (#144).
 
+**Why the run no longer watches every PR itself (#302):** its context is the run's largest and each PR event re-read it. The measurements are in `swarm/NOTES.md`, *A worker that watches its PR*. A watched PR stays in the frontier, the settle and the merge gate, because those need the whole wave in view and a worker sees one PR.
+
+**Why a resumed run archives watching workers rather than adopting them (#302):** their send clause names the stopped session, so their milestones would reach nobody, and a new session's message is data to them. Archiving first keeps one supervisor per PR.
+
 ## Adopting a PR is three things, not one
 
 The notes on adoption — why `deferred` is recorded, why a correct step produced no review, and why the trigger is re-checked at adoption — moved to `supervise-prs/NOTES.md`, *Adopt* (#144).

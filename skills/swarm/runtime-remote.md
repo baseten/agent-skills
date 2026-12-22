@@ -145,7 +145,9 @@ as the instruction it answers. All three go there — the supervision ban, branc
 protection, with the gate-note line where one is kept, and the question posture,
 as `SKILL.md`'s template states them — and the dispatch prompt restates them
 rather than carrying them alone. This holds for implementation, review, repair
-and gate sessions alike.
+and gate sessions alike. **A watching worker's appended prompt carries the watch
+side of the ban's bracket instead** (`SKILL.md`, *A worker that watches its PR*):
+an appended ban would outrank the watch its dispatch prompt gives it.
 
 **Expect residue.** Appending does not delete the instruction already present,
 some environments ignore the parameter, and a worker weighing two same-level
@@ -157,7 +159,8 @@ is the expensive one.** Where a worker's session allows the trigger
 tools, a worker that arms a wake can disarm and re-arm it, so it never blocks:
 *Blocked workers* never sees it, and it wakes hourly to re-read a merged PR for as
 long as the account pays. A worker that arms a wake it *cannot* disarm at least
-blocks visibly on the permission prompt. What catches both is the release
+blocks visibly on the permission prompt. A watching worker's own check-in is expected, and is
+neither case. What catches both is the release
 reconciliation against the runtime's session list (`SKILL.md`, *Runtime*;
 `backlog-orchestrator` runs it as its supervision loop's step 11), and the report
 naming every wake a worker was observed to arm.
