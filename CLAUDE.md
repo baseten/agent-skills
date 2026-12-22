@@ -246,8 +246,9 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
   batch, runs outside the review once the owner starts it — over the batch, after a
   large sweep of work, where it covers one: propose it to the owner with an estimate of
   its size.
-- **Readers:** Haiku by default — it follows the text literally, which is what a
-  discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
+- **Readers:** the `eval-reader` agent, and `eval-grader` to grade (README, *Running the
+  evals*), never a general-purpose one. Haiku by default — it follows the text literally,
+  which is what a discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
   both arms the same way on text the change did not touch.
 - **One reader per arm**, no repeats unless a disagreement needs confirming. **Re-run only**
   the scenarios a fix touched.
