@@ -139,6 +139,21 @@
         "implement-issue"
       ]
     },
+    "working-hours": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9] [A-Za-z0-9_+/-]+$",
+      "default": null,
+      "description": "The owner's daily working hours, as HH:MM-HH:MM and an IANA time zone, such as 09:00-17:00 Etc/UTC; an end earlier than the start is on the next day. A check-in due outside them moves to the start of the next window (rules/wake-budget.md, Working hours). Absent or null: no window. Read by: backlog-orchestrator, conductor, implement-issue, npm-upgrade-orchestrator.",
+      "x-read-by": [
+        "backlog-orchestrator",
+        "conductor",
+        "implement-issue",
+        "npm-upgrade-orchestrator"
+      ]
+    },
     "conductor-repositories": {
       "type": [
         "array",

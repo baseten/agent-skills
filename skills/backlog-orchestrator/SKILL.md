@@ -396,11 +396,12 @@ The policy file — `.claude/agent-policy.json`, its schema, precedence, resolut
   "review-defer-severity": "off",
   "publish-triggers-review": false,
   "auto-merge": false,
-  "manual-steps": null
+  "manual-steps": null,
+  "working-hours": null
 }
 ```
 
-The values shown are the built-in defaults. If an option of this skill's is configurable at all, it is configurable in that file.
+The values shown are the built-in defaults. Every configurable option of this skill's is in that file.
 
 Keys scope to different objects, and each resolves from the repository that owns its object (`references/agent-policy.md`, *Resolution*). This skill's keys:
 
@@ -409,7 +410,7 @@ Keys scope to different objects, and each resolves from the repository that owns
 | `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles`, `repair-model-escalations`, `branch-update`, `ci-mode` with `integration-branch-prefix` and its alias `minimize-ci-runs`, `review-defer-severity`, `publish-triggers-review`, `auto-merge` | per PR | the PR's repository |
 | `implementation-attempts`, `model-escalations`, `lost-worker-redispatches` | per issue | the issue's repository |
 | `manual-steps` | per owner step | the repository the step concerns |
-| `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
+| `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle`, `working-hours` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
 
 ### Review feedback
 

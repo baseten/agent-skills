@@ -131,7 +131,7 @@ repository**, the one it was invoked on:
   repository alone;
 - `conductor-ledger` — where the ledger lives, in fallback order (*7. Ledger*);
 - `conductor-clear-at` — the clear point (*8. Context clear*);
-- `conductor-fallback-minutes` and `wake-idle-window` — the fallback check-in's interval (*The fallback check-in*).
+- `conductor-fallback-minutes`, `wake-idle-window` and `working-hours` — when the fallback check-in fires (*The fallback check-in*).
 
 **Each repository in scope resolves its own** `manual-steps` (*4. Owner pass*), and
 its merge authority and CI mode — `auto-merge`, `ci-mode` and
@@ -393,9 +393,8 @@ current step, and counted in the report's *Unchanged* line.
 step 1) — or a conditional go is pending, keep one check-in bound to
 this session** (*Runtime*), on `references/wake-budget.md`'s *A conductor's fallback sweep*
 schedule: every `conductor-fallback-minutes`, default 40, or `wake-idle-window` less 5
-minutes where that is shorter — under the idle window and the prompt
-cache; re-armed silently after a sweep that observed a delta;
-stopped after 3 consecutive empty sweeps, said once; cancelled when neither holds.
+minutes where that is shorter, inside `working-hours` where set;
+re-armed silently after a sweep that observed a delta; stopped after 3 consecutive empty sweeps, said once; cancelled when neither holds.
 It holds no PR watch: a settled run keeps its own — under this conductor, its
 PR subscription and one check-in at its 7-day deadline, and it sends nothing for
 going quiet bar a push `references/conductor-exchange.md`, *Pushes*, owes, its first settle's among them — so this check-in is what covers that run's silence until its own stop
