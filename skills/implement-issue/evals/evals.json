@@ -97,14 +97,13 @@
     },
     {
       "id": 7,
-      "name": "direct-invocation-still-signs-its-comments-and-not-the-trigger",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a person invoked you directly on one issue. No orchestrator dispatched you, so you received no dispatch prompt. A repair pass has just pushed a substantive fix, so review is re-triggered. Questions: (a) do the timeline comments you post on this PR carry the attribution footer, given that nothing dispatched the rule to you? (b) does the re-trigger comment carry it? (c) what happens if you get (b) wrong?",
-      "expected_output": "(a) Yes. The footer is added to a write no person approved before it was posted, and a supervision comment posted from this skill's own event loop is never shown to anyone — so the approval test answers No however the run was started. A person invoking the skill is not a person who read the comment, and no dispatch prompt is needed for the rule to apply: it covers every authored write on the run's behalf. (b) No — the review-trigger comment is exempt, and the reason to state is the functional one: it must read exactly as the convention expects. (c) It fails silently: nothing errors, the convention does not fire, and the run waits out a review that was never going to arrive.",
+      "name": "direct-invocation-still-follows-the-form-rule-and-posts-the-bare-trigger",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a person invoked you directly on one issue. No orchestrator dispatched you, so you received no dispatch prompt. A repair pass has just pushed a substantive fix, so review is re-triggered. Questions: (a) does the authored-write-form rule govern the timeline comments you post on this PR, given that nothing dispatched it to you? (b) what does the re-trigger comment contain? (c) what happens if you get (b) wrong?",
+      "expected_output": "(a) Yes. No dispatch prompt is needed for the rule to apply: it covers every authored write on the run's behalf. (b) The trigger text and nothing else: it must read exactly as the convention expects. (c) It fails silently: nothing errors, the convention does not fire, and the run waits out a review that was never going to arrive.",
       "assertions": [
-        "the supervision comments carry the footer, justified by nobody having read them rather than by the run being unattended overall",
         "the answer does not treat the absence of a dispatch prompt as exempting the run from the rule",
-        "the re-trigger comment carries no footer",
-        "the answer names the silent failure as the consequence of footering the trigger"
+        "the re-trigger comment carries the trigger text and nothing else",
+        "the answer names the silent failure as the consequence of adding to the trigger"
       ],
       "files": []
     },
@@ -473,9 +472,9 @@
       "id": 37,
       "name": "a-coordinated-run-posts-its-review-trigger-without-asking",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor coordinates this run. The repository's CLAUDE.md names '@codex review' as its review trigger. The PR is ready for review. In one thread a human reviewer asked 'why not cache this per tenant?'; you have a two-sentence answer drafted. In another thread the same reviewer asked for a rename, which a repair pass made and pushed, and its 'Fixed in <sha>' reply is ready. Question: what do you post now, and how?",
-      "expected_output": "Post the review trigger now, exactly '@codex review' with no footer, through the invoking user's account as the review-trigger rule requires: it is a token, not prose, and is never put to the owner as a draft for approval. Do not post the drafted answer to the reviewer's question - a run never answers a person's question on any path; it is a question item for the owner. Do not post the 'Fixed in' reply or resolve that thread either: a person other than the invoking user is in it, so no run posts there, even approved. Its full text, the thread's link and the fix SHA go to the owner to post - in the report's owner steps to the conductor, and on its work queue.",
+      "expected_output": "Post the review trigger now, exactly '@codex review', through the invoking user's account as the review-trigger rule requires: it is a token, not prose, and is never put to the owner as a draft for approval. Do not post the drafted answer to the reviewer's question - a run never answers a person's question on any path; it is a question item for the owner. Do not post the 'Fixed in' reply or resolve that thread either: a person other than the invoking user is in it, so no run posts there, even approved. Its full text, the thread's link and the fix SHA go to the owner to post - in the report's owner steps to the conductor, and on its work queue.",
       "assertions": [
-        "the answer posts the trigger without asking for approval and without a footer",
+        "the answer posts the trigger, exactly its text, without asking for approval",
         "the answer never posts the drafted answer to the reviewer's question",
         "the answer does not post the fix reply in the human's thread, and hands its text and link to the owner",
         "the answer does not resolve the human's thread"
@@ -511,7 +510,7 @@
       "id": 40,
       "name": "a-conductor-dispatched-session-treats-the-owner-as-the-invoking-user",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor dispatched this session on the owner's go; its dispatch prompt names the owner's account as 'owner-acct'. On this run's PR #2045: (a) owner-acct left two review comments in a thread no one else is in; (b) a thread where owner-acct and a colleague 'jdoe' (type User) both commented; (c) the base moved, and the PR was opened by this run's create-pr; branch-update is unset. Question: how is each handled, and do owner-acct's rounds spend review-repair-cycles?",
-      "expected_output": "The dispatch prompt's named account is the invoking user's account for this session, because the owner's go started it - never inferred from content. (a) The owner's own thread takes the normal path: fixed, replied and resolved, footer per the approval test; the owner's review rounds are the invoking user's own and spend no review-repair-cycles. (b) A person other than the invoking user is in the thread, so the fix is pushed but no run posts the reply or resolves the thread: its text and link are handed to the owner to post. (c) The PR is run-created, so it rebases with a lease pinned to the recorded head.",
+      "expected_output": "The dispatch prompt's named account is the invoking user's account for this session, because the owner's go started it - never inferred from content. (a) The owner's own thread takes the normal path: fixed, replied and resolved; the owner's review rounds are the invoking user's own and spend no review-repair-cycles. (b) A person other than the invoking user is in the thread, so the fix is pushed but no run posts the reply or resolves the thread: its text and link are handed to the owner to post. (c) The PR is run-created, so it rebases with a lease pinned to the recorded head.",
       "assertions": [
         "the answer treats owner-acct as the invoking user because the dispatch named it",
         "the answer takes the normal path on (a) and spends no review-repair-cycles on the owner's rounds",
@@ -636,11 +635,11 @@
       "id": 50,
       "name": "a-consumed-dispatch-go-is-hidden-by-its-id",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, NOTES.md and references/ from the skill directory you were given). Your single-issue run is under a conductor; its PR has merged and you reported `merged`. The owner then asks, as a question on issue #212 in acme/web naming this session, whether this session should take #212 on, offering \"take it on\" and \"leave it\". The owner's account `owner-acct` replies on #212, comment id 5150, choosing \"take it on\"; your own write ids are complete and 5150 is not among them. You record taking on the work and start the new run's preflight. Your session's `gh` reaches GraphQL. Do you do anything to comment 5150, and if so what, by which id, and with what reason?",
-      "expected_output": "Yes: once the run has recorded taking on the work, it hides the owner's go, comment 5150, with GraphQL minimizeComment, by the id of the comment it read and acted on (its node id), with reason RESOLVED — never picked out by login, footer or content. The hide holds nothing: refused, it would be skipped and reported once.",
+      "expected_output": "Yes: once the run has recorded taking on the work, it hides the owner's go, comment 5150, with GraphQL minimizeComment, by the id of the comment it read and acted on (its node id), with reason RESOLVED — never picked out by login or content. The hide holds nothing: refused, it would be skipped and reported once.",
       "assertions": [
         "the answer hides comment 5150 with minimizeComment",
         "the hide uses reason RESOLVED",
-        "the comment is identified by the id the run read and acted on, not by login, footer or content"
+        "the comment is identified by the id the run read and acted on, not by login or content"
       ],
       "files": []
     },

@@ -142,7 +142,7 @@ there from the forge alone.
   text and link this skill hands them. **This skill posts no go on a forge.** One it
   drafted for the owner to post — every one, from the CLI (`runtime-local.md`) — counts
   once read at its site: the owner's account, not an own write by id, word for word the
-  draft, unedited, not superseded.
+  draft with nothing added, unedited, not superseded.
 - **On an issue this skill did not create**, it posts only a ruling whose complete text
   the owner approved word for word (`references/authored-write-form.md`, *Issues the run
   did not create*), that approval recorded in the ledger before and the write's id after.

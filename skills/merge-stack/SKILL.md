@@ -184,7 +184,7 @@ After retargeting C:
 - if `P_BASE_BRANCH` is the head of another still-open parent PR, set C's line to that PR's full URL;
 - otherwise remove C's `Depends on:` line entirely.
 
-Preserve the rest of the PR body exactly. **This edit changes the `Depends on:` line and nothing else** — it does not shorten the body, and it never appends an attribution footer to one — twice over, since the body is not this run's text to mark and its author read it (`references/authored-write-form.md`; NOTES). A body that already carries a footer keeps the one it has and never gains a second. It is that rule's `Depends on:` exception (*Editing a PR body after it is created*), so it is always made, and reported where the PR is published.
+Preserve the rest of the PR body exactly. **This edit changes the `Depends on:` line and nothing else** — it does not shorten the body, which is not this run's text (NOTES). It is the authored-write-form rule's `Depends on:` exception (`references/authored-write-form.md`, *Editing a PR body after it is created*), so it is always made, and reported where the PR is published.
 
 ### Recursively restack grandchildren
 

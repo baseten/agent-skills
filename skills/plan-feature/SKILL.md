@@ -68,8 +68,7 @@ Each repository a child lands in resolves its own `manual-steps` (*5. Draft*).
 - **The plan document is for people, never a run log.** Its first line is one
   plain sentence saying what the plan is; its headings are plain — *Decided so
   far*, never *Owner rulings*. It carries no version line, planner, owner or draft
-  status: those, and a rejection's `changes:` list, go in chat. The footer
-  `references/authored-write-form.md` adds is a marker, and stays.
+  status: those, and a rejection's `changes:` list, go in chat.
 - **Children are written only on the owner's go on the plan**, exactly as shown,
   plus what only the write can supply — a sibling's link, an uploaded image.
 - **Hand up, never patch around.** Where planning finds the spec wrong, or missing
@@ -78,8 +77,7 @@ Each repository a child lands in resolves its own `manual-steps` (*5. Draft*).
 - **Every write follows `references/authored-write-form.md`**, its *Issues the run
   did not create* included — metadata anywhere, prose on another's issue only with
   the owner's permission for it, a comment meant for a person drafted — and is posted
-  under `references/posting-identity.md`. A footer a transport appends may be on any
-  write and means nothing here.
+  under `references/posting-identity.md`.
 - **Never apply a `human-signatures` label or title marker.** Each records a
   person's sign-off.
 - **Every claim about current code or state has a read behind it**

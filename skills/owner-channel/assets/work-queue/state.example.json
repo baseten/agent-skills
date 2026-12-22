@@ -146,7 +146,7 @@
    "url": "https://github.com/acme/api/pull/101#discussion_r1234567890",
    "who": "reviewer",
    "gist": "One-line summary of their comment",
-   "text": "Draft reply text, with no footer: the owner posts it.",
+   "text": "Draft reply text: the owner posts it.",
    "note": "Fix in abc12345."
   },
   {

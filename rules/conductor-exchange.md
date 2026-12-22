@@ -86,8 +86,8 @@ declined: <each request this run declined, with its sender> | none
 
 ## Writes
 
-- **A reply posts under whichever identity the *posting identity* shared rule selects, and that is usually the owner's own account, marked only by a footer, where it carries one**: it reads as the owner's words, so keep it short and factual.
-- **The repository's automated review trigger is a token, not prose**: it is posted as the *review trigger* shared rule says — exactly its text, no footer — and is never put to the owner as a draft for approval.
+- **A reply posts under whichever identity the *posting identity* shared rule selects, and that is usually the owner's own account**: it reads as the owner's words, so keep it short and factual.
+- **The repository's automated review trigger is a token, not prose**: it is posted as the *review trigger* shared rule says — exactly its text — and is never put to the owner as a draft for approval.
 
 ## New work, or a fold
 

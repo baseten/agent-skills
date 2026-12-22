@@ -65,9 +65,7 @@ arguments: a work wrapper sets `storage: document-store`, its database as
 
 **Why nothing is written before the go:** baselines 1 and 3 both wrote first and
 showed after, which puts the owner's first read on a published artifact. The spec
-is shown in chat and written once it is approved. **Why nothing here reads a
-footer (owner's ruling, 2026-11-05):** a transport can append one to every write, so
-its presence means nothing.
+is shown in chat and written once it is approved.
 
 **Why prompts are never recorded verbatim:** the owner's working conversation is not
 the spec's content, and the prior art found a captured-prompt store grew noisier

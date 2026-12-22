@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # rule source  ->  skills that apply it
 AUTHORED_WRITE_FORM="write-spec plan-feature backlog-orchestrator conductor walk-owner-steps settle-and-merge create-pr normalize-github-dependencies
-  npm-upgrade-orchestrator implement-issue-core
+  npm-upgrade-orchestrator implement-issue implement-issue-core
   merge-stack repair-pr resolve-pr-comment review-docs review-pr review-skill settle-outstanding-decisions
   summarize-wave upgrade-npm-dependency validate-backlog supervise-prs"
 

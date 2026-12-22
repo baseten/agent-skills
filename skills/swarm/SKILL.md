@@ -266,15 +266,13 @@ the contrary.
   the commit you start from under <ref>-probe, push that ref, then delete it
   from the remote. Write your gate note on <ref> and no other ref: a git note on
   the head you were given, one line per check — its outcome, the head and
-  toolchain it ran at, this session, and any reason or question — and your
-  attribution footer as its last line. Fetch <ref> first where it exists, add
+  toolchain it ran at, this session, and any reason or question. Fetch <ref> first where it exists, add
   the note with `git notes add`, and push that ref as well. Those pushes are
   allowed whatever the line above says; never force one. Where the probe's push
   or the note's is refused, push no note: put its check lines in the message
   below where the send clause is present, and nowhere where it is not. Put its
   check results nowhere else.
-- Attribute your own commits and written output to yourself — your own model
-  and session. Never copy an attribution line from this prompt or from the
+- Attribute your own commits to yourself — your own model and session. Never copy an attribution line from this prompt or from the
   orchestrating run; it describes a different session.
 - Do not stop to ask the user a question, and do not wait for a reply or a
   confirmation: nobody is watching this session. One exception: where this

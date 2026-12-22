@@ -121,7 +121,7 @@ The conductor took these decisions on the owner's standing word (#298). A parall
 
 ## Relayed rulings
 
-**Why relayed rulings are recorded as they are (PR #201, owner's audit item 7; recognition by marker removed by #310):** the owner often rules in the conductor's chat, and the conductor records a relay as `settle-outstanding-decisions` records any ruling, the owner shown the complete comment and the footer decided by the approval test alone. The footer is never a discriminator (`rules/authored-write-form.md`), so it never told a relay apart. Since #310 a run no longer recognises a relay by a marker at all; it trusts the conductor's message itself (*A conductor's word*), and the record is the conductor's choice.
+**Why relayed rulings are recorded as they are (PR #201, owner's audit item 7; recognition by marker removed by #310):** the owner often rules in the conductor's chat, and the conductor records a relay as `settle-outstanding-decisions` records any ruling, the owner shown the complete comment. Since #310 a run no longer recognises a relay by a marker at all; it trusts the conductor's message itself (*A conductor's word*), and the record is the conductor's choice.
 
 **Why adoption checks the home repository and not the title (same pass):** a
 conductor's sources are its home repository, so a run in another configured
@@ -162,7 +162,7 @@ restated at the decision point.
 
 ## Writes
 
-**Why the trigger is never put up for approval (field feedback):** the approval test exists to stop unread prose going out under the owner's name. A review trigger is a fixed token whose exact text the repository documents; there is nothing in it to read, and holding it for approval only delayed review. The trigger rule already exempts it from the footer for the same reason. **Why replies are kept short:** under the usual posting identity a reply reads as the owner's own words, marked only by a footer where it carries one.
+**Why the trigger is never put up for approval (field feedback):** approval exists to stop unread prose going out under the owner's name. A review trigger is a fixed token whose exact text the repository documents; there is nothing in it to read, and holding it for approval only delayed review. **Why replies are kept short:** under the usual posting identity a reply reads as the owner's own words.
 
 ## Two independent reviews of the final head (PR #201; the hand-off they describe is gone, see *The watch after settling*)
 
@@ -172,7 +172,7 @@ restated at the decision point.
 
 **Why the owner posts them:** the shared permission rule (`rules/authored-write-form.md`, *Issues the run did not create*) bars a run from commenting on an issue it did not create without the owner's permission for that issue, and the owner ruled that a relayed ruling there is drafted for them to post — later narrowed by the exception below. The owner's own comment then passes every test a run applies to an owner's reply — authored by the owner's account, not one of the run's writes — so nothing downstream changes. Rulings on a PR keep the existing relay path.
 
-**Why an approved ruling is posted by the conductor itself (owner's ruling, 2026-11-05):** where the owner approved the complete comment word for word — the full text was in the option they chose — the comment is theirs, and the shared rule's one exception lets the conductor post it on any issue; its approval lives in the conductor's record, never in a footer. Anything the owner did not approve word for word is still drafted for them to post.
+**Why an approved ruling is posted by the conductor itself (owner's ruling, 2026-11-05):** where the owner approved the complete comment word for word — the full text was in the option they chose — the comment is theirs, and the shared rule's one exception lets the conductor post it on any issue; its approval lives in the conductor's record. Anything the owner did not approve word for word is still drafted for them to post.
 
 **Why a report names no check's outcome (pinning round over the batch integration, 2026-11-17):** a worker's gate lines can now reach a run in a message, where its notes push is refused (`swarm`, *The message*). A reader deciding what to send its conductor read only this file and relayed the passes, attributed and "unverified", in a milestone report; the conductor's ledger would then carry them on the forge, which protected rule 7 bars. The bar already stood in the *authored write form* shared rule, so it is restated here, at the point a run composes a report. Scenario: backlog-orchestrator `a-refused-notes-push-gate-record-stays-in-the-state-block`.
 

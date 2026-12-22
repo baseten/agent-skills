@@ -25,7 +25,7 @@ slug with its name and members.
 An unresolved thread counts as answered, not open, only where its last comment's
 author login is the --owner login and the comment holds no "?". An open thread that
 is outdated is also counted as fixed, needing the owner's reply. Authorship is the
-login, never a footer or the text. This is how the work queue reads a PR; it never
+login, never the text. This is how the work queue reads a PR; it never
 resolves a thread and is not the merge gate's reading.
 
 Threads are read over GraphQL where it answers. Where it is refused with HTTP 403,

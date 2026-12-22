@@ -86,9 +86,7 @@ is not a coordinated run.
   answers it.
 - **Form** is `references/authored-write-form.md`'s, *Keep it short*: every
   issue or PR named is a link, SHAs are bare, no line is hard-wrapped, and
-  nothing reports which checks ran or how they came out. The summary ends with
-  that rule's footer, since nobody has read the review when it is written; the
-  owner may edit it out before submitting (that rule's table).
+  nothing reports which checks ran or how they came out.
 - **The recommendation** — approve, comment or request changes — goes in the
   report, never in the draft.
 
