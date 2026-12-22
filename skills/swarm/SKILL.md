@@ -135,7 +135,8 @@ over-assign.**
 
 **Escalate on evidence, not on exhaustion.** Dispatch a repair or retry on the
 strongest available model when the failure sits on **something an earlier attempt in
-this run wrote**; everything else stays at the default. **Bound the escalations,
+this run wrote**: a reshaped version of a problem an earlier pass addressed, or a new
+problem in text an earlier pass authored. Everything else stays at the default. **Bound the escalations,
 and count them apart from rounds**: an escalated attempt still consumes its
 ordinary retry.
 
