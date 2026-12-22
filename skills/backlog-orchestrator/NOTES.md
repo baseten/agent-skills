@@ -39,6 +39,29 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 
 **The blind audit (2026-12-22)** found no condition lost. It found one sentence false under `ci-mode: integration-branch` — that a worker whose return does not reach the run leaves no gate report, when there it leaves a note or a message — and two pointers to text the cut had moved or reworded. All three are fixed.
 
+## What the third cut removed (#278) — supervision, frontier, reports, output and the opening sections
+
+The rest of `SKILL.md`: everything the first two cuts left bar *Started from a handover*, *Bounded runtime probing*, *Shared environment* and *Remote checkpoint requirement*. The file went from 22,024 words to 18,594, and about 475 more are in `graph-evidence.md`, which a run opens only on entry. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*. Nothing here was meant to change a verdict. Each condition was compared with the old text after the cut. Section names, invariant numbers, loop step numbers and the frontier's five steps are kept, because other files cite them. What went, by section:
+
+- **The opening, *Invocation* and *Core invariants*.** The list of worker skills repeated the required-skills table in *Model and skill policy*, and the list of side files repeated the pointer at each decision point.
+- **Model and skill policy.** The required skills, and what a missing one does, were three paragraphs, the last correcting the first; they are one table. **Two cells are a reading, for the owner to confirm:** the old text never said what a missing PR-supervision skill or `validate-backlog` does on its own, so both take its general rule for the parent's skills, and with no validation invariant 7 dispatches nothing.
+- **PR promotion and central supervision.** The lifecycle diagram and the two paragraphs round it became one table by who holds the watch, and the inputs became a table that names only this run's values, since `supervise-prs`, *Inputs*, describes each. The three things recorded as a `DECISION` are one list.
+- **Parent supervision loop.** The reasons beside steps 1, 9 and 11 went; `swarm` holds them. The reachability test was stated in the table's follow-on paragraph and again after it.
+- **Frontier advance on merge.** The five edge cases repeated the five steps and the safeguards; what each added is now in the step or safeguard it qualified. That the preflight's delta form is optional and the preflight itself is not stayed in step 4.
+- **How a worker's report actually reaches you.** The ordered decision for a worker that stopped on a dependency with no PR moved to `graph-evidence.md`, *A worker that stopped with no PR*, with its step numbers. Most runs never meet one. What stayed is what every dispatch prompt must ask for, that only a parent-written record is a blocker, and that a report never lands on an issue.
+- **Progress / checkpoint output** and **The checkpoint comment.** When a conductor push carries the handover is `rules/conductor-exchange.md`'s (*Pushes*); only the case where the run may post no comment stayed.
+
+**Reasons that left the text, kept here:**
+
+- A tooling `FAILED` fed into the no-PR decision would send a compile error down the unproven-boundary path and hold every sibling, which is why outcomes are separated by kind first.
+- An unmerged close is not credited because that would dispatch a fresh worker to recreate the PR a person just declined.
+- `gate not yet evaluated` is narrow because a condition known before the summary is true and actionable then, and the summary cannot make it untrue. "Awaiting merge" is compatible with every gate condition and with none, so nothing in it can be checked.
+- A live trigger is not deleted on its own because the live session re-arms it.
+
+**The comparison (2026-12-22):** 28 scenarios, old text against new, one Haiku reader per arm in one packet, graded blind by one Haiku grader: 96 of 114 assertions on the old text, 89 on the new. Nine assertions regressed, in scenarios 3, 9, 42, 65, 69, 99, 106, 133 and 156, and two went the other way, in 8 and 72. None was re-run, so with one reader per arm this does not show whether the lower score is the cut or noise. Each of the nine was checked against the new text. In 99, 106 and 156 the point lives in text the cut did not touch. In 3, 42, 65, 69 and 133 the sentence that decides it is still there, in shorter words. In 9 the text said the `needs_action` line is never a complete set, but no longer that its silence proves nothing; that is back. **The pinning round should include these nine.**
+
+**The blind audit (2026-12-22)** compared the clauses of both texts and re-ran the nine: 35 of 39 assertions on the old text, 34 on the new, one reader per arm. It traced none of the nine to the cut. It found three clauses lost, all restored: that *any* dispatched worker missing a required skill returns `BLOCKED`, where the table had named only the implementation and watching workers and so sent a repair or review worker to this run's own default; detached sleeps as fake activity; and that a branch mandate applies per session. It also found an opener's release missing from the watch table, a paragraph that split the conductor rule from its list, and three loose pointers. All are fixed.
+
 ## Autonomy and interactive prompts
 
 **Why a review-thread `NEEDS_USER` item never interrupts (moved in #157):** interrupting on one would stop a run that has work left and, on a fired trigger, ask a question with nobody present to answer it. The other `NEEDS_USER` kinds are surfaced in the closing output for the same reason — they need a person eventually, not now, and the run still has work to do meanwhile; the settled step is the one point where the run has nothing left to do, which is why the decision-shaped items get their sanctioned exception there.
