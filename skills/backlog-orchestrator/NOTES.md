@@ -14,7 +14,7 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 - **Settled wave.** The `settle-and-merge` inputs became a table that names only this run's values, since that skill's *Inputs* describes each. The rulings on a surfaced member became a table. "Settled is not finished" was stated in the predicate and again in the last subsection; the last one keeps it.
 - **Arming the wait when nothing is in flight.** What a firing does, what its prompt carries and what a stop reports were spread over ten bullets, the prompt's contents over four of them; each is now one list. The conductor paragraph points at `rules/wake-budget.md` for the rest and keeps what this run adds or decides there, with the first read of every wake, which is a decision point (protected rules 2 and 3).
 
-**The comparison (2026-12-22):** 34 scenarios, old text against new, one Haiku reader per arm in one packet, graded blind by one Haiku grader: 108 of 145 assertions on the old text, 132 on the new. One reader per arm is noisy, so the gain is no claim that the new text reads better. Four assertions regressed, in scenarios 21, 48 and 101, and none was re-run. In 21 and 101 the missing detail lives in `swarm` and `rules/manual-step-issues.md`, which the cut did not touch; in 48 the old answer does not state the point either. Reading 101 showed the cut had dropped that an owner step is filed under the manual-steps epic, which is back.
+**The comparison (2026-12-22):** 34 scenarios, old text against new, one Haiku reader per arm in one packet, graded blind by one Haiku grader: 108 of 145 assertions on the old text, 132 on the new. One reader per arm is noisy, so the gain is no claim that the new text reads better. Four assertions regressed, in scenarios 21, 48 and 101, and none was re-run. In 21 and 101 the missing detail lives in `swarm` and `rules/manual-step-issues.md`, which the cut did not touch; in 48 the old answer does not state the point either, but the cut had moved the reason its second assertion asks for out of the contract, so the audit of the PR had it put back. Reading 101 showed the cut had dropped that an owner step is filed under the manual-steps epic, which is back.
 
 **Reasons that left the text, kept here:**
 
@@ -23,7 +23,6 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 - A credential mismatch invalidated without ruling out an edit between the reads spends a valid proof, and halts every dispatch sharing the boundary, on what may be an ordinary edit.
 - The truncation recovery does not reach a `dependency transport unavailable` boundary because its steps 2 and 3 would demand re-establishing something that cannot be established.
 - An unclassified prose edge is never persisted because persistence is what makes every future restart re-adopt it.
-- An outstanding `DECISION` or `NEEDS_USER` is not durable state, so the unproductive-wake test cannot see it; that is why every wake reports the counts.
 
 ## Autonomy and interactive prompts
 
