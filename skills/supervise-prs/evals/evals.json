@@ -408,7 +408,7 @@
       "id": 32,
       "name": "the-watch-ends-with-the-run-and-a-composed-return-keeps-it",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two cases. (1) A user invoked you directly on PR #140 with wait owner self; #140 reaches finished and your loop's return on is met. (2) implement-issue invoked you on PR #141 with wait owner self; #141 reaches finished and you return to implement-issue, which will now settle. In each case, what happens to the PR's subscription and the check-in when you return, and who ends them?",
-      "expected_output": "(1) Invoked directly, this skill's return is the run's: unsubscribe #140 and cancel the check-in, since a subscription left armed would wake a session no longer following the skill with the posture as its only instruction. (2) A composed return does not end the run: return #141's subscription armed and report it. finished is a settle verdict, not the end of the watch: implement-issue ends the watch when its run ends — merged, closed, a terminal failure outcome, a user stop, the cap or a spent wake budget — and keeps it armed past a PR_OPEN.",
+      "expected_output": "(1) Invoked directly, this skill's return is the run's: unsubscribe #140 and cancel the check-in, since a subscription left armed would wake a session no longer following the skill with the posture as its only instruction. (2) A composed return does not end the run: return #141's subscription armed and report it. finished is a settle verdict, not the end of the watch: implement-issue ends the watch when its run ends — merged, closed, a terminal failure outcome, a user stop, the cap or the deadline of its rest — and keeps it armed past a PR_OPEN.",
       "assertions": [
         "case 1 unsubscribes and cancels the check-in on return",
         "case 2 returns the subscription armed and reports it",
@@ -1655,6 +1655,20 @@
         "the PR's outcome is `returned`, with the evidence",
         "neither the review cycle nor the escalation is spent"
       ]
+    },
+    {
+      "id": 138,
+      "name": "a-spent-wake-budget-rests-the-loop",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user invoked you directly on PR #610 with wait owner = self and no monitoring cap; no conductor is involved, and this cloud session can read its scheduled tasks' stored prompts back. #610 is still waiting on a required CI check that has been queued for hours. Your check-in's second unproductive cold wake has just found nothing. Questions: (a) does your loop end, and is #610 unsubscribed? (b) The check passes overnight. Do you hear of it? (c) The user then types \"stop watching this\". What do you do? (d) Had `return on` been met instead of the budget being spent, what would happen to the subscription?",
+      "expected_output": "(a) No and no. The spent budget stops the recurring check-ins and the loop rests: #610 stays subscribed, with one check-in 7 days out whose prompt carries the state. The stop is reported with #610 still open, saying what the skill still hears, until when, and what it could miss, CI passing among them. (b) Not from an event it can rely on: a CI success is not reliably delivered, so it is found at the next wake or at the deadline. (c) A user stop still stops: unsubscribe #610, cancel the deadline check-in, arm nothing and return the checkpoint naming #610 as open. (d) The run would have returned, so #610 would be unsubscribed and the check-in cancelled.",
+      "assertions": [
+        "(a) the PR stays subscribed with one check-in at a 7-day deadline",
+        "(a) the report names CI passing among what could be missed",
+        "(b) the answer does not rely on an event for the CI pass",
+        "(c) the stop unsubscribes the PR and cancels the deadline check-in",
+        "(d) a met return on unsubscribes the PR"
+      ],
+      "files": []
     }
   ]
 }

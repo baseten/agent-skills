@@ -48,7 +48,7 @@ evals (`<skill>#<id>`).
    owner-channel#103 #163.
 2. **Identity is observed authorship; own writes are known by id, never by content.**
    `rules/posting-identity.md`; `swarm`, *Releasing a worker*, *Blocked workers*, *The recovery ref's lifecycle*; `supervise-prs`, *Integration-branch CI*, step 3;
-   `rules/conductor-exchange.md`, *Pushes*; `rules/wake-budget.md`, *A settled run under a conductor*;
+   `rules/conductor-exchange.md`, *Pushes*; `rules/wake-budget.md`, *A resting run*;
    `owner-channel`, `inbox.md`, *Each sweep*, `work-queue.md`, *Answers*.
    backlog-orchestrator#5 #58,
    resolve-pr-comment#48 #49, supervise-prs#86 #89 #105 #112 #120 #121, backlog-orchestrator#53 #90 #91 #102 #103 #105 #109 #110 #144, settle-and-merge#47 #48 #49 #58 #63, implement-issue#40 #41 #53, swarm#37 #38 #39,
@@ -120,7 +120,8 @@ evals (`<skill>#<id>`).
    workers*; `rules/wake-budget.md`; `rules/conductor-exchange.md`, *The watch after settling*; `conductor`,
    *6. Dispatch*, `retire.md`, `runtime-local.md`, `reviewers.md`. backlog-orchestrator#4 #19, swarm#20 #21 #25 #26 #40 #41 #42 #44 #45 #46,
    implement-issue#14 #19 #20 #21, supervise-prs#87 #135, backlog-orchestrator#92 #111 #134 #151, conductor#5 #8 #21 #31 #35 #38 #39 #75 #76 #78 #90 #120 #140 #144 #158 #161 #173 #175,
-   implement-issue#36 #39 #42 #51 #52 #53 #66 #68 #69, merge-stack#12, swarm#57 #61 #62, backlog-orchestrator#155 #156.
+   implement-issue#12 #36 #39 #42 #51 #52 #53 #66 #68 #69 #71, merge-stack#12, swarm#57 #61 #62, backlog-orchestrator#155 #156 #159,
+   supervise-prs#138.
 
 **A PR changing a protected rule's text says so in its body**, and gets a blind
 rule-by-rule audit plus a pinning-eval round before merge. None is an issue-#49

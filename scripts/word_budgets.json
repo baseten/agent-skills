@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18707,
+      "budget": 18705,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -51,7 +51,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6454,
+      "budget": 6448,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -67,7 +67,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5455,
+      "budget": 5454,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -195,7 +195,7 @@
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
-      "budget": 1945,
+      "budget": 1896,
       "target": 1500
     },
     "rules/posting-identity.md": {
@@ -223,7 +223,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3700,
+      "budget": 3699,
       "target": 1500
     },
     "rules/watch-and-read.md": {
