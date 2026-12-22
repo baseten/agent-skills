@@ -199,7 +199,7 @@ by kind** (*How a worker's report actually reaches you*):
 |---|---|
 | a remote session, return channel absent | 1st |
 | a remote session, return channel present, every watching worker included | 2nd |
-| a gate note, for a gate worker that writes one | 3rd |
+| a gate note, for a gate worker that writes one, whatever the channel | 3rd |
 | a return value that reaches this run | 4th |
 
 The others go by kind:
