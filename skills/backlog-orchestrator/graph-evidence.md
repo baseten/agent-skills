@@ -61,7 +61,7 @@ Some other source named an edge the worker's native read did not return, or your
 **Then, for a native-sourced edge** — one **you supplied** that the worker's native read lacks, or one **its native read has** that your context omitted — compare the credential identity behind your read with the one the worker reports:
 
 - **Distinct identities** — a mismatch proves a partial view only where the reads are also contemporaneous: an edge added or removed in between makes both credentials correct. Rule that out first — re-read the relationship through both identities, or check the edge's own history — and then invalidate.
-- **The same identity** — a subagent worker inheriting this session's credential, the common case — proves nothing on its own: the edge may have changed between the reads, or caller context gone stale. Take the ordinary corroboration path (`SKILL.md`, *Proving a transport can see the graph*) and treat it as evidence.
+- **The same identity** — a subagent worker inheriting this session's credential, the common case — proves nothing on its own: the edge may have changed between the reads, or caller context gone stale. Take the ordinary corroboration path (`validate-backlog`, *Transport visibility*) and treat it as evidence.
 
 The direction says whose view was partial. Yours missing an edge the worker saw means **your** frontier was computed short: recheck it for every issue that shared that read, not only this one. The worker missing an edge you had means its transport is the partial one, and the recovery below applies as written.
 

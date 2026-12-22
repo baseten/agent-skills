@@ -3,11 +3,15 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 25673,
+      "budget": 22324,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
       "budget": 834,
+      "target": 1500
+    },
+    "skills/backlog-orchestrator/ci-hygiene.md": {
+      "budget": 366,
       "target": 1500
     },
     "skills/backlog-orchestrator/deep-validation.md": {
@@ -19,11 +23,15 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/graph-evidence.md": {
-      "budget": 2201,
+      "budget": 2196,
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
-      "budget": 3319,
+      "budget": 3677,
+      "target": 1500
+    },
+    "skills/backlog-orchestrator/recovery-refs.md": {
+      "budget": 531,
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
@@ -31,7 +39,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2788,
+      "budget": 2780,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
@@ -115,7 +123,7 @@
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 13286,
+      "budget": 13284,
       "target": 8000
     },
     "skills/swarm/runtime-remote.md": {
