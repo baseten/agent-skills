@@ -411,6 +411,8 @@ python3 scripts/check_no_machine_paths.py             # no skill depends on one 
 python3 scripts/test_no_machine_paths.py              # and that detector can actually fail
 python3 scripts/check_word_budgets.py --report       # no contract outgrows its budget; --report adds runtime load
 python3 scripts/test_check_word_budgets.py            # and each of its guards can actually fail
+python3 scripts/report_startup_load.py                # what a session holds after loading each skill; information only
+python3 scripts/test_report_startup_load.py           # and its declaration guards
 python3 scripts/test_run_evals.py                    # the eval runner's own tests
 bash skills/swarm/scripts/test-checkpoint-capture.sh
 python3 -I scripts/test_work_queue_prdata.py          # conductor's work-queue scripts, against a stubbed gh
