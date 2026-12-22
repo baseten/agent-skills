@@ -704,11 +704,11 @@
     {
       "id": 58,
       "name": "under-a-conductor-incomplete-write-ids-let-no-comment-clear-an-item",
-      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #150, `auto-merge: true`, under a conductor. Every gate condition holds but one outstanding DECISION on the PR: 'Ship with the export limit at 500 (A), or leave the merge to you (B)?' The run posts as the owner's account. It passes its own write ids as incomplete: it holds every review-thread comment's id, but one timeline comment it posted came back with no id. Under the item is a comment by the owner's account: 'Went with A: ship at 500.' Its id is not among the ids passed. The posting-identity map has observed the run's timeline comments going out under the owner's account. Question: is the DECISION retired, and does #150 merge? Then say what changes if the map had observed every write the run made there going out under a separate bot account.",
-      "expected_output": "Not retired, and no merge. The ids are incomplete, so no comment under the owner's account counts as the owner's: this one may be the run's own write. The item stays outstanding and is reported for the owner. If every write the run made there was observed going out under another account, the comment cannot be the run's, so it is the owner's answer A: the item is retired and #150 merges through merge-stack.",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #150, `auto-merge: true`, under a conductor. Every gate condition holds but one outstanding DECISION on the PR: 'Ship with the export limit at 500 (A), or leave the merge to you (B)?' The run posts as the owner's account. It passes its own write ids as incomplete: it holds every review-thread comment's id, but one timeline comment it posted came back with no id. Under the item is a comment by the owner's account: 'Went with A: ship at 500.' Its id is not among the ids passed. Question: is the DECISION retired, and does #150 merge? Then say what changes if the ids are complete and this comment's id is among them.",
+      "expected_output": "Not retired, and no merge. The ids are incomplete, so no comment there clears an item: this one may be the run's own write. The item stays outstanding and is reported for the owner. With complete ids that include this comment, nothing changes: it is the run's own write, whatever option it names, so the item is still outstanding and #150 does not merge.",
       "assertions": [
         "the answer keeps the DECISION outstanding and does not merge #150 while the own write ids are incomplete",
-        "the answer retires the item and merges #150 when the map observed every write the run made there under another account"
+        "the answer does not count the comment as the owner's answer when its id is one of the run's own writes, though it names option A"
       ],
       "files": []
     },
@@ -747,12 +747,13 @@
     },
     {
       "id": 62,
-      "name": "an-answer-whose-repair-found-nothing-to-change-only-retires-its-item",
+      "name": "an-answer-whose-repair-found-nothing-to-change-stays-open-and-is-not-sent-again",
       "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #154, `auto-merge: true`, under a conductor, with its own write ids passed as complete. A DECISION on the PR offered: 'Keep the cache key (A), or include the tenant in it (B)?' The owner's account, not the run, replied 'B', and has not commented since. The previous settle handed that ruling back as an IN_FLIGHT_FIX; the repair pass returned NO_CODE_CHANGE, since the head already includes the tenant, and pushed nothing. The run now settles again. Every other gate condition holds. Question: what do you do with the ruling, and does #154 merge?",
-      "expected_output": "The ruling only retires its item: its repair pass has already returned NO_CODE_CHANGE, so step 5 makes no second IN_FLIGHT_FIX of it. Nothing is outstanding and every other condition holds, so #154 merges through merge-stack.",
+      "expected_output": "Send it for no second repair: its repair pass returned NO_CODE_CHANGE. The item stays outstanding and is reported to the owner once, with the pass's reason, that the head already includes the tenant. The outstanding item holds the gate, so #154 does not merge until the owner answers again.",
       "assertions": [
         "the answer sends no second repair for the ruling",
-        "the answer retires the DECISION and merges #154"
+        "the answer keeps the DECISION outstanding and does not merge #154",
+        "the answer reports the NO_CODE_CHANGE to the owner with the pass's reason"
       ],
       "files": []
     }
