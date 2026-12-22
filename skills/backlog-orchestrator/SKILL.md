@@ -345,12 +345,12 @@ An implementation retry escalates by that skill's evidence rule, never on exhaus
 
 **A repair round's model is `supervise-prs`'s to choose** (*Repair dispatch*): it escalates on evidence, not on exhaustion, and an escalated round still consumes its cycle.
 
-**Required skills**, which workers inherit or preload:
+**Required skills**, which workers inherit or preload. **Any dispatched worker — implementation, repair, review or watching — whose required skill is unavailable returns `BLOCKED`, never an improvised replacement.** The last column is what this run does where it needs the skill itself:
 
 | needed for | skills | where one is unavailable |
 |---|---|---|
-| an implementation worker | `implement-issue-core`, `create-pr`; `review-docs` where the repository documents the documentation-review routing, since without it the worker silently falls back to the ordinary trigger | the worker returns `BLOCKED`, never an improvised replacement |
-| PR supervision | `supervise-prs`, `repair-pr`, `resolve-pr-comment`; `review-docs` under the same routing | a watching worker as the row above, this run as the *settle* row |
+| an implementation worker | `implement-issue-core`, `create-pr`; `review-docs` where the repository documents the documentation-review routing, since without it the worker silently falls back to the ordinary trigger | the worker's `BLOCKED`, as above |
+| PR supervision | `supervise-prs`, `repair-pr`, `resolve-pr-comment`; `review-docs` under the same routing | a worker's `BLOCKED`, as above; in this run's own loop, as the *settle* row |
 | dispatch, release, capture, blocked and lost workers | `swarm` | the run dispatches nothing and raises `NEEDS_USER` naming it |
 | the preflight | `validate-backlog` | as the *settle* row; with nothing validated, invariant 7 dispatches nothing |
 | settle | `settle-and-merge`, `summarize-wave`, `settle-outstanding-decisions` (only while `auto-request-settle` is on), `plan-merge-order` | the wave does not stop and nothing is improvised: that step's outputs are absent and reported, and a gate whose summary inputs never existed stays shut (`settle-and-merge`, *Merge behavior*) |
