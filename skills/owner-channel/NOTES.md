@@ -45,7 +45,7 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 Source: #308, whose text is all this file was written from.
 
-**Untested against a live server.** No inbox server was connected to the session that wrote `inbox.md`, so nothing here was observed: not an operation's name, not the key's behaviour, not the 72-hour expiry. The first conductor to use it should record here what ran and what differed.
+**Untested against a live server.** No inbox server was connected to the session that wrote `inbox.md`, so nothing here was observed: not an operation's name, not the key's behaviour, not an expiry. #308's trial of one server saw cards expire 72 hours after the session last reported, and a repeated key return a lost token; `inbox.md` states neither as true of every server (the audit of #318). The first conductor to use it should record here what ran and what differed.
 
 **Why it names operations and not a product:** the owner's setup names the server, and a layer can change it. The operations' names are #308's.
 

@@ -22,7 +22,7 @@ not the owner is present:
 | a session to archive | `decision`, its options *archive it* and *leave it open* |
 | an owner step, a tidy-up, a failure to clear | `owner_step` |
 | a draft the owner posts themselves | `post`, with the exact text and the link to post at |
-| a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, so they decide and post in two taps; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
+| a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, for them to post themselves once they have decided; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
 
 - **Its idempotency key is the ledger's scope and the item's recorded id**
   (`SKILL.md`, *What is put*), so raising an item twice is one card, after a restart too.
@@ -36,10 +36,13 @@ not the owner is present:
   there; then nothing is raised, and the item is settled from the site.
 - **A card's token stays out of the ledger, a prompt and any forge write**: keep it in
   a private file in this session's scratchpad. A lost one is recovered by raising the
-  card again with the same key, so a restart needs no path to that file.
+  card again with the same key, so a restart needs no path to that file. **Where that does
+  not return it**, or makes a second card, raise nothing more for the item: ask it in
+  chat, and name in the report each card the owner must close.
 
 **One place per question.** What has a card is not also asked in chat, or two answers
-can disagree — bar one whose answer did not count (*Each sweep*, step 2). Where the owner takes a question up in chat first, their answer there
+can disagree — bar one whose answer did not count (*Each sweep*, step 2) or whose card is out
+of reach (above). Where the owner takes a question up in chat first, their answer there
 is the answer, and its card is withdrawn.
 
 ## Each sweep
@@ -65,8 +68,9 @@ is the answer, and its card is withdrawn.
    is gone.
 4. **Withdraw every card settled elsewhere** — answered at its site or in chat, its PR
    merged, its item gone — giving the link that settled it as `resolved_by_url`.
-5. **Send `session_status`.** Cards expire 72 hours after the session last reports. One
-   that expired while its item is still open is raised again, with the same key.
+5. **Send `session_status`.** Where the server expires cards, its description says when and
+   what keeps them open. One that expired while its item is still open is raised again,
+   with the same key.
 
 A showing is steps 4 and 5 and the cards raised: there is no page to rebuild, and an
 unchanged card is not raised again.
