@@ -2,7 +2,7 @@
 
 This is the rule other skills mean when they cite *authored write form*. It is a shared rule, not a skill: held once at `rules/authored-write-form.md` and copied into each applying skill's `references/authored-write-form.md` by `scripts/refresh_shared_rules.sh`. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
 
-The *posting identity* shared rule decides which **author** a write carries; this decides **what the write looks like** once it is authored — identity is a fact about the credential, form a fact about the text. It covers every authored forge/tracker write made on the run's behalf — PR bodies, commit and merge messages, timeline comments, review replies, worker reports, recorded rulings — whichever skill or worker performs it. **This file is the rule's only statement; the skills that write defer here rather than restating it.** One rule: keep it short.
+The *posting identity* shared rule decides which **author** a write carries; this decides **what the write looks like** once it is authored — identity is a fact about the credential, form a fact about the text. It covers every authored forge/tracker write made on the run's behalf — PR bodies, commit and merge messages, timeline comments, review replies, recorded rulings — and each worker's report, whichever skill or worker performs it. **This file is the rule's only statement; the skills that write defer here rather than restating it.** One rule: keep it short.
 
 ## Keep it short
 
@@ -40,7 +40,7 @@ The one write with a budget, since a reviewer reads it before starting:
 
 **A documented PR-description style guide — the repository's, or the user's own configuration — governs, and its budget wins.** `create-pr` reads `CLAUDE.md`/`AGENTS.md` before writing a body, and voice rules live in a personal guide, not here. Everything above except the verification ban and the no-wrap rule is the floor for a repository with no guide; those two hold under any guide, and so do the sections below, which are not style-guide matters either.
 
-**Contents the write's own site mandates win over brevity**: `create-pr`'s linkage and `Depends on:` lines, `settle-outstanding-decisions`'s ruling record. Brevity governs how each required element is written, never whether: one dropped to shorten a write is a defect.
+**Contents the write's own site mandates win over brevity**: `create-pr`'s linkage and `Depends on:` lines, `settle-outstanding-decisions`'s ruling record, a worker report's judgment. Brevity governs how each required element is written, never whether: one dropped to shorten a write is a defect.
 
 ## Editing a PR body after it is created
 

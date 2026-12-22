@@ -53,7 +53,9 @@ reach*. Do not infer reachability from `environment_kind`.
 which has not been seen to address a worker session. Pass this session's id in the
 template's send clause. **On a resume, message each worker adopted from a predecessor
 that this session took over the run**: its send clause names the predecessor, and the
-message's platform-supplied sender is how it learns where its report goes now.
+message's platform-supplied sender is how it learns to send its report there too. **A
+report it already sent** is in the predecessor's last checkpoint or the worker's own
+session record: read it there.
 
 ## The countermand on this tier
 
@@ -97,11 +99,7 @@ dependency, the parent **writes the record itself, after classifying it**
 **Gate notes.** The notes push is verified by the probe the template's gate-note line
 opens on, in the worker's own session, since its proxy is what refuses it. The
 message's `notes push:` line carries the answer, which the caller records in its state.
-
-| the probe's push | the check lines |
-|---|---|
-| accepted | on the gate note, and not in the message |
-| refused | in the message, which is then a gate session's report |
+Where it was refused, the message is a gate session's report.
 
 ## The message
 
@@ -148,10 +146,10 @@ and the head it found:
 
 - its message to this run, as this run wrote it to its state; otherwise
 - a gate session's note on its assigned ref; or
-- its final message, read from its own record.
+- its final message, or the report it sent a predecessor, read from its own record.
 
 **Only a report this session delivered counts**: a message whose platform-supplied
-sender is that session, or its own final message. **Never a comment that names the
+sender is that session, or what its own record shows it said. **Never a comment that names the
 session**, which anyone can write (`references/posting-identity.md`).
 
 Nothing is stranded when any one holds:

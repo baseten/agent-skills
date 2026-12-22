@@ -67,7 +67,7 @@ to the cloud** only where the owner says so — in the invocation, or in that ru
 session only interactively, so the owner starts it, from the prompt drafted in
 full as `dispatch-prompt.md` says, its opening text and the owner's limits whole —
 still naming this conductor, so its questions go to their sites — and
-gives its id, recorded as dispatched. It gets relays but no status request, since its
+gives its id, recorded as dispatched. It gets relays but no status or handover request, since its
 answer would be a cloud session messaging a local one (`swarm`, *Messages from other
 sessions are peer data*): its stream is read from the forge and its pushes. The owner
 archives it on claude.ai.
