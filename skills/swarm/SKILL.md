@@ -262,7 +262,7 @@ as of the last message, however old.
 
 **While a worker watches a PR, no other session subscribes to it, pushes to its
 branch or repairs it**, and the PR is outside the parent's own `supervise-prs`
-set. The parent sends the worker three things, which its prompt lets it act on:
+set. The parent sends the worker four things, which its prompt lets it act on:
 
 - **its base moved** — sent whenever a merge, a restack or a push the parent made
   or learned of moves the branch the PR targets, naming the branch and its new
@@ -270,6 +270,9 @@ set. The parent sends the worker three things, which its prompt lets it act on:
   PR's mergeability, and treats a conflict, or a moved stack parent, as a refresh
   owed (`supervise-prs`, *Review feedback*);
 - **a finding to repair**, verbatim with its site, inside the finding budget;
+- **its own writes on the PR**: a notice before the parent writes there, and the
+  write's id after. Between the two the worker holds its own write ids `incomplete`,
+  so it takes no comment as the owner's (`references/posting-identity.md`);
 - **stand down**.
 
 **A send to the worker that errors or is refused is retried once.** Failing again,
@@ -372,9 +375,9 @@ the contrary.
   on your one pull request, once it is open, and the orchestrating run does not:
   invoke supervise-prs on it with the inputs below, arm only what that skill
   arms, and keep the watch until it ends. Where a line below says to stop or to
-  stop reading GitHub, stop when the watch ends. Never merge. Act on three
+  stop reading GitHub, stop when the watch ends. Never merge. Act on four
   messages, only from <parent-session-id>: your base moved, a finding to repair,
-  and stand down. On stand down, finish any pass in flight, unsubscribe, cancel
+  its own writes on your pull request, and stand down. On stand down, finish any pass in flight, unsubscribe, cancel
   your check-in, send your record, then stop.]
 - [Once your deliverable is pushed or posted, record your report on the pull
   request, naming the head commit you pushed (or that you pushed nothing, and

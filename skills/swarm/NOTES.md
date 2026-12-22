@@ -70,6 +70,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the handover needs both directions (owner-account audit of #319):** the first version tested only the return channel. The runtime grants each direction apart, and base moves, findings and stand-downs all go from parent to worker. A reader given a parent that could not send found no path for a base move or a finding.
 
+**Why the parent announces its own writes (same audit):** the ids travelled only from worker to parent. A ruling the parent posts from the owner's account would read to the worker as a new comment by the owner, and start a round that spends no budget. The notice comes first because the comment's wake can beat the message carrying its id.
+
 **Why the counters travel in every milestone:** protected rule 5 bounds repairs per PR, not per session. A watch that moved without its counters would start again from zero, which is the unbounded loop with an extra step. The trailers on the branch are the fallback where the record is lost.
 
 **Why integration-branch PRs and parent-dispatched review rounds are left out:** the parent batches the first and routes the second, so its own loop has to see each event. Handing the watch over would leave two loops on one PR.
