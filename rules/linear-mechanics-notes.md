@@ -36,7 +36,7 @@ PR in a repository not linked to Linear it errored with "Diff not found".
 `get_diff_threads` returned `threads` and `drafts`, its description scoping `drafts`
 to the authenticated user. `plan-feature` bundles this rule and carries the section
 without reading it; that cost was accepted over a second copy in the conductor. The
-`conductor`'s work queue reads them (its NOTES, *The work queue*), because a review
+work queue reads them (`owner-channel`'s NOTES, *The work queue page*), because a review
 draft left in Linear is invisible from the forge, and an item linking only the
 forge PR told the owner nothing was waiting there.
 

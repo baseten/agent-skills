@@ -252,6 +252,9 @@ Each skill's `SKILL.md` description says when to use it. This is the map.
 
 - `conductor`: the owner's daily view across repositories. Which epics run, in
   what order, dispatching and checking on every run.
+- `owner-channel`: how a conductor puts a decision, a draft or a step to its
+  owner and takes the answer back. Chat by default, or a private work queue page
+  or an owner inbox where one is named.
 - `write-spec`: turns a brief into one spec document and returns its link.
 - `plan-feature`: plans a parent issue, epic or brief into PR-sized child
   issues, each a full spec.

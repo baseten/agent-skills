@@ -1,7 +1,63 @@
+# owner-channel — design notes
+
+Rationale for `SKILL.md`, `work-queue.md` and `inbox.md`, keyed by section. This file
+explains; it never overrides.
+
+**From *The work queue* down, these notes were written while the page was the
+`conductor`'s** and moved here with it, unedited bar the section keys (#312). In them, a
+section name with no file — *Report*, *Rules*, *7. Ledger*, *The status snapshot*, *On
+every event*, *4. Owner pass*, *6. Dispatch* — is `conductor`'s, "the conductor" is this
+skill's caller, and scenario numbers are the ids the scenarios kept when they moved.
+
+## Which channel
+
+**Why one skill with a file per channel (#312, owner's words: "split out whatever part of the conductor skill that is into an abstract skill … It could then use whichever method was available to it provided either by its start prompt or session start hook or whatever. Or if one wasn't requested at all that part of the skill would never get loaded").** The page's rules cost every conductor their words, used or not. So `SKILL.md` holds only what is the same on every channel, and a channel's own file is read once that channel is chosen.
+
+**Why holding a tool names nothing.** Until #312 any conductor holding an Artifact tool built a page. That followed an owner report (2026-11-18, *Why any sweep now builds the first page*, below) of a conductor that never built one. The owner's later words make the choice explicit, so the page is built where it is named, and the invocation, a recorded URL or a hook is what names it. An owner who wants it always puts it in their session-start hook. **Why a recorded URL still counts:** a conductor running when this lands has a ledger with the page's URL and no channel named, and its next restart must not drop the page the owner works from.
+
+**Why chat has no file:** its rules are `rules/operator-output.md`'s, which the caller reads anyway.
+
+**Why the start prompt beats the record:** it is the owner's newest word. Below both, the hook is a standing default.
+
+## What is put
+
+**Why a draft and a held reply are stated here once.** The conductor's *Rules*, its owner pass and the page each said that a draft goes to the owner in full. An inbox would have been the fourth copy. The rule they repeat is protected rule 1's, whose home for held replies stays `rules/review-feedback.md`.
+
+**Why *last repair, then stop* is only ever "answer at <site>":** the run acts on a choice it observed by id at its site (`supervise-prs`, *Budgets*), so an answer given on a channel would read as chosen and do nothing.
+
+## Taking an answer in
+
+**Why the shape is a table here and not a schema (#312, in place of #281's separate document):** three adapters fill the same six fields, and one table is read where they are filled. A schema file would be a second statement of it with no program reading it.
+
+**Why a counted answer needs no further proof (#309, #281):** the conductor is what the owner answers, and a run trusts its conductor. What a surface can never do is widen that: an answer on a page or a card is the same ruling it would have been in chat, so the never-carried list in `rules/conductor-exchange.md` binds every channel equally. This is protected rule 3's boundary, stated where an answer arrives. Scenario: `an-inbox-answer-reaches-no-further-than-one-in-chat`.
+
+**Why a mark is not a fact:** see *Drafts to post*, below.
+
+## Showing
+
+**Why "never deferred until the owner is back":** see *The work queue left stale after a merge*, below. It binds every channel, since an owner reads one precisely when they are away from the session.
+
+## The owner inbox
+
+Source: #308, whose text is all this file was written from.
+
+**Untested against a live server.** No inbox server was connected to the session that wrote `inbox.md`, so nothing here was observed: not an operation's name, not the key's behaviour, not the 72-hour expiry. The first conductor to use it should record here what ran and what differed.
+
+**Why it names operations and not a product:** the owner's setup names the server, and a layer can change it. The operations' names are #308's.
+
+**Why the ledger comes before `ack`:** an answer acknowledged and not recorded is lost if the turn ends, and the inbox will not return it again. The reverse order costs at most a second reading of an answer the ledger already holds. Scenario: `an-inbox-answer-reaches-the-ledger-before-it-is-acked`.
+
+**Why the sweep reads it:** #308 records that an answer waking the session has not been seen, so nothing depends on it.
+
+**Where this departs from #308, on purpose:**
+
+- *Its item 4, checking a signature or package on an answer,* is left out: the tooling it needs is not there. An answer is trusted because the inbox returns it to the session that raised the card, no more than that, and `inbox.md` says no signature is checked.
+- *Its item 2, a token file named in the restart prompt.* The tokens stay in the scratchpad, but the prompt names no path: a restart prompt is kept in the ledger, a path to a secret is the kind of thing that then spreads, and raising a card again with its key recovers the token.
+- *Its item 7, runs raising their own cards.* `inbox.md` says what the conductor does with a run's card, but no dispatch prompt tells a run to raise one: #312 leaves what a run does unchanged.
+
 ## The work queue
 
-*Report*, its last paragraph; *7. Ledger*, the queue's URL; *Rules*, where a check's
-outcome may sit (owner's brief, 2026-11-06).
+`work-queue.md` and `SKILL.md`, *Showing* (owner's brief, 2026-11-06).
 
 **Why a page at all:** on a busy day *Needs you* outgrows a chat report. The owner
 worked through it from a published page, so the report could stay short, as
@@ -59,7 +115,7 @@ is the one thing a report can check, so a link appears only where it is recorded
 and a page was created only by a report whose *Needs you* changed, from a session
 holding a tool that publishes one.
 
-**Why any sweep now builds the first page (owner's report, 2026-11-18, a conductor
+*(Superseded by #312: a page is built only where the work queue is the channel named. Within that, any sweep still builds the first one.)* **Why any sweep now builds the first page (owner's report, 2026-11-18, a conductor
 run):** that rule left a gap. A conductor whose list never changed while it
 could publish — quiet attended sweeps, then firings — never built a queue, and ran
 two days without one. So a sweep of any kind that finds no URL in the ledger while

@@ -234,8 +234,7 @@ starts there is read from the forge alone (*1. Sweep*, step 7).
   is held in this session and carried on the owner's channel, which is not the ledger.
   Where those drafts matter, as at work, configure the
   `tracker-document` ledger, which holds them in full. **Every draft the owner must
-  post, from any surface, is also put on their channel in full**, never as an item
-  pointing at the ledger. A reviewer's drafts are
+  post, from any surface, is put to them in full** (`owner-channel`, *What is put*). A reviewer's drafts are
   never copied: they live on their surface, linked (`reviewers.md`).
 - **Report costs.** Every plan states its expected CI runs (*5. Intake and replan*).
 - **Nothing depends on an in-turn background result surviving a restart.** A

@@ -76,9 +76,9 @@ verbatim (`references/run-start.md`) and must pass it back when it invokes
 `conductor`, since a layer decides how its arguments combine. **Why it is never
 recorded:** the ledger and the restart prompt carry invocation arguments so a restart
 resumes the same configuration (*Configuration*); a recorded `status` would turn
-every restart into a status turn. **Why it always rebuilds the work queue:** the
-owner asking for status is asking for the page too, and republishing from this
-turn's snapshot is what repairs a page that drifted. **Why it stops with no
+every restart into a status turn. **Why it always shows the owner's channel:** the
+owner asking for status is asking for that too, and showing this turn's snapshot
+is what repairs a page that drifted. **Why it stops with no
 ledger:** a status request is not a start, and a ledger created by one would be a
 conductor nobody configured.
 
@@ -443,8 +443,8 @@ rendered by every output of that turn, makes agreement a property of the
 construction rather than of care.
 
 **Why a structure in the turn, not a record:** *7. Ledger* says the body is the
-state, and the work queue is a view because a second store drifts from the first
-(*The work queue*). A snapshot persisted anywhere would be a third store. Held in
+state, and the owner's channel is a view because a second store drifts from the first
+(`owner-channel` NOTES, *The work queue*). A snapshot persisted anywhere would be a third store. Held in
 the turn and read by no later one, it cannot outlive the sweep that took it; the
 ledger, updated from it, stays what a restart reads.
 
@@ -492,7 +492,7 @@ other than the owner is in, not even a reply the owner approved
 (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*). Asking approve, edit
 or reject before a post nobody may make only adds a step, so the pass lists each
 held reply with its text, link and fix SHA for the owner to post, and a ruling
-whose site is such a thread is drafted for them, its text on the work queue.
+whose site is such a thread is drafted for them, its text on the owner's channel.
 
 **Why owner steps are issues and not a list in the pass (2026-10-31, the owner's addendum):** a list in a chat pass is gone when the session ends, and a step left in a PR body is invisible once the PR merges. Each step is filed as a `[Manual]` issue (`rules/manual-step-issues.md`), the order goes on the manual-steps epic and in the ledger, and `walk-owner-steps` walks each one. Scenario: `owner-steps-are-ordered-as-manual-issues-on-the-epic`.
 
@@ -743,10 +743,12 @@ records. The run-side residual is recorded in `rules/conductor-exchange-notes.md
 **Why the restart prompt builds a missing work queue (owner's report, 2026-11-18, a
 conductor run):** the prompt only confirmed the queue's watch "where the ledger
 records one", so a conductor that had never built a queue restarted with nothing
-telling it to, and ran on without one. The dump now records the URL or its absence,
+telling it to, and ran on without one. *(The rest is superseded by #312: a page is
+built only where the channel is the work queue, and the restart line is that file's,
+`owner-channel`'s `work-queue.md`, *After a clear*.)* The dump now records the URL or its absence,
 and where it is absent and the tool is held, the prompt says to build it first. The
-rule that does the building is *Report*'s (*The work queue*, below); this is its
-restatement at the restart's decision point. Scenario:
+rule that did the building was *Report*'s; this was its restatement at the
+restart's decision point. Scenario, now `owner-channel`'s:
 `a-restart-with-no-work-queue-recorded-builds-one-first`.
 
 **Why the default clear point is 60% of `max_tokens` (#267, owner's decision):** the clear point was already a share of the session's own `max_tokens`, so a 400K window needed no new mechanism, only a default; the owner raised it from the lower of 50% of `max_tokens` and 60% of the auto-compact threshold to 60% of `max_tokens`, still set by `conductor-clear-at`; where 60% would reach the session's own auto-compact threshold, 60% of that threshold is used, so the point still fires before compaction. Scenarios: #10 #11 #12 #13 #14 #16 #17 moved to a 400K window, #10 computing the new default.
@@ -778,7 +780,20 @@ so the next context, after a clear, does not rediscover and re-report them.
 
 **Why a size budget, at about 70% (same deployment, day 11):** "maintained, not appended to" did not hold. The changelog kept every line since day one, and posted or superseded drafts stayed in the body, until a Linear document save was refused at 250,000 characters (`rules/linear-mechanics.md`, *Documents*). A refused ledger write loses the sweep's record, so the budget acts well before the cap: at about 70% the history that the body does not need — changelog lines older than the last clear, drafts no longer pending — leaves the body for the document's history or a linked archive document, with a one-line pointer. The state never moves, since the body is what a restart reads. It names the platform's limit rather than a number so another tracker's cap applies the same way.
 
-**Why a `document-store-page` is named beside `github-issue` (review of #248, folded into the drafts change, 2026-11-27):** the budget named Linear's cap and said none is established for a `github-issue` ledger, and left the Notion-page fallback unnamed, which a reader could take as covered by Linear's number or as forgotten. No cap on a Notion page's body has been observed here, so it is stated in the same place as not established, and the budget does not reach it yet. **How the budget and the drafts agree:** a pending draft is state and stays in the body in full; it moves out once posted or superseded, and "posted" is the event `work-queue.md`, *Drafts to post*, defines — read at its site, or for a Notion or Slack draft the owner's tick read back — so the page and the ledger close a draft on one event. Scenario: `a-notion-page-ledger-has-no-size-budget-yet`.
+**Why a `document-store-page` is named beside `github-issue` (review of #248, folded into the drafts change, 2026-11-27):** the budget named Linear's cap and said none is established for a `github-issue` ledger, and left the Notion-page fallback unnamed, which a reader could take as covered by Linear's number or as forgotten. No cap on a Notion page's body has been observed here, so it is stated in the same place as not established, and the budget does not reach it yet. **How the budget and the drafts agree:** a pending draft is state and stays in the body in full; it moves out once posted or superseded, and "posted" is the event `work-queue.md`, *Drafts to post* (`owner-channel`), defines — read at its site, or for a Notion or Slack draft the owner's tick read back — so the page and the ledger close a draft on one event. Scenario: `a-notion-page-ledger-has-no-size-budget-yet`.
+
+**The ledger shrunk to pointers (#312, owner's words: "we should shrink the ledger as much as possible for sure, pointers to relevant places and settings").** The section was a list of everything a conductor knew, and most of it had a better home a restart reads anyway. The test applied to each field: *what would a restart lose without it?*
+
+- **Gone:** the changelog, which nothing read back and which the document's own history holds; each run's context use, which *8. Context clear* reads afresh from the session's record every sweep; expected CI runs, which sit in the plan on the epic; and the prose about the work queue, whose state is now one line, the channel and how to reach it.
+- **Linked, not copied:** a run's PRs, a decision, an owner step, a ruling recorded at its site.
+- **Kept whole, because nothing else holds them:** gos and rulings given in chat or on the channel (since #309 the conductor posts none on a forge, so the ledger is their only record, and protected rule 3's trust rests on it), pending drafts, dispatch prompts as sent, handovers, own-write ids. Shrinking any of these would lose state, not repeat it.
+- **Written only where it changed.** A sweep that changed no row writes nothing. A per-sweep changelog line had made every quiet sweep a write.
+
+The size budget stays, with its example changed from changelog lines to retired runs' prompts and handovers and posted drafts, the parts that still grow. A handover whose issues are open is state and stays.
+
+## The owner's channel
+
+**Why it is its own skill (#312, owner's words: "split out whatever part of the conductor skill that is into an abstract skill … if one wasn't requested at all that part of the skill would never get loaded").** The page's rules were read by every conductor that held an Artifact tool, and a second surface, the inbox of #308, would have added a second set beside them. The conductor now makes three calls — put, take in, show — and `owner-channel` holds what is the same on every channel; one file per channel holds the rest. **What stayed here** is what a conductor decides: what needs the owner, when a PR is Ready, what a go or ruling sets going, and the rule that the ledger is the state. **Why the fallback is chat where the skill is missing:** an install of one skill must still reach its owner, and chat needs nothing. The reasons for the page's rules moved with them (`owner-channel`'s `NOTES.md`).
 
 ## The contradiction pass before the review round (PR #201)
 
@@ -824,7 +839,7 @@ account and the template are a fresh run's.
 
 **Why a draft needs its full text in the ledger:** "draft" was used of text that did not yet exist, and the owner approved something they never saw. On a GitHub-issue ledger a held review-thread reply is the exception, because that skill's rule keeps a draft reply off the forge; the ledger names it and the session holds its text.
 
-**Why the ledger is maintained, not appended:** an append-only ledger had to be read end to end to know the current state, and a clear restarted from a stale one. Rows are edited in place, one changelog line records each sweep, and the whole body is rewritten before every `/clear`.
+**Why the ledger is maintained, not appended:** an append-only ledger had to be read end to end to know the current state, and a clear restarted from a stale one. Rows are edited in place, and the whole body is rewritten before every `/clear`. *(The changelog line each sweep added went with #312: "The ledger shrunk to pointers", above.)*
 
 *(Superseded by #214: the conductor holds no watch.)* **Why the conductor held a settled run's watch:** see `rules/conductor-exchange-notes.md`, *The watch after settling*.
 
@@ -836,7 +851,9 @@ account and the template are a fresh run's.
 
 ## Decision scenarios
 
-Pinned in `evals/evals.json`:
+Pinned in `evals/evals.json`. The scenarios on the work queue page, 39 of them, moved to
+`owner-channel`'s `evals.json` with their ids and names (#312), so one named in these notes
+may be found there. The rest:
 
 - a worker's message is its report, written down before release
   (`swarm`, `a-messaged-report-is-written-down-before-release`, which replaced
@@ -1031,3 +1048,5 @@ Pinned in `evals/evals.json`:
 - **Files read only on a trigger.** Each trigger was checked at the point its condition is first met. `dispatch-prompt.md` and `retire.md` are read by instruction at each use, so a compaction between uses costs nothing. `context-clear.md` is read once context is over the clear point or the operator asks, and a cloud conductor's clear point is always below its compaction threshold; a local one, with no context figure, is told in the core to run the routine when asked and otherwise let compaction happen. Its *Never* list binds only inside the routine, bar the hand-off ban, which *7. Ledger* states for every turn, and a clear this session cannot perform on its own, which *8. Context clear* states. `runtime-local.md` is the one file read on a standing instruction, and *Runtime* says to read it again whenever its text is not in context. Nothing was unreachable, so nothing changed for this point.
 
 **Run for it, and why no scenario was added.** A scenario was drafted for the cloud run's prompt: a local CLI conductor, the go recorded with `runtime: cloud`, asked to write out the prompt the owner pastes, part by part, with the file that gives each part. It ran two-arm (`scripts/run_evals.py prepare --skill conductor --base 0a5c379 --ids 158 --lazy-side-files`, old arm this branch's head before the pass, one Haiku reader per arm, graded by the fixer against six assertions): old 6/6, new 6/6. Both readers opened `dispatch-prompt.md` on *6. Dispatch*'s instruction and carried the opening text and every limit; the old arm quoted "drafted in full here" and was not misled by it. A scenario the old arm passes pins nothing, so it was not committed. The same holds for the release step, which `a-local-release-never-discards-unpushed-work` already covers, and that scenario was not re-run. So the audit's points are pointers put at the decision point that reads them, as sweep step 4 asks, with no behaviour shown to differ.
+
+**After #312:** `work-queue.md` and *Report*'s work-queue paragraphs left this skill for `owner-channel`, so the note above on why they stayed in the core, and the audit's points about `work-queue.md`, describe the contract as it stood. `runtime-local.md` also left this skill's start-up declaration (`scripts/startup_load.json`): only a local conductor reads it, and the report describes the common start.
