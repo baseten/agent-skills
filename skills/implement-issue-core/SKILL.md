@@ -66,8 +66,9 @@ Each source alone has a failure mode that resembles success, and **a partial lis
 Resolving every blocker you found says nothing about whether you found them all (`references/absence-is-not-a-verdict.md`: an unreadable graph and an empty one are the same result). What backs completeness:
 
 1. **the caller marked its context complete AND reports proven visibility** behind it for the boundaries in play — backed. (An orchestrator normally has this — except a boundary reported `dependency transport unavailable`, which its preflight passes deliberately and no worker can improve on);
-2. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, queried **through the same transport and credential you are reading dependencies with**, and returned. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
-3. **neither** — completeness is **unproven**, whether the set holds three blockers or none.
+2. **a successful native read of this issue's blocked-by list, made by you** — `gh api` on `dependencies/blocked_by` paginated to its last page, or a confirmed `issue_dependency_read`, through your own probed transport and credential — backs the issue's own repository, empty included, with no control (`validate-backlog`, *Transport visibility*). Each other repository that section puts in play stays unproven until rung 3 covers it. A failed read backs nothing and is never an empty list;
+3. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, queried **through the same transport and credential you are reading dependencies with**, and returned. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
+4. **none of these** — completeness is **unproven**, whether the set holds three blockers or none.
 
 Where completeness is unproven:
 
@@ -244,7 +245,7 @@ Return structured state:
 - outcome: `PR_OPEN` | `BLOCKED` | `BLOCKED_EXTERNAL` | `FAILED` | `NEEDS_USER`;
 - branch; base branch; PR URL/number; remote head SHA;
 - issue linkage verified yes/no, and the form emitted — closing keyword, or non-closing `Part of:` because a coverage finding was reported;
-- **whether the blocker set's completeness was backed** — by a caller's proven complete set, or a known-true case read and observed — **or left unproven, and on what boundary.** This line is the only place the narrower-claim distinction survives (NOTES);
+- **whether the blocker set's completeness was backed** — by a caller's proven complete set, its own successful native read of the issue's blocked-by list (with the transport and credential that made it), or a known-true case read and observed — **or left unproven, and on what boundary.** This line is the only place the narrower-claim distinction survives (NOTES);
 - the transport tier used for relationship reads and a **non-secret identity of the credential** behind it (authenticated account and scopes; never the credential) — what turns a caller/native mismatch into a cross-credential demonstration;
 - dependencies checked: per blocker — canonical full URL, which sources named it, **the class judged under**, and how it resolved by that class's measure (code dep: reachable / open PR with URL / merged-but-unreachable with merge and base; non-ancestry: complete / incomplete with state / **unverifiable, naming the out-of-reach measure**; or unmet), plus any caller assertion the observation contradicted. The class tells the caller which measure applied — whether a block is a base problem, a wait, or a real gap;
 - **source disagreements, as two distinct kinds, never collapsed** (NOTES: why a caller that cannot tell them apart over-responds):

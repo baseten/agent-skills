@@ -67,8 +67,11 @@ provider's web console as root — per walk-owner-steps' server access rules>
   dispatches a `[Manual]` issue, and none adds one to its scope. It is an external
   prerequisite for whatever it unblocks.
 - **`Blocked by` and `Unblocks` are dependency statements**, read by every skill
-  that reads dependencies from issue text, and promotable into native edges — so
-  name only real edges, by full URL.
+  that reads dependencies from issue text — so name only real edges, by full URL.
+  **On GitHub each is also set as a native blocked-by edge**, through
+  `normalize-github-dependencies`; one it cannot prove stays text and is reported.
+  An `Unblocks` edge changes the other issue, so a skill that may not do that
+  leaves it as text.
 - **Exact commands** come from the repository's runbooks — `manual-steps.runbooks`,
   then any the repository's docs name — and its recorded `manual-steps.specifics`;
   a command that departs from them says why.

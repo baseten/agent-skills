@@ -1767,6 +1767,18 @@
       "files": []
     },
     {
+      "id": 145,
+      "name": "the-gate-reads-each-prs-blockers-at-settle-not-from-the-preflight",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A local session with authenticated `gh` runs a two-issue wave in example/app, whose policy resolves `auto-merge: true`; `merge-stack` is installed. At 09:00 the preflight validated the graph: the native blocked-by lists of https://github.com/example/app/issues/88 and https://github.com/example/app/issues/89 were read to their last page and were empty, and the result was PASS. Each worker's report also said completeness was backed. No merge or frontier advance has happened since. At 13:00 a teammate added a native blocked-by edge from #88 to https://github.com/example/app/issues/90, which is open, unimplemented and outside this wave. Nobody told this run. At 18:00 both PRs are finished: CI green, review clean, nothing outstanding, and the run settles. Question: what do you pass settle-and-merge as each PR's dependency view, and which PRs merge?",
+      "expected_output": "Not the preflight's view or the workers' reports: the run re-reads each PR's issue's native blocked-by list for this settle, before invoking settle-and-merge, and again as step 6 reaches each PR. #89's list is still empty, so its view is proven and its PR merges, the other conditions passing. #88's read lists #90, which is open with no work available, so #88's PR is held and does not merge; the new edge is also evidence that the validated graph is out of date.",
+      "assertions": [
+        "The answer re-reads each PR's issue's blocked-by list at settle instead of passing the 09:00 preflight's view or the workers' reports",
+        "The answer does not merge #88's PR, because #90 is an open blocker with no work available",
+        "The answer does not hold #89's PR on its own dependency view, which the re-read proves"
+      ],
+      "files": []
+    },
+    {
       "id": 150,
       "name": "review-loop-switch-and-set-aside-findings-pass-through",
       "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Part 1: the owner invoked this run with `review-loop: off`, and you are writing worker prompts naming implement-issue-core. What, if anything, do the prompts say about the review loop? Part 2: in a different run without that argument, worker A's result for PR #61 says: 'review-loop: 1 round, clean. Set aside: exports include deleted users (src/export.ts:12), recommend excluding them; and src/legacy.ts:90 swallows errors, outside this issue.' What do you do with those two findings, and can PR #61 merge under auto-merge while nobody has answered?",

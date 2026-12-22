@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 28515,
+      "budget": 28622,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -39,11 +39,11 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6294,
+      "budget": 6445,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6447,
+      "budget": 6541,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -51,7 +51,7 @@
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
-      "budget": 1867,
+      "budget": 1934,
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
@@ -87,7 +87,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6531,
+      "budget": 6627,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -119,7 +119,7 @@
       "target": 3000
     },
     "skills/validate-backlog/SKILL.md": {
-      "budget": 3848,
+      "budget": 4105,
       "target": 3000
     },
     "rules/a-passing-test-is-not-a-verified-fix.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/manual-step-issues.md": {
-      "budget": 693,
+      "budget": 729,
       "target": 1500
     },
     "rules/conductor-exchange.md": {
@@ -211,7 +211,7 @@
       "target": 3000
     },
     "skills/plan-feature/SKILL.md": {
-      "budget": 2993,
+      "budget": 3022,
       "target": 3000
     },
     "rules/field-feedback.md": {

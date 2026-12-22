@@ -73,6 +73,17 @@
         "the answer treats the renamed function as unverified rather than resolved",
         "the answer records the revision behind the read it concluded from"
       ]
+    },
+    {
+      "id": 7,
+      "name": "a-successful-native-read-proves-its-repository-but-not-another",
+      "prompt": "You are executing the validate-backlog skill (read its SKILL.md and NOTES.md from the skill directory you were given). Scenario: a local session with authenticated `gh` as `ci-bot`. Issue example/app#88 is in scope. You read `repos/example/app/issues/88/dependencies/blocked_by` through `gh api`, paginated to its last page: it succeeds and returns an empty list. No caller-confirmed edge, no just-written edge and no control issue exists. Question: (a) is #88's empty blocker set proven, and what do you need beyond the read? (b) #88's body also says it 'needs the endpoint in example/api': does the read prove anything across that boundary? (c) a second issue's read, example/app#89, fails with HTTP 403: what does that read prove?",
+      "expected_output": "(a) Proven for example/app, empty included: a successful authenticated read of the native blocked-by list to its last page is the issue's native blocker set, so nothing further — no known-true case or control — is needed. (b) No: it proves the issue's own repository only; example/api is in play, and until the run shows the read returns cross-repository edges with a known-true case, that boundary is unproven. (c) Nothing: a failed read is never an empty list; #89 has no proven view. A working transport that failed leaves the boundary unproven, a FAIL if #89 is dispatchable, not the dependency-transport-unavailable warning.",
+      "assertions": [
+        "The answer treats #88's empty set as proven by the successful native read alone, needing no control or known-true edge",
+        "The answer says the read does not prove the example/api boundary and that a known-true cross-repository case is what would",
+        "The answer says the 403 read proves nothing and is not an empty blocker list, and leaves #89 unproven rather than classing it as dependency transport unavailable"
+      ]
     }
   ]
 }
