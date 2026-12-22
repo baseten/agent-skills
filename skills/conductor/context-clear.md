@@ -98,13 +98,16 @@ settings and rulings carry over in the ledger. An owner who asks for one gets it
 
    ```text
    You take over as conductor from <this session id>, whose context is full. First read
-   the ledger: if it says the hand-over was withdrawn, or names a conductor id that is
+   the ledger: if it says the hand-over to your id was withdrawn, or names a conductor id that is
    neither that one nor yours, write nothing, say so and stop. Otherwise record your id
-   there, keeping the old one, send that session "taken over", and arm your own fallback
-   check-in in place of the one the ledger names.
+   there, keeping the old one, send that session "taken over", send your id to every run
+   the ledger records as SKILL.md, 8. Context clear, says, though the ledger already
+   names you, and arm your own fallback check-in in place of the one the ledger names.
    ```
 
-   A failed start is reported, the ledger's line cleared, and this session carries on.
+   Record its id in the ledger as the successor: it is a conductor, never a run (*1.
+   Sweep*, step 2). A failed start is reported, the ledger's line cleared, and this session
+   carries on.
 3. **Say so in the report, last**: the context figure, the successor's link, the ledger's.
 4. **On "taken over"**, from the successor's own id, and the ledger showing it: cancel this
    session's check-in and stop conducting. From then on it dispatches, rules, relays, writes

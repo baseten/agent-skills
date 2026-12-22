@@ -187,7 +187,9 @@ evidence**: the session's record decides what it is.
    session's — a run's worker, or a peer's run — and is left alone. One with no parent
    titled `Orchestrator:` or `Worker:` is **doubtful**: reported once and offered for
    adoption, never asked for status or retitled before that go. A session recorded or
-   titled as a reviewer is never a run (step 9).
+   titled as a reviewer is never a run (step 9), nor is a conductor: this session, its
+   earlier ids, and every successor the ledger records, a withdrawn one included, whatever
+   their parent.
 3. **Retitle a run whose title is not its kind's form**, read before any quiet suffix,
    and report the old title and the new.
 4. **Read each run's record**: status, its last `final status` line over
@@ -442,7 +444,8 @@ the routine, the field feedback it drafts (`references/field-feedback.md`), and 
 hand-over to a fresh conductor where nobody is there to clear. Only
 the operator can type `/clear`; no tool runs it.
 
-**After a restart or a hand-over**, where this session's id is not the ledger's, first send
+**After a restart** where this session's id is not the ledger's, **and after every
+hand-over**, whose successor has already put its id there, first send
 the new id to every run the ledger records, holding only a stale one's (*Rules*) and
 never a peer's, and record it, keeping the old, before the sweep. From the CLI the name is what must match.
 

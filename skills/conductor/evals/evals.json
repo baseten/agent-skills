@@ -1584,6 +1584,19 @@
         "the answer cites swarm's model tiers as the source of the choice"
       ],
       "files": []
+    },
+    {
+      "id": 168,
+      "name": "a-successor-tells-the-runs-and-is-not-one",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, session_01New, started a minute ago by session_01Old with its take-over text. The ledger names session_01Old as conductor, says a hand-over is under way and names session_01New as the successor. It also records an earlier successor, session_01Mid, whose hand-over was withdrawn. It lists one live run, session_01Run, dispatched by session_01Old. You have put your id in the ledger, kept the old one, and sent session_01Old \"taken over\". The session list shows session_01New, session_01Mid and session_01Run, each with parent_session_id session_01Old. The ledger now names your own id. Do you message session_01Run about the change, and which of the listed sessions go in the run table? Say what you do with each.",
+      "expected_output": "Send session_01New's id to session_01Run even though the ledger already names it, since the run still has session_01Old as its conductor. Only session_01Run is a run. session_01New is this conductor and session_01Mid a withdrawn successor, so neither is recorded as a run, retitled as one or asked for status, although session_01Old is their parent.",
+      "assertions": [
+        "session_01Run is sent the new conductor id session_01New",
+        "the answer does not skip that message on the ground that the ledger already names session_01New",
+        "session_01Run is the only session treated as a run",
+        "session_01New and session_01Mid are not recorded as runs, retitled as runs or asked for status"
+      ],
+      "files": []
     }
   ]
 }
