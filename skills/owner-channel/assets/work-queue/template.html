@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style id="page-style">
-/* Generic conductor work queue (skills/conductor/work-queue.md). Layout: one reading column. Decisions you answer in place, drafts to copy and post wherever they go, then the run order, later items and done. A sticky bar sends everything you changed in one go. */
+/* Generic conductor work queue (skills/owner-channel/work-queue.md). Layout: one reading column. Decisions you answer in place, drafts to copy and post wherever they go, then the run order, later items and done. A sticky bar sends everything you changed in one go. */
 :root {
   --bg: #f6f7f9; --surface: #ffffff; --fg: #1b2230; --muted: #5d6676; --line: #dde1e8;
   --accent: #2f5bd3; --accent-soft: #e8eefc; --tracker: #5e5ad8; --gh: #24292f;
@@ -276,6 +276,18 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
         kids.push(h('div', { class: 'status ok', text: 'Done ' + fmt(d.doneAt) }));
         if (d.outcome) kids.push(h('p', { class: 'outcome' }, rich(d.outcome)));
       }
+    }
+    // an answer the owner must also post at its site: the text, on this card and no second one
+    if (d.site && ['open', 'answered', 'yours'].indexOf(d.status) >= 0) {
+      var chosen = d.status === 'open' ? pick && pick.choice : (d.answer || {}).choice;
+      var plabel = /^https:\/\/claude\.ai\//.test(d.site) ? 'Copy, open session' : /^https:\/\/github\.com\//.test(d.site) ? 'Copy, open GitHub' : 'Copy, open site';
+      // nothing chosen yet, or a read-only view: every option's text, so none is out of reach
+      (d.options || []).filter(function (o) { return o.post && (!chosen || o.id === chosen); }).forEach(function (o) {
+        var pgo = h('a', { class: 'copygo', href: d.site, target: '_blank', rel: 'noopener', text: plabel,
+          onclick: function () { copyQuiet(o.post, pgo, plabel, 'Opened; copy didn\u2019t work, select the text'); } });
+        kids.push(h('div', { class: 'why', text: 'To post for \u201c' + o.label + '\u201d. The run acts only on your reply at the site.' }),
+          h('pre', { class: 'draft', id: 'post-' + d.id + '-' + o.id, text: o.post }), h('div', { class: 'row' }, [pgo]));
+      });
     }
     return h('article', { class: cls, id: 'd-' + d.id }, kids);
   }

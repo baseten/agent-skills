@@ -76,9 +76,9 @@ verbatim (`references/run-start.md`) and must pass it back when it invokes
 `conductor`, since a layer decides how its arguments combine. **Why it is never
 recorded:** the ledger and the restart prompt carry invocation arguments so a restart
 resumes the same configuration (*Configuration*); a recorded `status` would turn
-every restart into a status turn. **Why it always rebuilds the work queue:** the
-owner asking for status is asking for the page too, and republishing from this
-turn's snapshot is what repairs a page that drifted. **Why it stops with no
+every restart into a status turn. **Why it always shows the owner's channel:** the
+owner asking for status is asking for that too, and showing this turn's snapshot
+is what repairs a page that drifted. **Why it stops with no
 ledger:** a status request is not a start, and a ledger created by one would be a
 conductor nobody configured.
 
@@ -143,8 +143,7 @@ behaviour is unchanged. **Why one table, not a second copy of the steps:** every
 step already names what it does to a session — list, read, create, message,
 release, check in — so the mapping lives once, and each step points at its
 operation; a runtime-specific branch appears only where the decision differs
-(provenance in *1. Sweep*, the clear point in *8. Context clear*, the
-conductor-posted go). Scenarios:
+(provenance in *1. Sweep*, the clear point in *8. Context clear*). Scenarios:
 `a-local-conductor-dispatches-local-by-default`,
 `an-owner-named-cloud-run-from-a-local-conductor`,
 `a-local-release-never-discards-unpushed-work`,
@@ -190,16 +189,9 @@ unpushed commits is a backstop, and the `--discard-unpushed` value it offers is
 exactly the act that rule forbids, so the retirement conditions bind before it, as
 for any archive.
 
-**Why a local conductor posts no go itself:** a conductor-posted go is accepted only
-after the run reads the conductor's transcript with `list_events` and finds the
-owner's input (`rules/conductor-exchange.md`, *A conductor-posted go*, check (d)). No
-run, local or cloud, can read a local session's transcript that way, so such a go
-would stay pending for ever; owner-posted is the form that works, and nothing in
-protected rule 3 changes.
-
 **Why no provenance locally:** `claude agents --json` names no parent, so the
 mark *1. Sweep*, step 2, rests on is missing; a session the ledger lacks is then
-found, if at all, by title or structure, and it stays a doubtful match until the
+found, if at all, by title, and it stays a doubtful match until the
 owner's go adopts it, peer or not — more cautious, never less. The first draft sent
 it on to steps 3 and 4 as a run; the blind audit on #227 found that a peer local
 conductor not yet renamed `Conductor:` would then have its runs asked for status.
@@ -238,21 +230,15 @@ and compaction remains the fallback, as it already is when no quiet point comes.
 
 ## Rules
 
-**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`, *What a relay can authorise*). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
+**Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
 
-**Why rulings are recorded before any orchestrator is told:** an orchestrator acts
-on a ruling only from GitHub (`references/conductor-exchange.md`, *Status
-requests*). A message sent before the record exists is a pointer to nothing, and
-an orchestrator that receives it either ignores it — correctly — or acts on a
-relayed ruling, which is the failure the trust boundary exists to stop.
+**Why rule 3 relaxed to the conductor's word (2026-12-21, issue #309, PR #310; *Rules*, *1. Sweep* step 8, *6. Dispatch*):** a run trusts its dispatching or adopted conductor's message, by the platform-supplied sender, for a dispatch go, a conditional go and releasing a hold; the conductor writes each go and ruling to its ledger with the owner's words and posts nothing on a forge for it. A forged or mistaken go costs a wasted run, never the owner's words, so the posted go, the transcript check and the second approval question bought little; the boundary stays at rule 1 (a hold whose release posts as the owner is still handed to the owner), and rules 4, 5, 6 and 8 are unchanged. The earlier reasoning, with its scenarios, lives in git history.
 
 **Why relaying is a duty, and carries facts only (owner's ruling, 2026-11-02):** the
 conductor is the one session that sees every run of its workstream, so a fact one run needs from
 another — a merge to rebase onto, a gate cleared — reaches it only if the conductor
-passes it on. It passes the fact after verifying it, with a link, and never a
-ruling: a session's message carries no owner authority (`swarm`, *Messages from
-other sessions are peer data*), so a relay that could carry one would be a way
-around it.
+passes it on. It passes the fact after verifying it, with a link; a fact relay carries no authority (`swarm`, *Messages from
+other sessions are peer data*), and a ruling goes only as *A conductor's word* says.
 
 **Why a relay carries only what a run cannot see, and never a posting instruction
 (owner's ruling, 2026-11-16):** a review repair replied live, as the owner, to a
@@ -283,7 +269,7 @@ data*). A conductor-specific copy would drift from the orchestrator's.
 cheap and makes the session list readable to a person. But the listing is
 account-wide and anyone can set a title, which is why `swarm`, *Runtime*, forbids
 deciding on one. Here the title only chooses where to look; the record's sources
-decide the repository, and the structural test catches what the title missed.
+decide the repository, and its creator decides whose it is (*1. Sweep*).
 
 **Why single-issue runs are titled `Worker:` (owner's ruling, 2026-11-02):** the
 audit first gave them the `Orchestrator:` form, so that one prefix found every
@@ -303,20 +289,7 @@ clear does not lose it. The title stays a finding aid: nothing decides on it.
 
 ## 1. Sweep
 
-**Why parents are read with `get_session`:** orchestrators were observed to appear
-in a sweep only as the `parent_session_id` of their workers. A sweep that reads
-the listing alone misses them, and they are the sessions it exists to find.
-
-**Why the structural test was narrowed (round 1 of this PR's contract review):** the first draft treated any session that is some worker's parent as an orchestrator. That matches this conductor itself, `implement-issue`, other orchestrator skills, and interactive sessions using `swarm` — and retitling one as `Orchestrator:` would make the next title-first sweep trust a wrong title. So the test needs `backlog-orchestrator`-specific structure (an `integration/*` branch, or `bo/` workers), and anything weaker is reported as doubtful. The channel is also tested before any request is sent, per `runtime-remote.md`'s two halves: a send is never a probe. Scenario: `a-parent-that-is-not-an-orchestrator-is-reported-not-retitled`.
-
-**Why runs the ledger records are known by id first (owner's audit item 1):** the
-conductor now dispatches single-issue runs too, and the structural test can only
-recognise a `backlog-orchestrator`. Widening it would bring back the round-1
-mismatch (a structural test that matched the conductor itself). So the narrow test
-stays for retitling only, and a run this conductor dispatched is known by the
-session id it wrote into the ledger at dispatch, which no other session can claim.
-The `bo/` worker test is what finds a `per-pr` orchestrator, which names no
-`integration/*` branch (owner's audit item 2).
+**Why a run is known by which session created it, and structure no longer finds one (#300, the owner's go of 2026-12-22):** the sweep once searched titles, then `integration/*` branches and `bo/` workers, and read every parent a worker named, to find orchestrators nobody had recorded. Every run this skill starts carries it as `parent_session_id`, and one it adopts is in the ledger, so the search found only other people's sessions: a peer's run, or one the owner started by hand. Those it could not tell apart, which took a second set of rules for when a peer was in sight. The creator answers all of it with one platform-supplied field. **What it gives up:** an orchestrator the owner started by hand is no longer picked up, retitled and asked for status on its shape. With a run's title it is offered for adoption; without one it goes unmentioned until the owner names it. A run is retitled only where it is this conductor's. Scenarios: `an-unrecorded-orchestrator-with-no-creator-is-offered-for-adoption` (was the structural-match one), `a-dispatched-single-issue-run-is-known-by-its-ledger-id`, `a-peer-conductors-run-on-the-same-repo-is-not-adopted-or-retitled`. The scenario on a parent that is not an orchestrator went with the test it pinned.
 
 **Why the default branch is swept (owner's audit item 6):** a stream can be green
 while the branch everyone merges into is red or its deploy failed, and that is the
@@ -374,7 +347,7 @@ expected state, so reporting it each sweep would be noise; it is noted in the
 ledger, and never messaged, because what a peer conductor would do with a message
 is not this contract's to define.
 
-**Why step 7 reads the owner's pending review (owner's report, 2026-11-18, a conductor
+**Why step 6 (then 7) reads the owner's pending review (owner's report, 2026-11-18, a conductor
 run):** the owner had draft comments on a run's PR, unsubmitted, and nothing
 put them in front of them, no run acts on an unsubmitted review, and a sweep on
 2026-11-17 had read such drafts as edits to a run's comments. The sweep now reads it
@@ -392,7 +365,7 @@ never read; the review read is now part of step 7's read of each run's PR, and
 `prdata.py` keeps its field for the merge section. Scenario:
 `an-owner-pending-review-is-surfaced-not-misread`.
 
-**Why step 6 compares a run's version with the install (owner's request,
+**Why step 5 (then 6) compares a run's version with the install (owner's request,
 2026-11-18, a workplace layer's conductor run):** the ledger recorded each run's version line
 and nothing read it. Two `backlog-orchestrator` runs reported a093d8f7
 (2026-11-11), older than the 2026-11-13 change that moved worker reports from PR
@@ -457,8 +430,8 @@ rendered by every output of that turn, makes agreement a property of the
 construction rather than of care.
 
 **Why a structure in the turn, not a record:** *7. Ledger* says the body is the
-state, and the work queue is a view because a second store drifts from the first
-(*The work queue*). A snapshot persisted anywhere would be a third store. Held in
+state, and the owner's channel is a view because a second store drifts from the first
+(`owner-channel` NOTES, *The work queue*). A snapshot persisted anywhere would be a third store. Held in
 the turn and read by no later one, it cannot outlive the sweep that took it; the
 ledger, updated from it, stays what a restart reads.
 
@@ -506,19 +479,11 @@ other than the owner is in, not even a reply the owner approved
 (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*). Asking approve, edit
 or reject before a post nobody may make only adds a step, so the pass lists each
 held reply with its text, link and fix SHA for the owner to post, and a ruling
-whose site is such a thread is drafted for them, its text on the work queue.
-
-**Why the ruling's record follows `settle-outstanding-decisions`:** that skill's
-records are what the orchestrators' settled steps already read, and its rule —
-the complete comment shown and approved — is what makes the record the owner's
-own words under the approval test. Whether that releases an orchestrator's held
-item stays the orchestrator's decision, because protected rule 3 lets only the
-owner's reply choosing an offered option release a hold, and the reply watch is
-where that is tested.
+whose site is such a thread is drafted for them, its text on the owner's channel.
 
 **Why owner steps are issues and not a list in the pass (2026-10-31, the owner's addendum):** a list in a chat pass is gone when the session ends, and a step left in a PR body is invisible once the PR merges. Each step is filed as a `[Manual]` issue (`rules/manual-step-issues.md`), the order goes on the manual-steps epic and in the ledger, and `walk-owner-steps` walks each one. Scenario: `owner-steps-are-ordered-as-manual-issues-on-the-epic`.
 
-**Why the conductor asks about a held force-push but cannot approve it (owner's ruling, 2026-11-11):** the owner is in the conductor session, not the run's, so asking there surfaces the decision where they already are, and the ledger records it. But the run's permission mode accepts approval only in its own session, so the conductor's answer is a decision, not the approval: the chat says plainly that the click still has to happen in the run's session, and links it.
+**Why the conductor asks about a held force-push but cannot approve it (owner's ruling, 2026-11-11):** the owner is in the conductor session, not the run's, so asking there surfaces the decision where they already are, and the ledger records it. But the run's permission mode accepts approval only in its own session, so the conductor's answer is a decision, not the approval: the chat says plainly that the click still has to happen in the run's session, and links it. **Superseded 2026-12-22 (#268):** it no longer asks; see *Small fixes from six issues*.
 
 **Why the recorded answer is never relayed, and the limits' scope names *Branch updates* (PR #216, blind audit):** an answer written to the ledger as a decision reads, to a later pass, like a ruling to carry to the run, and a relayed approval is exactly what the run's permission mode refuses; so the owner-pass sentence says it is never relayed. The dispatched-session limits had gained a force-push line while their scope sentence still claimed to restate only protected rules 1, 4 and 6, so the sentence now names the *agent policy* rule's *Branch updates* as the governing text. The *Needs you* line names the runtime's literal tool string as well as the command, per protected rule 9.
 
@@ -529,6 +494,8 @@ other's. Manual-steps epics are per repository, so two conductors may both post 
 order there: each names its workstream and supersedes only its own, so neither
 erases the other's. A run claimed by a peer and by this ledger is the owner's call,
 since neither conductor can tell the other's run anything.
+
+**Why *finished* covers a planner (#327 review):** the fallback check-in tests it on one, which never reports `merged` or `closed`, so the check-in could not stop. *6. Dispatch* names the planner's message for the same reason: *5. Intake and replan* takes it.
 
 ## 5. Intake and replan
 
@@ -572,14 +539,7 @@ as is.
 
 **Why a run's first settle always fills the ledger, and what governs when a resting run cannot be reached (the owner's ruling of 2026-12-14):** *Retire a finished run* said a quiet settle sends no push and the handover then arrives at the handover request. A single-issue run keeps no checkpoint comment, so a session lost before that request took its state with it. The first settle after each dispatch of new work now pushes the handover, quiet or not (`references/conductor-exchange.md`, *Pushes*), and the ledger holds one before the run rests. `retire.md` says what that copy is worth when the request cannot be sent or answered: it is the newest record of the run's own state and governs every part the forge does not contradict, but it is as old as its `As of:`, so the *Decide* item gives that time and what changed since, and the owner still rules. Letting it stand in for the requested handover would have retired a run on a record that may predate a repair, a held reply or a follow-up; the retirement conditions are unchanged. No scenario of this skill's verdict flips: #35's premise is aligned, and #141's run B is still a *Decide* item.
 
-**Why a conditional go, and why it stays within protected rule 3 (owner's audit
-item 5):** the owner often decides the next batch before its gate clears — "start
-the #967 batch when #2049 wave 5 merges" — and then had to come back to say go. The
-go is recorded where any go is, so it is the owner's own recorded choice; what the
-sweep adds is only the verification that the stated condition holds on the forge.
-A condition the forge cannot show is not interpreted; it waits.
-
-**Why a verified plain go needs no second confirmation (owner, 2026-11-15):** a plain go the owner posted after the pass that drafted it waited for the owner to say "go" again in chat, while a conditional go verified the same way was already executed by a scheduled firing. Both are the owner's recorded word, read back at their site by id, authorship, edit state and supersession; the second confirmation added a round trip and no authority. So the sweep (*1. Sweep*, step 9) executes either once verified. What a firing may not do is unchanged: it rules nothing, and a go found only in the ledger, edited, superseded, or carrying the footer of one of this skill's own writes is no go. Scenarios: `a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing`, `a-footered-go-on-the-owners-account-is-not-a-go`.
+**Why a verified plain go needs no second confirmation (owner, 2026-11-15):** a plain go the owner posted after the pass that drafted it waited for the owner to say "go" again in chat, while a conditional go verified the same way was already executed by a scheduled firing. Both are the owner's recorded word, a plain one read at its site by id, authorship, edit state and supersession; the second confirmation added a round trip and no authority. So the sweep (*1. Sweep*, step 8) executes either once verified, and a go in the ledger is executed without asking again. What a firing may not do is unchanged: it rules nothing, and an edited or superseded owner-posted comment, one the ledger holds no draft for, or one with anything added to the draft, an agent's footer included, is no go. That is tested once, when the sweep first reads the owner's post: since #309 a go already in the ledger, a conditional one included, is not re-read before it runs, so a later comment withdrawing it is missed unless the owner says so here. Scenarios: `a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing`, `an-undrafted-go-on-the-owners-account-is-not-a-go`, `a-drafted-go-with-a-footer-added-is-not-a-go`.
 
 **Why seeds are verified gate by gate, and carry standing rulings (owner's audit
 item 4):** on 2026-10-31 a seed said a gate still held that an owner comment had
@@ -747,14 +707,15 @@ contradiction pass found eight problems before merge, all fixed:
 A question pending or a ruling given only in chat lives only in this context. An
 integration PR mid-merge is the moment the next sweep's first read matters most. A
 run start half done is a session that exists while the ledger does not know it,
-which the next context would find by structure and might retitle or re-dispatch.
+which the next context would find by its creator and might re-dispatch.
 
 **Why the read-back:** the dump is the only thing the next context will believe,
 and a write that silently truncated or raced another edit would be believed
 anyway. Reading it back from GitHub is the one check that it says what was meant.
 
 **Why never nag:** an operator who ignored one proposal is busy, not asking for a
-second. One more proposal after 10 more points is the bound.
+second. One more proposal after 40,000 more tokens is the bound. An operator who was
+away never saw it, so that one is made again at their next turn.
 
 **Why orchestrators are never cleared:** an orchestrator's workers, PR
 subscriptions and check-ins are bound to its session, and its context mid-run holds
@@ -772,13 +733,29 @@ records. The run-side residual is recorded in `rules/conductor-exchange-notes.md
 **Why the restart prompt builds a missing work queue (owner's report, 2026-11-18, a
 conductor run):** the prompt only confirmed the queue's watch "where the ledger
 records one", so a conductor that had never built a queue restarted with nothing
-telling it to, and ran on without one. The dump now records the URL or its absence,
+telling it to, and ran on without one. *(The rest is superseded by #312: a page is
+built only where the channel is the work queue, and the restart line is that file's,
+`owner-channel`'s `work-queue.md`, *After a clear*.)* The dump now records the URL or its absence,
 and where it is absent and the tool is held, the prompt says to build it first. The
-rule that does the building is *Report*'s (*The work queue*, below); this is its
-restatement at the restart's decision point. Scenario:
+rule that did the building was *Report*'s; this was its restatement at the
+restart's decision point. Scenario, now `owner-channel`'s:
 `a-restart-with-no-work-queue-recorded-builds-one-first`.
 
-**Why the default clear point is 60% of `max_tokens` (#267, owner's decision):** the clear point was already a share of the session's own `max_tokens`, so a 400K window needed no new mechanism, only a default; the owner raised it from the lower of 50% of `max_tokens` and 60% of the auto-compact threshold to 60% of `max_tokens`, still set by `conductor-clear-at`; where 60% would reach the session's own auto-compact threshold, 60% of that threshold is used, so the point still fires before compaction. Scenarios: #10 #11 #12 #13 #14 #16 #17 moved to a 400K window, #10 computing the new default.
+**Why no clear was ever proposed (#300).** Three faults, the first enough alone:
+
+- **The point was out of reach.** The default was the lower of 50% of `max_tokens` and 60% of the auto-compact threshold. On a 1,000,000-token window with the 784,000 threshold recorded above, that is 470,400. The conductor in question peaked at about 372,000 while it conducted, so condition 1 was never met. #267's 60% of `max_tokens` would have moved it further off, to 600,000. This is arithmetic on the contract's text at the time and the figures the issue's investigation gave; that conductor's transcript was not re-read here.
+- **The report hid it.** *Report* listed "this session's context use with any clear proposed" among what stays out of the chat, and the chat is where the operator types `/clear`.
+- **No step read it.** The reading stood in *8. Context clear*, outside the sweep's numbered steps, so a turn that ran the steps never reached it. It is in step 4 now.
+
+A missing `context_usage` was a candidate and is not the cause in the cloud, whose records carry it; where one is missing the report now says so. **The figure lags:** read twice in one long turn, the second time after well over 100,000 more tokens, a cloud session's own record gave the same `used_tokens` and `updated_at` (2026-12-22). It is written between turns, so a sweep sees the size its last turn ended at.
+
+**Why the clear point is a count of tokens, 200,000 by default (#300, the owner's answer of 2026-12-21, "clear at 200K tokens"; it replaces the ruling of 2026-12-18 for 60%):** a wake costs what the context holds, whatever the window. `conductor-clear-at` keeps its name and now takes tokens. **The one case where 200,000 cannot stand** is a session whose auto-compact threshold is at or below it, where the point would never fire: 60% of the threshold is used there, as before, and said. The repeat after an unanswered proposal was 10 points of `max_tokens`, 40,000 on the 400K window; it is now that count. A run's own high-context line stays a share of its window: nobody clears a run, and what it warns of is compaction.
+
+**Why a conductor never starts another (the owner's ruling, 2026-12-22, on #300 and #322):** "A conductor shouldn't start another one automatically like this if the owner doesn't answer we can rely on normal context compaction". #322 first had an unanswered proposal hand the conductor over to a fresh session. The owner's blind audit found that two conductors could act on one go while the second took over, and that a session was being started with the owner's authority without their go. The routine is gone, not narrowed. **Why only an attended turn proposes:** only the operator can type `/clear`, and a firing asks nothing.
+
+**Why no `Conductor:` session is ever a run (#322, review and audit):** a run is known by its parent, and the cut had dropped the line that kept conductors out of that test. Scenario 168. **Why `max_tokens` stands in for a missing threshold:** the audit's own cloud record had `context_usage` and no `autocompact_state`, where a 200,000 point on a 200,000 window would never fire and nothing would say so. Scenario 169.
+
+**Why the restart prompt carries a draft (the audit of #318, 2026-12-22):** a `github-issue` ledger names a Slack, Notion or Linear draft without its text. Until #312 a session with the Artifact tool built the page unasked, and a restart read the text back from it. With chat the default nothing kept it, and step 3 said to move it into the ledger, which *Rules* forbids. The prompt is private to the owner, who pastes it back, so it can hold the text. Holding the clear until each draft was posted was tried first and dropped: it could keep a session over its clear point for days. Scenario: `a-draft-only-this-session-holds-crosses-a-clear-in-the-prompt`.
 
 ## 7. Ledger
 
@@ -795,665 +772,34 @@ The row records what the run's reports said — `not reported` where none carrie
 line, which is itself the finding — and nothing the conductor inferred. The
 conductor's own line opens its first report, under the same rule
 (`rules/run-start.md`). Since 2026-11-18 the row also carries the installed version
-and the comparison *1. Sweep*, step 6, makes; the reported line is still recorded
+and the comparison *1. Sweep*, step 5, makes; the reported line is still recorded
 as the run gave it, and the verdict sits beside it, never in its place.
 
-**Why the ledger keeps earlier session ids and the peers seen (owner's ruling, 2026-11-16):** the
+**Why the ledger keeps earlier session ids (owner's ruling, 2026-11-16; the peers it also kept went in #300, since step 2 tells a peer's run by its creator every sweep):** the
 provenance test in *1. Sweep* needs every id this conductor has had, or a run
-created before an id change would read as another session's. Peers are recorded
-so the next context, after a clear, does not rediscover and re-report them.
+created before an id change would read as another session's.
 
 **Why each dispatch prompt is recorded as sent (same incident):** the ledger held a rebuilt approximation of each run's dispatch prompt, written afterwards, and the seed template — the first prompt of the last good run — pointed at it. A rebuilt prompt records what the conductor remembers sending, which is not what the run read; seeding from it repeats whatever the memory dropped. So the prompt is written to the ledger at dispatch, verbatim, or linked where it is held verbatim, and the seed template is taken only from that record. An approximation already in a ledger stays labelled as one and is never a seed.
 
 **Why a size budget, at about 70% (same deployment, day 11):** "maintained, not appended to" did not hold. The changelog kept every line since day one, and posted or superseded drafts stayed in the body, until a Linear document save was refused at 250,000 characters (`rules/linear-mechanics.md`, *Documents*). A refused ledger write loses the sweep's record, so the budget acts well before the cap: at about 70% the history that the body does not need — changelog lines older than the last clear, drafts no longer pending — leaves the body for the document's history or a linked archive document, with a one-line pointer. The state never moves, since the body is what a restart reads. It names the platform's limit rather than a number so another tracker's cap applies the same way.
 
-**Why a `document-store-page` is named beside `github-issue` (review of #248, folded into the drafts change, 2026-11-27):** the budget named Linear's cap and said none is established for a `github-issue` ledger, and left the Notion-page fallback unnamed, which a reader could take as covered by Linear's number or as forgotten. No cap on a Notion page's body has been observed here, so it is stated in the same place as not established, and the budget does not reach it yet. **How the budget and the drafts agree:** a pending draft is state and stays in the body in full; it moves out once posted or superseded, and "posted" is the event `work-queue.md`, *Drafts to post*, defines — read at its site, or for a Notion or Slack draft the owner's tick read back — so the page and the ledger close a draft on one event. Scenario: `a-notion-page-ledger-has-no-size-budget-yet`.
+**Why a `document-store-page` is named beside `github-issue` (review of #248, folded into the drafts change, 2026-11-27):** the budget named Linear's cap and said none is established for a `github-issue` ledger, and left the Notion-page fallback unnamed, which a reader could take as covered by Linear's number or as forgotten. No cap on a Notion page's body has been observed here, so it is stated in the same place as not established, and the budget does not reach it yet. **How the budget and the drafts agree:** a pending draft is state and stays in the body in full; it moves out once posted or superseded, and "posted" is the event `work-queue.md`, *Drafts to post* (`owner-channel`), defines — read at its site, or for a Notion or Slack draft the owner's tick read back — so the page and the ledger close a draft on one event. Scenario: `a-notion-page-ledger-has-no-size-budget-yet`.
 
-## The work queue
+**The ledger shrunk to pointers (#312, owner's words: "we should shrink the ledger as much as possible for sure, pointers to relevant places and settings").** The section was a list of everything a conductor knew, and most of it had a better home a restart reads anyway. The test applied to each field: *what would a restart lose without it?*
 
-*Report*, its last paragraph; *7. Ledger*, the queue's URL; *Rules*, where a check's
-outcome may sit (owner's brief, 2026-11-06).
+- **Gone:** the changelog, which nothing read back and which the document's own history holds; each run's context use, which *8. Context clear* reads afresh from the session's record every sweep; expected CI runs, which sit in the plan on the epic; and the prose about the work queue, whose state is now one line, the channel and how to reach it.
+- **Linked, not copied:** a run's PRs, a decision, an owner step, a ruling recorded at its site.
+- **Kept whole, because nothing else holds them:** gos and rulings given in chat or on the channel (since #309 the conductor posts none on a forge, so the ledger is their only record, and protected rule 3's trust rests on it), pending drafts, dispatch prompts as sent, handovers, own-write ids. Shrinking any of these would lose state, not repeat it.
+- **Written only where it changed.** The first wording said a sweep that changed no row writes nothing. The contradiction pass caught it: a quiet sweep still re-arms its check-in and may republish, so a restart would have confirmed a dead id. Such a sweep writes the settings it moved, and no more.
+- **Named, because the changelog had been holding them:** retirements with their recovery refs, messages held for a stale run, PRs moved to another run, a local run's route, and out-of-scope sessions. Each is required by another section and none had a line of its own.
 
-**Why a page at all:** on a busy day *Needs you* outgrows a chat report. The owner
-worked through it from a published page, so the report could stay short, as
-operator output wants: what changed, plus a link. **Why republishing is tied to the
-report that changes the list:** a hand-made first version went stale overnight. A
-page that is refreshed only when someone remembers is worse than none, because it
-reads as current.
+The size budget stays, with its example changed from changelog lines to retired runs' prompts and handovers and posted drafts, the parts that still grow. A handover whose issues are open is state and stays.
 
-**Why it is a view, never a record:** *7. Ledger* says the body is the state. A
-page holding something recorded nowhere else, or a tick the conductor acted on,
-would be a second store of open items, and the two would drift as the hand-made
-page did. So it renders the report's own *Needs you*, nothing is recorded only on
-it, and a viewer's ticks are a convenience the conductor never acts on. Since
-2026-11-16 they are saved on the page and carried across a republish, so the
-conductor no longer overwrites them; carrying a mark is not acting on it. The ledger records the page's URL so a restart after a clear
-republishes to the same place. **The one addition (review round 1 on #226):** "Your PRs" also lists a run's PRs waiting on their team, which are not *Needs you*. A PR whose next step is the owner's is a *Needs you* item in every output, so the chat and the page agree; one waiting on the team is shown as waiting and counted in the report's *Unchanged* line, which is the same snapshot's count. *The status snapshot* names this as the only thing the page shows beyond *Needs you*, so the one-snapshot rule still holds.
+**Why a row records its title and whether it was adopted (#327 review):** the sweep and the work queue read both, and neither can be read where the session lives once it is archived. The clear's additions stay in `context-clear.md`, pointed at rather than listed.
 
-**Why it renders the report, not the ledger (contradiction pass, 2026-11-06):** the
-brief said the page renders the ledger and records nothing the ledger lacks. Read
-strictly, that drops items: the ledger holds no tool string for a *Confirm in a
-session* item, and a forge ledger never carries a check's outcome, so a red default
-branch under *Clear a failure* is in the report but not the ledger (protected rule
-7). Rendering the report keeps the owner's point — no second store — without
-dropping either. *Rules* says a check's outcome may sit on the page because it is
-not a forge write. Since 2026-11-16 the report and the page render the same
-snapshot (*The status snapshot*), which is what makes "renders the report" hold.
+## The owner's channel
 
-**Why private, and never shared:** its items can carry the owner's internal work —
-issue titles, decisions, held replies' sites and text — on whatever repositories the
-conductor is scoped to. This repository is public and its skills run at work and
-at home alike, so the contract states the privacy itself rather than leaving it to
-the platform's default.
-
-**Why the order is not new:** it reuses the owner pass's — what frees the most
-downstream work first, owner steps by dependency — inside the report's own groups,
-rather than inventing a second ranking. **Why a scheduled firing republishes too:**
-its report can change *Needs you*, and a page left at the last attended report is
-the stale page this exists to prevent; a firing that cannot publish leaves the page
-showing its earlier read time.
-
-**Why the tracker inbox is excluded:** the owner's tracker inbox (Linear's, or any
-other) spans every project and team, and the conductor is scoped to its configured
-repositories (*Configuration*), so reading it would pull work from outside that
-scope into the queue. Its items are only what the sweep already collects; the build reads links and draft counts for those items alone, never the inbox. The
-contract states that half at the decision point: the page renders the report's
-*Needs you*, which only the sweep collects.
-
-**Why optional:** not every session can publish a page. Where none can, nothing
-changes: the ledger link carries the list, as before.
-
-**Why the link and the publish hang on the recorded URL (review round 1, PR #208):**
-"every report links it" read as unconditional, and readers linked, even published,
-a queue in scenarios that never said one could exist. The ledger's record of the URL
-is the one thing a report can check, so a link appears only where it is recorded,
-and a page was created only by a report whose *Needs you* changed, from a session
-holding a tool that publishes one.
-
-**Why any sweep now builds the first page (owner's report, 2026-11-18, a conductor
-run):** that rule left a gap. A conductor whose list never changed while it
-could publish — quiet attended sweeps, then firings — never built a queue, and ran
-two days without one. So a sweep of any kind that finds no URL in the ledger while
-the session holds the Artifact tool builds the first page that turn as *Which
-page* says for a first publish — read-only, upgraded that turn where the watch
-lists it (*The work queue page*, below) — and records its URL; the link still appears
-only once the URL is recorded. A session with no such tool is unchanged, which is
-why `an-unchanged-needs-you-list-is-one-line` now says the session holds none.
-Scenario: `a-quiet-sweep-with-no-work-queue-recorded-builds-the-first-page`.
-
-**Why a PR item carries up to four links in that order (owner's ruling, 2026-11-06):** a
-review the owner had drafted in the tracker's review view, not yet submitted, was
-invisible from a queue item linking only the forge PR, so the item read as nothing
-waiting on them. The tracker's review page sits beside the PR, marked with the draft count, because that is where the drafts are; the closing issues follow, or "no linked issue", because an item with no issue is a question in itself. **The order changed on the owner's ruling of 2026-11-11** to worker session, PR, review page, issue, in the chat and on the page alike: the session is where the owner acts on a run, so it leads, and one order everywhere means the owner's eye finds each link in the same place. Drafts held elsewhere were linked to their text or named where held, as
-*Approve drafts* is in the chat. **Since the owner's ruling of 2026-11-16, a reply or
-ruling the owner is to post in a thread where no run posts** (`resolve-pr-comment`,
-*Replies held for the owner*) **is carried on the page in full** — text, the
-thread's recorded `html_url` and the fix SHA — because the owner now copies, edits
-and posts it themselves, and a page that only names where the text is held makes
-them go and fetch it. The page is private and is not the ledger, so the
-`github-issue` ledger's rule of naming such drafts only does not reach it. (Widened on 2026-11-27 to every draft the owner posts, from any surface: *Drafts to post*, below.) A draft's location is a claim about current state,
-so it is read each sweep (*establish, do not assume*), never carried from memory,
-and a change in a PR item's links or draft count republishes the page even where
-the list is otherwise unchanged: otherwise a submitted draft would stay counted on
-a page every report links (contradiction pass, review round 1 of PR #208). That is
-also why the *Rules* line on subagent results exempts these links, which are
-re-read rather than persisted. *(#226 briefly made the review link a layer's alone; the blind audit of #226 restored the conductor's own Linear read and the account label, so this entry stands. A layer may still supply its own link — `The work queue page`, "Why the review slot stayed generic".)* **The count is labelled with the tracker account
-that holds the drafts**, because the tracker returns the calling account's drafts
-only, and *Configuration* never takes the owner's account from a credential. The tracker's tool specifics live in the *Linear mechanics* rule, where
-the next tracker's would go beside them.
-
-Scenarios: `a-changed-needs-you-republishes-the-work-queue-in-the-same-turn`,
-`with-no-page-to-publish-the-ledger-carries-the-list`,
-`the-work-queue-takes-nothing-from-the-tracker-inbox`,
-`the-first-changed-report-creates-the-work-queue-and-records-its-url`,
-`an-unchanged-list-links-a-kept-queue-without-republishing`,
-`a-scheduled-firing-republishes-a-changed-work-queue`,
-`a-red-default-branch-is-on-the-page-never-in-a-forge-ledger`,
-`a-tracker-review-draft-is-marked-on-the-queue-item`,
-`a-pr-with-no-linked-issue-says-so`,
-`a-reply-the-owner-posts-is-on-the-queue-in-full` (renamed from `a-reply-draft-held-in-the-ledger-is-linked-and-labelled`, 2026-11-27, below),
-`a-quiet-sweep-with-no-work-queue-recorded-builds-the-first-page`.
-
-**Why the work queue and the check-in are per conductor (owner's ruling, 2026-11-16):** each is bound
-to one session and recorded in its ledger, so a peer's is simply another; the
-wording says so only so that "one check-in, never two" is not read across
-conductors.
-
-## The work queue page (`work-queue.md`, owner's request, 2026-11-16)
-
-**Why the template, the scripts and the schema ship with the skill:** the owner ran
-the page by hand from a template, a state file and four scripts, and asked for them
-in the skill. They are generalised: every link is a recorded URL, the title names
-the workstream, and nothing names a repository, a tracker or a person. A layer adds
-its own `--pending-blocker` patterns for checks that wait on a person.
-
-**What changed on the way in:** the owner's scripts were written and run in a cloud
-session, where the thread read's REST route, `pulls/{n}/ccr/review_threads`, is the
-one that works. It is cloud-only: a local session gets a 404 for it (run 2026-11-16,
-`gh api repos/baseten/agent-skills/pulls/223/ccr/review_threads` → `Not Found (HTTP
-404)`), which the first local port read as an empty list, so every count came out 0.
-GraphQL is the reverse, working locally and refused in cloud (next entry), so
-`prdata.py` reads by whichever route answers, paginates every list, and stops on
-any failed read. `mergeq.py` and `prune.py` read the sweep's
-`prdata.py` output instead of GitHub, so the page renders the turn's one snapshot.
-`prune.py` keeps an unposted reply on a merged PR: its asker is still unanswered.
-
-**Why threads are read by two routes (observed 2026-11-17, a Claude Code cloud conductor
-session):** there, `python3` 3.13 with the standard library and `gh` 2.89 were
-present; `gh auth status` reported the token invalid while `gh api` REST calls
-succeeded through the session's proxy, and `gh api user` returned the owner's login.
-`gh api graphql` returned HTTP 403, "GitHub GraphQL is not available from Claude Code
-sessions; use the REST API", pointing review threads at `GET
-/repos/{owner}/{repo}/pulls/{n}/ccr/review_threads`. That route answered there, each
-entry shaped `{"comment_ids": [...], "path": ..., "line": ..., "resolved": ...,
-"outdated": ...}` with the ids in thread order; a comment's author and body come from
-`pulls/{n}/comments` (one paginated read) or `pulls/comments/{id}`. Locally the
-opposite holds: the `ccr` route is a 404 and GraphQL works. So `prdata.py` tries
-GraphQL, falls back on a 403 to the `ccr` route, and stops where neither answers; both
-routes feed one counting function, so the answered and "fixed, needs a reply" rule
-cannot differ by route. The session also exposes `ccr` routes that resolve and
-unresolve a thread; the script never calls them, since nothing here resolves one
-(#222). **Run to establish it:** the GraphQL route against eight real PRs of this
-repository, output identical to the previous script's in every thread count; the
-`ccr` route only against a fixture of entries in the observed shape (an owner reply,
-a reviewer-last outdated thread, an owner question, a resolved thread, an id missing
-from the bulk read), plus a 403-then-404 case that stops and a non-403 GraphQL
-failure that stops without falling back — a cloud session has not yet run the script.
-**Why a pending review's comments are read first (owner's report, 2026-11-18, a
-conductor run):** on a cloud session, `pulls/{n}/ccr/review_threads` listed a
-thread whose last comment was in the owner's unsubmitted review. That comment is in
-neither `pulls/{n}/comments` nor `pulls/comments/{id}`, which returned 404, and the
-script stopped, losing the whole merge section. A PENDING review is visible only to
-its author, so `prdata.py` now reads every PENDING review the reviews list returns
-through `pulls/{n}/reviews/{id}/comments` before any single-comment read, and every
-other 404 still stops it. GraphQL's `reviewThreads` includes the viewer's pending
-comments too, with `state: PENDING`, so that route reads the state and both feed one
-rule: a thread whose last comment is in the owner's pending review is the owner's to
-finish, counted neither open nor answered, and the review's id and comment count
-become `owner_pending_review` and `owner_pending_drafts`, which `mergeq.py` shows as
-a blocker. A pending last comment by another login is counted open, failing closed.
-Where `gh api user` is not the owner's login, or cannot be read, the owner's
-pending review is invisible to the script, so its fields are null, never 0, and
-`mergeq.py` shows the review as unread (review round 1 on this PR).
-**Run to establish it:** `scripts/test_work_queue_prdata.py`, which runs both scripts
-against a stubbed `gh` over a fixture of that shape, by both routes; against the
-previous `prdata.py` it fails with the reported 404 on `pulls/comments/5001`. The
-GraphQL field was read live on 2026-11-18: `comments(last:1){nodes{state}}` on
-cli/cli#13251 returned `SUBMITTED`; a `PENDING` value has not been observed live
-here, only in the schema and the owner's report.
-
-**Why `gh auth status` is not the test:** it reported failure where every read worked,
-so `work-queue.md` takes a successful `gh api user` as the test of a working `gh`.
-
-**Which page, and why gated:** tested on 2026-11-16, a republish woke nothing, a
-connector call from the page failed with "Couldn't load this connector", and
-nothing let a page or a session type `/clear`. Only `comments.sendToClaude` woke the
-session, and only for a writer of the page. So the page is interactive only where
-the watch listing confirms it, and read-only otherwise, so it never claims an
-answer reaches the session when none can.
-
-**Why the listing is read again after a first publish, and every build (owner's
-report, 2026-11-18, a workplace layer's conductor run):** *Which page* was read before each
-build, but a new page's first publish is read-only because no watch can list a
-page that does not exist yet, and nothing made a later build look again. One
-session published its queue 8 times read-only while `ArtifactComments` `watch`
-had listed the page's comment-wake subscription since a minute after the first
-publish; the owner saw "Read-only view…" and could not answer. So the listing is
-read straight after a first publish, and where it shows the page, the same
-snapshot is republished interactive in that turn. *Publishing* allows one publish
-per turn to keep the owner's saves from colliding with republishes; the upgrade
-is the one exception, stated there, because it changes nothing the owner could
-have saved — the read-only page takes no answer — and waiting a turn is what left
-the queue read-only. The result goes in the ledger beside the URL so a restart,
-and the report's link, know the page's state without guessing; the link says
-"read-only, answers here" so the banner is no surprise. **Why the session arms the
-watch itself (review round 1 on this PR):** the first version only read the
-listing, so a page whose subscription never armed stayed read-only and became an
-owner item the owner could do nothing about. The session now calls `watch` with
-the page's URL and reads the listing again, on a first publish and on a downgrade;
-what still fails is a line beside the queue link, not a *Needs you* item, since the
-answer path — this chat — still works. **Mechanism, from the owner's wake tests
-against artifact contract 0.2.96:** a publish result's "arming" line is not a watch,
-only the listing establishes one; and `composer_only` comments make
-`canSendToClaude()` return "off", so the queue always uses the full
-`{artifact:{}, comments:{}}`. **Why `build.py` refuses an interactive state with an
-unruled option:** an answer records the option's `ruling` text as the complete
-comment the owner approved (*Answers*); with none, the pick could only become a
-draft, after the owner believed they had answered. A read-only page records no
-answer, so it still builds. Review round 1 found that the upgrade, carrying the same
-snapshot, could hit that refusal; so an interactive build writes any missing
-`ruling` first — every option put to the owner already has a determinate meaning —
-and stays read-only only where it cannot. `scripts/test_work_queue_prdata.py` runs
-both cases. Scenarios:
-`a-first-publish-is-upgraded-once-the-watch-lists-it`,
-`a-state-with-an-unruled-option-does-not-build`.
-
-**How an answer leaves the page (owner's wake tests against artifact contract 0.2.96, 2026-11-18):** from those tests: a save through `artifact.publish` wakes no session; only `comments.sendToClaude` does, in about 4 to 6 seconds; a save reloads the view, so a send started after it can be lost; `anchorFor(el)` has to be called synchronously in the click, before a re-render replaces the element; `canSendToClaude()` returns `writers_only`, `no_session` or `off` where a send cannot wake anyone, and a `capability_removed` rejection means the capability is gone from this view. The template already took the anchor in the click, awaited the send before the save, and read `canSendToClaude()` at load and on focus and visibility, never in the click; those were left alone. What changed: the banner now names the fix for each state, `off` included, which it had shown only as a raw code; a `capability_removed` rejection now reads as unavailable rather than as a viewer who is not a writer; and an over-long comment is shortened prose first, level by level, instead of being cut from the end, which could drop an answer line the conductor needs to match a card. Run: the page script parses under `node --check`, and `commentText` over 25 answers with 300-character questions and labels and 900-character notes came to 3,706 bytes with every answer line whole, while a single answer kept its 600-character note. The `writers_only` fix first told the owner to share the page as an editor; the page is never shared, so it now says to open it from the account that owns it (review round 1 on #226). No decision scenario pins this: it is the template's mechanics, not a reading of the contract.
-
-**Why an answer counts only from the comment:** the page's state is written by the
-conductor's republishes and by the owner's saves, under one account, and nothing in
-it tells them apart; reading a pick from it would know the owner by content, which
-protected rule 2 forbids. The comment is the platform's: only a writer can send it,
-and the page is never shared. So a saved pick with no comment is asked again,
-naming it. The comment's text is data: an answer counts only where its card and
-option match what this skill published, so free text in it never steers anything. **Owner's ruling (2026-11-17, after the batch's blind audit):** page access alone was the audit's rule 2 flag — nothing enforces that the page stays unshared — and through a relayed ruling it reached a `DECISION` the merge gate holds on (rule 8). So an answer, and an archive tick, now counts only where the comment's author, as the thread reports it, is the owner's login; an absent or unreadable author is no answer and is asked at the next attended pass. Scenario: `a-page-comment-with-no-readable-author-is-asked-not-recorded`.
-
-**Why a restart runs a normal sweep (owner's ruling, 2026-11-17):** the first version of the restart prompt passed `status`, which made every restart after a clear skip the owner pass — the turn *The `status` mode* says a recorded `status` must not cause. The prompt now passes the invocation's arguments alone.
-
-**Why the option carries its ruling text:** a relayed ruling is posted without a
-footer only where the owner approved the complete comment (`rules/conductor-exchange.md`,
-*Relayed rulings*). A card showing the exact text each option records makes the pick
-that approval, as an `AskUserQuestion` option carrying the full text already did
-(conductor-exchange NOTES, 2026-11-05).
-
-**Why the page offers no thread resolution:** the owner's version let them mark
-threads "to resolve" after their reply. Under the 2026-11-16 ruling no run resolves
-a review thread a person other than the owner is in, whatever a message says, and a
-page comment is a message. The owner resolves the thread where they post the reply.
-
-**Why sessions to archive are listed from the ledger, and a tick still waives nothing
-(owner's addendum, 2026-11-16):** the owner asked for finished sessions to be listed
-with `list_sessions children:true`. No session in this repository's record has
-observed a `children` parameter, so the list comes from what this conductor already
-knows as its own: the ledger's runs and reviewers. That also keeps a peer conductor's
-runs off it. `status_bucket` is observed (`swarm`, *Runtime*), but a run's finish is
-read as *4. Owner pass* defines it. A tick sent in a comment is the owner's go, which
-`swarm` requires for a session the run did not create; protected rule 9's remote
-checks still run, because the owner ticks from what the page shows, not from the
-remote. A saved-only tick is asked again for the reason an answer is.
-
-**When an unresolved thread counts as answered (owner's ruling, 2026-11-16):** a
-thread GitHub shows unresolved held "Ready" off the page even where the owner had
-answered it and was waiting on nothing. It now counts as answered where its last
-comment is by the owner's account and has no `?`; a later reviewer reply reopens it.
-The ruling first also counted an outdated thread as answered; the owner corrected
-that the same day: a fixed thread still needs their reply, so it stays open and is
-shown as "fixed, needs a reply", which is the item the owner acts on. Authorship is the comment author's login, never a footer or the text (protected
-rule 2). This changes only how the page and the report read a PR: nothing resolves
-the thread, which stays with the owner (#222), and the merge gate (`settle-and-merge`,
-*The merge gate*, protected rule 8's home) reads threads by its own rules, so
-"answered" never means gate-passing. Field names checked with real queries on
-2026-11-16: `gh api graphql` on cli/cli#14951 returned `isResolved`, `isOutdated` and
-`comments(last:1){nodes{author{login} body}}`; on cli/cli#13251, `prdata.py` read 3
-open threads, and 0 open, 3 answered with the account flag set to their last
-commenter (`copilot-pull-request-reviewer`: GraphQL gives a bot's login without
-`[bot]`).
-
-**Why an archive tick is an attended answer, not a posted go (owner's ruling,
-2026-11-16):** it follows #214, where retirement takes the owner's answer in an
-attended turn, written to the ledger with their words. A comment the page sends is
-that answer arriving by another route; the remote checks still run.
-
-**Why the restart prompt invokes the skill:** a clear drops the loaded contract with
-the rest of the context, so a prompt that only resumed ran the next sweep with no
-conductor contract at all; a workplace layer had patched this in its own text. Naming
-the skill the session was first invoked as reaches the layer where there is one.
-
-**Why one "Your PRs" section with steps read from the forge (owner's request, 2026-11-18):** the page split PR work between "PRs to merge" and a hand-ordered "Run order", so a run's open PR that was not yet approved sat in a list the owner had to keep current by hand, and its next step was a guess. One section now holds every open PR of this ledger's runs, merge rows first, each other PR with the four steps the owner takes it through. Each step's state is a forge fact `prsteps.py` reads from the sweep's `prdata.py` output — not a draft, the team requested or a person reviewing, a person's approval, merged — so the page shows what is true rather than what someone ticked; it offers no checkbox for them, and `build.py` refuses an item whose steps were not read, since a hand-written `done` would be a second store. Held replies keep their tick, a viewer's convenience that is still verified in the thread. **Why the team is the caller's:** the generic skill has no convention for which team reviews a PR, so a layer says where it comes from — for instance a ticket's Review line. **Why the review slot stayed generic (blind audit of #226):** the first version moved the Linear review link out of the generic skill into a layer for neutrality, which dropped it for any conductor running without that layer, a regression on the 2026-11-06 ruling that put it on the page. So the conductor still reads it itself where the repository is linked to Linear (`rules/linear-mechanics.md`, *Review pages*), labelled with the tracker account holding the drafts, since `get_diff_threads` returns only the calling account's, and counted only where read; a layer may supply its own instead. Run: `scripts/test_work_queue_prdata.py` covers each step's reading, the link order and count, a merged PR moving to *Done recently*, a merge row not listed twice, and `build.py` refusing unread steps. **Review round 1 on #226 changed four things here.** The team is matched, ignoring case, against a requested team's slug or name, since a layer names a team as people do ("Acme Platform") while GitHub's slug is `acme-platform`; `prdata.py` reports both. "Team approves" is not done while any person's latest review requests changes, and then reads "Changes requested", so an approved PR with an open change request is never pointed at Merge. `build.py`'s guard could not tell a read `done` from a written one, so `prsteps.py` stamps each item `stepsReadAt` and the build requires it: the stamp catches steps `prsteps.py` never filled, and a hand edit after it is forbidden by the rule, not detected by the check (named `stepsReadAt` rather than the review's `steps_read_at` to match the state's other camelCase keys). And removing "Run order" had sent urgent items under "When there's time"; non-PR *Needs you* items now carry their report group and render under it, above "When there's time", which holds only what the report puts at low urgency. Each change has a test case in `scripts/test_work_queue_prdata.py`, and the template was rendered from `state.example.json` through a DOM shim to check the sections' order. **Why merging and marking ready are narrowed (protected rule 8, blind audit of #226):** the first steps offered "Merge" to any approved PR and "Mark ready" to any draft. Offering a merge the merge rows had not cleared invited one past a red check, an open thread or the owner's own unsubmitted review, which is rule 8's gate in effect if not in text; so only a merge row reading Ready is a merge item, and any other approved PR's last step names its blocker. Offering to publish a draft that someone returned to draft would undo a hold (`rules/draft-state.md`, whose discriminator, currently a draft and ever ready, `prdata.py` now reads from the timeline); so a held draft reads "Held in draft" with no owner step. **The re-audit narrowed it further:** `rules/draft-state.md` also holds a draft by explicit instruction, a caller's preference or a repository convention, none of which the timeline shows. So the step fails closed: a draft is offered to mark ready only where its run reported it awaiting the owner's publish, which the conductor passes as `awaitingPublish`, and any other draft reads "Draft" with no owner step. **Why team membership is checked where it can be:** an approval from someone outside the team is not the team's; where `prdata.py` can read the team's members only a member's counts, and elsewhere any person's counts but is labelled unverified, which with the merge-row rule can never by itself surface a merge. A team may leave `requested_teams` once a member reviews, so after that its members are read only where the caller passes `--team` with the slug; a layer resolves its own team names to slugs (the re-audit). **Why the skill names reviewer requests among its nevers (protected rule 4, same audit):** "request its team" became a *Needs you* item, so the contract states that the request is the owner's act and that this skill never requests, re-requests or removes a human reviewer on the forge (`rules/review-trigger.md`). The re-audit found the first wording said "a reviewer", which this skill defines as a `review-pr` session it starts on the owner's go, so it read as forbidding that; it now names a GitHub review request and says a reviewer session is not one. Each has a test case in `scripts/test_work_queue_prdata.py`. Scenarios: `pr-steps-are-read-from-the-forge-not-ticked`, `a-linear-linked-pr-carries-its-review-link`, `urgent-items-keep-their-group-above-when-theres-time`, `an-approved-pr-off-the-merge-rows-is-not-a-merge-item`.
-
-**Why every publish reads the live page first, and another publisher drops its watch (owner's report, 2026-11-18):** "merge before republishing" was read as applying to later publishes only, so a turn's first rebuild went out from a copy built in an earlier turn. Once the page is interactive that erases every answer and tick the owner saved since, so the live read and `carry.py` now precede every publish. Publishing a page also starts the publishing session watching it; a second session that published the conductor's page would then be woken by the owner's answers too, and could act on one the conductor never sees, so it turns that watch off at once. Scenario: `a-publish-reads-the-live-page-first`. *(Narrowed 2026-11-24, below: only a separate session unwatches; a subagent of the conductor's own session never does.)*
-
-**Why the pacing:** each run's reply is its own turn, and a busy hour republished the
-page a dozen times, each a chance to collide with the owner's own save. A status
-sweep and a publish at most once a turn, and none within five minutes for a change
-outside *Needs you*, keeps the page current where it matters.
-*(A turn that takes in a submission or a deferred outcome is exempt from the five-minute skip since 2026-11-24, below.)*
-
-**Why a read answer's card is done, in progress or the owner's step, and every submission republishes (owner's report, 2026-11-24, a local conductor's work queue):** *Answers* said to mark each card done and republish, but an outcome is often not final in that turn: a helper agent is still drafting, a session cannot start until the owner types go, a draft waits for the owner's approval. The card had no state for these but `answered`, which the page renders as "Waiting for the conductor to act on it", so cards the conductor had already read sat there as if nobody had; and nothing republished when the outcome landed later, because a local conductor's child sessions and helper agents report straight back, with no PR subscription or sweep to drive a build, and the five-minute skip in *Publishing* swallowed the turns that did happen. So step 4 now gives each read card exactly one state — `done` with the record's link, `progress` naming the session or task, `yours` with the owner's exact next action — and `build.py` refuses any of the three without its `outcome`, the token-level half of the rule; `carry.py` ranks both new states above `answered`, so a live page's wait never overwrites a read card, and between them the build, read from the ledger, wins. Step 6 moved after the thread reply and binds every turn that takes in a submission (answers, `Archive:` ticks, an item the owner removes) whatever the outcomes, and a deferred outcome republishes in the turn it arrives even with *Needs you* otherwise unchanged; *Publishing*'s skip names both as exempt. Both publish through the `status` sweep the turn runs at its end, since a build needs this turn's snapshot and `prdata.py` read (*Building it*), and a turn with no sweep has neither; `SKILL.md`, *The `status` mode*, *Report*, the quiet point in `context-clear.md` and *7. Ledger*'s list of card states say the same at their decision points. `done` is only for a card with nothing left to do: a draft the owner must post is `yours` (post it at its link), never an approval, since a run never posts in a person's thread (`rules/review-feedback.md`). **The same gap in *Sessions to archive*:** a ticked row the conductor had read still rendered "Archive requested; the conductor is on it", including a local conductor's cloud run whose archive is the owner's own step. A read row is now dropped, kept with `done: false` and `why` (the existing failure rule), or given an `outcome` naming who is archiving it or the owner's step, which the template shows in place of the wait. "Removals" in the owner's report is read as an item the owner removes; the page sends no removal of its own today. Scenarios: `a-read-answer-shows-done-in-progress-or-your-step-and-republishes`; `a-work-queue-answer-is-recorded-from-the-comment` now pins the republish after the reply. Run: `scripts/test_work_queue_prdata.py` covers the `outcome` refusal for each state and `carry.py`'s ordering.
-
-**Why a subagent never touches the watch (owner's report, 2026-11-24, same local conductor):** *Publishing* told any publisher other than the conductor — "a subagent's, or one the owner asked to" — to turn its watch off. Watches are scoped to the session, not to the agent inside it, so a helper agent that rebuilt the page inside the conductor's session and then called `on: false` stopped the conductor's own watch and its auto-replies; answers sent from the page reached nobody until the owner asked for the watch back. The 2026-11-18 reason for unwatching — a second session woken by the owner's answers — holds only for a separate session, so the rule now names only that, says a subagent of the conductor's session never touches the watch, and has the conductor's prompt to a helper say so, since the helper reads that prompt and not this contract. Because *Which page* has every build read the watch listing and re-arm through `watch`, a delegated build splits: the conductor reads and re-arms, then hands the helper the chosen row. A watch already lost this way is caught by that downgrade path at the next build. **Contradiction pass before review (same day)** found the first wording forbade a helper the listing read its build needs, left a submission turn with no snapshot to build from, let a drafted go read as either `done` or `yours`, and kept "Nothing waiting on you" and the "Sent to the conductor" heading on read cards; each is fixed above or in the template. Scenarios: `a-helper-agent-never-touches-the-conductors-watch`; `a-publish-reads-the-live-page-first`, rewritten.
-
-Scenarios: conductor#101–110; implement-issue#48, backlog-orchestrator#131 and
-settle-outstanding-decisions#23 pin the run side (`rules/conductor-exchange-notes.md`,
-*Questions under a conductor*).
-
-**Why a build starts from the live page even with no local copy (#267, *Publishing* and *Answers*):** on self-hosted runner boxes a wake after 45 idle minutes starts on a fresh box with an empty scratchpad. A build that took the missing local page for "nothing published" would pass `--first`, skip `carry.py`, and overwrite the owner's saved answers — and an answer whose send failed exists only as a save on the live page. So `--first` is only for a ledger that records no page, and the owner pass reads a saved pick from the live page. Scenario: #159.
-
-**Why *Building it* says a merge row exists only for a PR the merge notes name (pinning round, 2026-12-17, read on two PRs):** the round's new arm twice answered scenario 125 with a hedge — a PR approved by a non-member "is a *Needs you* item if its merge row reads Ready" — where `main` had said none of the four was. Neither PR had touched this text, so the reading was one `main` invites and had not yet drawn: the contract defined "Ready" and never said which PRs get a row, and a reader holding an approved PR with unstated checks could not rule a Ready row out. `mergeq.py` builds rows from the merge notes alone. Run on 2026-12-18 over two open, green PRs each approved by one person, with only the second named in the notes: `python3 -I mergeq.py --state state.json --notes notes.json --prdata prdata.json` wrote one row, the second's, `ready: true`, and nothing for the first. The same run shows what the sentence does not change: a row counts any person's approval, so a PR the notes name can read Ready while its *Team approves* step is unmet; which of the two the page should follow there is the owner's, and is left as it was. Scenario 125's prompt now says its non-member-approved PR is not in the merge notes either, since its expected answer always assumed so. Re-run on 2026-12-18 with the new prompt on both arms (`main` at b075d5d and this branch), one Haiku reader per arm and one blind Haiku grader: 5/5 on each, so the prompt's clarification alone settles the scenario and the sentence in *Building it* is what keeps the next such prompt from needing one.
-
-## Builds from memory (owner's report, 2026-11-20)
-
-`work-queue.md`, *Building it* and *Publishing*; `build.py`; `carry.py`. **The
-failures**, five in one afternoon of one interactive session, all a build put
-together from what the session remembered rather than from the ledger and the
-forge: both held replies vanished (a rebuild wrote `replies: []`; their text was
-safe in the ledger and never read back); three answered decisions reverted to
-`open` (`carry.py` caught it); five decisions answered in chat never reached the
-page; the PR list kept a closed PR and missed three new ones, because a `prs`
-array from an earlier turn was reused instead of re-running `prdata.py`; and items
-read "waiting on a reviewer" after the review.
-
-**Why a mechanism, not more instruction:** a scheduled firing has no earlier state
-to remember, so it rebuilds; the same session's check-in firings swept markedly
-better than its interactive turns, with the same tools and contract. An
-interactive turn always has a remembered state, and patching it is cheaper, so
-"write it from the snapshot" was read as advice. So the lossy path is closed in
-the scripts: `prdata.py` stamps each read, `mergeq.py` and `prsteps.py` carry the
-stamp, and `build.py` refuses a merge row or PR item whose stamp is missing or
-more than 30 minutes old, naming what to re-run. 30 minutes covers a long sweep's
-reads before the build and no earlier turn.
-
-**Why `carry.py` now carries the conductor's half, and why `closed`:** it carried
-only the owner's marks, while the text said "so the owner's saved answers and ticks
-survive", which read as though merging was handled both ways. A rule that depends
-on remembering to re-derive is the class that failed five times, so the script
-carries a held reply or decision the build lacks. Carrying alone would resurrect a
-reply already posted, so the build lists finished ids under `closed`, from the
-ledger, and `carry.py` names everything it carried so the session reads it back.
-The owner's saved answer wins over the conductor's status: an answer on the
-page is the owner's act, a status in the build this session's reading. It never
-replaces an answer the build read from the ledger (Codex on #231): a pick saved
-without reaching the conductor (`answer.messaged: false`) is put to the owner to
-confirm, and where they then chose otherwise, the ledger's answer is the
-confirmed one.
-
-**Run to establish it** (`scripts/test_work_queue_prdata.py`): `build.py` refuses
-`state.example.json` as it stands, builds it restamped two minutes ago, refuses it
-restamped two hours ago; `carry.py` keeps an answered decision answered over a
-rebuilt `open`, keeps the owner's answer over a `done` with another, carries two
-dropped replies and a dropped decision and names them, and leaves out the ids
-`closed` lists.
-
-## The work queue without `gh api` (2026-11-20)
-
-`work-queue.md`, *Which page*, the route order; `prdata.py --from-json`. **The
-incident:** on 2026-11-20 a cloud conductor built no work queue. Its environment
-limits `gh` to search ("use gh for nothing else"), and the rule then read "where a
-working `gh api` is missing, no page is built". `gh api` REST works in such a
-session, but the instruction forbids it; GraphQL returns 403 there.
-
-**Why the instruction counts as not permitted:** it binds the session even where
-the command would succeed. A contract reading "it worked, so it is allowed" teaches
-a session to probe past its instructions.
-
-**Why the MCP reads feed `prdata.py` rather than a second reader:** the reads
-differ, the rule must not. `--from-json` runs the same transform (`pr_row`), so the
-settled-thread rule and the stops are stated once.
-
-**What the MCP reads cannot cover**, tested on 2026-11-20 against the live tools:
-
-- **`ever_ready`**: no timeline read. It is written null with `ever_ready_read`
-  false, and `prsteps.py` offers no "Mark ready" on that draft: an unread history
-  may hide a hold, so it fails closed as draft state does.
-- **The owner's pending-comment state**: `get_review_comments` gives no comment
-  state and no read of a pending review's comments exists. A thread's last comment
-  could sit in the owner's unsubmitted review unseen, so wherever `get_reviews`
-  shows a PENDING review by the owner, `owner_pending_read` is false and the merge
-  row shows it unread, never 0 drafts.
-- **`mergeable`**: computed lazily, so a first read often says `unknown`. It stays
-  `unknown`, never guessed.
-- **Team slugs**: `get_teams` lists only the user's own teams, so a Review-line
-  team the user is not in gets no `--team`, and its step reads "team not verified".
-- **Requested teams** (post-merge review of #228): `get` returns no
-  `requested_teams`, so #228 read every PR as having none and told the owner to
-  request a team already requested. It is now unread (`requested_teams_read`
-  false), and the Request step stays the owner's, labelled to check.
-
-**Post-merge review of #228 (2026-11-20).** #228 merged without a review; a
-`review-skill` pass afterwards found the gap above and four more, fixed together:
-the text said the owner's pending review "comes out unread" where only its count
-is, and a reader concluded the *Review and submit* item could not be raised;
-`--from-json` counted the owner's own last reply as answered while it might sit in
-that unsubmitted review (now held); the page told an awaiting-publish draft with
-unread history that its run had not asked; and sweep step 6's `gh api` compare had
-no route-order pointer. A document naming no PR now stops. Decision scenario 130
-pins the search-only route.
-
-Two shapes differ from REST: a review's user carries no type, so a login ending in
-`[bot]` is a bot's on both routes; and a thread comment's `author` is a bare login.
-The default branch's CI on this route is read from its Actions workflow runs, not
-its head commit's check runs.
-
-## Every event, the refresh, and the REST route (2026-11-26)
-
-`SKILL.md`, *On every event*; `work-queue.md`, *Which page*, *Building it* and
-*Publishing*; `refresh.py`; `prdata.py`'s REST form; `build.py`'s warning.
-**The incident:** a multi-day cloud conductor on 2026-11-25 (conductor @ 289564e)
-repeatedly took in a run's merge report, relayed it and wrote a changelog line,
-but ran no `status` sweep, so the work queue went stale; when it did refresh the
-page, it hand-patched `state.json`, and the PRs rendered as plain items rather
-than "Your PRs". The owner noticed both. The contract was right; it failed where
-it was read and in what it cost.
-
-**Why a section of its own:** the event trigger lived in one sentence of *The
-`status` mode*, which a turn handling a run's report never reads: it reads *2.
-Ask*, *3. Reconcile* and *Report*. Those now point at *On every event*, which holds
-the order once. The `status` mode keeps only a pointer, so the rule has one home.
-
-**Why `refresh.py`:** the right path was six scripts in order plus two reads, and
-the wrong one was one edit. A conductor that judged the patch "close enough" was
-choosing the cheap path, so the wrapper makes the right path the cheap one. It
-derives the PRs to read from the same files the build renders (prs.json, the merge
-notes, the held replies — since 2026-11-27 the PR-bound drafts), so the read and the page cannot disagree about which PRs
-there are. It reads no watch listing and publishes nothing: those are tool calls
-the session makes, and the row they choose is *Which page*'s. `build.py` now warns
-on an item that links a PR and asks to merge it, mark it ready or request review —
-a warning, not a refusal, since an item may link a PR for another reason.
-
-**Why a REST route, and why inside `--from-json`:** in that session `gh` was barred
-by instruction, the MCP server failed to connect and GraphQL was refused, so the
-route list read literally built no page; the conductor built one from REST reads
-by hand, which the contract never described. REST reads carry more than the MCP
-tools — the timeline, the requested teams, a pending review's comments — so the
-REST form adds those keys, and the threads come from the same ccr route `gh`
-falls back to, through one function (`ccr_rows`). One transform still states the
-settled-thread rule and the stops. Run: a REST-form document for two PRs, one
-with the owner's pending review, gave the ready history, requested teams and the
-pending draft count as read; `refresh.py --first`, then `--live` over its output,
-built both pages; a missing document stopped the refresh at `prdata.py`.
-
-**Why back-to-back merges defer, and why only those:** each merge arrived as its own
-turn and changed *Needs you*, so five merges in ten minutes meant five ledger
-rewrites and five publishes; the 5-minute skip never applied. A merge report alone
-asks nothing of the owner, and the forge holds the merge, so deferring it loses
-nothing. Only a turn that owes a sweep defers: a merge that changes no *Needs you*
-item waits for the next sweep, as before. Anything else — the owner's message, an
-answer, a question from a run, an executed conditional go — still sweeps at once.
-**Why the fallback check-in is pulled forward rather than a second one armed:** the
-contradiction pass before review found a one-shot beside the fallback broke the
-shared wake rule (re-arming replaces, never adds; a check-in that cannot be
-cancelled blocks arming), had no prompt or liveness guard of its own, and kept its
-armed state only in this session. Pulling the one check-in forward avoids all
-but the cancel, and where the runtime cannot cancel, the turn sweeps at once
-(protected-rule audit, 2026-11-26); `references/wake-budget.md` and `references/operator-output.md`
-state it, the latter giving the deferred turn its line. "A PR merged or closed" left
-the list of waking events: the conductor holds no PR watch, so a merge reaches it
-only as a run's report or in its own sweep.
-
-## The work queue left stale after a merge (2026-11-30)
-
-`SKILL.md`, *On every event* and *The fallback check-in*; `rules/wake-budget.md`,
-*A conductor's fallback sweep*. **The incident:** at 00:30Z a conductor's merge
-report — a run's integration PR merged — changed what was waiting on the owner,
-so the turn owed a sweep and its publish. The conductor verified the merge, wrote
-the ledger and reported in chat, but did not republish. It then wrote "rebuild
-when the owner is back" into its own fallback check-in prompt, and the four
-hourly firings that followed (00:55, 01:46, 02:45 and 03:46Z) obeyed it. Meanwhile
-a deploy finished and the owner merged a PR. At about 04:00Z the owner opened the
-page and found a merged PR still waiting for their merge and two gos missing. The
-contract required the publish; nothing in it was wrong, but nothing stopped a
-self-written prompt overriding it.
-
-**Why a firing republishes even where nothing changed:** the firing's sentence
-named sweeping and reporting, never publishing, so a prompt saying otherwise met
-no rule at the point a firing reads. A firing now republishes as `status` does,
-since a republish from the turn's snapshot is what repairs a page that drifted.
-The 5-minute skip still binds it: a page published that recently is not stale.
-
-**Why the prompt carries the page's version and time:** a firing compares against
-its prompt's comparands, and the page was not among them, so no firing could see
-that the page predated the merge it was comparing. With `work queue vN, published
-<UTC>` beside the other comparands, a page older than the newest change is a
-delta the firing sees.
-
-**Why a publish is never deferred to the owner's return:** the page is how the
-owner catches up while away, so a deferral to their return defers it past the
-only time it is read. The rule names the deferral and the prompt that carried it,
-because a self-written prompt is what a firing obeys. It loosens nothing: the
-5-minute skip and the back-to-back-merge deferral defer to the next publishing
-turn, never to the owner. Scenario: `fallback-firing-after-merge-republishes-the-queue`.
-
-**The review round (2026-11-30).** A repository-scoped contradiction pass found
-four places still reading the old way, all fixed here: `references/operator-output.md`'s
-*Quiet turns* counted any publish as acting, so an empty firing could never be quiet
-(the base arm's reader called the incident's firing quiet and skipped the publish
-for that reason); *Report*'s publish list still had a firing publish only where
-*Needs you* changed; the page's version had no source, since the snapshot is taken
-before the publish and the ledger kept none, so it now comes from the turn's own
-publish or the ledger's record; and a comparand that every publish changes would
-have replaced the armed prompt on every publishing turn, so it is a staleness
-comparand only. Two-arm comparison (`scripts/run_evals.py`, base `origin/main`,
-Sonnet readers given only the contract and prompt, a blind Sonnet grader): conductor
-#21 #63 #98 #100 #137 equal in both arms; #153 base 1/5, change 5/5. Nothing
-ungraded. #153's change arm read this file too, which describes its incident, so
-its pass is partly a reading of the rationale. Scenarios added after the round:
-`an-empty-firing-republishes-and-stays-quiet`, `a-firing-within-five-minutes-of-a-publish-skips-it`.
-
-## Drafts to post (a live conductor, 2026-11-27)
-
-`work-queue.md`, *Drafts to post* and *Publishing*; `SKILL.md`, *Rules*, *7. Ledger*
-and *Report*; `drafts.py`, `build.py`, `carry.py`, `prune.py`, `refresh.py`, the
-template. **The incident:** a live conductor on 2026-11-27 had nineteen replies the
-owner had to post on the comment threads of one Notion ADR page, and two Slack
-messages. The page's copy control rendered only for `replies`, which were shaped
-for a review thread (repo, PR, thread URL), and `refresh.py` read every reply's PR,
-so a reply with no GitHub PR would have stopped the build. So all twenty-one went
-on the page as plain items, their text in `why`, where `rich()` turned backticks
-into `<code>`: a copy of the rendered text lost the inline-code marks. The owner
-asked why they were not copy and navigate, like the review-thread replies.
-
-**Why every draft the owner posts is one kind of entry:** what the owner does is
-the same wherever the text goes — copy it, open the site, paste, post, tick — so one
-model carries it, and only what the site needs differs by kind (`drafts.py`).
-**Why a sibling `drafts` rather than generalising `replies`:** most kinds are not
-replies, and a field named for one kind would mislead the next reader. Old pages
-keep loading: a published page carries its own script and state, so it renders as
-before; `carry.py`, `prune.py`, `refresh.py`, `build.py` and the template all fold a
-state's `replies` into review-thread drafts, and a tick under the old `reply:` key is
-read as a draft's. **Why the text sits in a `<pre>`, never through `rich()`:** what is
-copied must be exactly what was drafted; the page's formatting is for its own
-prose. **Why grouped by `label`:** twelve replies to one Notion page are one visit
-to that page.
-
-**Why only PR-bound drafts are read from GitHub, and still fail closed:** a Notion,
-Linear, Slack or other draft has no PR, so `refresh.py` skips it rather than
-stopping. A review-thread reply or a body edit is read with its PR: its PR's state
-is what prunes it. **Why an unreadable draft PR no longer stops the build (owner's
-ruling on #249, 2026-11-27):** the first version kept that read failing closed, and
-the owner's brief had listed a build stopped by a draft's unreadable PR as part of
-the problem: one draft cost the owner the whole page. So `refresh.py` reads a PR
-that only a draft names on its own, and where that read fails — no `--from-json`
-document for its repository, a PR the document lacks, a refused read — it stamps the
-draft `prUnread` with the reason, the page shows it on the card, and the rest
-builds. Failing closed still holds where it matters: `prune.py` finds no read of
-that PR and treats it as unknown, never merged or closed, so the draft is never
-pruned; and the PRs "Your PRs" lists, from `prs.json` and the merge notes, still
-stop the refresh when unread, since a count there is never written as zero. Run:
-`scripts/test_work_queue_prdata.py` builds a page with a review-thread draft in a
-repository with no document and a ticked body edit on a PR the document lacks, both
-kept with the warning, the merge rows built; a draft whose PR was read carries none.
-The warning was rendered through the DOM shim. Scenario:
-`an-unreadable-draft-pr-warns-and-the-page-builds`. **Why `prune.py` never prunes
-another kind on a PR's state:** it has none to read, so a Notion draft would either
-never leave or leave wrongly; it leaves only when the build omits it and `closed`
-lists it. `prune.py` now also drops any draft whose id `closed` lists, since the
-ledger shows it finished. **Why `prune.py` adds what it prunes to `closed` (a
-reader in the eval round on #249):** `carry.py` runs after it and carries back any
-draft the live page holds and the build lacks, so a ticked reply pruned on its
-merged PR came straight back; this held for `replies` since `carry.py` began
-carrying the conductor's half. Listing the pruned ids under `closed` stops that,
-and the printed ids are read back into the ledger. `scripts/test_work_queue_prdata.py`
-reproduces it: prune, then carry over a live page still holding the draft.
-
-**Why a tick is checked only where the site can be read:** the page is a view, and
-a tick a convenience the conductor never acts on (*The work queue*). A review
-thread, a PR body and a Linear issue's comments can be read, so the post is
-confirmed there; Notion and Slack posts are not checked, per the owner's brief.
-**Why such a tick is asked, not acted on (contradiction pass before review):** the
-first version closed a Notion or Slack draft on its saved tick. A draft tick is
-saved with no comment and so no author, and every other carried mark is never acted
-on (*The work queue*; a saved archive tick is asked for the same reason), and
-closing a draft moves its text out of the ledger under the size budget. So the next
-attended owner pass asks about every such tick in one question, and the owner's
-answer, in the ledger with their words, counts the post, unverified at its site.
-The same pass named where a body edit and a Linear comment are read (*4. Owner
-pass*, step 2), which *Drafts to post* had listed with no step to read them, and
-that a held reply's draft shows the comments since its fix (`rules/review-feedback.md`,
-*Held replies*). **Why a `github-issue` ledger names off-forge drafts:** a `[PLAN]`
-issue would otherwise hold a colleague's Notion thread or a Slack message in full,
-which is the reason it already names held replies; the brief kept full text for
-tracker-document ledgers. **Why not every draft is one:** text a run posts once the
-owner approves it stays an *Approve drafts* item, and a reviewer's drafts stay on
-their surface for the owner to submit (`reviewers.md`, which now says so at its own
-decision point). **Why a PR body line is a draft:** a created PR's body is edited
-only while it is a draft, footered, or under a merge opt-in, and otherwise the
-drift is reported with its replacement (protected rule 6); the replacement is now
-carried in full, old line beside new, for the owner to make.
-
-**Why cards are collapsed by id (same conductor):** its own build script copied
-decisions from the live page and also wrote the cards again, and the page showed
-each twice. `carry.py`, which sees the live page, keeps the copy that differs from
-the live page's — the build's — and keeps a saved owner answer or tick from the
-other, under its existing rule that a saved answer wins over the build's status
-but never over an answer the ledger holds; `build.py` collapses any left, first copy
-first, and both name them; the template shows one per id for a page published
-before. **Why `drafts.py` is loaded by path:** the scripts run under `python3 -I`,
-which keeps the working directory off the import path; loading the module from the
-script's own directory by an explicit path keeps that guarantee.
-
-**Protected rules.** No protected rule's text changed. The change sits beside rule
-1 (a held reply is never posted by a run: still the owner's, and nothing on the
-page asks this skill to post or resolve), rule 6 (the body edit is reported, never
-made) and rule 7, untouched: whether a draft was posted is not a check's outcome. `rules/operator-output.md`'s *Post
-yourself* widened from review threads to every draft the owner posts
-(`rules/operator-output-notes.md`).
-
-**Run:** `scripts/test_work_queue_prdata.py`, extended: `build.py` builds a whole
-draft of each kind, a Slack one without a link, refuses one lacking any field its
-kind needs, an `http` link or an unknown kind, builds an old state carrying only
-`replies`, and collapses duplicated cards; `carry.py` carries a page's `replies` as
-drafts, a Notion draft's tick and a dropped Slack draft, and collapses a decision
-and an item written twice, keeping the build's wording and the owner's answer and
-tick; `prune.py` drops a ticked reply and body edit on a merged PR, keeps an unposted
-one, a ticked Notion draft naming that PR and a ticked Slack draft, and drops what
-`closed` lists; `refresh.py` builds `state.example.json`'s six kinds reading one PR,
-stops where a review-thread draft's repository has no document, and builds an old
-`replies`-only state. The template, built from `state.example.json` and from a
-`replies`-only state carrying a decision twice, was rendered through a DOM shim
-under node: every kind showed its text verbatim, backticks intact, under its
-destination; a Slack draft offered "Copy and tick", every other "Copy, open and
-tick"; a ticked draft folded under *Posted*; the old state rendered its reply as a
-draft and the decision once. Scenarios: `every-draft-the-owner-posts-is-on-the-queue-with-its-text`,
-`a-tick-is-a-mark-read-at-the-site-where-it-can-be`,
-`a-reply-the-owner-posts-is-on-the-queue-in-full` (rewritten: it had a reply no run
-may post shown as an *Approve drafts* item linking the ledger, the very shape the
-incident found).
-
-**Two-arm round (`scripts/run_evals.py`, base origin/main, conductor scenarios 36,
-40, 45, 51, 67, 97, 99, 101, 134, 146, 147, 148):** one Haiku reader per batch of
-three per arm, each holding only its arm's contract, and one blind Sonnet grader
-seeing the two answers per scenario as A and B. New 53/58, old 46/58. Gained: 40
-(comments since the fix shown), 45 (grouped by action; held reply's text off the
-list line), 97 (each item's full text), 134 (the owner's step names the draft at
-its link), 146 (grouped by page; body edit's old and new lines), 147 (Notion and
-Slack never checked; no non-PR draft pruned on a PR). Regressed: 45 (narration in
-the *Unchanged* line) and 101 (carry before the republish not mentioned), neither
-on text this change touches, so read as reader variance. Both arms failed 146's
-copy-and-tick and verbatim assertions, because *Drafts to post* no longer named
-the control; it now does. 147 was rewritten after the round, when the
-contradiction pass changed a Notion or Slack tick from closing the draft to being
-asked about. **A second round on 146 and 147 alone**, same method: new 9/11, old
-6/11; gained 146's copy-and-tick and 147's question, pruning and no-post assertions;
-regressed 146's body edit showing its old line, which only `drafts.py` stated, so
-*Drafts to post* now says it. Both arms still missed grouping by page on 146.
-**A third round, on scenarios 150–152** (added after a review-skill pass on #249
-named three unpinned behaviours: off-forge drafts across a clear on a
-`github-issue` ledger, a draft written twice, a ticked body edit): new 11/12, old
-6/12; gained all four of 150, 151's owner-pass question and 152's prune on merge;
-regressed 152's "no run edits either body", which the answer did not mention and
-the scenario did not ask, read as reader variance. A reader in that round asked
-whether `carry.py` brings back a draft `prune.py` dropped; it did (*Why `prune.py`
-adds what it prunes to `closed`*, above).
+**Why it is its own skill (#312, owner's words: "split out whatever part of the conductor skill that is into an abstract skill … if one wasn't requested at all that part of the skill would never get loaded").** The page's rules were read by every conductor that held an Artifact tool, and a second surface, the inbox of #308, would have added a second set beside them. The conductor now makes three calls — put, take in, show — and `owner-channel` holds what is the same on every channel; one file per channel holds the rest. **What stayed here** is what a conductor decides: what needs the owner, when a PR is Ready, what a go or ruling sets going, and the rule that the ledger is the state. **Why the fallback is chat where the skill is missing:** an install of one skill must still reach its owner, and chat needs nothing. The reasons for the page's rules moved with them (`owner-channel`'s `NOTES.md`). **Why the owner pass names held replies in one line:** their full handling, the SHA mark included, stood in the owner pass, in *Rules* and on the page. It is `owner-channel`, *What is put*, now, and the owner pass keeps the prohibition, which is what that step could get wrong.
 
 ## The contradiction pass before the review round (PR #201)
 
@@ -1499,19 +845,21 @@ account and the template are a fresh run's.
 
 **Why a draft needs its full text in the ledger:** "draft" was used of text that did not yet exist, and the owner approved something they never saw. On a GitHub-issue ledger a held review-thread reply is the exception, because that skill's rule keeps a draft reply off the forge; the ledger names it and the session holds its text.
 
-**Why the ledger is maintained, not appended:** an append-only ledger had to be read end to end to know the current state, and a clear restarted from a stale one. Rows are edited in place, one changelog line records each sweep, and the whole body is rewritten before every `/clear`.
+**Why the ledger is maintained, not appended:** an append-only ledger had to be read end to end to know the current state, and a clear restarted from a stale one. Rows are edited in place, and the whole body is rewritten before every `/clear`. *(The changelog line each sweep added went with #312: "The ledger shrunk to pointers", above.)*
 
 *(Superseded by #214: the conductor holds no watch.)* **Why the conductor held a settled run's watch:** see `rules/conductor-exchange-notes.md`, *The watch after settling*.
 
 ## The protected-rule audit (PR #201)
 
-**Why the ledger never carries a check's outcome:** a ledger kept as a GitHub issue is a forge write, and protected rule 7 bars any forge write reporting how a check came out. A run's row carries its state from the fixed set and links to its checks. **Why unattended retirement is limited to runs the ledger records:** sweep step 3 finds runs by title too, and a title is never evidence; a scheduled firing archives only a session this conductor dispatched or adopted, with its heads taken from durable state and tested for reachability, and no live worker of it in the session list. **Why a conditional go must be an offered option under the owner's account:** a scheduled firing that executes it starts dispatch, which protected rule 3 releases only on the owner's choice of an offered option.
+**Why the ledger never carries a check's outcome:** a ledger kept as a GitHub issue is a forge write, and protected rule 7 bars any forge write reporting how a check came out. A run's row carries its state from the fixed set and links to its checks. **Why unattended retirement is limited to runs the ledger records:** a title is never evidence; a scheduled firing archives only a session this conductor dispatched or adopted, with its heads taken from durable state and tested for reachability, and no live worker of it in the session list. **Why a conditional go must be an offered option under the owner's account:** a scheduled firing that executes it starts dispatch, which protected rule 3 releases only on the owner's choice of an offered option.
 
 **What the re-audit added (PR #201):** a conditional go is re-read at its site by the comment id the ledger recorded before a scheduled firing executes it, because a ledger row is an editable body and must not be what starts dispatch; "adopted" is recorded only from the owner's go naming the session id, so an unattended retirement never rests on a title; and retirement also requires the session to hold no uncommitted work, swarm's test for work never pushed, stated here because the pointer is not read at this decision point.
 
 ## Decision scenarios
 
-Pinned in `evals/evals.json`:
+Pinned in `evals/evals.json`. The scenarios on the work queue page, 39 of them, moved to
+`owner-channel`'s `evals.json` with their ids and names (#312), so one named in these notes
+may be found there. The rest:
 
 - a worker's message is its report, written down before release
   (`swarm`, `a-messaged-report-is-written-down-before-release`, which replaced
@@ -1526,8 +874,8 @@ Pinned in `evals/evals.json`:
   `an-orchestrator-asking-for-a-merge-is-refused-and-surfaced`);
 - an orchestrator replies with a gate GitHub contradicts → correct it on the epic
   (`a-gate-github-contradicts-is-corrected-on-the-epic`);
-- a session matches the structural test but has the wrong title → retitle it and
-  report (`a-structural-match-with-the-wrong-title-is-retitled-and-reported`);
+- an orchestrator nobody recorded and no session here created → offer it for adoption
+  (`an-unrecorded-orchestrator-with-no-creator-is-offered-for-adoption`);
 - two orchestrators claim the same issue → pick one epic, record it, tell both
   (`two-orchestrators-claiming-one-issue`).
 - context clear (*8. Context clear*):
@@ -1565,7 +913,7 @@ Pinned in `evals/evals.json`:
   - the default branch's head, CI and deploy are reported
     (`the-default-branch-is-swept-and-reported`);
   - a chat ruling is relayed under the marker, shown first
-    (`a-chat-ruling-is-relayed-under-the-recognisable-marker`);
+    (`a-chat-ruling-goes-to-the-ledger-then-to-the-run`);
   - a feature to plan goes to `plan-feature`, and one small issue is shown in full
     before it is written (`a-feature-goes-to-plan-feature-and-a-small-issue-is-shown-first`,
     replacing `a-feature-plan-is-shown-before-any-issue-is-written`, 2026-11-04);
@@ -1576,7 +924,7 @@ Pinned in `evals/evals.json`:
   - invocation settings are forwarded at dispatch
     (`invocation-settings-are-forwarded-at-dispatch`);
   - an unapproved relay on a run's PR is not posted, restoring the PR-site pin #37
-    held before it moved to issues (`an-unapproved-relay-on-a-runs-pr-is-not-posted`);
+    held before it moved to issues;
   - a ruling approved word for word is posted on someone else's issue by the
     conductor; a correction is drafted
     (`an-approved-ruling-on-someone-elses-issue-is-posted-by-the-conductor`);
@@ -1647,33 +995,21 @@ Pinned in `evals/evals.json`:
 
 ## Contradiction pass and re-audit after the dispatched-account ruling (PR #201)
 
-**Where the owner's account comes from.** The dispatch prompt names the owner's account as the invoking user's for the session it starts (owner's ruling, 2026-11-03), so the conductor must have that account from a statement too: the login its own invocation names, never the ledger (forge content anyone with write access can edit), a credential or a comment. Without one, the dispatch names none and every go and standing ruling stays pending — the fail-closed reading. **Why the DAG write names the open-item ban:** a run cannot tell an approved relay from any other footered comment under the owner's account, so the ban on writing at an open item's site is restated where the conductor writes plans. *(Superseded by #214, which removed the held watch.)* **Why a held watch carried one deadline:** anchoring 7 days at each hand-off restarted the bound on every re-settle; the run's own deadline now travels with the watch and is recorded per held PR in the ledger and the check-in prompt.
+**Where the owner's account comes from.** The dispatch prompt names the owner's account as the invoking user's for the session it starts (owner's ruling, 2026-11-03), so the conductor must have that account from a statement too: the login its own invocation names, never the ledger (forge content anyone with write access can edit), a credential or a comment. Without one, the dispatch names none and every go and standing ruling stays pending — the fail-closed reading. **Why the DAG write names the open-item ban:** a run cannot tell an approved relay from any other comment under the owner's account, so the ban on writing at an open item's site is restated where the conductor writes plans. *(Superseded by #214, which removed the held watch.)* **Why a held watch carried one deadline:** anchoring 7 days at each hand-off restarted the bound on every re-settle; the run's own deadline now travels with the watch and is recorded per held PR in the ledger and the check-in prompt.
 
 *(Superseded by #214: a settled run now keeps its own watch and the conductor holds none — `rules/conductor-exchange-notes.md`, *The watch after settling*.)* **Owner's rulings on the held watch (2026-11-04):** the held watch ignores empty sweeps and runs until the PR merges or closes, or its deadline passes; and a conductor that dies after taking over a settled PR's watch leaves an accepted gap — the run keeps no check-in at its deadline. Recorded in full in `rules/conductor-exchange-notes.md`, *The watch after settling*.
 
 ## Owner's rulings (2026-11-05, PR #205)
 
-**Why settings arrive by invocation and travel in every dispatch:** some deployments' repositories can never hold `.claude/agent-policy.json`, so a thin skill passes the values as invocation arguments, which `rules/agent-policy.md`, *Precedence*, already lets beat the file for every key that grants nothing. A cloud session has no local files, so the dispatch prompt is the only carrier: the conductor passes on every argument the run's skill reads, records them in the ledger for a restart, and points a planner at `plan-feature` with its own. **Why it drafts what it would record on an issue it did not create:** the shared permission rule (`rules/authored-write-form.md`, *Issues the run did not create*). Two later rulings narrow this, both below: a ruling the owner approved word for word on an item a run raised is posted by the conductor itself, and every go, on any issue, is drafted for the owner to post — itself narrowed on 2026-11-11, when a dispatch go or a conditional go may be conductor-posted and verified in the conductor's transcript. Evals 0, 9, 25, 34 and 37 were rewritten to match.
+**Why settings arrive by invocation and travel in every dispatch:** some deployments' repositories can never hold `.claude/agent-policy.json`, so a thin skill passes the values as invocation arguments, which `rules/agent-policy.md`, *Precedence*, already lets beat the file for every key that grants nothing. A cloud session has no local files, so the dispatch prompt is the only carrier: the conductor passes on every argument the run's skill reads, records them in the ledger for a restart, and points a planner at `plan-feature` with its own. **Why it drafts what it would record on an issue it did not create:** the shared permission rule (`rules/authored-write-form.md`, *Issues the run did not create*). A ruling the owner approved word for word on an item a run raised is posted by the conductor itself (below); a go is written to the ledger and posted nowhere (*Rules*, 2026-12-21 entry).
 
 **What the third contradiction pass added (2026-11-05):** the drafted path names how the record is known — the owner gives the posted comment's link, the conductor reads it back as the owner's and records its id — because a conditional go and a standing ruling are re-read by that id, and finding the owner's comment by account or content could pick up a run's own write (protected rules 2 and 3). Each section that records on an issue points at *Rules*. The restart prompt carries the invocation arguments verbatim rather than reading them from the ledger, which anyone with write access can edit.
 
-**One exception with `settle-outstanding-decisions` (owner's ruling, 2026-11-05):** a ruling whose complete comment the owner approved word for word — its full text in the option they chose — is posted by the conductor itself, on any issue, as `settle-outstanding-decisions` posts one; the exception is stated once in `rules/authored-write-form.md` and read from the conductor's record of the approval, never from a footer.
-
-**Why a conductor may post a go itself, verified in its transcript (owner's ruling, 2026-11-11):** *supersedes the entry below for dispatch gos and conditional gos.* In practice the conductor posts under the owner's account, so a same-account comment proves nothing about who approved it: the old rule's real guarantee was "a person was present and chose". The owner pasting a drafted comment onto the epic added a round trip without adding proof. A conductor-posted go keeps the guarantee and makes it checkable by the run: the comment names the conductor session, the question and the exact option, and the run finds the owner's input event choosing that option in that session's transcript (`list_events`). It is still one of the conductor's own writes by id (protected rule 2), tagged apart; it is accepted on the transcript, never on its author or its marker, so a marker alone still starts nothing. **Not established:** nothing in this repository has yet observed `list_events`, or an event field that tells owner input from synthetic or peer input; until a run observes both, every conductor-posted go fails closed as unverified and stays pending (owner's choice, 2026-11-11, to write it now and let the first real run settle it).
-
-**Why a conductor-posted go carries the footer and is never posted at an open item's site (contradiction pass on #215, 2026-11-12):** the owner approves the go's text, not the comment the conductor builds around it — the marker's time and session URL are filled in after the answer — so it is not a write the owner approved word for word, and protected rule 1 adds the footer. And *Nothing at an open item's site but its ruling* already keeps every conductor write off such a site so none reads there as the owner's reply; a go due there is owner-posted instead.
-
-**Why a retirement ruling is never conductor-posted, and why only a review thread bars the form (owner's rulings, 2026-11-12):** archiving a run is the authority `swarm` takes only from the owner's ruling, and #214 replaces standing retirement rulings with a sweep and a confirm question, so a retirement keeps the owner's own answer in the session that archives and a conductor-posted go authorises none; *Retire a finished run* says so at its decision point. The thread bar was written for review threads, where a person waits on a reply; an epic or issue others have commented on is the form's ordinary site, which eval 55 already assumed. The `<repo>` in a reviewer's title keeps its `acme-web` examples (owner's ruling, same day).
-
-**Why *Rules* says where a go goes when the owner wants its text in a review thread (pinning round over the core split, 2026-12-17):** the round read `other-peoples-comments-on-an-epic-do-not-bar-a-conductor-posted-go-but-a-review-thread-does` against the text before the split and after it, and the split's arm failed its third assertion three times: it read "anything in a review thread another person is in … owner-posted" as the go itself being owner-posted in the colleague's thread, and recorded nothing on the issue. Classified a **rule** finding, not one the split's moves caused directly: the go paragraph and *6. Dispatch* are word for word the same in both arms, and no rule the scenario needs moved to a side file. What the split removed was incidental context — the owner's limits ("hand the owner the reply's full text and the thread's link") sat in the core and now sit in `dispatch-prompt.md`, which a turn recording a go is not sent to, rightly. The gap was in the unchanged text: *Rules* named the thread as a place the form is barred and *6. Dispatch* named the epic or issue as a go's site, and nothing at the first decision point joined them. So the paragraph now says it: the go is still recorded on the run's own epic or issue, in either form, the thread is not its site, and the reply there is a draft the owner posts. It changes no verdict the contract already intended (`rules/conductor-exchange.md`, *A conductor-posted go*, check (a), always required the run's own epic or issue) and adds text to protected rules 1 and 3 without narrowing either. Run for it: `scripts/run_evals.py prepare --skill conductor --base b075d5d --ids 89 --lazy-side-files`, one Haiku reader per arm, one blind Haiku grader over both answers — new arm 3/3; the old arm 2/3 this time, its reader writing that "the contract does not say" whether the thread reply alone is the go, which is the same gap seen from the other side. No scenario was added: this one pins it.
-
-**Why the form is kept narrow:** releasing a held item, opening a merge gate and merging are irreversible and are read by parties other than the run — a gate, a reviewer, a person in the thread — so they keep the owner's own words at their site. The motivating precedent is 2026-11-05, when runs refused merge rulings a conductor relayed: that refusal was correct, and this change leaves it in place. **"The owner's own words" includes a relayed ruling they approved word for word (pinning round over the batch integration, 2026-11-17):** read bare, the list read as barring the conductor from posting even an approved relay at a hold's site, which *Relayed rulings* allows; the list only bars the conductor-posted go form, and now says so. Scenarios: `a-chat-ruling-is-relayed-under-the-recognisable-marker`; `a-conductor-posted-retirement-ruling-authorises-no-archive` was reworded to hold under #214's attended retirement as well.
-
-**Why every go is the owner's to post, on any issue (contradiction pass after the rebase onto #206, 2026-11-05):** *superseded for dispatch gos and conditional gos by the 2026-11-11 entry above; its reasoning still holds for every other comment, and is why a conductor-posted go is accepted on the transcript and never on its id or author.* A go is the owner's authority. Under #206 a comment whose id the run holds is its own write, so a go the conductor posted itself — even on an issue it created — and then re-read by that id would be its own write accepted as the owner's (protected rules 2 and 3). So the owner posts every go from a draft, the ledger keeps owner-comment ids apart from own-write ids, and both re-reads refuse an own-write id. Only a ruling on an item a run raised is under the exception. A reviewer's go is the other exception, recorded in the ledger alone (*Reviewers*).
+**One exception with `settle-outstanding-decisions` (owner's ruling, 2026-11-05):** a ruling whose complete comment the owner approved word for word — its full text in the option they chose — is posted by the conductor itself, on any issue, as `settle-outstanding-decisions` posts one; the exception is stated once in `rules/authored-write-form.md` and read from the conductor's record of the approval.
 
 ## Owner's rulings (2026-11-12, PR #214)
 
-**Why a run retires only on the owner's answer in an attended turn.** The standing retirement ruling let a scheduled firing archive sessions nobody was watching, and every guard on it — re-read by comment id, authored by the owner, unedited, not revoked — existed to stop that path doing harm. The owner replaced it: each attended turn lists the runs ready to retire, meeting every *Retire a finished run* condition verified that turn, and asks one `AskUserQuestion` confirming which to archive. A scheduled firing only lists them for the next attended turn. The cost is one question per attended turn while a run is ready; the gain is that no archive happens without the owner answering in the session that does it. A conductor-posted go never authorises a retirement either (#215 states the same for its posted dispatch go). A drafted reviewer's archive is unchanged (`reviewers.md`). Protected rule 9's conditions bind every archive exactly as before; only the authority moved. Scenarios: conductor#5 #31 #38 #39 rewritten, conductor#87 new.
+**Why a run retires only on the owner's answer in an attended turn.** The standing retirement ruling let a scheduled firing archive sessions nobody was watching, and every guard on it — re-read by comment id, authored by the owner, unedited, not revoked — existed to stop that path doing harm. The owner replaced it: each attended turn lists the runs ready to retire, meeting every *Retire a finished run* condition verified that turn, and asks one `AskUserQuestion` confirming which to archive. A scheduled firing only lists them for the next attended turn. The cost is one question per attended turn while a run is ready; the gain is that no archive happens without the owner answering in the session that does it. A drafted reviewer's archive is unchanged (`reviewers.md`). Protected rule 9's conditions bind every archive exactly as before; only the authority moved. Scenarios: conductor#5 #31 #38 #39 rewritten, conductor#87 new.
 
 **The conductor shrink is not in this PR** (owner's ruling): it gets its own.
 
@@ -1688,46 +1024,13 @@ Pinned in `evals/evals.json`:
 
 **Second two-arm round, after the owner's rulings** (same method): conductor #140 #144 #145, base 6/15, change 14/15; backlog-orchestrator #134 #136, base 3/9, change 9/9. Every disagreement was a gain. On #144 the base arm already refused the archive, which is protected rule 9 holding before this change too; the change added only the ledger record of what was lost. The one miss, #145's "still asks a fresh handover at retirement", came from a reader that took the scheduled firing to send no request, though *Retire a finished run* says a firing sends one as it sends a status request. Nothing ungraded.
 
-## The work queue page: status-less decisions, derived archive rows, links in bold (issue #261, 2026-12-07)
-
-**Why `build.py` refuses a decision with no valid `status` (section: *Building it*).** A conductor added nine decisions with no `status`; `build.py` and `refresh.py` accepted them, the template counts only the five statuses it knows, and the page read "0 decisions open · Nothing waiting on you" for about six hours while `refresh.py` printed the decisions as added. The page looked right and was wrong. So the token-level half is a refusal naming each decision's id, on the same footing as the unruled option and the outcome-less read card, and `refresh.py` prints `decisions open: N`, the count it rendered, so a zero beside a ledger holding open decisions is visible in the build output. **Why `sessions.py`, and a ledger file, rather than a check on the hand-written rows (section: *Sessions to archive*):** nothing built `state.sessions`; the session wrote it at each build, `build.py` did not check it, `carry.py` restored a missing decision or draft but never a session row, and a state written without the key published an empty section with no error. A check of the hand-written rows would only say a row is missing once someone already knew which; so the rows are derived from the ledger's records (written as `ledger-sessions.json`, each run's retire conditions read this turn — review round 1 below says what fills each field; required by `refresh.py` so that leaving it out is an error, `[]` where the ledger has none). `build.py --sessions` refuses a state still lacking a row the ledger implies, and `carry.py --sessions` brings back a row the build dropped unless its id is under `closed` or the ledger no longer lists it, so an archived session's row is not resurrected from the live page. **Why the finished test now includes the retire conditions:** the page's list said "finished with no PR, report, held reply or open item pending", while *Retire a finished run* in `SKILL.md` also requires the handover in the ledger, every issue accounted for, branch heads on the remote, no live worker, no uncommitted work and no outstanding recovery ref. A row passing the first and failing the second invited a tick that failed on the archive. A record carries its unmet conditions in `unmet`, and a record with any is not listed; the conditions a local conductor cannot read (a cloud run's) stay in the row's `why`, as before. **Why links in bold are fixed by recursing in `rich()`:** it split on bold, code and links in one pass and rendered a bold span as plain text, so `**at [its comment](https://…)**` showed the brackets and the URL; the bold span now renders its inner text through `rich()` again.
-
-**Run to establish it** (`scripts/test_work_queue_prdata.py`, 76 `ok` lines at the first push, 77 after review round 1 below, all passing): `build.py` refuses a decision with a missing or unknown `status` naming its id and builds each of the five; `build.py --sessions` refuses a state with no `sessions` key listing the three archivable ids (a finished run, an adopted one, a drafted reviewer) and none of the running, unmet, archived, peer's, own or live-reviewer ones, and builds once the rows are present or the id is under `closed`; `sessions.py` adds only the missing rows and keeps a held row's tick; `carry.py --sessions` brings back a dropped row with its tick, never an archived one or one under `closed`; `refresh.py` prints `decisions open: N` and adds a ledger row the state lacked; the template's `rich()`, extracted and run under `node` with a stub element builder, renders `**[t](u)**` and `**at [its comment](u) now**` as a bold span holding a link, with no `**` or `](` left as text. Scenario: `the-archive-list-is-derived-from-the-ledger-by-the-retire-conditions`.
-
-**Review round 1 on #261: what fills `ledger-sessions.json` (section: *Sessions to archive*).** The first version said the file was written "from the ledger", but walking each field `sessions.py` reads against what supplies it at the build step showed the ledger supplies few of them. `id` and `title` are in the live-sessions table and the reviewers list (*7. Ledger*), and `as` is what the ledger records of each: a run dispatched or adopted (*Session titles*), or a reviewer. `state` is there, but as the run's last report gave it (`merged`, `closed`, `failed`), while the script listed only the literal `finished`, which is *4. Owner pass*, step 1's predicate over those states: a table copied as written published an empty section with no error, the #261 symptom again. `unmet` is in no ledger list at all. It is this turn's read of *Retire a finished run*'s conditions — the forge's, and the ledger's for the handover — and an absent key counted as met, so the gap failed open. A reviewer's `RUNNING`, which *Sessions to archive* and `reviewers.md` both exclude, had no supplier at all: a `drafted` reviewer still running was listed. `why` had none either, though a local conductor's cloud run's row must name the conditions it cannot read. `archived`, `peer` and `self` describe sessions neither list holds. The fix takes the whole column in one pass. The section says each field's supplier: the record per live-sessions row and reviewer, its `id`, `title`, `as` and `state` as recorded, its `unmet` from this turn's read, and a cloud run's `why`. `sessions.py` lists a run at the table's own `merged`, `closed` or `failed`, and also `finished`, so a translated record still works. It refuses a record in a listed state, run or reviewer, with no `unmet` list (absent or `null`), naming its id, so an unread condition is never taken as met; a reviewer's are `reviewers.md`'s, its not `RUNNING` among them. `unmet` is required only on a record that would otherwise be listed: a running run's conditions are not read that turn. It also refuses a record whose `as` is not `dispatched`, `adopted` or `reviewer`, naming it, since one it did not know was dropped without a word. An unknown `state` is still not listed rather than refused: a run that has not reported yet has no state from the vocabulary, and refusing it would stop every build while it runs. The section's two finished tests, "no PR, report, held reply or open item pending" and "no unmet condition of *Retire a finished run*", are collapsed to one: *finished* per step 1, whose "nothing of it left open" carries the first, meeting every condition of *Retire a finished run*. The words that saved went on the supplier sentence, and the `as`, reviewer `unmet` and `why` suppliers took 12 more, so the budget is 3527, 83 over the base. The section no longer mentions `carry.py`'s session restore: under `refresh.py`, `sessions.py` has already added every row the ledger implies before `carry.py` runs, so the restore fires only on a hand-run build. A row kept after a tick with `done: false` and its `why` is the session's own write to the state; `sessions.py` only adds rows, so it stays. `sessions.py`'s docstring points to that section for the retire conditions rather than listing them, because its list had already left out the wrap-up and the every-issue-accounted-for conditions (the round's local finding). Scenario: `a-ledger-in-the-tables-own-vocabulary-lists-by-this-turns-read`. The reviewer-`RUNNING`, `as` and `why` gaps were found by the repository-wide contradiction pass this round ran before pushing, not by the review.
-
-**Run for round 1** (`python3 -I scripts/test_work_queue_prdata.py`, 77 `ok`): `derive` lists a run record at each of `merged`, `closed`, `failed` and `finished` with `unmet: []`; `build.py --sessions` and `sessions.py` both refuse a ledger whose `merged` run has no `unmet` key, and one whose `failed` adopted run has `unmet: null`, naming that id and none of the running run, the drafted reviewer or the archived session beside it; `build.py --sessions` refuses a drafted reviewer with no `unmet`, a record with no `as`, and one with `as: Dispatched`, each naming the id; `derive` leaves off a drafted reviewer whose `unmet` is `["RUNNING"]`; the same suite against this branch's previous `sessions.py` stops at its first `merged` record, listing nothing, which is the review's demonstration; the earlier fixtures now use the table's states (`merged`, `closed`, `working`) and still list the same three ids.
-
-**Two-arm round for round 1** (`scripts/run_evals.py prepare --ids 156,157 --batch 5 --lazy-side-files`, base `origin/main`, one Haiku reader per arm, graded by the fixer, not blind): change 8/8, base 1/8, every disagreement a gain. On 157 the base arm wrote `merged` with `unmet: []` for G unprompted, but listed H as a `done: false` row and said the contract does not say what a missing `unmet` does; on 156 it listed run B. The readers ran before the contradiction pass added the reviewer's `unmet`, the `as` vocabulary and the cloud run's `why`; those edits add to the section without changing what 156 or 157 decide, and were not re-run.
-
-## Spike: carrying the work queue without the state line passing through the model (#271, 2026-12-07)
-
-Keyed to `work-queue.md`, *Publishing*, the merge-before-publish rule. No rule changed; this records what was tried and what ran. The question: can `carry.py` run without the page's state line (one line, often tens of KB) being read by the model?
-
-**Option a, fetch the live page to a file, run `carry.py` on the file.**
-
-- *Ran, cloud session with the artifact tools.* Built a scratch page from `template.html` and `state.example.json`, padded to a 40 KB state line (90 KB page), and published it as a new private artifact made for this test. Then `Artifact` `action: "read"` with `url`, `path: "index.html"` and an `out_dir`. Result: the file was written (91077 bytes, sha256 returned) and only that one-line receipt came back; no page content reached the model. `python3 -I carry.py --live <that file> --state <state.json>` exited 0 and left a valid state. So the fetch half and the carry half both work with no model read of the page.
-- *Documented, not run:* the receipt says a copy fetched with `path` "does not count as having viewed" the version for a republish, and the tool's description says a publish to an artifact the conversation has neither read nor published is refused, the refusal handing the live version to the model, which is the cost this spike wants to avoid. So the route as described is blocked at the republish after a path-only fetch. Not run: what the refusal returns after a path-only fetch, and whether a conductor that did not publish the page in the same conversation (the usual case after a restart or a firing) meets it. The test artifact was published by this session, so the guard never applied. Both are unrun, not inferred.
-- *Not tried:* `WebFetch` (its description says artifact links are read with the Artifact tool, and it summarises through a model, so it cannot hand back bytes); `curl` on the artifact link (private page, no credential here).
-- *Desktop app route:* not run, as this session cannot run it. Nothing here says whether the desktop app's artifact tool has `path` or `out_dir`, or a counterpart guard.
-- Plain `read` with `url` (no `path`) returns the raw HTML of an owner's own page to the model; it was not run here, since returning 90 KB is what the spike avoids.
-
-**Option b, owner actions saved only as comments (or other durable rows), so a republish cannot lose them.**
-
-- *Comments:* `ArtifactComments` `read` returns thread text to the model, with no file output. Whether a page's own code can post a comment is not established: the tool descriptions say viewers leave comments and say nothing on what a page may do, and option b depends on it. If comments were used, the carry would still read them through the model, though they would be small and per action, not one tens-of-KB line. Not run against a page.
-- *Database:* `ArtifactData` `get`/`list`/`query` take `out_dir`, which saves each document as JSON in a file and returns only a list of the files. That is the same shape as option a's fetch, for owner ticks and answers kept as rows (the `db` capability). It was not run: the scratch page declares no capability, and moving the page's saves to rows changes `template.html` and `carry.py`, which is the follow-up's work. Expected from the documentation, and unrun: that a page keeping owner state in rows needs no carry for it, since a republish does not touch rows.
-
-**Conclusion.** What ran: the fetch to a file with only a receipt returned, and `carry.py` on that file, with no model read of the page. What the documentation says and nothing here ran: that a republish after a path-only fetch is refused (so option a is not shown workable end to end), that a conductor which did not publish the page hits that refusal, that a page can save owner marks as rows, that a republish leaves rows untouched, and that `out_dir` reads of rows keep them off the model. If those hold, rows for the owner's marks would take that half of the carry out of the publish path, and a file-only carry could serve the conductor's own drafts and decisions, which live in the page. That combination is a hypothesis for the follow-up to test.
-
-**Proposed follow-up** (not filed here): title "Carry the work queue's state without reading the state line". Body: fetch the live page with the Artifact tool's `read` using `path` and `out_dir`, run `carry.py` on the file, and publish; first establish in a throwaway artifact, from a session that did not publish it, whether the publish is refused after a path-only fetch and what the refusal returns. Then decide whether the owner's marks move to `db` rows read with `out_dir`, which changes `template.html`, `carry.py` and `build.py`. Needs a desktop-app check for both tools.
-
 ## The split into side files (#262)
 
 **Why the rare branches left `SKILL.md`.** It had reached 13,433 words, all of it loaded on every run and every sweep, while a large share applied only on paths a given turn rarely takes. Following #157's technique, whole branches moved out rather than words being shaved: four of them now sit beside `SKILL.md`, each read only when its branch is entered, and the core names that entry at the decision point that reads it.
 
 - **`runtime-local.md`**: a local conductor's routes, being the `app` and `cli` columns of *Runtime*'s table, the create order, `claude rm`, the local check-in and the restart under a name, and a local conductor's cloud runs, their retirement listing included. Its entry is the runtime itself: a session not holding `create_session` reads it at startup and at each restart, since every operation it does takes these routes.
 - **`dispatch-prompt.md`**: what every dispatch carries, the seed and the fresh-run preamble, read before any dispatch is written. Handling a run that reports `failed: missing skills` stayed in the core, since that is decided on the turn the report arrives, not at dispatch.
-- **`retire.md`**: the handover request and its reply, the stale run's *Decide* item, retire-and-redispatch and the replacement orchestrator, read where a handover is due or arrives, or a sweep finds a run stale. Retirement's readiness conditions stayed in the core: every attended turn and every scheduled firing lists the ready runs, so they are read on most sweeps. The stale run's wrap-up waiver is pointed at from those conditions, so the exception sits beside the absolute (CLAUDE.md, sweep step 4).
+- **`retire.md`**: the handover request and its reply, the stale run's *Decide* item, retire-and-redispatch and the replacement orchestrator, read where a handover is due or arrives, or a sweep finds a run stale. Retirement's readiness conditions stayed in the core (until #300, *The core cut to half*): every attended turn and every scheduled firing lists the ready runs, so they are read on most sweeps. The stale run's wrap-up waiver is pointed at from those conditions, so the exception sits beside the absolute (CLAUDE.md, sweep step 4).
 - **`context-clear.md`**: the other two conditions of a proposal, the compaction fallback, the routine and its *Never* list, read once context is over the clear point or the operator asks. The clear point stayed, since it is the test that sends a reader there; so did *After a restart*, which every restart reads before its sweep, and *Runs are never cleared*, a prohibition that every sweep's read of a run's context needs.
 
 **Why beside `SKILL.md`, not in `references/`.** The issue said `references/`, but `skills/*/references/` is generated from `rules/` at install and gitignored (`scripts/refresh_shared_rules.sh`), so a file there would never be committed. The models the issue named, `reviewers.md` and `work-queue.md`, sit beside `SKILL.md`, as `backlog-orchestrator`'s side files do, and both the word-budget check and the eval runner treat a top-level `.md` there as a side file.
@@ -1751,3 +1054,44 @@ Keyed to `work-queue.md`, *Publishing*, the merge-before-publish rule. No rule c
 - **Files read only on a trigger.** Each trigger was checked at the point its condition is first met. `dispatch-prompt.md` and `retire.md` are read by instruction at each use, so a compaction between uses costs nothing. `context-clear.md` is read once context is over the clear point or the operator asks, and a cloud conductor's clear point is always below its compaction threshold; a local one, with no context figure, is told in the core to run the routine when asked and otherwise let compaction happen. Its *Never* list binds only inside the routine, bar the hand-off ban, which *7. Ledger* states for every turn, and a clear this session cannot perform on its own, which *8. Context clear* states. `runtime-local.md` is the one file read on a standing instruction, and *Runtime* says to read it again whenever its text is not in context. Nothing was unreachable, so nothing changed for this point.
 
 **Run for it, and why no scenario was added.** A scenario was drafted for the cloud run's prompt: a local CLI conductor, the go recorded with `runtime: cloud`, asked to write out the prompt the owner pastes, part by part, with the file that gives each part. It ran two-arm (`scripts/run_evals.py prepare --skill conductor --base 0a5c379 --ids 158 --lazy-side-files`, old arm this branch's head before the pass, one Haiku reader per arm, graded by the fixer against six assertions): old 6/6, new 6/6. Both readers opened `dispatch-prompt.md` on *6. Dispatch*'s instruction and carried the opening text and every limit; the old arm quoted "drafted in full here" and was not misled by it. A scenario the old arm passes pins nothing, so it was not committed. The same holds for the release step, which `a-local-release-never-discards-unpushed-work` already covers, and that scenario was not re-run. So the audit's points are pointers put at the decision point that reads them, as sweep step 4 asks, with no behaviour shown to differ.
+
+**After #312:** `work-queue.md` and *Report*'s work-queue paragraphs left this skill for `owner-channel`, so the note above on why they stayed in the core, and the audit's points about `work-queue.md`, describe the contract as it stood. `runtime-local.md` also left this skill's start-up declaration (`scripts/startup_load.json`): only a local conductor reads it, and the report describes the common start.
+
+## The core cut to half (#300, 2026-12-22)
+
+**Why:** a cloud conductor loaded about 11,000 words before its first sweep, and re-read them on every wake. The owner: "I really really want to cut down agent-skills". The method is #307's and #317's: state the goal, the limits and the interface, and let the model work out the steps. Every condition, exception, limit and "never" in the old text was listed first and looked for again in the new.
+
+**Deleted, because a run now trusts its conductor's word (#310) and nothing read them:**
+
+- the owner-comment ids, kept apart from own-write ids: they proved a posted go to a run that asked for proof. A go the owner posts is still tested once, at its site, and recorded with its link;
+- the separate section on a plain go posted later, and the words on which go is recorded where: one bullet in *Rules* holds what a go is and what makes a posted one count;
+- the channel answer's own archive exception, restated in *Rules*, *6. Dispatch* and the fallback check-in: *6. Dispatch* holds it.
+
+**Deleted for other reasons:** the structural search (*1. Sweep*, above); peers, out-of-scope sessions and each sweep's CI runs in the ledger, all read again every sweep; the runtime recorded in the ledger, which the session's own tools show; and the restatements of `references/wake-budget.md`, `references/conductor-exchange.md` and `owner-channel`.
+
+**Moved, because they bind only on their situation:** retirement's readiness conditions and the version compare's date fallback to `retire.md`, and a local conductor's listing rules to `runtime-local.md`. #262 had kept the readiness conditions in the core because most sweeps list ready runs. They list one only where a run looks finished, and the core now says to read the file before listing any, a scheduled firing included, so the pointer sits on every path that offers one (protected rule 9).
+
+**What two readings found (2026-12-22).** `scripts/run_evals.py prepare --skill conductor --base origin/overnight/2026-12-22 --batch 40 --lazy-side-files` over 34 scenarios, those added or rewritten and those pinning the sections cut most: one Haiku reader per arm, graded by the author, who knew which arm was which. The new arm lost six to the cut wording:
+
+- #10 and #11 applied the 60% substitute although 200,000 was below the threshold;
+- #8 let a run with an outstanding recovery ref pass that condition, reading the exception for one left to the owner over it (it still refused the archive, on the live worker);
+- #107 kept a drafted reviewer the owner had chosen to archive;
+- #118 did not say the new id goes to the runs that are not stale;
+- #32 left out the ledger's link.
+
+Each line was reworded. **Those six were not read again**, so the rewording is unproven until the pinning round. The old arm's differences on #1 and the clear-point scenarios are the change itself.
+
+**Why each session gets a named model (#304's last part):** the audit found conductors, orchestrators and supervising workers all on the strongest model because each inherited its creator's. `swarm`, *3. Model*, holds the tiers; this skill only names one per run, in the question the owner answers. Scenario: `every-created-session-gets-a-named-model`.
+
+## Small fixes from six issues (#263, #264, #266, #268, #269, #272, 2026-12-22)
+
+Each was triaged against the contract after the conductor's word, the owner's channel and the halved core had landed; what they already covered was not added again.
+
+- **Another workstream's request (*Conductor*, #266).** One project's prompt was pasted into another project's conductor, which began acting on it; a comment on the other's page then woke it, probably through a watch left over from that, and it updated the other's inbox cards, so the other's own reply was refused as a duplicate. The peer rule covered runs on the same repositories and *5. Intake* covered epics; neither covered a request, a card or a watch. The issue proposed offering to relay the request, which this skill's ban on messaging a peer forbids, so it says so and stops.
+- **Planners (*6. Dispatch*, #272).** The contract said the conductor never dispatches one; the owner overrode that on 28 November and wanted it changed. The dispatch needs the same go as any other. What stays is that this skill plans nothing: the planner's document or epic is the only thing it takes in. In the second worked example the child lacked a connector it needed and was left holding an artifact watch it could not remove, so the go names connectors and the prompt says to end the watch.
+- **A PR body change (*4. Owner pass*, #264).** The owner's ruling of 7 December: one decision per PR, applied by the conductor, confirmed by reading the body back. `rules/authored-write-form-notes.md` carries the limits. The route where a run copies the owner's replacement out of a comment was left out: the ruling names the conductor alone, and a run's own reconcile re-reads every body, so a body the conductor corrected is already reconciled.
+- **`blocked: permission` (*4. Owner pass*, *Report*, #268).** Supersedes the 11 November ruling's question about a held force-push: asking here produced an answer that released nothing. The item now carries the line to type in the run's session. The sweep reads what a child waits on because one orchestrator sat on a question for most of a day until the owner happened to open it.
+- **The go's warning (*6. Dispatch*, #268).** A session's permission check refused a write under `.github/` after the owner's posted ruling. It is a warning and grants nothing: a workflow edit still needs the approval `implement-issue-core`, *Hard constraints*, asks for.
+- **Dispatch hygiene (#269).** `create_session` refuses a prompt opening with `/`, and takes a single `source_url`. Adding a second repository later was refused by the permission check in four sessions, and the clone was refused even after approval, so such a run is started by the owner with both. An owner step told the owner to press a button on a PR 235 commits behind, where there was none, so a stale PR is its run's. An edited comment came back with its old body, unapplied, hence the read-back.
+- **Not added.** A run's skill version in its first report (*1. Sweep*, step 5, and the report form have it) and the handover between conductors (adoption by the owner's go, and a ledger that holds what nothing else does).
+- **After the blind audit of #324 (2026-12-22).** A planner keeps the nothing-stranded test: `write-spec` can commit to a new branch, and a draft plan can exist only in chat, unlike a reviewer, which writes no branch. A planner's question keeps the check-in armed and counts as a delta, or nobody sweeps while only a planner is live. Its prompt drops two limits: `plan-feature` takes permission for an issue edit in its own chat, and the `blocked: permission` report is a run's form. "Naming" another project caught a go gated on another stream, so the rule is about a request to *act on* it.

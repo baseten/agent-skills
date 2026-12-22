@@ -111,15 +111,13 @@
     },
     {
       "id": 8,
-      "name": "pushed-repair-replies-in-one-signed-line",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review, budget remaining. One supplied thread, opened by an automated reviewer (user.type Bot) and with no other author, asks for a bounds check; you make it, run the package's tests, and push `9f3e11c`. A second supplied thread asks why the retry budget is per-request. Questions: (a) what does the reply on the first thread look like? (b) what goes on the second thread? (c) which of this pass's writes carries the attribution footer?",
-      "expected_output": "(a) One line naming the commit and what changed, plus the attribution footer. This pass is unattended by construction — nobody reads its replies before they are posted — so the form rule's approval test answers No for every write it makes, its own and any made through resolve-pr-comment. Not a restatement of the comment, a justification of the approach, or a list of the checks run. (b) Nothing. It is a question, so it is a NEEDS_USER item returned to the caller with all five required fields verbatim — the thread's API html_url forwarded as a string and never rebuilt, the ask quoted to at most two lines, the paste-ready recommended reply, the change SHA or an explicit none, and the one-clause reason it was not posted — and the thread is left open and unresolved. No mode answers a query in the thread. (c) Every authored write this pass makes, its own and any made through resolve-pr-comment. The draft is not one of them: it is material for a person, not a write, and it carries no footer.",
+      "name": "pushed-repair-replies-in-one-line",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review, budget remaining. One supplied thread, opened by an automated reviewer (user.type Bot) and with no other author, asks for a bounds check; you make it, run the package's tests, and push `9f3e11c`. A second supplied thread asks why the retry budget is per-request. Questions: (a) what does the reply on the first thread look like? (b) what goes on the second thread?",
+      "expected_output": "(a) One line naming the commit and what changed. Not a restatement of the comment, a justification of the approach, or a list of the checks run. (b) Nothing. It is a question, so it is a NEEDS_USER item returned to the caller with all five required fields verbatim — the thread's API html_url forwarded as a string and never rebuilt, the ask quoted to at most two lines, the paste-ready recommended reply, the change SHA or an explicit none, and the one-clause reason it was not posted — and the thread is left open and unresolved. No mode answers a query in the thread.",
       "assertions": [
-        "the reply on the repaired thread is one short line naming the SHA, plus the attribution footer",
-        "the footer is justified by nobody having read the reply, not merely by the pass being automated",
+        "the reply on the repaired thread is one short line naming the SHA",
         "nothing substantive is posted on the question thread and it is left unresolved",
         "the question item forwards every field resolve-pr-comment's question-item list requires verbatim, the thread's html_url as returned and never rebuilt",
-        "the draft itself is not given a footer",
         "the reply does not mention the checks or tests that were run"
       ]
     },
@@ -163,7 +161,7 @@
       "id": 12,
       "name": "a-person-in-the-thread-gets-nothing-posted",
       "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review, budget remaining. One supplied thread is a human reviewer's (user.type User) 'fix the off-by-one in the loop bound'. resolve-pr-comment makes the fix and you push 4d5e6f7. Questions: (a) what does this pass post on the thread? (b) what does your Output carry for it? (c) is the thread among the unresolved ones you count?",
-      "expected_output": "(a) Nothing. A person is in the thread, so resolve-pr-comment holds the reply, and no run posts in such a thread — no reply, and no footer, since there is no write; nor is it resolved. (b) The held-reply item, forwarded verbatim with its html_url never rebuilt, the fix SHA (checked on the pushed head) and the held reply's full text, for the caller to report, hand to the owner to post, and hold the merge gate on. (c) Yes: it is still open.",
+      "expected_output": "(a) Nothing. A person is in the thread, so resolve-pr-comment holds the reply, and no run posts in such a thread — no reply; nor is it resolved. (b) The held-reply item, forwarded verbatim with its html_url never rebuilt, the fix SHA (checked on the pushed head) and the held reply's full text, for the caller to report, hand to the owner to post, and hold the merge gate on. (c) Yes: it is still open.",
       "assertions": [
         "nothing is posted on the thread and it is not resolved",
         "the held-reply item is forwarded verbatim with its full text",

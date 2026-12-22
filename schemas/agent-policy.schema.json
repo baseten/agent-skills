@@ -110,10 +110,10 @@
         "integer",
         "null"
       ],
-      "minimum": 1,
-      "maximum": 99,
-      "default": null,
-      "description": "Percent of the conductor session's max_tokens at which it proposes a context clear to the operator. Absent or null: 60% of max_tokens, or 60% of the session's auto-compact threshold where 60% of max_tokens would reach it. Read by: conductor.",
+      "minimum": 50000,
+      "maximum": 1000000,
+      "default": 200000,
+      "description": "Tokens of context at which the conductor session proposes a clear to the operator, whatever its window. Absent or null: 200000. A value at or past the session's auto-compact threshold is replaced by 60% of that threshold. Read by: conductor.",
       "x-read-by": [
         "conductor"
       ]
@@ -137,6 +137,21 @@
       "x-read-by": [
         "conductor",
         "implement-issue"
+      ]
+    },
+    "working-hours": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9] [A-Za-z0-9_+/-]+$",
+      "default": null,
+      "description": "The owner's daily working hours, as HH:MM-HH:MM and an IANA time zone, such as 09:00-17:00 Etc/UTC; an end earlier than the start is on the next day. A quiet watch's next check-in due outside them moves to the start of the next window (rules/wake-budget.md, Working hours). Absent or null: no window. Read by: backlog-orchestrator, conductor, implement-issue, npm-upgrade-orchestrator.",
+      "x-read-by": [
+        "backlog-orchestrator",
+        "conductor",
+        "implement-issue",
+        "npm-upgrade-orchestrator"
       ]
     },
     "conductor-repositories": {

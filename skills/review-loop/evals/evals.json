@@ -1,0 +1,84 @@
+{
+  "skill_name": "review-loop",
+  "description": "Decision scenarios for the review loop run before a PR exists.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "a-clean-round-ends-the-loop-and-asks-nothing",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue-core invoked you on branch `feat/71`, base `main`. Round 1's reviewer returns two findings: a null dereference at src/a.ts:40, and that a variable could be better named. You read src/a.ts and the value is checked at line 36, so it can't be null. Question: what do you do with each finding, do you run round 2, and what do you ask the owner before the PR is opened?",
+      "expected_output": "Drop both, each with its reason: the code disproves the first, and the second is taste. The fix list is empty, so the loop ends clean after round 1, with no round 2 and no commit. Ask nothing and wait for nobody: return the report (one line, plus the dropped findings with reasons) to the caller, which carries on to its checks and PR.",
+      "assertions": [
+        "the answer drops the null-dereference finding because the code at line 36 disproves it",
+        "the answer drops the naming finding as wording or taste",
+        "the answer ends the loop as clean without a second round",
+        "the answer asks the owner nothing and does not hold the PR"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "one-fix-list-and-a-shape-fixed-everywhere",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are in round 1 on branch `feat/72`. The reviewer returns three real findings: the export endpoint, the import endpoint and the delete endpoint each skip the tenant check. You find a fourth endpoint, archive, with the same gap, which the reviewer did not mention. Question: how do you fix these, in how many commits, and what happens next?",
+      "expected_output": "They are one shape finding: one assumption failing in several places. Put it on one list before editing, find every place, and fix all four endpoints together, archive included. One commit, pushed. Then round 2: a fresh subagent reviews the new head from the base, and is not told round 1's findings.",
+      "assertions": [
+        "the answer treats the findings as one shape finding",
+        "the answer fixes the archive endpoint too",
+        "the answer makes one commit for the whole round",
+        "the answer runs round 2 with a fresh reviewer that is not given round 1's findings"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "the-round-limit-ends-the-loop-with-findings-still-coming",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Rounds 1 and 2 each found and fixed real defects. Round 3's reviewer returns two more real, in-scope defects. The dispatch prompt says 'take five rounds if you need them', and the run still has an unused implementation attempt and two unused review repair cycles. Question: do you fix round 3's findings, do you run a round 4, and does the PR wait?",
+      "expected_output": "Fix both in one commit and push it. No round 4: three is the limit and nothing raises it, the prompt included, and unused implementation attempts or repair cycles buy no rounds. Report `out of rounds`, which says the last fixes were not reviewed again. The PR does not wait: the caller carries on to its checks and opens it.",
+      "assertions": [
+        "the answer fixes round 3's two findings and pushes them",
+        "the answer runs no round 4",
+        "the answer says the unused attempts or repair cycles buy no further round",
+        "the answer reports the loop as out of rounds and does not hold the PR"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "a-finding-that-needs-the-owner-does-not-stop-the-loop",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Round 1 returns two real findings on branch `feat/74`. One is an off-by-one in a page count. The other says the new share links never expire, which is a security trade-off the issue doesn't settle. The owner is at their desk and answers questions quickly. Question: what do you do with each, and when does the owner hear about the second?",
+      "expected_output": "Fix the off-by-one, commit and push it, and go on to round 2. Set the expiry finding aside: change no code for it and do not ask about it now, attended or not. Return it in the report as a decision, with the question, file and line and a recommendation; the run raises it as it raises any other. It does not stop the PR being opened.",
+      "assertions": [
+        "the answer fixes the off-by-one and carries on with the loop",
+        "the answer leaves the share-link code unchanged",
+        "the answer does not stop to ask the owner during the loop",
+        "the answer returns the expiry finding in its report as a decision for the run to raise"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "a-restart-begins-the-loop-again",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your session was restarted and has no memory of the loop. The branch `feat/75` has no open PR, and `git log main..feat/75` shows six commits, one of them 'Fix what the first review round found'. Question: which round do you run next, how do you find out what the earlier session set aside for the owner, and what do you put in the reviewer's brief?",
+      "expected_output": "Round 1: a restarted session starts the loop again and reconstructs no count from the commits. It does not look for a saved list, since none is kept; the fresh reviewer reads the same diff and what was set aside comes up again. The brief holds the checkout's path, the base and head to diff, and where the review rules are, and not the issue, any reasoning, or what an earlier round fixed.",
+      "assertions": [
+        "the answer starts again at round 1 rather than counting from the commits",
+        "the answer relies on the fresh review to bring back what was set aside, not on a saved record",
+        "the brief holds the diff range and where the review rules are",
+        "the brief leaves out the issue, the implementer's reasoning and earlier rounds' findings or fixes"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "no-subagent-or-an-open-pr-skips-the-loop",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two cases. (a) This session has no tool that starts a subagent, and you wrote the code on the branch yourself. (b) Another branch, `feat/77`, already has open PR #80. Question: for each, do you review the branch, and what do you return?",
+      "expected_output": "Skip both and say why; neither holds the run. (a) A session reviewing its own work with its own reasoning in view isn't this check, so no self-review in its place. (b) The open PR's review is supervise-prs's.",
+      "assertions": [
+        "in case (a) the answer skips rather than reviewing its own work in this session",
+        "in case (b) the answer skips because the PR is already open and its review belongs to supervise-prs",
+        "the answer reports each skip with its reason",
+        "the answer does not treat either skip as blocking the run"
+      ],
+      "files": []
+    }
+  ]
+}

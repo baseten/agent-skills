@@ -32,11 +32,12 @@ meant. One line per word, beside the title it produces, puts the word, the skill
 the prefix in the one place a reader already looks, and the owner's private
 configuration points here rather than restating it. The conductor and planner rows
 carry no rule of this exchange: the conductor's title is its own (`conductor`,
-*Session titles*), and a planner is a session the owner starts and talks to directly.
+*Session titles*), and a planner is a session the owner talks to directly, started by them
+or, since the owner's ruling of 28 November (#272), by a conductor on their go.
 A reviewer is listed because the owner's word needs a home, not because it is a run:
 it answers no status request, pushes no milestone and holds no watch, so every other
 section here leaves it out. **Planner covers `write-spec` as well as `plan-feature` (owner's ruling,
-2026-11-09)**: both are planning sessions the owner runs directly, and the *operator
+2026-11-09)**: both are planning sessions the owner answers directly, and the *operator
 output* rule already treats both as planners.
 
 ## The handover
@@ -47,7 +48,7 @@ output* rule already treats both as planners.
 
 **Why no word cap, and why a held reply's text stays out of forge writes:** a report's 400 words is a reading budget for a status line; a handover is a record, and cutting it is the loss it exists to prevent. Its forge copy, the orchestrator's checkpoint comment, names a held reply by its thread link and fix SHA only, because no run posts a held reply's text anywhere a person in the thread reads it as said (`rules/review-feedback.md`, *Held replies*); the full text travels by message, as a report's does. It names no check's outcome for the same reason a report does: a conductor's ledger is a forge write (protected rule 7).
 
-**Why settle and watch-stop pushes carry it (owner's ruling on #248, 2026-11-27):** a run started on a conductor-posted go alone may not post prose on an epic it did not create, so it posts no checkpoint comment there. The owner ruled against widening that permission. Instead the run's state goes to the conductor unasked at the two points where it changes most and a session is most likely to sit idle afterwards, and the conductor writes it to its ledger on receipt. Those pushes alone pass the 400-word cap, because a handover cut to fit is the loss it exists to prevent. The first prompt is left out because the conductor records it at dispatch.
+**Why settle and watch-stop pushes carry it (owner's ruling on #248, 2026-11-27):** a run started on a conductor's go alone may not post prose on an epic it did not create, so it posts no checkpoint comment there. The owner ruled against widening that permission. Instead the run's state goes to the conductor unasked at the two points where it changes most and a session is most likely to sit idle afterwards, and the conductor writes it to its ledger on receipt. Those pushes alone pass the 400-word cap, because a handover cut to fit is the loss it exists to prevent. The first prompt is left out because the conductor records it at dispatch.
 
 **Why a run answers it like a status request, and does nothing else:** retiring is the owner's decision and the conductor's act (`conductor`, *Retire a finished run*). A request that also stopped the run, or made it post, would be a message changing what a run does, which this rule rules out. The fold's wrap-up now names the checkpoint comment for an orchestrator so that a folded run's record and a retired run's record are the same thing.
 
@@ -78,65 +79,53 @@ refuses as evidence.
 
 **Why the settle push became conditional, and a failure was added (#267, owner's decision):** a settled run's quiet settle told the conductor nothing it could not read in its own sweep, and each one woke it. It is now sent only where it leaves something for the owner — a decision, an owner step or a held reply — which is when the conductor has something to put to them. A watch stop with the PR still open stays a push: it leaves the PR unwatched, which is the owner's to know (the contradiction pass before review found the first version made it quiet). A failure had no push of its own, so the owner heard of it only from a sweep; it now has one. **What the quiet settle costs:** the handover rode the settle push, and for a `backlog-orchestrator` run that may post no checkpoint comment that push was its only durable record (backlog-orchestrator #134). A quiet settle now carries none, so that record waited until the conductor asked for it before retiring the run (*The handover*), and a session lost before then took it with it. Retirement's precondition does not cover that: it guards an archive, not a loss.
 
-**Why that one run still pushes at a quiet settle (review-skill round 1 on #294; the owner may overturn it):** the question was whether to accept that cost or narrow the quiet settle. The reviewer offered a narrow option and this round applied it: the quiet settle stays quiet, except for a `backlog-orchestrator` run that may post no checkpoint comment, as on a conductor-posted go alone, which still sends its settle push with its handover. That run is the only one whose settle push was its only durable record. Any other orchestrator keeps its handover on its epic in the checkpoint comment, and a single-issue run's state is its PR. The cost is one conductor wake per such settle, and those runs are a minority. Keeping the quiet settle for every run, with the cost named here, is the alternative; the owner can choose it by reverting the exception in *Pushes*, its mirror in *The watch after settling*, and their copies in `backlog-orchestrator`, *The checkpoint comment* and *Arming the wait when nothing is in flight*, and in `conductor`'s fallback check-in and *Retire a finished run*. Neither choice touches protected rule 9: its "stranded work reaches a remote ref before any archive" is about git refs, and retirement still requires the handover in the ledger. Scenario: backlog-orchestrator #134, its case (b) pushing at the quiet settle.
+**Why that one run still pushes at a quiet settle (review-skill round 1 on #294; the owner may overturn it):** the question was whether to accept that cost or narrow the quiet settle. The reviewer offered a narrow option and this round applied it: the quiet settle stays quiet, except for a `backlog-orchestrator` run that may post no checkpoint comment, as when started on a conductor's go alone, which still sends its settle push with its handover. That run is the only one whose settle push was its only durable record. Any other orchestrator keeps its handover on its epic in the checkpoint comment, and a single-issue run's state is its PR. The cost is one conductor wake per such settle, and those runs are a minority. Keeping the quiet settle for every run, with the cost named here, is the alternative; the owner can choose it by reverting the exception in *Pushes*, its mirror in *The watch after settling*, and their copies in `backlog-orchestrator`, *The checkpoint comment* and *Arming the wait when nothing is in flight*, and in `conductor`'s fallback check-in and *Retire a finished run*. Neither choice touches protected rule 9: its "stranded work reaches a remote ref before any archive" is about git refs, and retirement still requires the handover in the ledger. Scenario: backlog-orchestrator #134, its case (b) pushing at the quiet settle.
 
 **Why the first settle always pushes (the owner's ruling of 2026-12-14):** "a quiet settle sends nothing" lost a single-issue run's handover if its session was lost before the conductor's handover request, since such a run keeps no checkpoint comment and its PR does not hold its budgets, open items or refs. The owner kept later quiet settles silent and made the first settle after each dispatch of new work push the report and handover, quiet or not, so the ledger holds one before the run rests. It is the same settle the deadline counts from, so one anchor serves both. The cost is one conductor wake per dispatch, at the moment the conductor most wants to know the run settled. **What this leaves of the question above:** the narrow exception still stands as written. With a first-settle handover in every ledger, what it adds is a fresh handover at each later quiet settle for a run that may post no checkpoint comment; whether that is worth a conductor wake each time is still the owner's to rule, and this pass changed nothing about it. **What governs when a resting run cannot be reached** (`conductor`, `retire.md`): the pushed handover is the newest record of the run's own state, but it is as old as its `As of:`, so it informs the owner's *Decide* item and never stands in for the requested one. Scenarios: implement-issue #51 rewritten (first settle pushes, the re-settle does not), #39 and conductor #35 and backlog-orchestrator #134 aligned to it.
+
+**Why an orchestrator coalesces (#302):** an audit found one conductor woken 324 times in about 34 hours, re-reading some 425k tokens each time. Each wake costs the same whether it carries one report or five. The set of events that owe a push is unchanged: only how many go in one is.
 
 ## New work, or a fold
 
 **Why a fold and new work need different evidence (round 2 of PR #201's contract
 review):** a fold only ends work, so a comment the owner wrote is enough; new work
-starts dispatch, which protected rule 3 releases only on the owner's reply
-choosing an offered option or a recorded ruling.
+starts dispatch, which needs a go: the conductor's message, or the owner's reply at the site (*A conductor's word*).
 
 **Why the hide sentence leads with the reply bar (the owner's blind protected-rule audit, 2026-12-11, finding 3, protected rule 3):** where the run itself put the question, the owner's reply is both the go that started the work and a reply to an item the run raised, and the reply must stay visible as the item's record. The sentence said so only in its closing parenthesis. It now says it in the main clause, with the same words as the *posting identity* rule's row, whose notes carry the reasoning; and it says a hidden go is still read as the go's record, since a reused run or a restart reads it again at its site.
 
-## A conductor-posted go
+**Why every folded run posts only where it may (#327 review):** only the orchestrator's clause had the condition, though a single-issue run's issue is bound by the same *authored write form* rule. `conductor`'s `retire.md` accepts the wrap-up in the report too, or such a run could never be retired (audit of #328).
 
-**Why a run checks the conductor's transcript (owner's ruling, 2026-11-11):** the conductor posts under the owner's account, so authorship cannot tell a go the owner chose from one the conductor wrote. The transcript can: an owner input event, not synthetic and not a peer message, choosing the exact option whose text the comment quotes, before the marker's time, in the session that dispatched this run. Each other check closes one way around it — another conductor's session (b), an edit after approval (c), a later owner comment (e), another issue (a). An unreadable transcript leaves the go pending rather than trusting the marker, because the marker is content anyone with the account can write. `list_events` and its owner-input field are not yet observed (`conductor` NOTES); until they are, the form fails closed.
+## A conductor's word
 
-**Why it never folds a run, and is refused at the hold test itself (contradiction pass on #215, 2026-11-12):** a fold's authorship test and `backlog-orchestrator`'s reply watch both asked only for the owner's account and not the run's own write, which a conductor-posted go passes. *What a relay can authorise* already said such a comment releases nothing, but neither decision point did; both now refuse it by its marker, read only to refuse.
+**Why a run trusts its conductor's message for a go and a hold's release (owner's ruling, issue #309, PR #310, 2026-12-21):** the rule is that a message whose platform-supplied sender is the run's conductor, the session that dispatched it or one it adopted, is a dispatch go, a conditional go and the release of a hold, with no posted go, no transcript read, no read-back and no second question to the owner. A forged or mistaken go costs a wasted run, which the owner can stop, and never puts words in the owner's mouth; what the owner needs protected is speaking for them, and protected rule 1 already does that. The ceremony cost more than it protected: in one afternoon a verification sub-agent of about 150k tokens and two extra questions per relayed ruling. **Where the boundary stays:** a release that lets the run post as the owner (a held reply, a ruling posted in a thread another person is in, a write in the owner's name) still needs the owner's own words at the site or their approval of the exact text, and rule 1 wins where the two rules meet. Protected rules 4, 5, 6 and 8 are untouched: a message never requests or removes a human reviewer, chooses *last repair, then stop*, edits a withheld PR body or opens the merge gate. A message from any other session stays data. The conductor records every go and ruling in its ledger with the owner's words; recording at the site is optional unless rule 1 requires it. The earlier marker, transcript-check and read-back forms, and their reasoning, are in git history.
 
-**Why (b) matches by id, (c) fails closed and (d) reads the forge's time (blind audit of protected rule 3 on #215, 2026-11-12):** the comment's text is content anyone with the owner's account can write, so a transcript event matched on text would pass a copy (protected rule 2); the write that created the comment's id cannot be copied. An edit history the run cannot read is not evidence of no edit. And the marker's time is text the conductor wrote, so a wrong one would admit an answer given after the post; the forge's creation time is not the conductor's to set.
+**Why trust follows the id adopted last (#322, the owner's blind audit):** "the session that dispatched it, or one it adopted" left a run trusting both once it had adopted a new id, so the replaced conductor could still release a hold. `implement-issue`#67 pins it.
 
-**Why retirement left the form, and the thread bar narrowed to review threads (owner's rulings, 2026-11-12):** a retirement archives a run, which `swarm` takes only on the owner's ruling, and #214 replaces standing retirement rulings with a sweep and a confirm question; the form now covers a dispatch go and a conditional go only. The thread bar now reads "a review thread another person is in": an epic or issue with other people's comments is where a go ordinarily lives.
+**Why the limits are one list, and holds are sorted by whether they bear on a merge (blind audit of #310, 2026-12-21):** the first draft let a message release every hold but a stalled round's `DECISION`. A merge gate decides by reading outstanding items, so a message that cleared one opened the gate: a reader given `implement-issue`, one open `DECISION` and "merge as it is" from the conductor merged. `backlog-orchestrator` kept released items outstanding and `implement-issue` did not. Every hold was then walked against one question, does the message release it:
 
-**Why it stops at dispatch:** a dispatch go starts work the owner can stop; a released hold, an opened merge gate and a merge cannot be taken back and are read by other parties. On 2026-11-05 runs refused relayed merge rulings, correctly; this form leaves that refusal intact and says so.
+| hold | message releases it | its item, for the gate |
+|---|---|---|
+| CI hygiene, a missing integration-branch precondition, a refused branch creation | yes, it holds dispatch | outstanding, the owner's answer at its site included (below) |
+| a product decision, a premise, scope or restart question, a charter split-or-absorb, a closed PR's dependents | yes | the same |
+| full tier failed or not run, merged-tip failure, refused merge into the branch, reopening a closed integration PR, a stalled round, an unproven dependency view | no | the same |
+| *last repair, then stop*; a protected-path change; a permission, or a held worker, which only its hold's observed ending retires | no | the same |
+| a held reply, a reserved thread, anything posted as the owner | no | the same |
+
+The conductor took these decisions on the owner's standing word (#298). A parallel repair of the same audit supplied the dependency view, which the gate reads as a condition of its own. A new hold owes this table a row. A recorded ruling is the owner's approved text at the site, as before #309; carrying that text in the question the owner answers is what saves them a second one.
+
+**Why a CLI conductor carries nothing (same audit):** its runs know it by its name, sessions choose their own names, and nothing the platform supplies ties one to the session that dispatched the run. Before #309 a local conductor's gos were owner-posted for a different reason, an unreadable transcript; the desktop app gives an id, so only the CLI keeps that form.
+
+**Why no relay chooses *last repair, then stop* (#275):** it is the one push past a spent budget, and the run holding the PR's record observes the choice by id, from its own walkthrough's write or the owner's reply at the site (`supervise-prs/NOTES.md`, *Budgets*). A choice the conductor relays reads `unconfirmed` to the run, which asks the owner at its own settle.
+
+**Why no message changes posting, and no relay posts a held reply (owner's ruling, 2026-11-16):** no run posts in a review thread a person other than the owner is in, not even a reply the owner approved, because every post through the GitHub connection carries the agent footer and GitHub has no draft the owner could edit first (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*). A relay quoting an owner ruling about status reports ("replies go only in the threads") was once read by a review repair as leave to reply to a human reviewer, live and as the owner. A run reads this file, not the conductor's, so the rule that a message never changes how or whether a run posts is stated here, where the run decides.
+
+**Why a chat ruling goes to the ledger first (field feedback):** a run read the ledger seconds before the conductor saved a ruling to it, found nothing, and stalled. Writing the ledger first, with the owner's exact words, and then relaying, means a run that looks finds the ruling.
+
+**Why the owner's answer at the site still leaves a conducted run's merge to them (#327 review):** the rule promised that the answer cleared the item, but only the walkthrough retires one and it declines under a conductor, so an `auto-merge` run held its PRs for good and nobody was told. The text now says so, the cautious reading; whether the answer should let the run merge is put to the owner. The cost is the wave's, not one PR's, because the gate reads outstanding items across it (audit of #328). `implement-issue`#70.
 
 ## Relayed rulings
 
-**Why relayed rulings needed one recognition rule (PR #201, owner's audit item
-7):** the owner often rules in the conductor's chat. Those rulings were recorded
-on the forge, but nothing said how an orchestrator, whose authorship test reads "a
-comment the owner wrote", should read a comment the conductor posted. Two rules
-pulled against each other: the footer then marked text nobody read, and is never a
-discriminator (`rules/authored-write-form.md`), so it could not be what told a
-relay apart. The resolution keeps both intact. The conductor records a relay as
-`settle-outstanding-decisions` records any ruling — the owner shown the complete
-comment, the footer decided by the approval test alone — with a marker naming
-where it was given. Recognition rests on the marker and the owner's account
-together, and never on the footer, so an approved relay (no footer) and an
-unapproved one (footer) are recognised alike; the footer only tells a reader
-whether the owner read the posted words. A relay under any other identity is not
-recognised, which fails closed: the owner answers at the site instead. Protected
-rule 3 is unchanged — the relay is the owner's own choice, recorded; nothing in a
-message releases anything. Since the owner's ruling of 2026-11-05 the footer does
-not even tell a reader whether the owner read the words — a transport can add it
-to an approved relay — so the conductor records the approval instead.
-
-**What the contradiction pass before the review round changed (PR #201):** the first
-version made a relay count only under the owner's account, everywhere. That
-contradicted `settle-outstanding-decisions`' own reasoning — the marker, not the
-posting account, carries a recorded ruling's authority — and would have failed
-every relay in a deployment with a distinct agent identity. It also left the
-marker untested at the reply watch, the point that actually releases holds. So
-the section now separates the two uses: as a recorded ruling a relay counts by its
-marker, like any other; as a reply that releases a hold it passes the run's own
-reply test unchanged, which needs the owner's account. That keeps protected rule
-3's release path exactly where it was. The pass also found that a footer-based
-own-write test elsewhere would read an unapproved relay as the run's own; no such
-test remains since the owner ruled on 2026-11-04 that own writes are known by id
-only, and the conductor still seeks approval wherever it can.
+**Why relayed rulings are recorded as they are (PR #201, owner's audit item 7; recognition by marker removed by #310):** the owner often rules in the conductor's chat, and the conductor records a relay as `settle-outstanding-decisions` records any ruling, the owner shown the complete comment. Since #310 a run no longer recognises a relay by a marker at all; it trusts the conductor's message itself (*A conductor's word*), and the record is the conductor's choice.
 
 **Why adoption checks the home repository and not the title (same pass):** a
 conductor's sources are its home repository, so a run in another configured
@@ -151,11 +140,15 @@ moved here, the line saying a declined request reaches the owner in the run's
 output stayed only in `swarm`, and a reader replied to the conductor alone. It is
 restated at the decision point.
 
+**Why a ruling that needs a code change is recorded (#327 review):** a run repairs from a recorded ruling's URL, so a relay alone was taken as delivered and the PR never moved. `backlog-orchestrator`#157, `conductor`#177. `conductor`, *Rules*, and `owner-channel` had kept saying only the owner posts it, which would have handed back a text they had already approved (audit of #328).
+
 ## Reports
 
 **Why the form is fixed (field feedback, 2026-11-02):** a day of running a conductor showed reports that ran on past the form, covered other issues, offered to start the next one, and called a missing link "blocked". Each cost the owner a read to find what, if anything, needed them. The three-link header lets a reader open the session, issue and PR without searching; the fixed state set makes a sweep's table mechanical; `blocked-on-owner` means the owner must act and nothing else; and choosing the next work is the conductor's, so a run never offers it. The final-status line exists because the platform's turn summary was seen reading "drafting…" on an idle session.
 
 **Why every report carries the version line (owner's decision, 2026-11-06):** an owner audit could not tell which skill revision a dispatched session had run. The conductor records each run's line in its ledger row, so the answer is in one place without opening sessions; the line rides in every report rather than only the first because a conductor can adopt a run, lose a send or rebuild its ledger after the first one. The rule and its reasoning are `rules/run-start.md` and its notes.
+
+**Why `blocked: permission` is its own state, with the line to type (#268, 2026-12-22):** a conductor read a permission hold as waiting on a ruling, and nothing it or the owner's go said could lift it. An orchestrator sat on an in-session question from one afternoon to the next day, and a worker for about two hours, until the owner happened to open the session. So a run under a conductor reports the block and asks nothing in its own session, and the owner gets one line to paste there. Auto mode refused some lease pushes and allowed others the same day, so a refusal is reported when it happens and never predicted. It also refused an allow rule written into the session's own settings, with the owner's go in hand: a run that can widen its own permissions has none. **Why other blocks quote their error:** a worker reported an install "blocked by permissions" that was a filesystem error.
 
 ## The watch after settling
 
@@ -171,41 +164,21 @@ restated at the decision point.
 
 **Why the wake's first read is restated here (the owner's ruling of 2026-12-14):** this section is where a run reads what it does when its subscription wakes it during the rest, and it said only "acts on that as its skill acts on any wake". The read of the deadline check-in's prompt is a precondition of that act, so it is at this decision point with a pointer to its home, `rules/wake-budget.md`, *A settled run under a conductor*; the reasoning is in that rule's notes.
 
+**Why the conductor sends no second session to a watched PR (#302):** a settled worker still subscribed to its PR woke on a review and pushed while a second session had been dispatched to repair the same PR.
+
 ## Writes
 
-**Why the trigger is never put up for approval (field feedback):** the approval test exists to stop unread prose going out under the owner's name. A review trigger is a fixed token whose exact text the repository documents; there is nothing in it to read, and holding it for approval only delayed review. The trigger rule already exempts it from the footer for the same reason. **Why replies are kept short:** under the usual posting identity a reply reads as the owner's own words, marked only by a footer where it carries one.
+**Why the trigger is never put up for approval (field feedback):** approval exists to stop unread prose going out under the owner's name. A review trigger is a fixed token whose exact text the repository documents; there is nothing in it to read, and holding it for approval only delayed review. **Why replies are kept short:** under the usual posting identity a reply reads as the owner's own words.
 
-## What a relay can authorise
+## Two independent reviews of the final head (PR #201; the hand-off they describe is gone, see *The watch after settling*)
 
-**Why no relay chooses *last repair, then stop*, whoever posted it (#275):** the option is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse. A relay is the owner's words carried by another session, and a go is the conductor's own post; either would let a session other than the one holding the PR's record release a push no budget counts. The owner answers at the item's site, or in a `settle-outstanding-decisions` walkthrough. This narrows what a relay authorises and widens nothing. The exception is stated in the recorded-ruling bullet too (review-skill round 1 on #290): that bullet said a relay "counts as any such ruling does, by its marker", so a reader counting recorded rulings would have read a relayed choice as one and made the PR final, taking its remaining budgets from the owner without dispatching anything. *Relayed rulings* then carried a carve-out for a walkthrough the conductor invokes, so a reader could tell its marker from the relayed one. **The owner's blind protected-rule audit, 2026-12-11 (finding 3), removed it:** it covered every ruling such a walkthrough records, not only this option, so those rulings skipped the ledger-first step and the clause that a ruling starting dispatch or releasing a hold must also pass the owner-reply test (protected rule 3). Nothing needs it now. The run dispatches a last repair only on a choice it observed by id — its own walkthrough's returned write id, or the owner's reply at the site — so a ruling a conductor-invoked walkthrough records for it reads `unconfirmed` to the run, whatever its marker, and the run asks the owner at its own settle (`supervise-prs/NOTES.md`, *Budgets*).
-
-**Why a relay no longer posts an approved held reply, and why no message changes posting (owner's ruling, 2026-11-16):** the owner ruled that no run posts in a review thread a person other than the owner is in, not even a reply the owner approved, because every post through the GitHub connection carries the agent footer and GitHub has no draft the owner could edit first (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*). The relay's approved-reply item was the one path left for that post, so it is gone, and the closing sentence now names the post among what a relay never authorises. The run-side sentence in the opening paragraph and the status-request bullet came from the incident behind the ruling: a relay quoting an owner ruling about status reports ("replies go only in the threads") was read by a review repair as leave to reply to a human reviewer, live and as the owner. A run reads this file, not the conductor's, so the rule that a message never changes how or whether a run posts is stated here, where the run decides. A conductor's ruling for such a thread is drafted for the owner, its text and link on the work queue (*Relayed rulings*). The re-audit entry below on resolving after a relayed approved reply is history.
-
-**Why a short list, inside the protected rules (owner's ruling, 2026-11-02):** runs were stalling on acts the owner had plainly asked for in the conductor's chat. The owner listed what a relayed ruling may authorise. Each item is fenced by the rule that already governs it, so none widens: marking ready stops at an explicitly held draft (protected rule 8); a body edit only where the body-edit table already allows (protected rule 6); a branch update by the repository's convention, the lease pinned; an approved reply under the hold rule (protected rule 1); a session's own pending review. A merge is never on the list. The relay must pass the owner's-reply test, as a hold release does (protected rule 3). Where the owner's list met a protected rule — publishing a held draft, editing a published body a person has read — the rule won, and the collision is reported for the owner.
-
-**Why a chat ruling goes to the ledger first (field feedback):** a run read the ledger seconds before the conductor saved a ruling to it, found nothing, and stalled. Writing the ledger first, with the owner's exact words, then recording at the decision's site, then relaying with both links, means a run that looks finds the ruling wherever it looks. The site record still decides.
-
-## The second contradiction pass (PR #201)
-
-*(The dead-man check-in described here is superseded — see* Two independent reviews of the final head *below; the conditions stand.)* **Why the hand-off has conditions and a dead-man check-in:** the run's rule that a conductor which never writes again changes nothing met a hand-off that waited on the conductor's message — a conductor archived or crashed would have left the PR silently unwatched. So the run keeps one check-in at its own watch's deadline (the closed choice among keeping its full watch, keeping that one check-in, or accepting the risk; the owner may choose otherwise), hands off only where the conductor can reach it, never while it has open items, a held worker or an approval-pending reply — whose watch the conductor does not keep — and accepts a wake only from its recorded conductor's own id. A pass that leaves the PR unsettled takes the watch back until it settles again.
-
-**Why "mark ready" stops where the draft-state rule stops:** that rule lets a run promote only by a documented convention or as a step of merging; the owner promotes otherwise, themselves. Adding a relayed ruling as a promotion form would have widened protected rule 8's home, so the relay marks ready only where the rule already allows a run to, and otherwise tells the owner to promote. **Why only an approval-pending reply:** a draft answer to a person's question is never posted on any path (protected rule 1); the relay posts only the acknowledgement of a pushed fix the owner approved, recorded on the PR's conversation with the text, and resolves it as the approved path in `resolve-pr-comment` does, on the ask-time re-read — that skill and `settle-outstanding-decisions` accept a comment landing between the ask and the post as resolved over, a cost the owner may choose to remove (pinned by `settle-outstanding-decisions#12`, so not changed here).
-
-## The protected-rule audit (PR #201)
-
-**What the blind audit changed.** A relay recognised by its marker alone could have started new work under any identity, and an unapproved relay at a hold's site would have released it on text the owner never read; both widened protected rule 3. Now nothing starts dispatch or releases a hold without the owner's-reply test — the owner's account, not the run's own write — and the conductor posts at a hold's site, or where it would start work, only a comment the owner approved in full. The watch hand-off could have looped forever between a run and the conductor; a run that takes its watch back never hands it off again in the same settled state, its resumed watch keeps its count and deadline, and its dead-man check-in fires once at the bound its own watch would have reached (protected rule 9). *(The no-second-hand-off and dead-man parts are superseded — see the next section; the kept count and deadline stand.)* Submitting a session's own pending review is fenced to a dispatched review session's own comment review (protected rule 1). A conflicting rebase is not turned into a merge: the PR is reported conflicted, as any conflicted update is.
-
-**What the re-audit added:** a relay can be read hours after the owner was asked, so a relayed approved reply resolves only where a re-read just before resolving finds nothing newer than what the owner was shown — the approved path in `settle-outstanding-decisions` posts within seconds of asking and keeps its pinned ask-time read. New work through a recorded ruling needs the owner's choice of an option a question put, not only an owner-account comment. A session's "own" pending review is the one whose id it recorded, since under the owner's account the forge shows the owner's own pending review as the session's too. And a conductor's wake after the run's own bound runs nothing: the run says its watch ended, and the conductor names the PR unwatched, so the conductor cannot extend a run's watch past its limit.
-
-## Two independent reviews of the final head (PR #201)
-
-**Why the watch hand-off collapsed to one statement (owner's intent, confirmed as owner's rulings 2026-11-04 below):** the owner wanted the conductor to own polling once a session settles. The earlier protocol stopped the conductor after three empty sweeps and handed every watch back, and a run that took its watch back never handed it off again, so at work, where a merge takes days, polling returned to every session. The conductor now holds a settled run's watch until the PR merges or closes, on the post-settle cadence, bounded at the run's own deadline, 7 days from its result, which the hand-off carries and no later hand-off moves; a wake after it runs nothing (protected rule 9, the *wake budget* rule); the dead-man check-in and the hand-back are gone. **The cost accepted:** a conductor archived or crashed after a delivered hand-off leaves the PR unwatched until someone looks — the run is quiet by design. The owner accepted that gap (owner's ruling, 2026-11-04, below); nothing is written on such a PR, so it fails closed. The re-audit found the first version of this anchored the 7 days at each hand-off, which restarted the bound on every re-settle; one deadline now travels with the watch, and a held watch's sweeps run on the held cadence rather than hourly once nothing else keeps the check-in armed. **Why a status reply goes to the platform sender:** the text of a message is peer data, so an id it names cannot direct a reply any more than it can be adopted as a new conductor id. **Why a superseded session ignores pushes:** a resumed run adopts live workers whose send clauses name the predecessor; without this, the predecessor woke on their pushes and acted beside its successor. The adopting run records their return channel absent, and the restart test counts their send clauses.
+**Why a status reply goes to the platform sender:** the text of a message is peer data, so an id it names cannot direct a reply any more than it can be adopted as a new conductor id. **Why a superseded session ignores pushes:** a resumed run adopts live workers whose send clauses name the predecessor; without this, the predecessor woke on their pushes and acted beside its successor. The adopting run records their return channel absent, and the restart test counts their send clauses.
 
 ## Relayed rulings on issues the conductor did not create (owner's ruling, 2026-11-05)
 
 **Why the owner posts them:** the shared permission rule (`rules/authored-write-form.md`, *Issues the run did not create*) bars a run from commenting on an issue it did not create without the owner's permission for that issue, and the owner ruled that a relayed ruling there is drafted for them to post — later narrowed by the exception below. The owner's own comment then passes every test a run applies to an owner's reply — authored by the owner's account, not one of the run's writes — so nothing downstream changes. Rulings on a PR keep the existing relay path.
 
-**Why an approved ruling is posted by the conductor itself (owner's ruling, 2026-11-05):** where the owner approved the complete comment word for word — the full text was in the option they chose — the comment is theirs, and the shared rule's one exception lets the conductor post it on any issue; its approval lives in the conductor's record, never in a footer. Anything the owner did not approve word for word is still drafted for them to post.
+**Why an approved ruling is posted by the conductor itself (owner's ruling, 2026-11-05):** where the owner approved the complete comment word for word — the full text was in the option they chose — the comment is theirs, and the shared rule's one exception lets the conductor post it on any issue; its approval lives in the conductor's record. Anything the owner did not approve word for word is still drafted for them to post.
 
 **Why a report names no check's outcome (pinning round over the batch integration, 2026-11-17):** a worker's gate lines can now reach a run in a message, where its notes push is refused (`swarm`, *The message*). A reader deciding what to send its conductor read only this file and relayed the passes, attributed and "unverified", in a milestone report; the conductor's ledger would then carry them on the forge, which protected rule 7 bars. The bar already stood in the *authored write form* shared rule, so it is restated here, at the point a run composes a report. Scenario: backlog-orchestrator `a-refused-notes-push-gate-record-stays-in-the-state-block`.
 
@@ -213,12 +186,12 @@ restated at the decision point.
 
 **Why a coordinated run never asks in its own session:** a dispatched run's session
 has nobody in it, and where the owner happens to be, the question still bypasses the
-one place they answer everything, the conductor's work queue. So a question the
+one place they answer everything, the channel their conductor uses (`owner-channel`). So a question the
 run's skill would put to a person becomes a hold at its site, pushed, and the answer
 is read there by the run's own test (protected rule 3). Tool-permission prompts stay:
 only the session that asks can be granted one. The owner also asked that a run might
 verify an answer by reading the conductor's page; that was not adopted, since the
-page cannot show who wrote a pick (`conductor` NOTES, *The work queue page*), and a
+page cannot show who wrote a pick (`owner-channel` NOTES, *The work queue page*), and a
 dispatched session may hold no Artifact tool.
 
 ## Local sessions (owner's request, 2026-11-19)
@@ -237,9 +210,7 @@ widening it to a local listing would change the home text of protected rule 2, a
 little is lost — a local `/clear` keeps the conductor's process and so its socket
 (whether it keeps the name is not established), and a push that fails ends the
 pushes as before, the forge still carrying everything. What was run to establish these mechanics is in
-`skills/conductor/NOTES.md`, *Runtime*. Not changed: a conductor-posted go still
-needs check (d)'s transcript read, which no run can make of a local conductor, so a
-local conductor posts none.
+`skills/conductor/NOTES.md`, *Runtime*. 
 
 ## A run in the desktop app (2026-11-20)
 

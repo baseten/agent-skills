@@ -190,6 +190,9 @@ Each skill's `SKILL.md` description says when to use it. This is the map.
 
 **Reviewing**
 
+- `review-loop`: reviews a branch before its PR exists and fixes what it finds,
+  in at most three rounds. `implement-issue-core` runs it unless told
+  `review-loop: off`.
 - `review-pr`: drafts a review of someone else's PR as one unsubmitted pending
   review for the owner to edit and submit.
 - `review-docs`: checks a PR's documentation against the codebase, in a review
@@ -201,6 +204,9 @@ Each skill's `SKILL.md` description says when to use it. This is the map.
 
 - `conductor`: the owner's daily view across repositories. Which epics run, in
   what order, dispatching and checking on every run.
+- `owner-channel`: how a conductor puts a decision, a draft or a step to its
+  owner and takes the answer back. Chat by default, or a private work queue page
+  or an owner inbox where one is named.
 - `write-spec`: turns a brief into one spec document and returns its link.
 - `plan-feature`: plans a parent issue, epic or brief into PR-sized child
   issues, each a full spec.
@@ -249,7 +255,7 @@ nobody invokes it, and it has no `SKILL.md`.
 - `a-passing-test-is-not-a-verified-fix.md`: what defeats "make the test fail
   first".
 - `authored-write-form.md`: the shape of any write an agent authors on a forge,
-  its footer, and when a PR body may change.
+  and when a PR body may change.
 - `posting-identity.md`: which author a forge or tracker write carries,
   established by reading one back.
 - `agent-policy.md`: the contract of `.claude/agent-policy.json`, including what
@@ -363,9 +369,11 @@ python3 scripts/check_no_machine_paths.py             # no skill depends on one 
 python3 scripts/test_no_machine_paths.py              # and that detector can actually fail
 python3 scripts/check_word_budgets.py --report       # no contract outgrows its budget; --report adds runtime load
 python3 scripts/test_check_word_budgets.py            # and each of its guards can actually fail
+python3 scripts/report_startup_load.py                # what a session holds after loading each skill; information only
+python3 scripts/test_report_startup_load.py           # and its declaration guards
 python3 scripts/test_run_evals.py                    # the eval runner's own tests
 bash skills/swarm/scripts/test-checkpoint-capture.sh
-python3 -I scripts/test_work_queue_prdata.py          # conductor's work-queue scripts, against a stubbed gh
+python3 -I scripts/test_work_queue_prdata.py          # owner-channel's work-queue scripts, against a stubbed gh
 bash scripts/test_bootstrap_stamp.sh                  # bootstrap.sh's install stamp, against a scratch HOME
 bash scripts/test_bootstrap_instructions.sh          # bootstrap.sh's managed block in ~/.claude/CLAUDE.md
 bash scripts/test_session_instructions.sh            # the plugin's SessionStart hook

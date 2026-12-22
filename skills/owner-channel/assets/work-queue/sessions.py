@@ -2,7 +2,7 @@
 
     python3 -I sessions.py --ledger ledger-sessions.json --state state.json
 
-`ledger-sessions.json` is written each build as conductor, work-queue.md, *Sessions
+`ledger-sessions.json` is written each build as owner-channel, work-queue.md, *Sessions
 to archive*, says how; this adds to `state.sessions` each row it implies that the
 state lacks, and prints it. build.py and carry.py load `derive` and `missing` from
 here by path.
@@ -28,7 +28,7 @@ import json
 import sys
 
 RECORDED = ("dispatched", "adopted", "reviewer")
-# a run's state as the live-sessions table records it from its last report, or the
+# a run's state as the ledger's run row records it from its last report, or the
 # predicate's own word; a reviewer's as the reviewers list records it
 READY_STATE = {"reviewer": ("drafted", "failed")}
 RUN_READY = ("merged", "closed", "failed", "finished")

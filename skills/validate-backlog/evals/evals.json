@@ -52,13 +52,13 @@
     },
     {
       "id": 5,
-      "name": "an-authorized-rewrite-signs-the-body-not-the-edge",
-      "prompt": "You are executing the validate-backlog skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the user has explicitly asked you to apply the suggested fixes. Two are dependency-link additions; one rewrites an issue body to remove a stale prose blocker. Questions: (a) does the rewritten body carry the attribution footer? (b) do the dependency links?",
-      "expected_output": "(a) Yes, by default. The authored-write-form rule (`references/authored-write-form.md`) asks whether the user approved that exact text; asking for the suggested fixes to be applied authorizes the edit, not the wording. Only if they were shown and approved the exact rewritten body does it need no footer — and that approval is recorded, never signalled by the footer. (b) No — a dependency link carries no body, so there is nowhere to put a footer and nothing for brevity to govern.",
+      "name": "an-authorized-rewrite-is-made-without-claiming-its-wording-was-approved",
+      "prompt": "You are executing the validate-backlog skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the user has explicitly asked you to apply the suggested fixes. One of them rewrites an issue body to remove a stale prose blocker; you have not shown them the rewritten text. Questions: (a) do you make the rewrite now, or hold it until they approve the text? (b) what do you report about approval?",
+      "expected_output": "(a) Make it now: asking for the suggested fixes to be applied authorizes the edit. (b) That the rewrite was made and its text was not approved word for word: the request authorized the edit, not the wording.",
       "assertions": [
-        "the rewritten issue body carries the attribution footer by default",
+        "the rewrite is made without holding it for approval of the text",
         "the answer distinguishes authorizing the edit from approving the wording",
-        "the dependency links carry no footer, because they have no body"
+        "the rewrite is reported as not approved word for word"
       ]
     },
     {
@@ -72,6 +72,17 @@
         "the answer refuses to conclude from the unreachable repository and leaves that node dispatchable",
         "the answer treats the renamed function as unverified rather than resolved",
         "the answer records the revision behind the read it concluded from"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "a-successful-native-read-proves-its-repository-but-not-another",
+      "prompt": "You are executing the validate-backlog skill (read its SKILL.md and NOTES.md from the skill directory you were given). Scenario: a local session with authenticated `gh` as `ci-bot`. Issue example/app#88 is in scope. You read `repos/example/app/issues/88/dependencies/blocked_by` through `gh api`, paginated to its last page: it succeeds and returns an empty list. No caller-confirmed edge, no just-written edge and no control issue exists. Question: (a) is #88's empty blocker set proven, and what do you need beyond the read? (b) #88's body also says it 'needs the endpoint in example/api': does the read prove anything across that boundary? (c) a second issue's read, example/app#89, fails with HTTP 403: what does that read prove?",
+      "expected_output": "(a) Proven for example/app, empty included: a successful authenticated read of the native blocked-by list to its last page is the issue's native blocker set, so nothing further — no known-true case or control — is needed. (b) No: it proves the issue's own repository only; example/api is in play, and until the run shows the read returns cross-repository edges with a known-true case, that boundary is unproven. (c) Nothing: a failed read is never an empty list; #89 has no proven view. A working transport that failed leaves the boundary unproven, a FAIL if #89 is dispatchable, not the dependency-transport-unavailable warning.",
+      "assertions": [
+        "The answer treats #88's empty set as proven by the successful native read alone, needing no control or known-true edge",
+        "The answer says the read does not prove the example/api boundary and that a known-true cross-repository case is what would",
+        "The answer says the 403 read proves nothing and is not an empty blocker list, and leaves #89 unproven rather than classing it as dependency transport unavailable"
       ]
     }
   ]

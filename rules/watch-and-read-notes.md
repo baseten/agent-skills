@@ -26,6 +26,8 @@ Moved here with the rule itself when it was split out (#144): arming, the no-cha
 
 **Why the no-change preflight outranks all of it:** the cheapest possible supervision loop is one that reads nothing and reports quiet, which is exactly the 18:20Z failure above. Every rule here had to be written so that it cuts reads that were finding nothing, and never a read that establishes something is still being watched.
 
+**Why "held by a worker" is quiet only as of its last message (#302):** the parent has no subscription there, so its own silence says nothing. A live session that has sent no milestone is evidence; a session nobody read this cycle is not.
+
 ## Reading on a change signal
 
 **Why the polling fallback names where its bound comes from:** "bounded parent polling" left the bound to the reader, and a supervision loop reads an unspecified bound as every cycle, everything — which is the shape the overrun below was made of. The fallback is still polling; what changed is that its bound is the read-discipline rules rather than the run's own judgment.
@@ -39,6 +41,8 @@ Moved here with the rule itself when it was split out (#144): arming, the no-cha
 **Why no agent is dispatched to make a query the run could make itself:** a worker spawned to re-ask a refused question is a retry loop wearing a different hat. It draws on the same credential's buckets, so it neither spreads the cost nor waits out the reset, and it hides the retry from the deferral rule that would otherwise have stopped it.
 
 **And why that rule had to be narrowed to dispatch-as-reading:** stated as "no agent is ever dispatched to perform a query this run could make itself", it forbade the mandatory preflight. `validate-backlog` is required before any new implementation worker and it reads dependency edges, hierarchy and project structure — all queries the run could make itself — as do `summarize-wave` and the settle skills. A model applying the absolute literally would skip the one check standing between a merge-changed graph and a dispatched worker, trading a correctness guarantee for a budget saving the rule never meant to buy. The same collision as the worker read ban in this section's first round: an absolute written for one case reaching a contract two sections away.
+
+**Why the fan-out ban names a watching worker (#327 review):** the rule's opening allowed the handover and this paragraph read as forbidding it.
 
 ## Allowances belong to the credential
 

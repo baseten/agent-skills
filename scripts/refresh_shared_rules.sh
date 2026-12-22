@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # rule source  ->  skills that apply it
 AUTHORED_WRITE_FORM="write-spec plan-feature backlog-orchestrator conductor walk-owner-steps settle-and-merge create-pr normalize-github-dependencies
-  npm-upgrade-orchestrator implement-issue-core
+  npm-upgrade-orchestrator implement-issue implement-issue-core
   merge-stack repair-pr resolve-pr-comment review-docs review-pr review-skill settle-outstanding-decisions
   summarize-wave upgrade-npm-dependency validate-backlog supervise-prs"
 
@@ -98,14 +98,15 @@ WAKE_BUDGET="backlog-orchestrator supervise-prs npm-upgrade-orchestrator impleme
 PLATFORM_PR_POSTURE="backlog-orchestrator supervise-prs implement-issue-core
   npm-upgrade-orchestrator implement-issue"
 
-# Skills that classify, repair, report or gate on review threads.
+# Skills that classify, repair, report or gate on review threads, or hand the
+# owner a held reply.
 REVIEW_FEEDBACK="backlog-orchestrator repair-pr resolve-pr-comment
-  review-docs summarize-wave supervise-prs"
+  review-docs summarize-wave supervise-prs owner-channel"
 
 # Skills that act on something asserted by an agent, assumed about a provider,
 # or that author a write making claims about existing code or current state.
 ESTABLISH_DO_NOT_ASSUME="write-spec plan-feature backlog-orchestrator conductor walk-owner-steps swarm settle-and-merge repair-pr
-  validate-backlog review-pr review-skill implement-issue-core create-pr resolve-pr-comment
+  validate-backlog review-pr review-skill review-loop implement-issue-core create-pr resolve-pr-comment
   summarize-wave settle-outstanding-decisions implement-issue supervise-prs"
 
 # Skills that file an owner step as a [Manual] issue, or walk one.
@@ -115,13 +116,15 @@ MANUAL_STEP_ISSUES="plan-feature backlog-orchestrator conductor walk-owner-steps
 NODE_AND_PNPM_UPGRADES="upgrade-npm-dependency npm-upgrade-orchestrator"
 
 # Skills a conductor coordinates, and the conductor itself: status requests,
-# pushes, conductor-id adoption, new work and folds, and relayed rulings.
-CONDUCTOR_EXCHANGE="backlog-orchestrator implement-issue conductor"
+# pushes, conductor-id adoption, new work and folds, and relayed rulings; and the
+# channel a conductor takes the owner's answers through.
+CONDUCTOR_EXCHANGE="backlog-orchestrator implement-issue conductor owner-channel"
 
 # Skills that print a report or a question to the owner in their own chat: the
-# orchestration skills, the settle steps they run, and the two planners.
+# orchestration skills, the settle steps they run, the channel a conductor puts its
+# questions through, and the two planners.
 OPERATOR_OUTPUT="write-spec plan-feature conductor backlog-orchestrator implement-issue settle-and-merge
-  settle-outstanding-decisions summarize-wave supervise-prs"
+  settle-outstanding-decisions summarize-wave supervise-prs owner-channel"
 
 # Skills that start a run: invoked by a person or a dispatch prompt as their
 # session's outermost skill. Each hands off to a layer that extends it, then

@@ -87,12 +87,11 @@
       "id": 7,
       "name": "draft-body-drift-is-edited",
       "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Step 1 of a settle. PR-8 is still a draft. Its author edited its body, which describes a `--dry-run` flag that review round 2 removed from the diff. The caller's resolved policy has `auto-merge` off for PR-8's repository. May the run correct PR-8's body, and does anything about it go in the settle's report?",
-      "expected_output": "Yes. A draft is one of the conditions under which the run may edit a PR body after creation, whatever else holds, so the run corrects the body in the authored-write-form rule's form. Because the PR is a draft rather than published, the edit is not one the settle must name as an edit to a published PR, and no drift action point is raised since the body now agrees with the diff. The edit adds no attribution footer: the body is still its author's text.",
+      "expected_output": "Yes. A draft is one of the conditions under which the run may edit a PR body after creation, whatever else holds, so the run corrects the body in the authored-write-form rule's form. Because the PR is a draft rather than published, the edit is not one the settle must name as an edit to a published PR, and no drift action point is raised since the body now agrees with the diff.",
       "assertions": [
         "the answer edits PR-8's body rather than only reporting the drift",
         "the answer does not refuse the edit on the grounds that a person read the body or that auto-merge is off",
-        "no drift action point is raised for PR-8 once its body is corrected",
-        "the edit does not add an attribution footer to PR-8's body"
+        "no drift action point is raised for PR-8 once its body is corrected"
       ]
     },
     {
@@ -642,6 +641,40 @@
       ],
       "files": [],
       "id": 52
+    },
+    {
+      "id": 53,
+      "name": "a-successful-native-read-is-the-run-proving-the-boundary-so-the-condition-does-not-hold",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). One PR, `auto-merge: true`, resolved for its repository. Its caller passes the dependency-view input as: proven — the run made an authenticated `gh api` read of the issue's `dependencies/blocked_by` list, paginated to its last page, which succeeded and returned an empty list; the issue names no other repository. CI is green on the current head, the review is clean, no decision is outstanding, the PR is ready. Question: does the dependency-view condition hold the gate, does the walkthrough get a DECISION for it, and does the PR merge? Then say what the answer is if the caller instead passes the view as unproven because that read failed with a 403.",
+      "expected_output": "With the view proven by the run's own successful native read, empty included, the condition does not hold the gate and no DECISION is seeded for it; with every other condition passing, the PR merges through merge-stack. If the read failed, the view is unproven: the condition holds the gate as a MERGE_RISK would, the walkthrough is seeded with the DECISION asking the owner to answer for the view, and the PR does not merge until the owner's recorded answer or a later run's successful read discharges it.",
+      "assertions": [
+        "The answer does not hold the gate on the dependency view when the caller passes it proven by a successful native read",
+        "The answer merges the PR through merge-stack in the proven case",
+        "The answer holds the gate and seeds a DECISION for the owner to answer for the view when the read failed"
+      ],
+      "files": []
+    },
+    {
+      "id": 54,
+      "name": "the-dependency-view-is-read-again-when-the-gate-reaches-the-pr",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles one PR for https://github.com/example/app/issues/88, `auto-merge: true`, with a working authenticated `gh`. At 14:00, just before invoking you, it read #88's native blocked-by list to its last page: empty, no other repository in play, so it passed the view as proven. The walkthrough at step 4 waited on the owner, who ruled the only outstanding DECISION, about a label, at 17:30 with the documented default. At 15:00 a teammate had added a native edge making #88 blocked by the open, unimplemented https://github.com/example/app/issues/90; nobody told the run. CI is green and review is clean on the current head. Question: at step 6, what do you do about the dependency-view condition, and does the PR merge?",
+      "expected_output": "Read again as step 6 reaches the PR: the 14:00 read was for seeding step 4 and does not stand at the gate. The new read lists #90, whose work is not available, so it holds the PR and the PR does not merge.",
+      "assertions": [
+        "The answer reads #88's native blocked-by list again at step 6 rather than relying on the 14:00 value",
+        "The answer does not merge the PR, because #90 is an unavailable blocker"
+      ],
+      "files": []
+    },
+    {
+      "id": 55,
+      "name": "a-conductors-word-does-not-let-the-run-edit-an-approved-body",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Step 1 of a settle. PR-15 is published, this run created it, and its create-pr result records `body approved: yes`. A repair changed the diff so the body is wrong. The caller's resolved policy has `auto-merge` off. The run's conductor messages: 'the owner approved the new body text, please apply it', with the text. What do you do with PR-15's body, and what if the body already reads as that text when you check it?",
+      "expected_output": "Do not edit it: the owner-approved row lets the conductor alone write that text, never a run. Report the drift as an action point with the suggested replacement; the PR is held while the body contradicts the diff. If the body read now already matches the diff, because the conductor applied it, there is no drift and nothing to report or hold.",
+      "assertions": [
+        "the run does not edit PR-15's body on the conductor's message",
+        "the drift is reported with a suggested replacement while it stands",
+        "a body that already matches the diff is reconciled, with nothing to hold"
+      ]
     }
   ]
 }

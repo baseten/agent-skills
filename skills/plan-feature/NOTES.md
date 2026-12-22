@@ -94,9 +94,7 @@ child under it is the whole job. Drafting rather than posting a message to a per
 is protected rule 1's direction — a run never answers a person — applied to every
 channel. It does not touch PRs, which protected rules 1 and 6 already govern.
 
-**Why nothing here reads a footer (owner's ruling, 2026-11-05):** the cloud
-transport appends a footer to every write, so it can carry no meaning; #206 holds
-the footer rules. **Why every child's full text is still shown in chat
+**Why every child's full text is still shown in chat
 (contradiction pass, 2026-11-04):** the owner's go approves what it was shown;
 showing only titles made "approved" a claim about text the owner may not have read.
 Scenario: `the-go-approves-only-text-shown-in-chat`.
@@ -127,9 +125,7 @@ the document when it first shows it, so the document read as the first output.
 the first thing the run *prints*, and names a forge write only for the writes that
 carry it (a ledger row, a checkpoint comment); nothing requires it in a document a
 skill writes for people. So the pointer now says *in chat*, and the rule sits in
-*Rules* beside the plan document's own bullet, the decision point. The footer is
-kept explicitly: under protected rule 1 a document written before the owner's go
-is a write nobody approved, and the footer is a marker, not bookkeeping.
+*Rules* beside the plan document's own bullet, the decision point.
 `write-spec` was checked and left alone: it writes nothing before the go, so its
 first output is always chat, and its template opens on *Problem*. Scenario:
 `the-plan-document-opens-with-the-plan-not-the-run`.
@@ -278,7 +274,11 @@ exists. **Why re-read before any retry, and confirm labels:** see
 check every image after writing:** the design pass and the writing are separate
 steps, and the image is the thing that quietly fails to make it across. **Why
 `normalize-github-dependencies`:** it already owns proving a transport before
-writing edges. **Why `validate-backlog` after the write:** it validates issues, and
+writing edges, and the owner's ruling on #273 (2026-12-16) is that every skill
+that writes a DAG sets native blocked-by edges through GitHub's API, so the plan's
+`Blocked by:` lines are not left as prose; a same-repository edge is proven by a
+successful read of the target's blocked-by list, a cross-repository one still by a
+known-true case (`validate-backlog`, *Transport visibility*). **Why `validate-backlog` after the write:** it validates issues, and
 the draft's children are not issues yet.
 
 ## 9. Report

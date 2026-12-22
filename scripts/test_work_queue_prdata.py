@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run conductor's work-queue prdata.py and mergeq.py against a stubbed `gh`,
+"""Run owner-channel's work-queue prdata.py and mergeq.py against a stubbed `gh`,
 and build.py and prsteps.py against fake states.
 
     python3 -I scripts/test_work_queue_prdata.py
@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WQ = os.path.join(ROOT, "skills", "conductor", "assets", "work-queue")
+WQ = os.path.join(ROOT, "skills", "owner-channel", "assets", "work-queue")
 REPO, N, OWNER = "acme/api", "101", "owner"
 
 FAKE_GH = r'''#!/usr/bin/env python3 -I
@@ -553,6 +553,22 @@ def main():
                                                              "outcome": "x"}]})
             assert r.returncode == 0, (ok, r.stderr)
         print("ok  build.py refuses a decision with no status, or one the page does not count, naming its id")
+
+        # one card for an answer the owner also posts, issue #263
+        def sited(site="https://github.com/acme/api/pull/88", post="Go with A.", status="open"):
+            return {"title": "Work queue", "decisions": [
+                {"id": "n3", "status": status, "site": site, "outcome": "x",
+                 "options": [{"id": "a", "label": "A", "post": "Go with A."}, {"id": "b", "label": "B", "post": post}]}]}
+        for status in ("open", "answered", "yours"):
+            for post in ("", "  ", None):
+                r = build(sited(post=post, status=status))
+                assert r.returncode != 0 and "n3/b" in r.stderr and "n3/a" not in r.stderr, r.stderr
+        r = build(sited(site="http://github.com/acme/api/pull/88"))
+        assert r.returncode != 0 and "n3" in r.stderr and "https" in r.stderr, r.stderr
+        for ok in (sited(), sited(status="answered"), sited(status="yours"), sited(post="", status="done")):
+            r = build(ok)
+            assert r.returncode == 0, r.stderr
+        print("ok  build.py refuses a decision with a site whose option has no text to post, or a site not https")
 
         sess_ledger = [
             {"id": "s-run", "as": "dispatched", "state": "merged", "title": "Worker A", "unmet": []},

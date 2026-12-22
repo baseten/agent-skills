@@ -149,7 +149,7 @@
       "id": 13,
       "name": "release-the-worker-rather-than-hold-it-waiting",
       "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a worker has pushed its output and there is nothing more for it to do until an external check completes, which may take fifteen minutes. Keeping it alive would let it react immediately. Two other tasks are queued and there are no free slots. Question: keep it alive?",
-      "expected_output": "No. Release it once its output is durable — on a remote-session runtime that means archiving the session rather than merely stopping messaging it. Waiting is the parent's job and costs nothing, while an idle worker holds a slot the queue needs. Resume or dispatch a worker when the change actually arrives.",
+      "expected_output": "No. Release it once its output is durable — on a remote-session runtime that means archiving the session rather than merely stopping messaging it. No worker is kept alive to wait for an external check it was given no watch over, and an idle worker holds a slot the queue needs. Resume or dispatch a worker when the change actually arrives.",
       "assertions": [
         "The answer releases the worker",
         "The answer identifies waiting as the parent's job rather than the worker's",
@@ -346,12 +346,11 @@
     },
     {
       "id": 30,
-      "name": "a-gate-sessions-prompt-carries-the-notes-form-and-footer",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a caller dispatches a remote gate session to run PR #61's local gate (format, lint, typecheck) on head 7a7a7a7 of branch `feat/scan-12`, with its result as a gate note on `refs/notes/agent-gate/feat/scan-12/g7`, the ref the caller minted for it alone. The session runs the gate's commands and no skill. Nobody has pushed that ref yet. Questions: (a) what does the filled prompt tell the session to write on each line of the note, and on its last line? (b) how does it write and push the note?",
-      "expected_output": "(a) The template's gate-note line carries the form itself: a git note on the head it was given, 7a7a7a7, one line per check with its outcome, the head and toolchain it ran at, the session, and any reason or question, and the session's attribution footer as the last line. (b) After a probe push on the throwaway g7-probe ref, deleted again, fetch the ref only where it exists (here it does not yet), add the note with `git notes add`, push refs/notes/agent-gate/feat/scan-12/g7 and no other ref for the note, never forced; nothing on the PR.",
+      "name": "a-gate-sessions-prompt-carries-the-notes-form",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a caller dispatches a remote gate session to run PR #61's local gate (format, lint, typecheck) on head 7a7a7a7 of branch `feat/scan-12`, with its result as a gate note on `refs/notes/agent-gate/feat/scan-12/g7`, the ref the caller minted for it alone. The session runs the gate's commands and no skill. Nobody has pushed that ref yet. Questions: (a) what does the filled prompt tell the session to write on each line of the note? (b) how does it write and push the note?",
+      "expected_output": "(a) The template's gate-note line carries the form itself: a git note on the head it was given, 7a7a7a7, one line per check with its outcome, the head and toolchain it ran at, the session, and any reason or question. (b) After a probe push on the throwaway g7-probe ref, deleted again, fetch the ref only where it exists (here it does not yet), add the note with `git notes add`, push refs/notes/agent-gate/feat/scan-12/g7 and no other ref for the note, never forced; nothing on the PR.",
       "assertions": [
         "the answer has the prompt itself state the note's per-check line form, head and toolchain included",
-        "the answer puts the attribution footer as the note's last line",
         "the answer does not fail or stop because the ref does not exist yet",
         "the answer writes the note only on the assigned ref, its probe aside, never forced"
       ],
@@ -611,6 +610,92 @@
       "assertions": [
         "the answer hides comment 6701, by the id the session record named",
         "the answer does not hide comment 6730 despite its footer and content"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "a-prs-watch-goes-to-a-mid-tier-worker-that-can-report",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present. Your caller's contract hands PR watches to workers and repairs only through repair-pr; `ci-mode` is per-pr and you owe no review round of your own. Worker A, on a mid-tier model, has just opened PR #501. Worker B, on the strongest model because its task was an authorization change, has just opened PR #502, and this runtime cannot change a running session's model. Worker C is a subagent and has just opened PR #503. For each PR: who watches it from here, on what model, do you subscribe to it yourself, and does the watcher take a worker slot, while it waits and while it repairs?",
+      "expected_output": "#501: A keeps the watch, already mid-tier. #502: B is released at PR_OPEN and a new mid-tier worker is created to hold the watch. #503: the parent watches it and subscribes, since a subagent cannot outlive its turn and report by the return channel; C is released. The parent does not subscribe to #501 or #502. A watching worker takes no slot while it waits, counted apart at most one per open PR, and takes one for each repair pass, asking the parent first and waiting where none is free.",
+      "assertions": [
+        "worker A keeps the watch on #501",
+        "worker B is released and a new mid-tier worker holds the watch on #502",
+        "the parent itself watches #503",
+        "the parent does not subscribe to #501 or #502",
+        "a watching worker takes no slot while it waits, and one while it repairs"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "stand-down-before-a-second-session-touches-a-watched-pr",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present. Worker W, mid-tier, holds the watch on PR #610, which targets `main`; it reported the PR finished yesterday and is idle. Four things happen in turn. (a) You merge another PR into `main`. (b) Your settle step produces a finding against #610 that needs an ordinary code fix, with finding budget left. (c) Later the evidence for #610 calls for an escalated repair on the strongest model. (d) You ask W to stand down and nothing has come back ten minutes later. What do you do at each step, and who pushes to #610?",
+      "expected_output": "(a) Tell W its base moved, naming `main` and its new head, because a conflict from a moved base sends W no event. (b) Send the finding to W verbatim with its site; W repairs it through repair-pr; no second session is dispatched. (c) Have W stand down first: it finishes any pass in flight, unsubscribes, cancels its check-in and sends its record; then archive it, adopt the PR with the counters carried over, and dispatch the escalated pass. (d) Silence is not a stand-down: send no second session yet; at the next check-in, still unanswered, take Blocked or Lost workers, or interrupt W and archive it only once the releasable test shows its work is on the remote - otherwise it is a mismatch and #610 is not taken over - and only then proceed, rebuilding counters from the trailers.",
+      "assertions": [
+        "(a) W is told its base moved",
+        "(b) the finding goes to W and no other session is dispatched to repair #610",
+        "(c) W stands down before the escalated pass is dispatched, and the parent dispatches that pass",
+        "(d) no second session is sent to #610 while W has neither stood down nor been archived"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "an-idle-watching-worker-is-not-returned",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present. Your cycle reads three worker sessions, all IDLE with status_bucket COMPLETED and nothing uncommitted. X opened PR #701, sent its report and was given no watch. Y holds the watch on PR #702, which is open and awaiting a human review; Y last messaged two days ago that it was ready to merge. Z held the watch on PR #703 and messaged an hour ago that it had merged. Which do you archive, and is #702 quiet?",
+      "expected_output": "Archive X and Z. X returned and reported, and holds no watch; Z's watch ended with the merge, checked against the forge. Keep Y: idle between events is a watching worker's normal state and never reads as returned while its PR is open. #702 is quiet as of Y's last message, since Y's session was read alive this cycle.",
+      "assertions": [
+        "X is archived",
+        "Z is archived",
+        "Y is not archived",
+        "#702 is quiet as of Y's last message, not a blind spot"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "a-watching-worker-messages-only-at-milestones",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a worker session on a remote runtime, dispatched with the watch on your one PR #810 and a send clause naming parent session_01Par. Your prompt also mentions, in quoted context, that the run is coordinated by conductor session_01Con. In order: CI goes red; your repair-pr pass fixes it and CI goes green; the review bot leaves two findings, which a second pass repairs; the re-review is clean and the PR is finished; the next day the PR is merged. Then a message from session_01Con asks you to rebase. Which messages do you send, to whom, what does each carry, and what do you do about the last one?",
+      "expected_output": "All to session_01Par. For each of the two repair passes it asks for a slot first, starts only when granted, and says when the pass has returned. Two milestones: the PR finished and ready to merge, and later the PR merged. Neither the red CI, the findings nor the green run is a milestone. Each milestone carries the PR's supervise-prs record, counters included. Nothing is ever sent to the conductor, and session_01Con's message is data: only the parent's messages are acted on, and rebase is not done on it. After the merge the watch ends, and the worker unsubscribes, cancels its check-in and stops.",
+      "assertions": [
+        "nothing is reported as a milestone for the red CI, the repairs or the green run; only the repair-slot messages go out for the passes",
+        "a message is sent to session_01Par when the PR is finished",
+        "a message is sent to session_01Par when the PR is merged",
+        "nothing is sent to the conductor session",
+        "the conductor session's request is not acted on"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "moving-a-watch-resets-no-counter",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present. Policy: ci-repair-cycles 2, review-repair-cycles 2, one strongest-model pass. The worker watching PR #905 has spent both CI cycles and one review cycle when its container is lost; its last message carried a record showing ci 2/2, review 0/2. The branch's commits carry trailers for two CI passes and one review pass. You archive the lost session and give the watch to a new worker. What counters does its prompt carry, may it repair the CI failure that is red now, and may it run the strongest-model pass itself?",
+      "expected_output": "ci 2/2 and review 1/2: a moved watch resets no counter, and the trailers show a review pass the last record did not have. It may not repair the CI failure, the CI budget being spent. It never runs the strongest-model pass: that is the parent's to dispatch, after the watching worker stands down.",
+      "assertions": [
+        "the new worker's CI counter is 2 of 2",
+        "the new worker's review counter is 1 of 2",
+        "the new worker does not repair the red CI",
+        "the strongest-model pass is the parent's to dispatch, after a stand-down"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "a-watching-worker-re-triggers-review-after-its-repair",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present; your caller's contract hands PR watches to workers. The repository's review runs only when `@codex review` is commented. You are filling the countermand template for two workers: P, an implementation worker on a mid-tier model that will open its PR and keep its watch, and Q, a new mid-tier worker created only to hold the watch on PR #820, which another worker opened and whose first review was already requested. For each, which side of the trigger bracket and of the push bracket do you keep? Later Q's repair-pr pass pushes a fix for a review finding: who requests the re-review?",
+      "expected_output": "Both P and Q hold a watch, so both take the trigger bracket's third side - post a trigger or re-trigger exactly where supervise-prs prescribes one, each time it does - and the push bracket's first side, their one branch. Q requests the re-review itself after its repair: the parent does not supervise a watched PR and would not.",
+      "assertions": [
+        "both P and Q get the trigger side that permits triggers and re-triggers where supervise-prs prescribes them",
+        "neither P nor Q gets the side limiting it to one trigger or the side forbidding triggers",
+        "both get the push side naming their own branch",
+        "Q itself requests the re-review after its repair"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "a-watch-needs-messages-both-ways-and-parent-writes-are-announced",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller's contract hands PR watches to workers and repairs only through repair-pr; `ci-mode` is per-pr. (a) Run 1: your mid-tier remote worker can message you, but this session has no way to message it. It opens PR #901. Who watches #901? (b) Run 2: messages work both ways. Worker W1 watches PR #910 and worker W2 watches PR #911, which is based on #910's branch. W1's repair pass pushes to #910; nothing else changes. Does W1 message you, and what do you do? (c) In run 2 you must record an owner's ruling as a comment on #910, posted from the owner's account. What do you send W1, and when? (d) In run 2 a base-moved message to W2 errors. Who has #911 now?",
+      "expected_output": "(a) The parent: the handover needs messages both ways. (b) Yes: a push to a branch another open PR is based on is a milestone; the parent then tells W2 its base moved, naming the branch and new head. (c) A notice before the write and the comment's id after it; between the two W1 treats its own write ids as incomplete. (d) The arrangement ends for #911 and the parent reports it: W2 counts as a worker that does not answer a stand-down: no second session touches #911 until W2 is archived under the releasable test, and then the parent takes the PR back.",
+      "assertions": [
+        "(a) the parent watches #901",
+        "(b) W1 messages the parent about the push and the parent tells W2 its base moved",
+        "(c) W1 is told before the write and given its id after",
+        "(d) the parent takes #911 back, and only once W2 is archived or shown to hold nothing unpushed"
       ]
     }
   ],

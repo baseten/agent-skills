@@ -19,7 +19,7 @@ and prsteps.py; a PR item carries `stepsReadAt` too. Each must be within
 FRESH_MINUTES of this build's own clock. A stamp that is missing or older means the
 PR list was reused rather than read this turn: re-run refresh.py, which reads the
 PRs again and builds. The window is no proof the rest of the state is this
-turn's (conductor, work-queue.md, *Building it*), only that the PR list is.
+turn's (owner-channel, work-queue.md, *Building it*), only that the PR list is.
 **Drafts are checked by kind** (drafts.py): each carries its id, kind, label, gist
 and text, and what its kind needs to be posted (a PR-bound draft its repo, PR and
 url; a PR body edit its old line; every kind but slack its url, https). One that
@@ -86,6 +86,18 @@ nostatus = [f'{d.get("id")} (status {d.get("status")!r})' for d in st.get("decis
 if nostatus:
     raise SystemExit("refused: every decision carries a status, one of " + ", ".join(STATUSES)
                      + " (work-queue.md, Building it); wrong on " + ", ".join(nostatus))
+# a decision the owner must also post at its site shows the text to post (work-queue.md,
+# Drafts to post): a site with an option that carries no post is refused
+unposted = [f'{d.get("id")}/{o.get("id")}' for d in st.get("decisions") or []
+            if d.get("site") and d.get("status") in ("open", "answered", "yours") for o in d.get("options") or []
+            if not str(o.get("post") or "").strip()]
+if unposted:
+    raise SystemExit("refused: a decision naming a site carries the text to post on every option "
+                     "(work-queue.md, Drafts to post); missing on " + ", ".join(unposted))
+badsite = [str(d.get("id")) for d in st.get("decisions") or []
+           if d.get("site") and not str(d["site"]).startswith("https://")]
+if badsite:
+    raise SystemExit("refused: a decision's site is not https: " + ", ".join(badsite))
 if a.sessions:
     lacking = [r["id"] for r in sessions.missing(st, sessions.load(a.sessions))]
     if lacking:

@@ -26,6 +26,7 @@ This file is the contract. The reasoning behind each rule — incident history, 
 - optional authorization membership — the run's bounded authorized set, or a per-blocker in/out flag;
 - implementation-attempt budget;
 - draft/full preference and merge grant, when supplied;
+- `review-loop: off`, when the invocation gives it; without it the loop runs (*Final local verification*);
 - the `charter` flag, when the caller passes it, for `create-pr`; without it the caller's chartered-scope check is unavailable;
 - `ci-mode` when the caller passes it as `deferred` or `integration-branch`: every commit pushed to the issue branch while its PR is open, and the head of the last push before the PR is created, carries `[skip ci]` in its message (`supervise-prs`, *Deferred CI*, *Integration-branch CI*) — under `integration-branch`, unless the caller passes the repository's `pull_request` triggers as excluding the branch (*Integration-branch CI*, step 1);
 - the caller's posting-identity map when one exists — every `(transport, credential)` entry with its per-kind observations, never a caller-selected pair. With no map from its caller, every transport starts `unestablished` (degraded path per `references/posting-identity.md`).
@@ -65,8 +66,9 @@ Each source alone has a failure mode that resembles success, and **a partial lis
 Resolving every blocker you found says nothing about whether you found them all (`references/absence-is-not-a-verdict.md`: an unreadable graph and an empty one are the same result). What backs completeness:
 
 1. **the caller marked its context complete AND reports proven visibility** behind it for the boundaries in play — backed. (An orchestrator normally has this — except a boundary reported `dependency transport unavailable`, which its preflight passes deliberately and no worker can improve on);
-2. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, queried **through the same transport and credential you are reading dependencies with**, and returned. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
-3. **neither** — completeness is **unproven**, whether the set holds three blockers or none.
+2. **a successful native read of this issue's blocked-by list, made by you** — `gh api` on `dependencies/blocked_by` paginated to its last page, or a confirmed `issue_dependency_read`, through your own probed transport and credential — backs the issue's own repository, empty included, with no control (`validate-backlog`, *Transport visibility*). Each other repository that section puts in play stays unproven until rung 3 covers it. A failed read backs nothing and is never an empty list;
+3. **a known-true case, read and observed** — an edge the caller confirmed crossing the same boundary, queried **through the same transport and credential you are reading dependencies with**, and returned. The observation is the proof; the edge merely existing proves nothing, and if it does not come back you found the blind spot. Nothing weaker counts — not a second read, not another transport or credential (NOTES);
+4. **none of these** — completeness is **unproven**, whether the set holds three blockers or none.
 
 Where completeness is unproven:
 
@@ -161,6 +163,8 @@ Implement only the issue scope; run required local checks.
 
 ## 5. Final local verification
 
+**First invoke `review-loop`** on the pushed branch and its base, unless passed `review-loop: off` or the skill is not installed, which is never a block. Its fixes land before the gate, so the gate still runs once, on the final head.
+
 **The gate is not the list in `AGENTS.md` or `CLAUDE.md`.** Those describe it and
 drift from it: a repository's workflow carried an OpenAPI drift check that
 appeared in neither, and two PRs reached CI red on a step no worker had been
@@ -224,6 +228,7 @@ Invoke `create-pr` with:
 - **the gate: the derived check set, each check's outcome — including `not locally runnable` or `filtered off` where that is the honest one — with the head and toolchain it ran at, and where the set came from** — protection or ruleset, or the workflow fallback with its unproven marker. `create-pr` returns the gate report from this and cannot construct it from data it was never given;
 - canonical full issue URL; exact required base; tracker identity when useful; draft/full preference and merge grant when supplied; `charter` when passed;
 - **any coverage finding this implementation carried** — a declared dependency satisfied on paper whose capability was absent, and the acceptance criteria left unmet. `create-pr` decides the linkage form from this and cannot decide correctly unseen: the default is a closing keyword, so silence auto-closes an issue you knowingly did not finish (NOTES);
+- **each decision `review-loop` set aside**, for the body to state in one line as an open question: the body outlives this session, and the settle steps read it;
 - **the posting-identity map as this skill holds it** — every entry, as received or `unestablished`. An invocation is read literally: a map left out is a map `create-pr` does not have, and its writes need different entries (agent-authored for the PR; invoking-user for the review trigger), so omitting it degrades both (NOTES).
 
 `create-pr` owns tracker linkage, stack `Depends on:` metadata, and creation, and issues the first review trigger under the review-trigger rule.
@@ -240,13 +245,14 @@ Return structured state:
 - outcome: `PR_OPEN` | `BLOCKED` | `BLOCKED_EXTERNAL` | `FAILED` | `NEEDS_USER`;
 - branch; base branch; PR URL/number; remote head SHA;
 - issue linkage verified yes/no, and the form emitted — closing keyword, or non-closing `Part of:` because a coverage finding was reported;
-- **whether the blocker set's completeness was backed** — by a caller's proven complete set, or a known-true case read and observed — **or left unproven, and on what boundary.** This line is the only place the narrower-claim distinction survives (NOTES);
+- **whether the blocker set's completeness was backed** — by a caller's proven complete set, its own successful native read of the issue's blocked-by list (with the transport and credential that made it), or a known-true case read and observed — **or left unproven, and on what boundary.** This line is the only place the narrower-claim distinction survives (NOTES);
 - the transport tier used for relationship reads and a **non-secret identity of the credential** behind it (authenticated account and scopes; never the credential) — what turns a caller/native mismatch into a cross-credential demonstration;
 - dependencies checked: per blocker — canonical full URL, which sources named it, **the class judged under**, and how it resolved by that class's measure (code dep: reachable / open PR with URL / merged-but-unreachable with merge and base; non-ancestry: complete / incomplete with state / **unverifiable, naming the out-of-reach measure**; or unmet), plus any caller assertion the observation contradicted. The class tells the caller which measure applied — whether a block is a base problem, a wait, or a real gap;
 - **source disagreements, as two distinct kinds, never collapsed** (NOTES: why a caller that cannot tell them apart over-responds):
   - **visibility** — sources disagree about **which edges exist**. Report the edge with the sources that had it against those that lacked it. Only a source claiming exhaustiveness can contribute an absence: native metadata claims it (where a native edge set exists at all — where your transport returned none, report native unreadable instead and make no membership claims); caller context claims it only when marked complete (unmarked context is a targeted answer contributing edges and assertions, never absences; an edge marked recorded-outside-native is one your read is *supposed* to lack); prose claims nothing. So prose-has-it-native-lacks-it is a disagreement; native-has-it-prose-lacks-it is not;
   - **availability** — a mismatch against caller-supplied context, **in either direction, naming which, and with the time the contrary state was observed**: satisfied-but-observed-otherwise (its base or completion claim no longer holds — say "no longer holds", not "was wrong": it may have been overtaken by a revert or force-push, and the timestamp is what lets the caller correlate the observation against a revert, rollback, or its own earlier calculation), or unmet-but-found-available (its constraint may be obsolete). Report both even on a successful run;
 - **any design finding raised in place of a re-siting** — the value, the call sites that objected, and where it belongs. A worker that declines both to patch the doubles and to cross its charter has nothing else to do with the observation, and it is a `DECISION` for the caller rather than a defect in this PR;
+- **`review-loop`'s report**, or that it was off or not installed; where this result is posted on the PR, only the findings it set aside. Each is for the caller to raise, a decision as a `DECISION`, and doesn't withhold the PR, unless the issue can't be done without it and this skill already stops there (*Hard constraints*, step 1);
 - draft state as created, and whether the body was approved with its text as created, exactly as `create-pr` reported them;
 - the review trigger's state and the posted trigger comment's id, exactly as `create-pr` reported them — the id is what lets the supervising run hide the trigger once it is answered (`references/posting-identity.md`, *Hiding settled comments*);
 - **the routed documentation review's result, exactly as `create-pr` reported it** — its round, its status, and any `FALSE_CLAIM` / `FALSE_PREMISE` / `NEEDS_AUTHOR` findings with their evidence. This skill is one hop on the way to the recorder: `summarize-wave` turns those findings into `IN_FLIGHT_FIX` / `MERGE_RISK` / `DECISION`, and the merge gate refuses to open over them. A hop that drops them loses an actionable finding silently, and a remote worker's report is built from this contract, so the loss survives into the parent's view of a PR it believes reviewed. Forward it whether or not a review ran: **no routed review** and **a routed review that found nothing** are different states, and only one of them means the document was read.
