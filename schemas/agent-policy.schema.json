@@ -110,10 +110,10 @@
         "integer",
         "null"
       ],
-      "minimum": 1,
-      "maximum": 99,
-      "default": null,
-      "description": "Percent of the conductor session's max_tokens at which it proposes a context clear to the operator. Absent or null: 60% of max_tokens, or 60% of the session's auto-compact threshold where 60% of max_tokens would reach it. Read by: conductor.",
+      "minimum": 50000,
+      "maximum": 1000000,
+      "default": 200000,
+      "description": "Tokens of context at which the conductor session proposes a clear to the operator, whatever its window. Absent or null: 200000. A value at or past the session's auto-compact threshold is replaced by 60% of that threshold. Read by: conductor.",
       "x-read-by": [
         "conductor"
       ]
