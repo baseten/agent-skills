@@ -278,8 +278,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       }
     }
     // an answer the owner must also post at its site: the text, on this card and no second one
-    if (d.site && (d.status === 'open' || d.status === 'yours')) {
-      var chosen = d.status === 'yours' ? (d.answer || {}).choice : pick && pick.choice;
+    if (d.site && ['open', 'answered', 'yours'].indexOf(d.status) >= 0) {
+      var chosen = d.status === 'open' ? pick && pick.choice : (d.answer || {}).choice;
       var plabel = /^https:\/\/claude\.ai\//.test(d.site) ? 'Copy, open session' : /^https:\/\/github\.com\//.test(d.site) ? 'Copy, open GitHub' : 'Copy, open site';
       // nothing chosen yet, or a read-only view: every option's text, so none is out of reach
       (d.options || []).filter(function (o) { return o.post && (!chosen || o.id === chosen); }).forEach(function (o) {

@@ -89,7 +89,7 @@ if nostatus:
 # a decision the owner must also post at its site shows the text to post (work-queue.md,
 # Drafts to post): a site with an option that carries no post is refused
 unposted = [f'{d.get("id")}/{o.get("id")}' for d in st.get("decisions") or []
-            if d.get("site") and d.get("status") in ("open", "yours") for o in d.get("options") or []
+            if d.get("site") and d.get("status") in ("open", "answered", "yours") for o in d.get("options") or []
             if not str(o.get("post") or "").strip()]
 if unposted:
     raise SystemExit("refused: a decision naming a site carries the text to post on every option "

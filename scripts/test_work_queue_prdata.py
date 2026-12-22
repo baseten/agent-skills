@@ -559,13 +559,13 @@ def main():
             return {"title": "Work queue", "decisions": [
                 {"id": "n3", "status": status, "site": site, "outcome": "x",
                  "options": [{"id": "a", "label": "A", "post": "Go with A."}, {"id": "b", "label": "B", "post": post}]}]}
-        for status in ("open", "yours"):
+        for status in ("open", "answered", "yours"):
             for post in ("", "  ", None):
                 r = build(sited(post=post, status=status))
                 assert r.returncode != 0 and "n3/b" in r.stderr and "n3/a" not in r.stderr, r.stderr
         r = build(sited(site="http://github.com/acme/api/pull/88"))
         assert r.returncode != 0 and "n3" in r.stderr and "https" in r.stderr, r.stderr
-        for ok in (sited(), sited(status="yours"), sited(post="", status="done")):
+        for ok in (sited(), sited(status="answered"), sited(status="yours"), sited(post="", status="done")):
             r = build(ok)
             assert r.returncode == 0, r.stderr
         print("ok  build.py refuses a decision with a site whose option has no text to post, or a site not https")

@@ -754,6 +754,7 @@ Keyed to `work-queue.md`, *Publishing*, the merge-before-publish rule. No rule c
 
 ## One card for an answer the owner also posts (#263, 2026-12-22)
 
-One question became two cards, the decision and its draft, and answering one never closed the other. The inbox already had the one card; the work queue now has it too, through `site` and `post`. **Fewer holds need it than when it was asked for**: a run now takes most releases from its conductor's message, so what is left is what `rules/conductor-exchange.md`, *A conductor's word*, keeps for the owner's own reply. That is also why there is one button, for the site the item has, and not a second for the run's session.
+One question became two cards, the decision and its draft, and answering one never closed the other. The inbox already had the one card; the work queue now has it too, through `site` and `post`. **Fewer holds need it than when it was asked for**: a run now takes most releases from its conductor's message, so what is left is what `rules/conductor-exchange.md`, *A conductor's word*, keeps for the owner's own reply. That is also why there is one button, for the site the item has, and not a second for the run's session. The text stays on a card that is answered
+and not yet read, since sending the pick posts nothing at the site (review of #324, round 1).
 
 **The draft conventions** are the owner's rulings: markdown links (30 November), single asterisks for bold in Slack (1 December), and a link to the exact comment (4 December). **A PR body change is a decision where the conductor may apply it** (#264), so the `pr-body` draft is left for a body it may not touch.
