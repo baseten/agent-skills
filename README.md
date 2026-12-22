@@ -303,7 +303,7 @@ nobody invokes it, and it has no `SKILL.md`.
 - `a-passing-test-is-not-a-verified-fix.md`: what defeats "make the test fail
   first".
 - `authored-write-form.md`: the shape of any write an agent authors on a forge,
-  its footer, and when a PR body may change.
+  and when a PR body may change.
 - `posting-identity.md`: which author a forge or tracker write carries,
   established by reading one back.
 - `agent-policy.md`: the contract of `.claude/agent-policy.json`, including what

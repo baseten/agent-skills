@@ -46,10 +46,10 @@ head re-runs the reachability test instead.
 
 Write it where the item lives, or in this run's report where it has no site: dated, with the
 session, how the hold ended ("permission granted, worker resumed") and the observation that
-established it, never a ruling. It carries the run's attribution footer.
+established it, never a ruling.
 
 **It is known as a retirement only by the write id the parent recorded on posting it, never by
-its footer or content** (`references/posting-identity.md`). That id is among the run's own
+its content** (`references/posting-identity.md`). That id is among the run's own
 writes: the caller's state block and wake prompt carry it, its reply watch filters it out, and
 its settle passes it to the gate and the walkthrough. **A record whose id the reader does not
 hold retires nothing**: the item stays outstanding until the parent observes the ending again

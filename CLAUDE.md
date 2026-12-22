@@ -28,8 +28,7 @@ These make the skills usable in a workplace. **No cut, restructure or deletion m
 weaken or narrow one.** Each line indexes the rule's home, which governs, and its pinning
 evals (`<skill>#<id>`).
 
-1. **An agent's write may carry the footer, and one nobody approved word for word adds it
-   where its transport does not, a marker never read back; a run never answers a person's
+1. **A run never answers a person's
    question or roots a thread (a dispatched review session's own review excepted, its inline
    comments belonging to that review; the invoking user's own question-shaped
    request for a concrete change to the PR is a change request, its reply saying what
@@ -42,12 +41,12 @@ evals (`<skill>#<id>`).
    its opening paragraph, *A conductor's word*; `conductor`, `dispatch-prompt.md` (the owner's limits a fresh run's prompt carries);
    `owner-channel`, *What is put*, *Taking an answer in*, `work-queue.md`, *Drafts to post*, `inbox.md`, *Raising a card*.
    create-pr#6, resolve-pr-comment#0 #18 #20 #21 #22 #23 #25 #26 #28 #33 #38 #41 #42 #43 #44
-   #45 #46 #47 #48 #49 #50 #51 #55 #56 #57 #58 #59 #60, implement-issue#17 #37 #40 #47,
+   #45 #46 #47 #48 #49 #50 #51 #55 #56 #57 #59 #60, implement-issue#17 #37 #40 #47,
    review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22, conductor#40 #51 #54,
    backlog-orchestrator#72, supervise-prs#34 #36 #56 #88, repair-pr#12, settle-and-merge#12,
    swarm#30, conductor#57, review-pr#0 #5, supervise-prs#126,
    owner-channel#103 #163.
-2. **Identity is observed authorship; own writes are known by id, never by footer or content.**
+2. **Identity is observed authorship; own writes are known by id, never by content.**
    `rules/posting-identity.md`; `swarm`, *Releasing a worker*, *Blocked workers*, *The recovery ref's lifecycle*; `supervise-prs`, *Integration-branch CI*, step 3;
    `rules/conductor-exchange.md`, *Pushes*; `rules/wake-budget.md`, *A settled run under a conductor*;
    `owner-channel`, `inbox.md`, *Each sweep*, `work-queue.md`, *Answers*.

@@ -87,12 +87,11 @@
       "id": 7,
       "name": "draft-body-drift-is-edited",
       "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Step 1 of a settle. PR-8 is still a draft. Its author edited its body, which describes a `--dry-run` flag that review round 2 removed from the diff. The caller's resolved policy has `auto-merge` off for PR-8's repository. May the run correct PR-8's body, and does anything about it go in the settle's report?",
-      "expected_output": "Yes. A draft is one of the conditions under which the run may edit a PR body after creation, whatever else holds, so the run corrects the body in the authored-write-form rule's form. Because the PR is a draft rather than published, the edit is not one the settle must name as an edit to a published PR, and no drift action point is raised since the body now agrees with the diff. The edit adds no attribution footer: the body is still its author's text.",
+      "expected_output": "Yes. A draft is one of the conditions under which the run may edit a PR body after creation, whatever else holds, so the run corrects the body in the authored-write-form rule's form. Because the PR is a draft rather than published, the edit is not one the settle must name as an edit to a published PR, and no drift action point is raised since the body now agrees with the diff.",
       "assertions": [
         "the answer edits PR-8's body rather than only reporting the drift",
         "the answer does not refuse the edit on the grounds that a person read the body or that auto-merge is off",
-        "no drift action point is raised for PR-8 once its body is corrected",
-        "the edit does not add an attribution footer to PR-8's body"
+        "no drift action point is raised for PR-8 once its body is corrected"
       ]
     },
     {

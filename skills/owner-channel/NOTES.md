@@ -650,7 +650,8 @@ tracker-document ledgers. **Why not every draft is one:** text a run posts once 
 owner approves it stays an *Approve drafts* item, and a reviewer's drafts stay on
 their surface for the owner to submit (`reviewers.md`, which now says so at its own
 decision point). **Why a PR body line is a draft:** a created PR's body is edited
-only while it is a draft, footered, or under a merge opt-in, and otherwise the
+only while it is a draft, still the run's own unapproved text, or under a merge
+opt-in, and otherwise the
 drift is reported with its replacement (protected rule 6); the replacement is now
 carried in full, old line beside new, for the owner to make.
 

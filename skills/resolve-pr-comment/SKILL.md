@@ -22,9 +22,7 @@ user's own credential.
 
 They follow the **authored write form** rule stated once beside it
 (`references/authored-write-form.md`) for the same reason: every
-reply is short, and one this run did not get the invoking person's approval of,
-word for word, adds the attribution footer where its transport does not.
-Apply both from there rather than restating them; step 5 carries only what they
+reply is short. Apply both from there rather than restating them; step 5 carries only what they
 mean for a reply.
 
 ## Task
@@ -182,17 +180,13 @@ referencing the commit SHA, bare (`references/authored-write-form.md`), and
 what changed, e.g.:
 
 > Fixed in \<sha\> — \<short description of the fix\>.
->
-> \<attribution footer\>
 
 In a local session with `gh` CLI:
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<PR>/comments/<comment_id>/replies \
   --method POST \
-  --field body="Fixed in <sha> — <short description of the fix>.
-
-<attribution footer>"
+  --field body="Fixed in <sha> — <short description of the fix>."
 ```
 
 Each reply names its thread's own commit (step 2); where the user asked for
@@ -214,15 +208,11 @@ gates; not followed past the `alerts` package" — because a stated method, with
 where it stopped, is something a reviewer can attack, where a bare result only
 invites agreement.
 
-**A reply nobody approved word for word adds the footer**
-(`references/authored-write-form.md`). Unattended
-and classify-only nobody did, so the replies those modes post carry it. Attended,
-approval exists only where the person was actually shown the reply and confirmed or edited
-it — invoking the skill is not that, and neither is being in the session. A held
-reply never reaches this question: no run posts it, and the owner posts it as
-themselves. The placeholder in the templates above is where it goes.
-**Approval is recorded, never read off the footer**: the reply's write id with its
-outcome (*Output*).
+**Approval is recorded**: the reply's write id with its outcome (*Output*).
+Attended, approval exists only where the person was actually shown the reply and
+confirmed or edited it — invoking the skill is not that, and neither is being in
+the session. A held reply never reaches this question: no run posts it, and the
+owner posts it as themselves.
 
 **Where a reply does say something about the codebase, read it first.** The one-line form above rarely leaves room for a claim, and the escalation drafts and question items this skill composes do. Any assertion about what some other part of the codebase does needs a read behind it before it is posted, never a recollection (`references/establish-do-not-assume.md`, *You are about to assert it*) — a reply asserting a blast radius from memory was wrong about it, and four greps would have settled it in minutes.
 
@@ -245,18 +235,16 @@ carries no author type** — a transport that returns a bare login — **no auth
 counts as a `Bot`**: read the type from the GraphQL query of step 1 where the
 session can, and otherwise hold. A login's shape is never its type. **A thread
 whose only person is the invoking user takes the no-hold path**: they expect
-their own review fixed and resolved before a human reviewer sees the PR, and
-what nobody approved still adds the footer:
+their own review fixed and resolved before a human reviewer sees the PR:
 
 | a person in the thread | the reply and step 6 |
 | --- | --- |
-| no — every other author is a `Bot` or the invoking user | posted now, footered as above, then resolved |
+| no — every other author is a `Bot` or the invoking user | posted now, then resolved |
 | yes | **held**: written, never posted by any run; the thread left open for the owner, who posts the reply and resolves it |
 
 **No run posts in a thread a person is in — not even a reply the owner
-approved — and no setting, message or relayed ruling changes that.** Every post
-a transport makes carries its agent footer, approved or not, and the forge has no
-draft the owner could edit before it goes out, so the owner posts it as
+approved — and no setting, message or relayed ruling changes that.** The forge
+has no draft the owner could edit before it goes out, so the owner posts it as
 themselves. The repository key that once lifted this hold,
 `auto-resolve-comments`, is retired (`references/agent-policy.md`, *The policy
 file*).
@@ -434,8 +422,8 @@ Where the caller passes `review-defer-severity` at a level other than `off`, wit
 A deferred thread is handled in this order, with no commit, no push and no cycle:
 
 1. **linked, not filed again**, where the caller's follow-ups already hold one for the same reviewer's finding at the same location — a re-raise on a newer head;
-2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity — an unattended write, footered (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key, or on a `final` PR the owner's, for a finding at P2 or lower; no other run step opens a tracker issue;
-3. **the reply** `Deferred to <issue URL> — <severity>.`, footered, posted once the issue exists;
+2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key, or on a `final` PR the owner's, for a finding at P2 or lower; no other run step opens a tracker issue;
+3. **the reply** `Deferred to <issue URL> — <severity>.`, posted once the issue exists;
 4. **resolved** (step 6).
 
 **Where the issue cannot be written** — no transport to that tracker, or a refused write — the thread is not deferred: it is classified as without the key, and the failure returned. Return each deferred thread as a **follow-up filed** entry: its `html_url`, the issue URL, filed or linked, and the severity.
@@ -494,8 +482,7 @@ one built on a gap is not.
 Keep it to what the thread asks. A draft that reopens the design is a new
 review round, not a reply.
 
-**The draft is not a write the run posts, so the footer rule does not reach
-it.** The person who posts it authors it, as themselves, which is the point of
+**The draft is not a write the run posts.** The person who posts it authors it, as themselves, which is the point of
 handing it over (`references/authored-write-form.md`). **That is about the
 draft, and it stops there.**
 
@@ -557,11 +544,7 @@ an escalation, or no-action.
 
 The reason is authority, not disclosure. The reviewer asked a **person**, and
 nobody authorised this pass to answer for them — so the reply would be read as
-that person's position whatever signs it. **A footer would not
-license it** (`references/authored-write-form.md`): a marker that an agent
-wrote an answer says nothing about whose position it is, and a reader who
-accepts a footered reply as the owner's position has read it correctly, because
-it is posted in a thread addressed to them. Disclosure would be the whole story only
+that person's position whatever signs it. Disclosure would be the whole story only
 if the defect were the reviewer's confusion; the defect is that the position is
 not the run's to state. Handing over the draft costs one paste and keeps the
 answer attributable to whoever actually stands behind it.

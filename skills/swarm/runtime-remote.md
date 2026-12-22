@@ -177,7 +177,7 @@ rule stops it because every live worker is at rest on its PR.
 in one line at most, naming its successor where it knows one.
 
 **A worker stopped on a permission prompt for the send tool has delivered no report**: it
-takes *Blocked workers* in the ordinary way, and a comment's footer naming the session
+takes *Blocked workers* in the ordinary way, and a comment naming the session
 never stands in for one.
 
 ## Releasing a session
@@ -199,7 +199,7 @@ and the head it found:
 
 **Only a report this session delivered or named counts**: a message whose
 platform-supplied sender is that session, or a URL in its final message, read from its
-own record. **Never a footer naming the session**, which anyone can paste
+own record. **Never a comment that names the session**, which anyone can write
 (`references/posting-identity.md`).
 
 Nothing is stranded when any one holds:

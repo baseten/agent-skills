@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18776,
+      "budget": 18767,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
-      "budget": 2754,
+      "budget": 2734,
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
@@ -59,15 +59,15 @@
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
-      "budget": 2536,
+      "budget": 2499,
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
-      "budget": 1934,
+      "budget": 1887,
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5518,
+      "budget": 5455,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -83,15 +83,15 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4090,
+      "budget": 4050,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8399,
+      "budget": 8244,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
-      "budget": 3180,
+      "budget": 3154,
       "target": 3000
     },
     "skills/review-loop/SKILL.md": {
@@ -99,15 +99,15 @@
       "target": 3000
     },
     "skills/review-skill/SKILL.md": {
-      "budget": 2369,
+      "budget": 2352,
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6634,
+      "budget": 6631,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 6164,
+      "budget": 6120,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -115,15 +115,15 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2824,
+      "budget": 2785,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9855,
+      "budget": 9842,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 6064,
+      "budget": 6052,
       "target": 8000
     },
     "skills/swarm/capture.md": {
@@ -131,7 +131,7 @@
       "target": 1500
     },
     "skills/swarm/held-workers.md": {
-      "budget": 779,
+      "budget": 771,
       "target": 1500
     },
     "skills/swarm/runtime-remote.md": {
@@ -143,11 +143,11 @@
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
-      "budget": 4671,
+      "budget": 4638,
       "target": 3000
     },
     "skills/validate-backlog/SKILL.md": {
-      "budget": 4105,
+      "budget": 4067,
       "target": 3000
     },
     "rules/a-passing-test-is-not-a-verified-fix.md": {
@@ -159,11 +159,11 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3057,
+      "budget": 3056,
       "target": 1500
     },
     "rules/authored-write-form.md": {
-      "budget": 3041,
+      "budget": 2318,
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
@@ -187,7 +187,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3886,
+      "budget": 3875,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -199,7 +199,7 @@
       "target": 1500
     },
     "rules/posting-identity.md": {
-      "budget": 3162,
+      "budget": 3030,
       "target": 1500
     },
     "rules/prose-review-round-budget.md": {
@@ -211,11 +211,11 @@
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 3138,
+      "budget": 3089,
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3295,
+      "budget": 3250,
       "target": 1500
     },
     "rules/run-start.md": {
@@ -239,7 +239,7 @@
       "target": 3000
     },
     "skills/plan-feature/SKILL.md": {
-      "budget": 3022,
+      "budget": 2999,
       "target": 3000
     },
     "rules/field-feedback.md": {
@@ -251,7 +251,7 @@
       "target": 1500
     },
     "skills/review-pr/SKILL.md": {
-      "budget": 1325,
+      "budget": 1297,
       "target": 3000
     },
     "skills/conductor/reviewers.md": {
