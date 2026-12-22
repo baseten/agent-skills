@@ -430,7 +430,7 @@ Two prompts are not what they look like:
   conductor's answer is relayed, and the worker's permission mode accepts only its
   own session's;
 - **a search for the worker's own source files** (a bare `find`, a repository-root
-  probe) may be a worker with no checkout: read `runtime-remote.md`, *A worker with
+  probe, a request for a path the dispatch prompt named) may be a worker with no checkout: read `runtime-remote.md`, *A worker with
   no checkout*, before raising step 4.
 
 **Recovering the slot**, in this order:
