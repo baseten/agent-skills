@@ -78,6 +78,14 @@ jobs:
       - name: Word budgets
         run: python3 scripts/check_word_budgets.py --report
 
+      # What a session holds after loading each skill. Information only; the
+      # list of what is read at start is declared in scripts/startup_load.json.
+      - name: Start-up load report fixtures
+        run: python3 scripts/test_report_startup_load.py
+
+      - name: Start-up load report
+        run: python3 scripts/report_startup_load.py
+
       - name: Checkpoint capture tests
         run: bash skills/swarm/scripts/test-checkpoint-capture.sh
 
