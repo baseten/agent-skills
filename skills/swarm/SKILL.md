@@ -246,6 +246,8 @@ in one message:
 - the PR `finished`: ready to merge;
 - the PR merged or closed;
 - a block: any other terminal outcome of `supervise-prs`;
+- a push it made to a branch another open PR is based on, read from the forge after
+  each push, naming the new head;
 - an item for the owner it has not reported yet, or a comment by the invoking
   user's account outside its own write ids that its *Pass* does not answer, by
   URL. The parent reads that comment at its site, under its own reply test;
