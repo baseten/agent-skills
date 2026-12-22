@@ -17,7 +17,7 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 **Why chat has no file:** its rules are `rules/operator-output.md`'s, which the caller reads anyway.
 
-**Why the start prompt beats the record:** it is the owner's newest word. Below both, the hook is a standing default.
+**Why the start prompt beats the record:** it is the owner's newest word. Below both, the hook is a standing default. **Why a default chat names nothing:** recorded as a choice, it would outrank a hook added later, and a fallback for one missing tool would become permanent (contradiction pass before the PR).
 
 ## What is put
 
@@ -29,7 +29,7 @@ skill's caller, and scenario numbers are the ids the scenarios kept when they mo
 
 **Why the shape is a table here and not a schema (#312, in place of #281's separate document):** three adapters fill the same six fields, and one table is read where they are filled. A schema file would be a second statement of it with no program reading it.
 
-**Why a counted answer needs no further proof (#309, #281):** the conductor is what the owner answers, and a run trusts its conductor. What a surface can never do is widen that: an answer on a page or a card is the same ruling it would have been in chat, so the never-carried list in `rules/conductor-exchange.md` binds every channel equally. This is protected rule 3's boundary, stated where an answer arrives. Scenario: `an-inbox-answer-reaches-no-further-than-one-in-chat`.
+**Why a counted answer needs no further proof (#309, #281):** the conductor is what the owner answers, and a run trusts its conductor. What a surface can never do is widen that: an answer on a page or a card is the same ruling it would have been in chat, so the never-carried list in `rules/conductor-exchange.md` binds every channel equally. This is protected rule 3's boundary, stated where an answer arrives. Scenario: `an-inbox-answer-reaches-no-further-than-one-in-chat`. **An archive found by a scheduled firing waits:** a firing never archives a run (`conductor`, *Retire a finished run*), and a page's tick reaches the session as its own turn, which an inbox answer is not known to do.
 
 **Why a mark is not a fact:** see *Drafts to post*, below.
 
@@ -53,7 +53,9 @@ Source: #308, whose text is all this file was written from.
 
 - *Its item 4, checking a signature or package on an answer,* is left out: the tooling it needs is not there. An answer is trusted because the inbox returns it to the session that raised the card, no more than that, and `inbox.md` says no signature is checked.
 - *Its item 2, a token file named in the restart prompt.* The tokens stay in the scratchpad, but the prompt names no path: a restart prompt is kept in the ledger, a path to a secret is the kind of thing that then spreads, and raising a card again with its key recovers the token.
-- *Its item 7, runs raising their own cards.* `inbox.md` says what the conductor does with a run's card, but no dispatch prompt tells a run to raise one: #312 leaves what a run does unchanged.
+- *Its item 7, runs raising their own cards.* #312 leaves what a run does unchanged, and a run's hold is raised at its site and pushed (`rules/conductor-exchange.md`, *Pushes*), its answer read there or from its conductor. A card of a run's own would be answered where neither reads it, so the first draft's clause allowing one came out in the contradiction pass.
+
+**Why open cards do not keep the check-in armed (contradiction pass before the PR):** nothing wakes the session on an answer, so an answer given after the check-in stops waits for the owner's next turn. Keeping the check-in for as long as a card is open would unbound a wake protected rule 9 bounds, so the gap is said in the report instead. The owner can decide otherwise.
 
 ## The work queue
 
@@ -342,7 +344,7 @@ outside *Needs you*, keeps the page current where it matters.
 
 **Why a subagent never touches the watch (owner's report, 2026-11-24, same local conductor):** *Publishing* told any publisher other than the conductor — "a subagent's, or one the owner asked to" — to turn its watch off. Watches are scoped to the session, not to the agent inside it, so a helper agent that rebuilt the page inside the conductor's session and then called `on: false` stopped the conductor's own watch and its auto-replies; answers sent from the page reached nobody until the owner asked for the watch back. The 2026-11-18 reason for unwatching — a second session woken by the owner's answers — holds only for a separate session, so the rule now names only that, says a subagent of the conductor's session never touches the watch, and has the conductor's prompt to a helper say so, since the helper reads that prompt and not this contract. Because *Which page* has every build read the watch listing and re-arm through `watch`, a delegated build splits: the conductor reads and re-arms, then hands the helper the chosen row. A watch already lost this way is caught by that downgrade path at the next build. **Contradiction pass before review (same day)** found the first wording forbade a helper the listing read its build needs, left a submission turn with no snapshot to build from, let a drafted go read as either `done` or `yours`, and kept "Nothing waiting on you" and the "Sent to the conductor" heading on read cards; each is fixed above or in the template. Scenarios: `a-helper-agent-never-touches-the-conductors-watch`; `a-publish-reads-the-live-page-first`, rewritten.
 
-Scenarios: conductor#101–110; implement-issue#48, backlog-orchestrator#131 and
+Scenarios: owner-channel#101–104 and #108, conductor#105–107, #109 and #110; implement-issue#48, backlog-orchestrator#131 and
 settle-outstanding-decisions#23 pin the run side (`rules/conductor-exchange-notes.md`,
 *Questions under a conductor*).
 

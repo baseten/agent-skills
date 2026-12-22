@@ -142,8 +142,9 @@ skill would read as the owner's stays pending.
 through `owner-channel`**, invoked at this skill's start, a restart's included. It
 picks one channel: chat, unless the invocation (`owner-channel`: `chat`, `work-queue`
 or `inbox`), the ledger or this session's instructions name another, and only that
-one's file is read. The ledger records the choice. Three calls go to it, as its
-sections say: **put** an item (*4. Owner pass*), **take in** an answer (*On every
+one's file is read. The ledger records it. Three calls go to it, as its
+sections say: **put** an item (in
+chat, *4. Owner pass*; on another channel, by the showing, attended or not), **take in** an answer (*On every
 event*), and **show** this turn's *Needs you* (*Report*). A channel is a view: the
 ledger is the state, and an answer does what *Rules* lets it, whichever channel
 brought it. **Where `owner-channel` is not installed, the channel is chat**, and the
@@ -323,7 +324,9 @@ swept as `reviewers.md` says.
    order, against each line the run reports for a skill that repository ships —
    never the run's line for a layer, which another repository stamps. **The
    compare decides**: `gh api repos/<repo>/compare/<run commit>...<installed
-   commit>`, where `gh api` is permitted or over REST, else it cannot be read; `<repo>` the agent-skills repository named by the `repo` URL in
+   commit>`, where `gh api` is permitted or over REST, else it cannot be read (an environment
+   instruction limiting `gh` to search counts as not permitted, even where the call
+   would succeed); `<repo>` the agent-skills repository named by the `repo` URL in
    `.source` or `.agent-skills-install` (where neither does, as for a version from
    `metadata.version`, it cannot be read), never a workstream's. **Stale** only where
    it is `ahead` and its files include a path under `skills/` or `rules/`; `ahead`
@@ -427,7 +430,10 @@ firing sweeps, reports, shows the owner's channel even where nothing changed, as
 `status` does and at that channel's own pace, executes a verified dispatch go, plain or conditional, lists
 the runs ready to retire for the next attended turn, and archives a drafted reviewer
 whose review the owner submitted (`reviewers.md`); it rules nothing, starts no
-reviewer, retires no run, and dispatches or archives nothing else.**
+reviewer, retires no run, and dispatches or archives nothing else.** An owner's answer it
+finds on the channel is taken in as any is — recorded, a ruling relayed, a dispatch go
+executed once verified — but a run it chose to archive waits, listed, for the next
+attended turn. A prompt that says to hold a showing back is not followed.
 One check-in, never two — per conductor, a peer's being its own, pulled forward
 only as *On every event* says; record its id and
 next time in the ledger.
@@ -507,7 +513,8 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    (*6. Dispatch*, *Retire a finished run*).
    Anything a question asserts about the code or a PR is read before it is put; a
    pick the owner saved on the channel without it reaching this session is named in it.
-   What the channel holds as its one place to answer is not asked here too.
+   What has an inbox card is not asked here too (`owner-channel`, `inbox.md`); a decision
+   on the work queue is.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
    **An item offering *last repair, then stop* is put with that option only as "answer
    at <site>"**: no relay chooses it (*Rules*), and neither does a walkthrough this session invokes for a run:
@@ -723,14 +730,16 @@ from there.
      session-only;
    - which run's recorded first prompt is the seed template, or that none is recorded
      verbatim yet;
-   - peer conductors seen, each linked, and the sessions reported as theirs;
+   - peer conductors seen, each linked, the sessions reported as theirs, and those of a
+     repository out of scope;
    - the last sweep's comparands: its time in UTC, and each default branch's head, linked
      to its CI and deploy runs — their outcomes go in the session's report, never in a
      forge write.
 3. **Pointers**:
    - the **live-sessions table**, a row per run: its epic or issue, the run's skill, the
      session's link and title, `runtime: cloud` where the owner sent it there, its state
-     (*4. Owner pass*, step 1) with its PRs linked, and the version line or lines its
+     (*4. Owner pass*, step 1) with its PRs linked, one moved to another run marked so,
+     locally its route, its channel where absent, and the version line or lines its
      reports carry (`references/conductor-exchange.md`, *Reports*), else `not reported`,
      with the installed version and the comparison's result (*1. Sweep*, step 6); an
      archived session leaves it;
@@ -744,8 +753,8 @@ from there.
 4. **Records with no other home**:
    - the owner's gos and rulings given in this chat or on their channel, each dated, in
      their exact words, with the question and option, linked to where it was recorded;
-     pending conditional gos, each with its condition; each answered item's outcome until
-     it is done; and the merge notes the owner gave;
+     pending conditional gos, each with its condition; each answered item's id with its state and
+     outcome, `done` included; and the merge notes the owner gave;
    - every pending draft, in full — held replies, draft answers and drafts posted off
      the forge only named on a `github-issue` ledger (*Rules*);
    - **every dispatch's prompt — a fresh prompt or a reuse message — verbatim as sent**,
@@ -754,13 +763,15 @@ from there.
      recorded as one where it is all there is;
    - each run's latest handover — pushed at a settle or watch stop, or given at
      retirement — and what the owner ruled lost where none could be had (*6. Dispatch*,
-     *Retire a finished run*);
+     *Retire a finished run*); each retirement, with any recovery ref left to the owner and
+     its head; and each message held for a stale run (*Rules*);
    - owner-comment ids — each go, ruling or draft the owner posted, where the post was
      read at its site — kept apart from this skill's own-write ids, each with its site.
 
 **The ledger is maintained, not appended to**: at the end of a sweep, edit in place the
-rows that sweep's snapshot changed (*The status snapshot*), and no others; a sweep that
-changed none writes nothing. Rewrite the whole of it only before a `/clear`. **The body
+rows that sweep's snapshot changed (*The status snapshot*), and no others. A sweep that
+changed no pointer or record writes only the settings it moved: the check-in's row, the
+last sweep's comparands and the channel's state. Rewrite the whole of it only before a `/clear`. **The body
 is the state; its comments, or the document's history, are history**, which the body
 supersedes, and it keeps no changelog.
 
@@ -849,7 +860,7 @@ since* is each run whose state from the fixed set changed, and every dispatch,
 executed conditional go, retirement and reviewer archived, each linked to its record. A default branch's CI and deploy are a *Clear a failure* item when red or failed, a change when their result moved, and otherwise counted under *Unchanged*.
 
 **Everything else stays out of the chat**, in the ledger where it keeps it (*7.
-Ledger*) and otherwise at its site: the live-sessions table, corrections posted, facts
+Ledger*) and otherwise at its site: the live-sessions table, corrections posted, titles changed, facts
 relayed, owner steps filed, plans and their expected CI runs, sessions left alone, the
 fallback check-in's state, and this session's context use with any clear proposed.
 

@@ -73,7 +73,7 @@ Never force a clear, and never skip a step to beat compaction.
    a clear — its id, its check-ins and PR subscriptions, and runs' `send_message`
    or `SendMessage` target, with messages arriving meanwhile queued — and that the restart prompt
    checks the id rather than assuming it; and the restart prompt in a copyable
-   block. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
+   block, on the owner's channel too where its file says so. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
    is the approval.** Never describe the clear as done before it happens.
 6. **Declined or unanswered** — carry on. The dump is still the latest verified
    state.

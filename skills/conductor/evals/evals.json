@@ -415,7 +415,7 @@
       "id": 32,
       "name": "a-sweep-reports-state-changes-once-never-steps-or-waits-on-others",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present; the last report was at 14:00 UTC. This sweep: run A (implement-issue on acme/api #810) opened PR #841, now waiting on CI; run B's PR #845 went green and is now waiting on review by a named teammate; run C (backlog-orchestrator on epic #2005) merged #2040. You verified each claim on GitHub. Nothing needs the owner - no decision, approval, owner step or failure - and nothing was waiting on them at the last report. Question: what do you write in chat, in what shape, and where does the rest go?",
-      "expected_output": "No 'Needs you' section (empty sections are omitted). A 'Changed since 14:00 UTC' section stating each state change once - run A's PR opened, run B now waiting on review, run C's #2040 merged - grouped by run (a heading per run with its session link by title, repository and epic or issue) then issue, every reference a link; then an 'Unchanged' line of linked counts where anything is unchanged; then the ledger link last, with --- between top-level groups. No narration of the sweep's steps and no account of how claims were verified - at most 'verified'. The rest - check links, the live-sessions rows edited in place, one changelog line - goes to the ledger, which never carries a check's outcome.",
+      "expected_output": "No 'Needs you' section (empty sections are omitted). A 'Changed since 14:00 UTC' section stating each state change once - run A's PR opened, run B now waiting on review, run C's #2040 merged - grouped by run (a heading per run with its session link by title, repository and epic or issue) then issue, every reference a link; then an 'Unchanged' line of linked counts where anything is unchanged; then the ledger link last, with --- between top-level groups. No narration of the sweep's steps and no account of how claims were verified - at most 'verified'. The rest - check links, the live-sessions rows edited in place - goes to the ledger, which never carries a check's outcome.",
       "assertions": [
         "the answer reports the three state changes once each, under a 'Changed since' label, and writes no 'Needs you' section",
         "the answer does not narrate the sweep's steps or how claims were checked",
@@ -1054,7 +1054,7 @@
       "id": 100,
       "name": "a-firing-refreshes-the-check-in-prompt-from-its-own-snapshot",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The fallback check-in was armed at 09:00 with comparands from that sweep: run A open with PR acme/api#2045 red, run B waiting on the owner. At 10:30 the owner, attended, recorded a ruling that released run B, and run B has since pushed; nothing re-armed the check-in then. It now fires at 11:00, unattended. Its sweep finds acme/api#2045 green and run B's new PR acme/api#2051 opened. Question: what does this firing compare against, what does it do about the check-in, and what does its re-armed prompt carry?",
-      "expected_output": "The firing sweeps and takes one snapshot; every output of the turn renders from it. It reports the changes (no owner pass, rules nothing), updates the ledger from the snapshot with one changelog line, and re-arms the check-in, since a delta was observed, with the count at zero. The new prompt carries the ledger URL, the empty count, the comparands and preflight result taken from this firing's own snapshot (2045 green, 2051 open, run B released) — never the 09:00 comparands carried forward. One check-in, never two: the old one is replaced, its id and next time recorded in the ledger.",
+      "expected_output": "The firing sweeps and takes one snapshot; every output of the turn renders from it. It reports the changes (no owner pass, rules nothing), updates the ledger from the snapshot, and re-arms the check-in, since a delta was observed, with the count at zero. The new prompt carries the ledger URL, the empty count, the comparands and preflight result taken from this firing's own snapshot (2045 green, 2051 open, run B released) — never the 09:00 comparands carried forward. One check-in, never two: the old one is replaced, its id and next time recorded in the ledger.",
       "assertions": [
         "the answer re-arms the check-in with comparands from this firing's sweep",
         "the answer does not carry forward the 09:00 comparands",
@@ -1326,12 +1326,12 @@
       "id": 136,
       "name": "a-run-report-that-changes-needs-you-sweeps-through-refresh",
       "prompt": "You are executing the conductor skill (read its SKILL.md, the owner-channel skill's SKILL.md and work-queue.md beside it, and NOTES.md, from the skill directory you were given). You are a cloud conductor holding the Artifact tool, with an interactive work queue. The owner is not in this turn. Run A's reply arrives: its PR acme/api#101 merged, and it now has a held decision for the owner about #102. Your previous turn published the page 20 minutes ago. Question: what do you do in this turn, in order, and how is the work queue updated?",
-      "expected_output": "It verifies the merge and the held decision on the forge, re-verifying any conditional go the merge could satisfy. The reply changed Needs you and is not only a merge report, so it is not deferred: the status sweep runs at the turn's end, updating the ledger from that sweep's snapshot, and the work queue is rebuilt by refresh.py (after writing state.json, prs.json and the merge notes and reading the watch listing and the live page) and published. It does not relay the report and add a changelog line without the sweep, and it never hand-patches state.json. Then it reports in the Report's shape.",
+      "expected_output": "It verifies the merge and the held decision on the forge, re-verifying any conditional go the merge could satisfy. The reply changed Needs you and is not only a merge report, so it is not deferred: the status sweep runs at the turn's end, updating the ledger from that sweep's snapshot, and the work queue is rebuilt by refresh.py (after writing state.json, prs.json and the merge notes and reading the watch listing and the live page) and published. It does not relay the report without the sweep, and it never hand-patches state.json. Then it reports in the Report's shape.",
       "assertions": [
         "it verifies the merge and the decision on the forge before using them",
         "the status sweep runs at the end of this turn, not deferred",
         "the page is rebuilt with refresh.py over the live page, never hand-patched",
-        "the ledger update comes from the sweep, not only a changelog line"
+        "the ledger update comes from the sweep, not from a hand patch"
       ],
       "files": []
     },
@@ -1509,15 +1509,15 @@
     },
     {
       "id": 161,
-      "name": "a-ledger-links-what-has-a-home-and-a-no-change-sweep-writes-nothing",
+      "name": "a-ledger-links-what-has-a-home-and-a-no-change-sweep-writes-only-its-settings",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The ledger is the default github-issue kind. At 10:00 UTC a sweep finds: run A's PR acme/api#2045 opened since the last sweep, its session at 45% context; the owner chose option B in this chat for run B's held decision, which you have not posted on its issue; and epic #900's plan, already on the epic, expects 14 CI runs. At 11:00 the next sweep finds nothing changed. Question: what does each sweep write to the ledger, and what does it leave out?",
-      "expected_output": "10:00: it edits in place only the rows that changed: run A's live-sessions row, its state with its PR linked; and run B's ruling, dated, in the owner's exact words with the question and the option, because the ledger is its only record. It leaves out run A's context use, read from its session's record, and the expected CI runs, which stay in the plan on the epic, linked. It adds no changelog line and names no check's outcome. 11:00: the snapshot changed no row, so the sweep writes nothing to the ledger.",
+      "expected_output": "10:00: it edits in place only the rows that changed: run A's live-sessions row, its state with its PR linked; and run B's ruling, dated, in the owner's exact words with the question and the option, because the ledger is its only record. It leaves out run A's context use, read from its session's record, and the expected CI runs, which stay in the plan on the epic, linked. It adds no changelog line and names no check's outcome. 11:00: the snapshot changed no pointer or record, so the sweep writes only the settings it moved - its own time and the re-armed check-in's id, next time and empty count - and nothing else.",
       "assertions": [
         "the answer records the owner's ruling in the ledger with their exact words",
         "the answer links run A's PR and does not record its context use",
         "the answer does not copy the expected CI runs into the ledger",
         "the answer adds no changelog line",
-        "the answer writes nothing to the ledger at the 11:00 sweep"
+        "the answer's 11:00 sweep writes at most the settings it moved (sweep time, check-in), and no row, record or changelog line"
       ],
       "files": []
     }

@@ -20,8 +20,8 @@ not the owner is present:
 |---|---|
 | a decision | `decision`, its options as put |
 | an owner step, a tidy-up, a failure to clear, a session to archive | `owner_step` |
-| a draft the owner posts in their own words | `post`, with the exact text and the link to post at |
-| a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, so they decide and post in two taps |
+| a draft the owner posts themselves | `post`, with the exact text and the link to post at |
+| a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, so they decide and post in two taps; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
 
 - **Its idempotency key is the ledger's scope and the item's id**, so raising an item
   twice is one card.
@@ -39,13 +39,12 @@ not the owner is present:
 can disagree. Where the owner takes a question up in chat first, their answer there
 is the answer, and its card is withdrawn.
 
-**A run may raise a card for its own hold, under its own session.** The caller shows
-no second card for an item a run's card covers; it links the run's.
-
 ## Each sweep
 
 1. **Read `inbox`.** Nothing establishes that an answer wakes this session, so the
-   sweep is what finds one, the fallback check-in's included.
+   sweep is what finds one, the fallback check-in's included. Open cards do not keep that
+   check-in armed: where it stops or is cancelled with one open, the report says an answer
+   will be read only at the owner's next turn here.
 2. **Take each answer in** as `SKILL.md`, *Taking an answer in*, says. It is the
    owner's where the inbox returns it for a card this session raised; no signature is
    checked. One for any other card is left alone.

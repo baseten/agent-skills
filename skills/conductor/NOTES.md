@@ -787,7 +787,8 @@ so the next context, after a clear, does not rediscover and re-report them.
 - **Gone:** the changelog, which nothing read back and which the document's own history holds; each run's context use, which *8. Context clear* reads afresh from the session's record every sweep; expected CI runs, which sit in the plan on the epic; and the prose about the work queue, whose state is now one line, the channel and how to reach it.
 - **Linked, not copied:** a run's PRs, a decision, an owner step, a ruling recorded at its site.
 - **Kept whole, because nothing else holds them:** gos and rulings given in chat or on the channel (since #309 the conductor posts none on a forge, so the ledger is their only record, and protected rule 3's trust rests on it), pending drafts, dispatch prompts as sent, handovers, own-write ids. Shrinking any of these would lose state, not repeat it.
-- **Written only where it changed.** A sweep that changed no row writes nothing. A per-sweep changelog line had made every quiet sweep a write.
+- **Written only where it changed.** The first wording said a sweep that changed no row writes nothing. The contradiction pass caught it: a quiet sweep still re-arms its check-in and may republish, so a restart would have confirmed a dead id. Such a sweep writes the settings it moved, and no more.
+- **Named, because the changelog had been holding them:** retirements with their recovery refs, messages held for a stale run, PRs moved to another run, a local run's route, and out-of-scope sessions. Each is required by another section and none had a line of its own.
 
 The size budget stays, with its example changed from changelog lines to retired runs' prompts and handovers and posted drafts, the parts that still grow. A handover whose issues are open is state and stays.
 

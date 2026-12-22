@@ -34,8 +34,9 @@ decides:
 is not in this context; never read another's.** Holding a tool names nothing: an
 Artifact tool or a connected inbox server that nobody named leaves the channel chat.
 **A named channel this session cannot use falls back to chat**, said once in the
-report with what is missing, and is tried again at the next start. The caller
-records the channel chosen, and what its file says reaches it.
+report with what is missing, and is tried again at the next start. The caller records
+the channel named, any fallback beside it, and what its file says reaches it; **chat
+that nobody named is recorded as the default, and names nothing at a restart**.
 
 **The channel is private to the owner, and a view, never a record.** It renders the
 caller's snapshot of this turn, never a memory of an earlier one; nothing is recorded
@@ -102,6 +103,6 @@ its link; in progress, naming who has it; or the owner's, with their exact next 
 
 **Show the turn's snapshot where *Needs you* changed, emptied included, and at every
 turn the caller owes it unchanged** — `status`, a scheduled firing, an answer taken in.
-In chat the report is the showing. Another channel's file sets its own pace; no pace,
-and no caller, ever defers a showing until the owner is back. The report links the
+In chat the report is the showing. Another channel's file sets its own pace; no pace, and no caller, ever defers a showing until the owner is back. **Rendering a page
+or raising a card is showing, not asking**, so it needs nobody present. The report links the
 channel beside the record, and only where the record names it.
