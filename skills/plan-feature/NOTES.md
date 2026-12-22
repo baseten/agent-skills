@@ -278,7 +278,11 @@ exists. **Why re-read before any retry, and confirm labels:** see
 check every image after writing:** the design pass and the writing are separate
 steps, and the image is the thing that quietly fails to make it across. **Why
 `normalize-github-dependencies`:** it already owns proving a transport before
-writing edges. **Why `validate-backlog` after the write:** it validates issues, and
+writing edges, and the owner's ruling on #273 (2026-12-16) is that every skill
+that writes a DAG sets native blocked-by edges through GitHub's API, so the plan's
+`Blocked by:` lines are not left as prose; a same-repository edge is proven by a
+successful read of the target's blocked-by list, a cross-repository one still by a
+known-true case (`validate-backlog`, *Transport visibility*). **Why `validate-backlog` after the write:** it validates issues, and
 the draft's children are not issues yet.
 
 ## 9. Report
