@@ -10,7 +10,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 `SKILL.md` went from 13,284 words to about 5,920. About 2,800 words moved to files a run opens on entry, and about 4,400 are gone. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*: state the goal, the limits and the interface, and let the model work out the steps. Each condition was listed before the cut and looked for after it, and nothing here was meant to change a verdict. Every heading stays, because other skills cite them; where the text moved, the heading keeps the rule a reader must not miss and names the file.
 
-**The files.** `runtime-remote.md` holds what only tier 2 needs. `watching-worker.md`, `held-workers.md` and `capture.md` are each one rare branch. `capture.md` is never opened on tier 2, whose checkouts the parent cannot reach.
+**The files.** `runtime-remote.md` holds what only tier 2 needs. `watching-worker.md`, `held-workers.md` and `capture.md` are each one rare branch. On tier 2, whose checkouts the parent cannot reach, `capture.md` is opened only to list or end recovery refs, as a restart and a merge gate do.
 
 What went, by section:
 

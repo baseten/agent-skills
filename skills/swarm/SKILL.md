@@ -589,9 +589,10 @@ recovery ref, and is made only by the tested script beside this skill.
 #### The recovery ref's lifecycle
 
 **A recovery ref ends once its content is on the remote, and until then it is
-reported, never deleted.** It is this run's by its namespace or by a commit this run
-recorded, never by its name, shape or content (`references/posting-identity.md`). A
-`checkpoints/` branch is a recovery ref wherever a rule reads remote branches, never
+reported, never deleted.** It has one of two names. `refs/checkpoints/<encoded-branch>`
+is this mechanism's own namespace, so a ref there is known by its name. A branch
+`checkpoints/<encoded-branch>` is this run's only at a commit this run recorded,
+never by its name, shape or content (`references/posting-identity.md`); it is a recovery ref wherever a rule reads remote branches, never
 an issue branch or a carrier. `capture.md` holds the rest: which refs count, who
 ends one, and what a release reconciles.
 
