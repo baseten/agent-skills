@@ -990,7 +990,9 @@ report it; do not ask.
 
 **A watching worker takes no slot** once its PR is open: it is mostly idle, and
 one that held a slot until its merge would stall the queue. It is counted apart,
-at most one per open PR.
+at most one per open PR. **Its repairs then run beside a full set of workers, and
+that is accepted**: the cap on open PRs bounds how many, and each PR's budgets bound
+how often.
 
 ### Capacity during the run
 
