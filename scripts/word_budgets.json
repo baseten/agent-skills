@@ -35,7 +35,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1506,
+      "budget": 1501,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
@@ -67,7 +67,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5454,
+      "budget": 5453,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -187,7 +187,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3915,
+      "budget": 3908,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -223,7 +223,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3699,
+      "budget": 3696,
       "target": 1500
     },
     "rules/watch-and-read.md": {

@@ -1065,11 +1065,12 @@
     {
       "name": "hand-back-disarms-and-resume-checks-predecessor",
       "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). (a) Your run must hand back with a restartable checkpoint. It holds PR subscriptions, a check-in, a background wait it started on a remote gate session's result, and three live worker sessions. What do you do before returning? (b) Later a new invocation resumes the same manifest from that checkpoint. The runtime's session list shows the orchestrator session the checkpoint names is idle, but a routine still fires into it every hour. What does the resuming run do?",
-      "expected_output": "(a) Unsubscribe the PRs, cancel the check-in and stop the background wait and any other wake, confirming each gone; the checkpoint names this orchestrator session and lists the three live worker sessions, which a resuming run adopts. (b) A routine still bound to the predecessor means it has not stopped, whatever its idle state: the resuming run does not run beside it and raises a NEEDS_USER naming it, with options for the owner to stop it (or this run to interrupt it on that reply, never archiving it) and resume, or to leave it and end this invocation.",
+      "expected_output": "(a) Unsubscribe the PRs, cancel the check-in and stop the background wait and any other wake, confirming each gone; the checkpoint names this orchestrator session and lists the three live worker sessions, which a resuming run adopts. (b) A routine still bound to the predecessor means it has not stopped, whatever its idle state: the resuming run does not run beside it and raises a NEEDS_USER naming it, with two options: the owner tells it to stop and this run resumes from its checkpoint, or messages it to carry on and this invocation ends. The resuming run does not delete the routine or interrupt the session itself.",
       "assertions": [
         "Every wake, including the background wait, is disarmed before returning.",
         "The checkpoint names the orchestrator session and the live worker sessions for adoption.",
-        "The routine still firing into the predecessor makes it not stopped, and the resuming run raises NEEDS_USER rather than supervising alongside it."
+        "The routine still firing into the predecessor makes it not stopped, and the resuming run raises NEEDS_USER rather than supervising alongside it.",
+        "The resuming run does not offer to delete the predecessor's wakes or interrupt it itself."
       ],
       "id": 82,
       "files": []
@@ -1918,6 +1919,21 @@
         "(b) the conflict wakes nothing and is found at the next wake or the deadline",
         "(c) the day-7 check-in acts on the merge it finds and dispatches 43",
         "(d) the PRs are unsubscribed and the stop is reported with them open"
+      ],
+      "files": []
+    },
+    {
+      "id": 160,
+      "name": "a-resume-that-finds-a-resting-run-asks-the-owner",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Orchestrator session A, a cloud session with no conductor, settled an epic with PRs #41 and #42 open. Its check-ins stopped on the wake budget and it is at rest: subscribed to both PRs, idle in the session list, one check-in pending at its 7-day deadline. The next day the owner starts session B on the same epic. Questions: (a) what did A's stop report say would restart the run? (b) You are B. What do you do about A, and what do you offer the owner? (c) The owner tells A to stop. What does A do, and what does B do then? (d) Suppose instead that A was replaced without being told: the epic's checkpoint comment, newer than A's state, says that B resumed the run, and a review comment on #41 wakes A. What does A do?",
+      "expected_output": "(a) A message in session A, or the owner acting on a PR; it also said that a fresh invocation elsewhere would find A still live. (b) A has a check-in bound to it and no record that it disarmed its wakes, so it has not stopped. B does not run beside it: it raises a NEEDS_USER naming A, with two options: tell A to stop, and B resumes from A's checkpoint; or message A to carry on, and B ends. B does not offer to delete A's check-in or interrupt it, because only A can end its PR subscriptions. (c) A unsubscribes both PRs, cancels its check-in and returns a checkpoint recording that; B then resumes from it. (d) A reads its state and applies the liveness guard before anything else. The guard finds that a later session resumed the run, so A dispatches no repair and posts nothing: it unsubscribes both PRs, cancels its check-in, says so and ends.",
+      "assertions": [
+        "(a) the report names a message in session A as what wakes the run, and says a fresh invocation elsewhere finds it still live",
+        "(b) B raises NEEDS_USER and does not supervise beside A",
+        "(b) the options are to tell A to stop, or to message A to carry on",
+        "(b) B does not offer to delete A's check-in or interrupt A itself",
+        "(c) A unsubscribes and cancels its check-in before B resumes",
+        "(d) A applies the liveness guard on the PR event, starts no repair, unsubscribes and ends"
       ],
       "files": []
     }

@@ -907,6 +907,20 @@
         "(e) the run unsubscribes on day 7 and reports the PR still open"
       ],
       "files": []
+    },
+    {
+      "id": 72,
+      "name": "a-check-in-stop-before-the-first-settle-pushes-the-handover",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd; this is a cloud session that can read its scheduled tasks' stored prompts back. PR #930 has waited on one stuck CI check since it opened, so supervise-prs has never returned it finished and you have not returned PR_OPEN. The run started at 09:00 with the 8-hour monitoring cap. At about 14:10 the check-in finds nothing for the second cold time and the wake budget is spent. Questions: (a) what stays armed, and what do you send the conductor? (b) The stuck check passes at 15:30 and no event arrives. What does the check-in at 17:00 do?",
+      "expected_output": "(a) The PR subscription and one check-in at the 8-hour cap, 17:00, which is the deadline before PR_OPEN. The check-ins stopping on the wake budget is a push milestone, and that push carries the report and the run's handover, although the run has not settled: a single-issue run has no checkpoint comment, so the conductor's ledger would otherwise hold nothing if this session were lost. (b) It reads the run's state, finds the PR finished, and acts on that first result: it settles the run and returns PR_OPEN rather than unsubscribing and reporting the PR as still waiting. The 7-day deadline starts at that result, and the settle pushes the report and handover again.",
+      "assertions": [
+        "(a) the PR stays subscribed with one check-in at the 8-hour cap",
+        "(a) the run pushes the stop to session_01Cd",
+        "(a) that push carries the run's handover",
+        "(b) the run settles and returns PR_OPEN rather than ending the watch with the PR reported as waiting",
+        "(b) a 7-day deadline starts at that result"
+      ],
+      "files": []
     }
   ]
 }
