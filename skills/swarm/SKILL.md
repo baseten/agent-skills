@@ -251,7 +251,8 @@ in one message:
 - an item for the owner it has not reported yet, or a comment by the invoking
   user's account outside its own write ids that its *Pass* does not answer, by
   URL. The parent reads that comment at its site, under its own reply test;
-- its watch ending with the PR open.
+- its watch ending with the PR open, `cannot-watch` included: that worker holds no
+  subscription, so it stops, and the parent takes the PR back at once.
 
 Each carries the PR's `supervise-prs` record: counters, own write ids, held
 replies in full, `last repair`. The parent checks it against the forge once
@@ -617,7 +618,8 @@ them —
 **Nothing waits on a message.** While the return channel is present, a check-in armed
 to notice remote completions keeps the cadence the caller's *wake budget* shared
 rule gives it — a message shortens nothing it relies on and lengthens nothing — and
-is never dropped: it is the safety net for the message that never comes.
+is never dropped, bar where that rule stops it because every live worker is at rest on
+its PR: it is the safety net for the message that never comes.
 
 **A session whose own checkpoint records it handed back acts on no
 message**: it replies in one line at most, naming its successor where it knows one, and

@@ -61,7 +61,7 @@ Reusable worker skills:
 6. **The model is selected per issue, and Sonnet is the default where the selection does not say otherwise** (see Model and skill policy, which owns the assignment and the escalation ladder). Use the strongest available reasoning model for orchestration when appropriate.
 7. **Only validated READY work is dispatched.**
 8. **Execution dependency is not automatically Git ancestry.** Stack only where code ancestry requires it.
-9. **The parent/orchestration layer owns long-lived PR state.** Implementation and repair workers are bounded and short-lived.
+9. **The parent/orchestration layer owns long-lived PR state.** Implementation and repair workers are bounded and short-lived, bar one given its PR's watch, which reports that state to the parent.
 10. **Retries and repairs are bounded.** Persistent failure becomes `NEEDS_USER`.
 11. **Recovery is idempotent.** Never duplicate work, branches, PRs, or repairs after restart.
 12. **Merges are opt-in per repository, and gated even then.** By default the run performs no merge. It may merge a PR only through the merge gate, and `settle-and-merge`, *The merge gate*, is that gate's only definition — this invariant and every other site defer to it. Everything outside the gate stays where it was: the user's separate `merge-stack` authorization.
@@ -684,7 +684,7 @@ The worker-session line makes the loop's release reconciliation a lookup rather 
 
 # CI/review repair
 
-`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, dispatched through `swarm` on the model it chooses. What stays here:
+`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses: dispatched through `swarm`, or run in a watching worker's own session. What stays here:
 
 **A producer merge can turn this run's open PRs in another repository red.** `references/ci-attribution.md`, *A producer merge*, classifies that red as expected-red, and `supervise-prs` reports it and counts it as surfaced. **The remedy is this run's**, because it needs authority over the PRs' bases:
 

@@ -53,7 +53,7 @@ A composed skill that is unavailable, listed neither bare nor under a `<plugin>:
 
 **One PR, one supervisor, and it is the session this skill was invoked in**: a run, or the worker a run gave the PR's watch (`swarm`, *A worker that watches its PR*), and then the run invokes nothing here for that PR and never subscribes to it. In that worker, its parent's messages carry the per-pass inputs that section names — a finding to repair, and a moved base, which is a refresh owed where the PR conflicts or its stack parent moved. A repair pass never waits for the next CI or review event (`repair-pr`, *Hard constraints*). One owner arming a subscription and a bounded check-in over the same PR is what *Wait* requires, not a second loop.
 
-The platform observes; this skill decides. Use Claude Code's background PR watch or an explicit subscription such as `subscribe_pr_activity` where they exist; whether a budget allows a repair, and which pass, is decided here, whatever the subscription's posture says (`references/platform-pr-posture.md`, *The override*). Build no duplicate monitor, and keep no agent alive per PR only to wait.
+The platform observes; this skill decides. Use Claude Code's background PR watch or an explicit subscription such as `subscribe_pr_activity` where they exist; whether a budget allows a repair, and which pass, is decided here, whatever the subscription's posture says (`references/platform-pr-posture.md`, *The override*). Build no duplicate monitor, and keep no agent alive per PR only to wait, bar the worker a run gave its watch, which rests between events.
 
 ## The per-PR record
 
