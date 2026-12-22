@@ -636,7 +636,7 @@ either  -> repairs only through a `repair-pr` pass `supervise-prs` dispatches
 
 A worker given no watch never supervises its PR and is never resumed to repair it — only a dispatched `repair-pr` pass repairs (`references/platform-pr-posture.md`, *The override*) — and a Dynamic Workflow never supervises anything (*Parent supervision loop*).
 
-**A PR a worker watches stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**: its per-PR record is the one the worker's last milestone carried, checked against the forge. Send that worker the base moves, findings and stand-downs that section lists, and stand it down before a restack after its stack parent merges, a gate-authorized `merge-stack` run that rewrites its branch, or an escalated or last repair.
+**A PR a worker watches stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**: its per-PR record is the one the worker's last milestone carried, checked against the forge. Send that worker the messages that section lists, and stand it down before anything else touches the PR, as its *Anything else that must touch the PR* paragraph says — a renumber (`artifact-collisions.md`) and a merge-gate branch update included.
 
 **What this run passes `supervise-prs`** — in its own loop, or in a watching worker's prompt, where the wait, dispatch and return inputs are `swarm`'s:
 
