@@ -15,7 +15,7 @@ is a few lines in a result that already exists.
 **Why it applies no `run-start` rule.** It is composed inside a run, which has
 already printed its version line and done its layer hand-off.
 
-## Inputs
+## When it runs
 
 **Why a branch with an open PR is skipped.** From there `supervise-prs` owns the
 review rounds and their budget. A second loop pushing fixes to the same head
@@ -38,7 +38,11 @@ which is the method `docs/review-fix-workflow.md` argues for. It also gives a
 restart something to count.
 
 **Why a decision doesn't stop the loop.** It would be a hold by another name. The
-caller already has a route for a `DECISION`, and the finding travels it.
+caller already has a route for a `DECISION`, and the finding travels it: core's
+Output, then `implement-issue`'s findings or `backlog-orchestrator`'s record, then
+`summarize-wave` and the merge gate. The first draft named the finding in core's
+Output alone, and this skill's own first round on its own branch found that
+neither caller passed it on.
 
 ## When it ends
 
@@ -47,10 +51,15 @@ in the last round and leave them in, which is worse for the people reading next.
 The caller's checks and the bot review still run on the fixed head, and the
 report says how the loop ended.
 
+**Why a second implementation attempt gets no new rounds.** The count belongs to
+the branch, so that failing the checks can't buy three more. The report says
+what went unread, and the bot review reads the whole diff.
+
 **Why the limit is fixed.** "Is there anything left to say" is always yes, and
 the run whose findings keep coming is the one that would raise its own limit.
 
 **Why the count lives in a commit trailer.** A restarted session has the branch
 and may have nothing else. A count kept in the session is one a new session
-resets. A clean round leaves no commit, so a restart after one reviews again,
+resets. Findings set aside are not put there: a commit message is public, and one
+of them may be a security gap. So a restart can lose them, and says so. A clean round leaves no commit, so a restart after one reviews again,
 which costs a round and changes nothing.

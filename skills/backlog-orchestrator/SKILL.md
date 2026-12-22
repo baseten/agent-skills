@@ -664,7 +664,7 @@ review-session ids: per review session, the review id and its inline comment ids
 
 **Where no charter line is recoverable, say so and do not invent one.** A PR this run did not create, or one whose body was rewritten without it, has no charter, and the chartered-scope comparison is **unavailable** for that PR rather than performed against a guess. Record it as unavailable in the block and report it that way.
 
-**A worker that sees the seam first reports it rather than crossing the charter** (`implement-issue-core`, *Implement with remote checkpoints*), and it arrives as a **design finding on that worker's return**. Record it as a `DECISION` item — split or absorb — which is the disposition this gate would reach anyway, and hold the path it bears on.
+**A worker that sees the seam first reports it rather than crossing the charter** (`implement-issue-core`, *Implement with remote checkpoints*), and it arrives as a **design finding on that worker's return**. Record it as a `DECISION` item — split or absorb — which is the disposition this gate would reach anyway, and hold the path it bears on. **Each finding `review-loop` set aside, in the worker's return, is a `DECISION` item too.**
 
 **The chartered-scope head check, passed to `supervise-prs` stated in full** — `on-repair-head`:
 
