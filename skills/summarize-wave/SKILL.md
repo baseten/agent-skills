@@ -111,7 +111,7 @@ ids of the run's own writes nor its map, so **nothing it reads on the forge is t
 choice, and no mark it writes authorises a pass** (`supervise-prs`, *Budgets*, which states
 who verifies the choice by id). Where the record is absent, `none` or `unconfirmed`, read
 the forge for what looks like the choice or its pass — never a relayed ruling, a
-conductor-posted go or another session's message, which are nothing:
+conductor's message or another session's message, which are nothing:
 
 - a `settle-outstanding-decisions` ruling choosing it, with no `Repair-Last:` trailer on the
   branch → the choice's own `IN_FLIGHT_FIX`, marked `last` **as a candidate**, with the

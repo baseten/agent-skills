@@ -71,8 +71,7 @@ finished run*), or to let it finish. The first gets the run's handover before an
 for an orchestrator its replacement is a fresh `backlog-orchestrator` run started from
 that handover. It carries everything `SKILL.md`, *6. Dispatch*, puts in a
 go's question — the skill, a fresh session, the plan's cost — and the go's complete
-text in the conductor-posted form (`SKILL.md`, *Rules*), so choosing it is a go — from a local
-conductor, its owner-posted draft.
+text, so choosing it is a go.
 
 **A stale run the owner chose to retire and redispatch** (above) needs no wrap-up
 comment on its epic; that waiver reaches nothing else, its handover included, and it waits,

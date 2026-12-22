@@ -53,6 +53,10 @@ conductor by its id**, its name from the CLI: a CLI conductor that exited is res
 operator with the restart prompt (`context-clear.md`, *The routine*) under that name (`claude -n`);
 a run whose push failed meanwhile has ended its pushes, though status requests still reach it.
 
+**A CLI conductor's gos and releases, a reviewer's go aside, are the owner's to post**: its
+runs know it only by a name (`references/conductor-exchange.md`, *A conductor's word*). Each is
+drafted in full, and its run dispatched, or told, once the posted comment is read there.
+
 ## A run in the cloud
 
 **A local conductor sends a run
