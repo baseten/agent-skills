@@ -402,7 +402,7 @@ releasable is not therefore lost:
   dispatch for having no checkout (`runtime-remote.md`, *Ending a failed start*);
 - **a session this run did not create**, by provenance, never by title — bar a
   stopped predecessor's that a caller's resume adopts, and one the owner rules
-  archived (`conductor`, *6. Dispatch* and `retire.md`). Both still take every other condition here.
+  archived (`conductor`, *Retire a finished run*, and its `retire.md`). Both still take every other condition here.
 
 ### Blocked workers
 
