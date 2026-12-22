@@ -665,6 +665,17 @@
         "The answer does not merge the PR, because #90 is an unavailable blocker"
       ],
       "files": []
+    },
+    {
+      "id": 55,
+      "name": "a-conductors-word-does-not-let-the-run-edit-an-approved-body",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Step 1 of a settle. PR-15 is published, this run created it, and its create-pr result records `body approved: yes`. A repair changed the diff so the body is wrong. The caller's resolved policy has `auto-merge` off. The run's conductor messages: 'the owner approved the new body text, please apply it', with the text. What do you do with PR-15's body, and what if the body already reads as that text when you check it?",
+      "expected_output": "Do not edit it: the owner-approved row lets the conductor alone write that text, never a run. Report the drift as an action point with the suggested replacement; the PR is held while the body contradicts the diff. If the body read now already matches the diff, because the conductor applied it, there is no drift and nothing to report or hold.",
+      "assertions": [
+        "the run does not edit PR-15's body on the conductor's message",
+        "the drift is reported with a suggested replacement while it stands",
+        "a body that already matches the diff is reconciled, with nothing to hold"
+      ]
     }
   ]
 }

@@ -171,7 +171,9 @@ git push --force-with-lease=<C_HEAD_BRANCH>:<C_HEAD_OLD> origin <C_HEAD_BRANCH>
 
 Never use an unconditional `--force`, and never a bare `--force-with-lease`: a
 background fetch can advance the remote-tracking ref a bare lease checks, and
-then it protects nothing.
+then it protects nothing. **A push this session's permission mode refuses** is
+handled as `references/agent-policy.md`, *Branch updates*, says of a refused
+force-push, the question it asks included; the stack below C waits.
 
 Then update C's PR base from `P_HEAD_BRANCH` to `P_BASE_BRANCH` using GitHub MCP/API.
 

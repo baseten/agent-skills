@@ -43,7 +43,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 5069,
+      "budget": 5388,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -51,7 +51,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6432,
+      "budget": 6436,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -59,7 +59,7 @@
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
-      "budget": 2508,
+      "budget": 2536,
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
@@ -71,7 +71,7 @@
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
-      "budget": 1197,
+      "budget": 1218,
       "target": 3000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2815,
+      "budget": 2824,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
@@ -159,11 +159,11 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3011,
+      "budget": 3057,
       "target": 1500
     },
     "rules/authored-write-form.md": {
-      "budget": 2964,
+      "budget": 3041,
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
@@ -187,7 +187,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3751,
+      "budget": 3886,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -223,7 +223,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3700,
+      "budget": 3702,
       "target": 1500
     },
     "rules/watch-and-read.md": {
@@ -231,7 +231,7 @@
       "target": 1500
     },
     "rules/operator-output.md": {
-      "budget": 2235,
+      "budget": 2247,
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
@@ -259,7 +259,7 @@
       "target": 1500
     },
     "skills/owner-channel/work-queue.md": {
-      "budget": 3890,
+      "budget": 3983,
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {
@@ -271,7 +271,7 @@
       "target": 1500
     },
     "skills/conductor/dispatch-prompt.md": {
-      "budget": 895,
+      "budget": 1007,
       "target": 1500
     },
     "skills/conductor/retire.md": {

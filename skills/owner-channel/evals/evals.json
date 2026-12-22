@@ -615,6 +615,19 @@
         "the answer takes owner-1's option b in, ledger before ack"
       ],
       "files": []
+    },
+    {
+      "id": 169,
+      "name": "a-decision-the-owner-must-also-post-is-one-card-with-its-text",
+      "prompt": "You are executing the owner-channel skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The channel is the work queue. A stalled review round's DECISION on https://github.com/acme/api/pull/88 can only be released by the owner's own reply there; it offers two options. Questions: (a) how many cards does the page carry for it, and what does each option hold; (b) what does build.py do if one option has no text to post; (c) what is the owner told about answering on the page alone?",
+      "expected_output": "(a) One decision card, with the PR comment's URL as its site and each option carrying the exact text to post; no second draft card. (b) It refuses the state, naming the option. (c) The card says the run acts only on the reply at the site.",
+      "assertions": [
+        "one card and no separate draft",
+        "every option carries the exact text to post",
+        "build.py refuses a site whose option has no post text",
+        "the card says the run acts only on the reply at the site"
+      ],
+      "files": []
     }
   ]
 }
