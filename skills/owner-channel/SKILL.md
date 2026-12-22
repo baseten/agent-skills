@@ -53,11 +53,12 @@ and one of these kinds:
   *Questions*). **An item offering *last repair, then stop* carries that option only
   as "answer at <site>"**: no channel's answer chooses it;
 - **a draft the owner posts themselves**, from any surface — a held review-thread
-  reply, a ruling or go left to them, a comment, a message, a line of a PR body — in
+  reply, a ruling or go left to them, a comment, a message, a PR body change the caller may not apply — in
   full, never as an item pointing at the record: its exact text, the link to post it
   at, and a held reply's fix SHA, re-checked — one no commit on the pushed head matches is
   marked and never withheld — with every comment posted in its thread since the fix, read
-  fresh (`references/review-feedback.md`, *Held replies*). It is handed over,
+  fresh (`references/review-feedback.md`, *Held replies*). Its links are markdown, Slack
+  bold is `*single asterisks*`, and its link opens the exact comment it answers. It is handed over,
   never asked as an approval, and nothing on a channel posts it or resolves a thread;
 - **an owner step, a failure only the owner can clear, or a session to archive**, each
   with the exact act.

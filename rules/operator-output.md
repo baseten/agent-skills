@@ -29,9 +29,9 @@ A reporting turn ends with these, in this order, each omitted when empty:
    - **Review or assign a reviewer**
    - **Review and submit** — a review drafted for the owner (`conductor`, `reviewers.md`): its drafts link, the recommendation and the blocking count; or the owner's own pending review on a run's PR (`conductor`, *Report*): the PR's link and its draft count, labelled as the owner's drafts on the forge. The line never carries the draft text, and the draft is never under *Approve drafts*
    - **Decide** — asked as *Questions* says
-   - **Confirm in a session** — a prompt a run's or a reviewer's session waits on, naming the literal tool string (`swarm`, *Blocked workers*); a force-push held for approval also names the exact command waiting
+   - **Confirm in a session** — a prompt a session waits on, naming the literal tool string (`swarm`, *Blocked workers*); a force-push held for approval also names the exact command waiting, and a run's `blocked: permission` the exact line to type there
    - **Approve drafts** — each linked to its full text, or naming where it is held; the line never carries the text
-   - **Post yourself** — a draft the owner posts themselves: a reply or ruling for a review thread where no run posts (`resolve-pr-comment`, *Replies held for the owner*), with its fix SHA, or text for any other site, such as a Notion or Linear comment, a Slack message or a line of a published PR body: its link to post at, the full text on the owner's channel or in the run's report; never under *Approve drafts*, since nobody's approval lets a run post it
+   - **Post yourself** — a draft the owner posts themselves: a reply or ruling for a review thread where no run posts (`resolve-pr-comment`, *Replies held for the owner*), with its fix SHA, or text for any other site, such as a Notion or Linear comment, a Slack message or a line of a published PR body the conductor may not apply: its link to post at, the full text on the owner's channel or in the run's report; never under *Approve drafts*, since nobody's approval lets a run post it
    - **Owner steps**
    - **Clear a failure** only the owner can clear
 

@@ -86,6 +86,18 @@ nostatus = [f'{d.get("id")} (status {d.get("status")!r})' for d in st.get("decis
 if nostatus:
     raise SystemExit("refused: every decision carries a status, one of " + ", ".join(STATUSES)
                      + " (work-queue.md, Building it); wrong on " + ", ".join(nostatus))
+# a decision the owner must also post at its site shows the text to post (work-queue.md,
+# Drafts to post): a site with an option that carries no post is refused
+unposted = [f'{d.get("id")}/{o.get("id")}' for d in st.get("decisions") or []
+            if d.get("site") and d.get("status") in ("open", "answered", "yours") for o in d.get("options") or []
+            if not str(o.get("post") or "").strip()]
+if unposted:
+    raise SystemExit("refused: a decision naming a site carries the text to post on every option "
+                     "(work-queue.md, Drafts to post); missing on " + ", ".join(unposted))
+badsite = [str(d.get("id")) for d in st.get("decisions") or []
+           if d.get("site") and not str(d["site"]).startswith("https://")]
+if badsite:
+    raise SystemExit("refused: a decision's site is not https: " + ", ".join(badsite))
 if a.sessions:
     lacking = [r["id"] for r in sessions.missing(st, sessions.load(a.sessions))]
     if lacking:
