@@ -8,7 +8,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## What the #278 cut removed
 
-`SKILL.md` went from 13,284 words to about 5,920. About 2,800 words moved to files a run opens on entry, and about 4,400 are gone. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*: state the goal, the limits and the interface, and let the model work out the steps. Each condition was listed before the cut and looked for after it, and nothing here was meant to change a verdict. Every heading stays, because other skills cite them; where the text moved, the heading keeps the rule a reader must not miss and names the file.
+`SKILL.md` went from 13,284 words to about 6,060. About 2,800 words moved to files a run opens on entry, and about 4,400 are gone. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*: state the goal, the limits and the interface, and let the model work out the steps. Each condition was listed before the cut and looked for after it, and nothing here was meant to change a verdict. Every heading stays, because other skills cite them; where the text moved, the heading keeps the rule a reader must not miss and names the file.
 
 **The files.** `runtime-remote.md` holds what only tier 2 needs. `watching-worker.md`, `held-workers.md` and `capture.md` are each one rare branch. On tier 2, whose checkouts the parent cannot reach, `capture.md` is opened only to list or end recovery refs, as a restart and a merge gate do.
 
@@ -29,6 +29,8 @@ What went, by section:
 - #53: the answer hides the comment by its URL over GraphQL without naming `minimizeComment`. Neither text of this skill names that mutation; the *posting identity* rule does, and neither reader was given it.
 
 This was not the pinning round a protected rule's change needs.
+
+**The blind audit (2026-12-22).** It read the two texts clause by clause and found twelve places the cut had changed or blurred, all put back. The one that changed a verdict: a commit counted as reachable on any remote branch, where the test is the PR's own branch if there is one, so a repair that landed only on a side branch would have released its worker. The scenarios had not caught it. The others: escalation evidence named one case of two; everything waited for a watching worker's stand-down, the parent's own writes included; `SKILL.md` named only the recovery ref that is *not* known by its name; nothing sent a reader to `held-workers.md` before retiring an item; the send tool that works was recorded only here; and six smaller ones, mostly examples that carried a condition. The lesson for the next cut: a qualifying clause between dashes, and a list of examples, can each be the rule.
 
 **Observations that left `runtime-remote.md`:**
 

@@ -123,11 +123,11 @@
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 5953,
+      "budget": 6061,
       "target": 8000
     },
     "skills/swarm/capture.md": {
-      "budget": 706,
+      "budget": 709,
       "target": 1500
     },
     "skills/swarm/held-workers.md": {
@@ -135,7 +135,7 @@
       "target": 1500
     },
     "skills/swarm/runtime-remote.md": {
-      "budget": 2059,
+      "budget": 2087,
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
