@@ -138,8 +138,10 @@ there from the forge alone.
   trusts this session's message (`references/conductor-exchange.md`, *A conductor's
   word*). **That rule lists what such a message never carries — a merge or anything its
   gate reads, a repair's start, *last repair, then stop*, a held reply, a retirement among them.** Check each
-  ruling against it before sending; one it lists, the owner answers at its site, with the
-  text and link this skill hands them, told that a merge it holds stays theirs. **This skill posts no go on a forge.** One it
+  ruling against it before sending; one it lists is answered at its site: by the owner, with
+  the text and link this skill hands them, or, for a repair's start or an item the merge gate
+  reads, by the record this skill posts once they approved its complete text (*Relayed
+  rulings* there). The owner is told that every merge it holds stays theirs. **This skill posts no go on a forge.** One it
   drafted for the owner to post — every one, from the CLI (`runtime-local.md`) — counts
   once read at its site: the owner's account, not an own write by id, word for word the
   draft with nothing added, unedited, not superseded.

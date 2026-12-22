@@ -93,7 +93,7 @@ starts dispatch, which needs a go: the conductor's message, or the owner's reply
 
 **Why the hide sentence leads with the reply bar (the owner's blind protected-rule audit, 2026-12-11, finding 3, protected rule 3):** where the run itself put the question, the owner's reply is both the go that started the work and a reply to an item the run raised, and the reply must stay visible as the item's record. The sentence said so only in its closing parenthesis. It now says it in the main clause, with the same words as the *posting identity* rule's row, whose notes carry the reasoning; and it says a hidden go is still read as the go's record, since a reused run or a restart reads it again at its site.
 
-**Why every folded run posts only where it may (#327 review):** only the orchestrator's clause had the condition, though a single-issue run's issue is bound by the same *authored write form* rule.
+**Why every folded run posts only where it may (#327 review):** only the orchestrator's clause had the condition, though a single-issue run's issue is bound by the same *authored write form* rule. `conductor`'s `retire.md` accepts the wrap-up in the report too, or such a run could never be retired (audit of #328).
 
 ## A conductor's word
 
@@ -121,7 +121,7 @@ The conductor took these decisions on the owner's standing word (#298). A parall
 
 **Why a chat ruling goes to the ledger first (field feedback):** a run read the ledger seconds before the conductor saved a ruling to it, found nothing, and stalled. Writing the ledger first, with the owner's exact words, and then relaying, means a run that looks finds the ruling.
 
-**Why the owner's answer at the site still leaves a conducted run's merge to them (#327 review):** the rule promised that the answer cleared the item, but only the walkthrough retires one and it declines under a conductor, so an `auto-merge` run held its PRs for good and nobody was told. The text now says so, the cautious reading; whether the answer should let the run merge is put to the owner. `implement-issue`#70.
+**Why the owner's answer at the site still leaves a conducted run's merge to them (#327 review):** the rule promised that the answer cleared the item, but only the walkthrough retires one and it declines under a conductor, so an `auto-merge` run held its PRs for good and nobody was told. The text now says so, the cautious reading; whether the answer should let the run merge is put to the owner. The cost is the wave's, not one PR's, because the gate reads outstanding items across it (audit of #328). `implement-issue`#70.
 
 ## Relayed rulings
 
@@ -140,7 +140,7 @@ moved here, the line saying a declined request reaches the owner in the run's
 output stayed only in `swarm`, and a reader replied to the conductor alone. It is
 restated at the decision point.
 
-**Why a ruling that needs a code change is recorded (#327 review):** a run repairs from a recorded ruling's URL, so a relay alone was taken as delivered and the PR never moved. `backlog-orchestrator`#157, `conductor`#177.
+**Why a ruling that needs a code change is recorded (#327 review):** a run repairs from a recorded ruling's URL, so a relay alone was taken as delivered and the PR never moved. `backlog-orchestrator`#157, `conductor`#177. `conductor`, *Rules*, and `owner-channel` had kept saying only the owner posts it, which would have handed back a text they had already approved (audit of #328).
 
 ## Reports
 
