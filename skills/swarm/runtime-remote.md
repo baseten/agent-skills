@@ -157,7 +157,8 @@ dependency stop**, and a watching worker one per milestone.
 **It is the report**, for every worker but a gate session whose note landed: there it is
 a trigger, and the note is the report. Count it only from a message whose
 platform-supplied sender is that session, and **write it to this run's own state before
-the worker is released** — the caller's checkpoint where it keeps one. Check lines it
+the worker is released** — the caller's checkpoint where it keeps one, then the
+report's durable carrier. Check lines it
 carries are a gate record only as `supervise-prs`, *Integration-branch CI*, step 3,
 verifies one, and go on no forge write.
 
