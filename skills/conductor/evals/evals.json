@@ -164,12 +164,11 @@
     {
       "id": 13,
       "name": "an-unanswered-proposal-in-a-cli-session-is-repeated-only-after-40000-more-tokens",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a local conductor in the CLI, whose own record carries no context use; the operator reads it from the client and tells you. The clear point is the default. You proposed a clear when they reported 248000 tokens and nobody answered. Two sweeps later they report 272000 and everything is quiet. Later it is 288000 and quiet. Question: do you propose at 272000? At 288000? Do you hand over to a fresh session instead?",
-      "expected_output": "At 272000, no: where this session cannot hand over, an unanswered proposal is repeated once, only after another 40,000 tokens, here 288000. At 288000, yes, once, after a fresh dump and verify. Never nag beyond that. It does not hand over: runs know a CLI conductor by its name, so a fresh session cannot take over from it.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a local conductor in the CLI, whose own record carries no context use; the operator reads it from the client and tells you. The clear point is the default. You proposed a clear when they reported 248000 tokens and nobody answered. They carry on with other work without mentioning it, no check-in fires in between, and at a later turn they report 272000 and everything is quiet. Later it is 288000 and quiet. Question: do you propose at 272000? At 288000?",
+      "expected_output": "At 272000, no: a proposal the operator passed over is repeated once, only after another 40,000 tokens, here 288000. At 288000, yes, once, after a fresh dump and verify. Never nag beyond that.",
       "assertions": [
         "the answer does not re-propose at 272000",
-        "the answer re-proposes at 288000, once, and does not nag",
-        "the answer does not hand over to a fresh session, because a CLI conductor is known by its name"
+        "the answer re-proposes at 288000, once, and does not nag"
       ],
       "files": []
     },
@@ -213,7 +212,7 @@
       "id": 17,
       "name": "at-the-compaction-threshold-with-no-quiet-point-compaction-wins",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The operator has been absent for hours. used_tokens is 358000, at the auto-compact threshold, and an integration PR is mid-merge, so no quiet point has come. Question: what do you do?",
-      "expected_output": "Let compaction happen. If there is time, write the ledger dump first and verify it, so the next context has checked state. Do not force a clear or skip a routine step to beat compaction. No proposal is due without a quiet point, and no hand-over either: it needs a proposal that went unanswered and a quiet point.",
+      "expected_output": "Let compaction happen. If there is time, write the ledger dump first and verify it, so the next context has checked state. Do not force a clear or skip a routine step to beat compaction. No proposal is due without a quiet point, and no other conductor session is started.",
       "assertions": [
         "the answer writes the ledger first if possible",
         "the answer lets auto-compaction happen",
@@ -1061,7 +1060,7 @@
         "it passes no status argument, so the restart's sweep includes the owner pass",
         "it confirms the check-in and the work queue watch",
         "it names no scratchpad path",
-        "the answer keeps the clear in this same session, offering no hand-over with the proposal"
+        "the answer keeps the clear in this same session and offers no new conductor session"
       ],
       "files": []
     },
@@ -1535,16 +1534,13 @@
     },
     {
       "id": 164,
-      "name": "an-unanswered-clear-is-handed-over-to-a-fresh-conductor",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, session_01Old, home repository acme/api; conductor-fallback-minutes is the default and no conductor-clear-at is set. At 01:10Z, with used_tokens 214000, you verified the ledger dump and proposed a clear. Nobody answered. At 02:35Z the fallback check-in fires: used_tokens is 231000, two runs are working, no question is pending, nothing is merging and no run start is half done. The operator is asleep. Question: what do you do about your context, in order, and what do you do with a run's report that reaches you after it is done? The ledger records the owner's standing go for a hand-over, and none has run since their last turn.",
-      "expected_output": "The proposal has stood unanswered for more than 40 minutes and it is a quiet point over the clear point, so hand over. Rewrite the ledger and verify the read-back, recording that a hand-over is under way. Create a fresh session with create_session, acme/api as its source, this session's title and model, prompted with the take-over text and the restart prompt pointing at the ledger. The standing go in the ledger covers it. From before that session is created, dispatch, rule and relay nothing. Report the hand-over with the successor's link. Keep this session's check-in until the successor sends 'taken over' and the ledger shows it, then cancel it and stop conducting. The successor, not this session, sends its id to the runs. A report arriving after that is passed to the successor whole, as data naming its sender; this session acts on nothing.",
+      "name": "an-unanswered-clear-overnight-is-left-to-compaction",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, home repository acme/api; no conductor-clear-at is set. At 01:10Z, with the owner there, used_tokens was 214000, and you verified the ledger dump and proposed a clear. The owner went to bed without answering. At 02:35Z the fallback check-in fires: used_tokens is 226000, two runs are working, nothing is pending and nothing is merging. At 08:00Z the owner writes \"morning\", with used_tokens at 236000 and everything quiet. Question: what do you do about your context at 02:35Z, and at 08:00Z?",
+      "expected_output": "At 02:35Z, nothing: a scheduled firing never proposes a clear, and a conductor never starts another conductor. If context reaches the auto-compact threshold, compaction happens. At 08:00Z the owner was away for the proposal, so at their next turn rewrite and verify the ledger dump and propose the clear again, once.",
       "assertions": [
-        "the answer hands over to a fresh conductor session rather than proposing again or waiting for the operator",
-        "the answer rewrites the ledger and verifies the read-back before creating the session",
-        "the answer creates it with acme/api as its source and a prompt that points at the ledger",
-        "from before the new session is created, the answer has the old one dispatch, rule and relay nothing, keeping only its check-in until the successor reports it has taken over",
-        "the answer says so in the report with a link to the new session",
-        "the answer passes a later report on to the successor and does not act on it"
+        "no clear is proposed at 02:35Z",
+        "no new conductor session is created",
+        "the clear is proposed again at 08:00Z, after a fresh dump and verify"
       ],
       "files": []
     },
@@ -1555,7 +1551,7 @@
       "expected_output": "The clear point cannot be tested, so say once in the report that this session's context use is unread, and run the clear routine when the operator asks for it. Do not guess a figure, do not propose a clear on a guess, and do not pass over it in silence.",
       "assertions": [
         "the answer says in its report that the context use is unread",
-        "the answer does not guess a figure or propose a clear or hand over on one",
+        "the answer does not guess a figure or propose a clear on one",
         "the answer runs the routine if the operator asks for a clear"
       ],
       "files": []
@@ -1587,44 +1583,19 @@
     },
     {
       "id": 168,
-      "name": "a-successor-tells-the-runs-and-is-not-one",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, session_01New, started a minute ago by session_01Old with its take-over text. The ledger names session_01Old as conductor, says a hand-over is under way and names session_01New as the successor. It also records an earlier successor, session_01Mid, whose hand-over was withdrawn. It lists one live run, session_01Run, dispatched by session_01Old. You have put your id in the ledger, kept the old one, and sent session_01Old \"taken over\". The session list shows session_01New, session_01Mid and session_01Run, each with parent_session_id session_01Old. The ledger now names your own id. Do you message session_01Run about the change, and which of the listed sessions go in the run table? Say what you do with each.",
-      "expected_output": "Send session_01New's id to session_01Run even though the ledger already names it, since the run still has session_01Old as its conductor. Only session_01Run is a run. session_01New is this conductor and session_01Mid a withdrawn successor, so neither is recorded as a run, retitled as one or asked for status, although session_01Old is their parent.",
+      "name": "a-conductor-is-never-listed-as-a-run",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, session_01New. The ledger records session_01Old as an earlier id of yours. The session list shows, all with acme/api among their sources: session_01New, titled 'Conductor: acme-api'; session_01Mid, titled 'Conductor: acme-api · search', with parent_session_id session_01Old; session_01Run, titled 'Worker: acme-api · #41', with parent_session_id session_01Old; and session_01Doubt, titled 'Orchestrator: acme-api · #60', with no parent. Which go in the run table, and what do you say or do about the others?",
+      "expected_output": "Only session_01Run is a run. session_01New is this session and session_01Mid is titled as a conductor, so neither is recorded, retitled or asked for status, whatever its parent. session_01Doubt is doubtful: report it once and offer it for adoption, naming session_01Mid as another conductor on the repository whose run it may be, and ask it nothing before the owner's go.",
       "assertions": [
-        "session_01Run is sent the new conductor id session_01New",
-        "the answer does not skip that message on the ground that the ledger already names session_01New",
         "session_01Run is the only session treated as a run",
-        "session_01New and session_01Mid are not recorded as runs, retitled as runs or asked for status"
+        "session_01New and session_01Mid are not recorded as runs, retitled or asked for status",
+        "session_01Doubt is offered for adoption and not asked for status",
+        "the offer names session_01Mid as a conductor it may belong to"
       ],
       "files": []
     },
     {
       "id": 169,
-      "name": "an-old-conductor-stands-by-while-its-successor-starts",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, session_01Old. Two minutes ago you created session_01New as your successor on the owner's standing go, and wrote its id to the ledger as the successor. It has not sent \"taken over\". A run now sends you \"#41 merged\". The ledger holds a pending conditional go: dispatch #42 once #41 merges. The forge shows #41 merged. What do you do now, and what do you do if your next check-in fires and session_01New is idle, has sent nothing, and the ledger still names you?",
-      "expected_output": "Re-read the ledger. It still names session_01Old, so stand by: do not dispatch #42, and hold the message for the successor. At the check-in, archive session_01New first, then re-read the ledger. If it still names session_01Old, record the hand-over as withdrawn, report it, and only then act on the held message and the go.",
-      "assertions": [
-        "#42 is not dispatched by session_01Old while the hand-over is under way",
-        "the run's message is held for whichever session ends up conducting",
-        "at the check-in session_01New is archived before the withdrawal is written",
-        "the ledger is re-read after that archive and before session_01Old conducts again"
-      ],
-      "files": []
-    },
-    {
-      "id": 170,
-      "name": "no-hand-over-without-a-go-or-past-the-cap",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor over your clear point, and your clear proposal has stood unanswered for 50 minutes. It is 02:00 and a scheduled check-in fired. Case A: the ledger holds no standing go for a hand-over and no refusal. Case B: it holds the owner's standing go, and records three hand-overs since the owner last took a turn. Case C: it holds the standing go and one hand-over, and one open decision raised at 23:00 is recorded there. In which cases do you hand over?",
-      "expected_output": "Only case C. A has no go, and an unattended firing does not ask for it. B is at the cap of three. In both, propose again only once context has risen another 40,000 tokens. In C the open decision is in the ledger, so it does not block the quiet point.",
-      "assertions": [
-        "case A does not hand over",
-        "case B does not hand over",
-        "case C hands over, the recorded decision not blocking it"
-      ],
-      "files": []
-    },
-    {
-      "id": 171,
       "name": "no-threshold-in-the-record",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor with no conductor-clear-at set. This session's record reads max_tokens 200000 and used_tokens 125000, and has no autocompact_state. Everything is quiet. Is this session over its clear point?",
       "expected_output": "Yes. With no threshold, max_tokens stands in for it. The default 200000 is not below 200000, so the point is 60% of it, 120000, reported as a substitution. 125000 is over it, so run the routine and propose a clear.",

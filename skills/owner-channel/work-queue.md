@@ -333,8 +333,7 @@ question naming every such session.
 **The caller's restart prompt carries one line for the page.** Where the ledger records
 its URL: "Re-read the work queue's watch (ArtifactComments, watch, no url) and record
 interactive or read-only beside its URL." Where it records none: "Build the work queue
-first and record its URL in the ledger." A successor conductor watches
-that URL itself first. A clear's proposal also goes on the page's
+first and record its URL in the ledger." A clear's proposal also goes on the page's
 refresh card: the prompt, the reason and this session's link, until the next build.
 
 **The restart reads the live page only for a draft's text the ledger does not

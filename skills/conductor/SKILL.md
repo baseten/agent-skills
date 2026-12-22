@@ -29,8 +29,7 @@ This file is the contract; `NOTES.md` explains it by section and never overrides
 Files beside it are part of the contract on their situation, each read only when it
 arises: `reviewers.md` (a reviewer is asked for or swept), `runtime-local.md` (a local
 conductor), `dispatch-prompt.md` (writing a run's dispatch), `retire.md` (retiring a
-run, its handover, or a stale run), `context-clear.md` (a clear, or a hand-over to a
-fresh conductor). `references/conductor-exchange.md` owns the run's side of every
+run, its handover, or a stale run), `context-clear.md` (a clear). `references/conductor-exchange.md` owns the run's side of every
 exchange here, and `swarm` the cross-session mechanics.
 
 **First, `references/run-start.md`**: hand off to an installed skill that extends
@@ -188,9 +187,8 @@ evidence**: the session's record decides what it is.
    titled `Orchestrator:` or `Worker:` is **doubtful**: reported once and offered for
    adoption, the offer naming any other `Conductor:` session with the same repository among
    its sources, whose run it may be; never asked for status or retitled before that go. A session recorded or
-   titled as a reviewer is never a run (step 9), nor is a conductor: this session, its
-   earlier ids, and every successor the ledger records, a withdrawn one included, whatever
-   their parent.
+   titled as a reviewer is never a run (step 9), nor is this session or
+   any titled `Conductor:`, whatever its parent.
 3. **Retitle a run whose title is not its kind's form**, read before any quiet suffix,
    and report the old title and the new.
 4. **Read each run's record**: status, its last `final status` line over
@@ -260,11 +258,10 @@ any 7-day deadline, and what the owner's channel has it carry, all from the late
 snapshot; one that differs replaces it at its time. Its id and next time go in the ledger.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
-defines one — and shows the owner's channel even where nothing changed. It proposes a clear, and hands over on the
-owner's standing go (`context-clear.md`; a `status` turn does neither). It executes a
+defines one — and shows the owner's channel even where nothing changed. It executes a
 pending dispatch go once verified, takes in an answer found on the channel, archives a
 drafted reviewer whose review the owner submitted (`reviewers.md`), and lists runs ready
-to retire. It asks and rules nothing, starts no reviewer, and archives no run**, one the
+to retire. It asks and rules nothing, proposes no clear, starts no reviewer, and archives no run**, one the
 owner chose on the channel included: that waits for the next attended turn.
 
 # 2. Ask
@@ -411,8 +408,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
   count; the last sweep's time and each default branch's head; the last clear proposal's
-  level and time, the standing go for a hand-over or its refusal, any successor's id, and
-  the hand-over count.
+  level and time.
 - **Pointers**: a row per run — epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, an absent channel, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its PR, session link and
@@ -447,17 +443,10 @@ place. **Where the record carries no context use, the report says once that it i
 unread**, and the routine runs when the operator asks.
 
 **Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
-the routine, the field feedback it drafts (`references/field-feedback.md`), and the
-hand-over to a fresh conductor where nobody is there to clear. Only
+the routine, and the field feedback it drafts (`references/field-feedback.md`). Only
 the operator can type `/clear`; no tool runs it.
 
-**An unattended hand-over needs the owner's standing go.** In the first attended turn
-where the ledger holds neither that go nor a refusal, ask once: "When my context is full
-and you don't answer, may I hand over to a fresh conductor session?" Record the answer in
-their words.
-
-**After a restart** where this session's id is not the ledger's, **and after every
-hand-over**, whose successor has already put its id there, first send
+**After a restart** where this session's id is not the ledger's, first send
 the new id to every run the ledger records, holding only a stale one's (*Rules*) and
 never a peer's, and record it, keeping the old, before the sweep. From the CLI the name is what must match.
 
@@ -483,8 +472,8 @@ as edits to a run's comments or as a reviewer's draft.
 *Changed since* is each run whose reported state changed, a default branch's result that
 moved, and every dispatch, executed conditional go, retirement and archived reviewer, each
 linked. **Everything else stays out of the chat** — the ledger's table, corrections,
-renames, facts relayed, plans, the check-in's state — bar **a clear proposed or a hand-over
-made, which is always said here**, last.
+renames, facts relayed, plans, the check-in's state — bar **a clear proposed, which is
+always said here**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that
 changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. The

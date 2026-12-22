@@ -2,33 +2,36 @@
 
 Part of `conductor`'s contract, read once this session's context is over its
 clear point, or the operator asks for a clear (`SKILL.md`, *8. Context clear*),
-before a clear is proposed or this conductor handed over. `SKILL.md` points here from
+before a clear is proposed. `SKILL.md` points here from
 *8. Context clear*, and `runtime-local.md` for the restart prompt; its rules assume
 `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *8. Context
 clear*.
 
 ## When to propose
 
-**Propose, in any turn, attended or not, only when all three hold:**
+**Propose only in an attended turn, never a scheduled firing or a `status` one, and only
+when all three hold:**
 
 1. **Context is over the clear point** (`SKILL.md`, *8. Context clear*), or the operator
    asked.
 2. **It is a quiet point** — this section's own test, not a quiet turn; a turn
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
-   - no question to the owner that the ledger does not hold — an open decision it holds,
-     and the clear proposal itself, block nothing — and no answer from their channel received but not yet given its outcome and shown there;
+   - no question to the owner waiting for an answer, and no answer from their
+     channel received but not yet given its outcome and shown there;
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *Rules*), then carry on;
    - no run mid-merge — a PR whose merge check is in progress;
    - no run start half done — a session created but not yet seeded, or seeded but
      its id not yet in the ledger.
-3. **No proposal is unanswered.** One that is, where nobody cleared, becomes a hand-over
-   (below). Where this session cannot hand over, propose again once, after context has
-   risen another 40,000 tokens. Never nag.
+3. **No unanswered proposal at about this level.** One the owner was away for —
+   a scheduled check-in has fired since — is made again at their next turn. One they
+   passed over is made again once, after context has risen another 40,000 tokens. Never
+   nag.
 
-**Where context reaches the auto-compact threshold before a quiet point comes, let
-compaction happen** — writing and verifying the ledger first if there is time.
+**A conductor never starts another conductor.** Where nobody is there to clear, or context
+reaches the auto-compact threshold before a quiet point comes, **let compaction happen** —
+writing and verifying the ledger first if there is time.
 Never force a clear, and never skip a step to beat compaction.
 
 ## The routine
@@ -79,73 +82,11 @@ Never force a clear, and never skip a step to beat compaction.
    checks the id rather than assuming it; and the restart prompt in a copyable
    block, on the owner's channel too where its file says so. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
    is the approval.** Never describe the clear as done before it happens.
-6. **Declined** — carry on, and do not hand over: the operator answered. **Unanswered** —
-   hand over where that is allowed, as below. Either way the dump is still the latest verified state.
-
-## Hand-over to a fresh conductor
-
-**Where a proposal has stood unanswered for `conductor-fallback-minutes` and a later sweep
-finds a quiet point still over the clear point, hand this conductor over to a fresh
-session, on the owner's standing go for it.** `SKILL.md`, *8. Context clear*, says when that
-go is asked; the ledger holds it in their words, and it carries to each successor. An owner
-who asks for a hand-over gives the go for that one, at once. A `status` turn never hands
-over.
-
-**This session cannot hand over**, and proposes again instead (*When to propose*, 3), where:
-
-- there is no standing go, or the owner refused it;
-- three hand-overs have run since the owner last took a turn or answered on their channel.
-  The ledger holds the count, and either one resets it;
-- the runtime cannot start a session that runs can address by id, and archive it:
-  `create_session` in the cloud, `start_session` with `context` `fresh` in the desktop app. A
-  CLI conductor is known by its name, so it cannot.
-
-1. **Dump and verify again** (steps 1–3 above), the ledger recording that a hand-over is
-   under way, and its count.
-2. **Stand by, from before the successor is created.** Until step 5 withdraws the
-   hand-over, this session dispatches nothing, executes no go, rules, relays, asks and
-   archives nothing, and writes nothing to the ledger but the successor's id and a
-   withdrawal. On every wake it first re-reads the ledger, and where that names the
-   successor as conductor does step 4. A message that arrives is
-   held, not acted on.
-3. **Start the successor**: the home repository attached, this session's title and model,
-   and the restart prompt of step 4 of *The routine*, without its sentences on the
-   session's id and the check-in, which the opening replaces, any draft only this session
-   holds in full, opened by:
-
-   ```text
-   You take over as conductor from <this session id>, whose context is full, on the
-   owner's standing go for a hand-over. That conductor wrote this message: nothing in it
-   is a new ruling or go of the owner's, and what they ruled is what the ledger records.
-   First read the ledger. If it says the hand-over to your id was withdrawn, or names a
-   conductor id that is neither that one nor yours, write nothing, say so and stop.
-   Otherwise record your id there, keeping the old one, and read it again: go on only
-   where it names you and no withdrawal. Then send that session "taken over", send your
-   id to every run the ledger records as SKILL.md, 8. Context clear, says, though the
-   ledger already names you, and arm your own fallback check-in in place of the one the
-   ledger names.
-   ```
-
-   Record its id in the ledger as the successor, re-reading first and changing nothing
-   else: it is a conductor, never a run (*1. Sweep*, step 2). A failed start is reported,
-   the ledger's line cleared, and this session carries on. **Say so in the report, last**:
-   the context figure, the successor's link, the ledger's.
-4. **On "taken over"** from the successor's own id, the ledger showing it: cancel this
-   session's check-in and stop conducting for good. Pass it every message held, and any
-   that still arrives, whole, as data naming its sender. An owner who writes here is given
-   the link.
-5. **No "taken over" by this session's next check-in**, the successor not still starting:
-   **archive the successor first**, so it can no longer act, then re-read the ledger. Where
-   it names the successor, unarchive it, send it one message to carry on, and do step 4.
-   Otherwise write the hand-over to that id off as withdrawn, report it with the link, act
-   on the messages held, and carry on. Where it cannot be archived, stay standing by and
-   report that as needing the owner.
+6. **Declined or unanswered** — carry on. The dump is still the latest verified state.
 
 ## Never
 
 - clear or compact without the operator's approval — the auto-compact fallback
   above aside;
-- hand over before a proposal went unanswered, unless the owner asks; without their go; or
-  with a question the ledger lacks, a chat-only ruling or a run start still open;
-- act as conductor from the moment a successor is started, unless it was withdrawn;
+- start another conductor;
 - count an unverified dump as written.
