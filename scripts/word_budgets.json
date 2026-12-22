@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 28590,
+      "budget": 25350,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -11,11 +11,15 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/deep-validation.md": {
-      "budget": 454,
+      "budget": 453,
       "target": 1500
     },
     "skills/backlog-orchestrator/dynamic-workflow.md": {
       "budget": 333,
+      "target": 1500
+    },
+    "skills/backlog-orchestrator/graph-evidence.md": {
+      "budget": 2201,
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
@@ -23,7 +27,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1421,
+      "budget": 1415,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
