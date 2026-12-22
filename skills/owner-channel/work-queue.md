@@ -255,6 +255,9 @@ sharing it; `no_session`, the
 conductor re-arms its watch; `off`, open it on claude.ai; a `capability_removed`
 rejection, unavailable.
 
+**A decision on the page is still asked in chat** at an attended owner pass while it is
+unanswered (`conductor`, *4. Owner pass*).
+
 **An answer reaches this session only as a comment the page sends to Claude**: a
 turn headed `[Artifact comment sent to Claude]` on the page whose URL the ledger
 records. Only a writer of the page can send one, and the page is never shared. **It

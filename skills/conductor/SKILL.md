@@ -510,8 +510,8 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    (*6. Dispatch*, *Retire a finished run*).
    Anything a question asserts about the code or a PR is read before it is put; a
    pick the owner saved on the channel without it reaching this session is named in it.
-   What has an inbox card is not asked here too (`owner-channel`, `inbox.md`); a decision
-   on the work queue is.
+   Whether an item already on the owner's channel is also asked here is that channel's
+   file's to say.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
    **Every item is put as `owner-channel`, *What is put*, says**: *last repair, then
    stop* only as "answer at <site>", which no walkthrough this session invokes for a run
