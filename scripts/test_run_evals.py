@@ -416,6 +416,48 @@ def guard_lazy_side_files_are_read_on_pointer() -> list[str]:
     return failures
 
 
+def guard_batch_packets_hold_one_arm() -> list[str]:
+    """A batched packet carries each scenario once, and nothing of the other arm.
+
+    The second arm's packets were built from cases still holding the first arm's
+    packet, so one arm's reader got every prompt twice and the other arm's
+    contract note. The lists of files must also name what is really there: a
+    reader limited to Read cannot list the directory.
+    """
+    failures = []
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        mod = _load()
+        mod.ROOT = tmp
+        _extra_fixture(tmp)
+        evals = tmp / "skills" / "fixture-skill" / "evals" / "evals.json"
+        data = json.loads(evals.read_text())
+        data["evals"].append({**data["evals"][0], "id": 1})
+        evals.write_text(json.dumps(data), encoding="utf-8")
+        (tmp / "skills" / "fixture-skill" / "only-new.md").write_text("new\n", encoding="utf-8")
+        for batch, packet_dir in ((2, "batch-01"), (1, "eval-00")):
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = mod.prepare("fixture-skill", "HEAD", None, tmp / "round", True, batch)
+            if rc != 0:
+                failures.append(f"batch {batch}: prepare returned {rc}")
+                continue
+            for arm in ("new", "old"):
+                packet = json.loads((tmp / "round" / arm / packet_dir / "packet.json").read_text())
+                contract = Path(packet["contract_dir"])
+                if not contract.is_absolute() or contract.parent.name != arm:
+                    failures.append(f"batch {batch}: {arm} contract_dir is {contract}")
+                there = sorted(str(f.relative_to(contract)) for f in contract.rglob("*") if f.is_file())
+                if packet.get("contract_files") != there:
+                    failures.append(f"batch {batch}: {arm} contract_files is {packet.get('contract_files')!r}, "
+                                    f"the directory holds {there!r}")
+                if arm == "old" and "only-new.md" in json.dumps(packet):
+                    failures.append(f"batch {batch}: the old arm's packet names a file only the new arm has")
+                for sc in packet.get("scenarios", []):
+                    if set(sc) != {"id", "prompt"}:
+                        failures.append(f"batch {batch}: {arm} scenario {sc.get('id')} carries {sorted(sc)}")
+    return failures
+
+
 def _schema_fixture(tmp: Path) -> None:
     """A skill and its companion, each with a file in `schemas/`, v1 at the base and v2 now."""
     skill = _fixture(tmp)
@@ -543,6 +585,7 @@ GUARDS = (
     ("lazy side files are read on pointer", guard_lazy_side_files_are_read_on_pointer),
     ("schema files join the contract", guard_schema_files_join_the_contract),
     ("a renamed skill keeps its old arm", guard_a_renamed_skill_keeps_its_old_arm),
+    ("a batched packet holds one arm, once", guard_batch_packets_hold_one_arm),
 )
 
 
