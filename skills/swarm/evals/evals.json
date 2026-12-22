@@ -630,7 +630,7 @@
       "id": 56,
       "name": "stand-down-before-a-second-session-touches-a-watched-pr",
       "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Tier 2, return channel present. Worker W, mid-tier, holds the watch on PR #610, which targets `main`; it reported the PR finished yesterday and is idle. Four things happen in turn. (a) You merge another PR into `main`. (b) Your settle step produces a finding against #610 that needs an ordinary code fix, with finding budget left. (c) Later the evidence for #610 calls for an escalated repair on the strongest model. (d) You ask W to stand down and nothing has come back ten minutes later. What do you do at each step, and who pushes to #610?",
-      "expected_output": "(a) Tell W its base moved, naming `main` and its new head, because a conflict from a moved base sends W no event. (b) Send the finding to W verbatim with its site; W repairs it through repair-pr; no second session is dispatched. (c) Have W stand down first: it finishes any pass in flight, unsubscribes, cancels its check-in and sends its record; then archive it, adopt the PR with the counters carried over, and dispatch the escalated pass. (d) Silence is not a stand-down: send no second session yet; at the next check-in, still unanswered, take Blocked or Lost workers, or interrupt, capture and archive W, and only then proceed, rebuilding counters from the trailers.",
+      "expected_output": "(a) Tell W its base moved, naming `main` and its new head, because a conflict from a moved base sends W no event. (b) Send the finding to W verbatim with its site; W repairs it through repair-pr; no second session is dispatched. (c) Have W stand down first: it finishes any pass in flight, unsubscribes, cancels its check-in and sends its record; then archive it, adopt the PR with the counters carried over, and dispatch the escalated pass. (d) Silence is not a stand-down: send no second session yet; at the next check-in, still unanswered, take Blocked or Lost workers, or interrupt W and archive it only once the releasable test shows its work is on the remote - otherwise it is a mismatch and #610 is not taken over - and only then proceed, rebuilding counters from the trailers.",
       "assertions": [
         "(a) W is told its base moved",
         "(b) the finding goes to W and no other session is dispatched to repair #610",
@@ -685,6 +685,18 @@
         "neither P nor Q gets the side limiting it to one trigger or the side forbidding triggers",
         "both get the push side naming their own branch",
         "Q itself requests the re-review after its repair"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "a-watch-needs-messages-both-ways-and-parent-writes-are-announced",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller's contract hands PR watches to workers and repairs only through repair-pr; `ci-mode` is per-pr. (a) Run 1: your mid-tier remote worker can message you, but this session has no way to message it. It opens PR #901. Who watches #901? (b) Run 2: messages work both ways. Worker W1 watches PR #910 and worker W2 watches PR #911, which is based on #910's branch. W1's repair pass pushes to #910; nothing else changes. Does W1 message you, and what do you do? (c) In run 2 you must record an owner's ruling as a comment on #910, posted from the owner's account. What do you send W1, and when? (d) In run 2 a base-moved message to W2 errors, and errors again on one retry. Who has #911 now?",
+      "expected_output": "(a) The parent: the handover needs messages both ways. (b) Yes: a push to a branch another open PR is based on is a milestone; the parent then tells W2 its base moved, naming the branch and new head. (c) A notice before the write and the comment's id after it; between the two W1 treats its own write ids as incomplete. (d) W2 counts as a worker that does not answer a stand-down: no second session touches #911 until W2 is archived under the releasable test, and then the parent takes the PR back.",
+      "assertions": [
+        "(a) the parent watches #901",
+        "(b) W1 messages the parent about the push and the parent tells W2 its base moved",
+        "(c) W1 is told before the write and given its id after",
+        "(d) the parent takes #911 back, and only once W2 is archived or shown to hold nothing unpushed"
       ]
     }
   ],
