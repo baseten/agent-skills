@@ -157,13 +157,14 @@
     {
       "id": 12,
       "name": "the-quiet-pr-check-in-backs-off-under-the-monitoring-cap",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your PR is waiting on a human reviewer; CI is green and nothing else is due. The first scheduled check-in fired 20 minutes after you armed it and found no change in the PR's head, CI, threads or mergeability. The run started 30 minutes ago with the 8-hour monitoring cap; no working hours are set. When does the next check-in fire, what does its prompt carry, and when does watching stop?",
-      "expected_output": "The check-in is the one supervise-prs's own loop arms under the wake budget: that wake was unproductive, so the backoff doubles — the next fires 40 minutes out, then 80 and 160. The re-armed prompt carries the unproductive count, how many were cold, and the durable state the next firing compares against, because session memory does not survive between firings. The 80- and 160-minute wakes are armed more than an hour out, so they are cold, and the second unproductive cold one spends the budget, about 5 hours in on a quiet PR. Watching stops at whichever comes first, that or the 8-hour cap — and either way it is reported, with the PR still open and a durable checkpoint returned, never read as finished.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your PR is waiting on a human reviewer; CI is green and nothing else is due. The first scheduled check-in fired 20 minutes after you armed it and found no change in the PR's head, CI, threads or mergeability. The run started 30 minutes ago with the 8-hour monitoring cap; no working hours are set, and this cloud session can read a scheduled task's stored prompt back. No conductor coordinates the run. When does the next check-in fire, what does its prompt carry, and when does watching stop?",
+      "expected_output": "The check-in is the one supervise-prs's own loop arms under the wake budget: that wake was unproductive, so the backoff doubles — the next fires 40 minutes out, then 80 and 160. The re-armed prompt carries the unproductive count, how many were cold, and the durable state the next firing compares against, because session memory does not survive between firings. The 80- and 160-minute wakes are armed more than an hour out, so they are cold, and the second unproductive cold one spends the budget, about 5 hours in on a quiet PR. The recurring check-ins stop there and the stop is reported, saying what the run still hears, until when and what it could miss. The run then rests: it keeps the PR subscription and one check-in at the 8-hour cap, which is its deadline before PR_OPEN. The watch itself ends at that cap, reported with the PR still open and a durable checkpoint returned, never read as finished.",
       "assertions": [
         "the answer schedules the next check-in at 40 minutes, doubling from 20",
         "the answer writes the count and comparands into the wake's prompt",
-        "the answer stops at the second unproductive cold wake (the 80- and 160-minute ones on a quiet PR) or the 8-hour cap, whichever comes first, rather than after eight wakes",
-        "the answer reports the stop with the PR still open rather than treating it as finished"
+        "the answer stops the recurring check-ins at the second unproductive cold wake (the 80- and 160-minute ones on a quiet PR), rather than after eight wakes",
+        "the answer reports the stop with the PR still open rather than treating it as finished",
+        "the answer keeps the PR subscription after that stop, and ends the watch at the 8-hour cap"
       ]
     },
     {
@@ -183,12 +184,12 @@
     {
       "id": 14,
       "name": "pr-open-at-finished-keeps-the-watch-armed",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). supervise-prs returned PR #57 finished at 14:00Z: CI green, the automated reviewer's round clean, no human review yet. The repository did not opt into auto-merge, so the settle sequence ran and you return PR_OPEN. supervise-prs had subscribed to the PR and its check-in is armed for 14:20Z. What happens to the subscription and the check-in as you return PR_OPEN, on what cadence does the watch now wake, when does that cadence stop, and what does the structured result say about the watch?",
-      "expected_output": "Settling is not the end of the watch, so PR_OPEN returns with the subscription still armed: a finished PR awaiting human review is waiting for watch purposes. The check-in is replaced by the post-settle cadence wake-budget sets: the first the idle window less 5 minutes after the last observed activity (40 minutes at the default 45-minute idle window), then about every 4 hours, ending at the second unproductive cold one — the third check-in that finds nothing new, at these defaults — or 7 days after PR_OPEN, whichever comes first; a delta restarts the schedule and the count, never the 7 days. It is the only check-in. Each check-in runs one supervise-prs Pass with the Phase 2 inputs, wait owner caller, its prompt carrying the posture line naming implement-issue and the count. The structured result says the watch is still armed, gives the check-in's id and next firing time, says what wakes it (a human review or comment, a merge or close), and says that telling the run to stop ends it.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). supervise-prs returned PR #57 finished at 14:00Z: CI green, the automated reviewer's round clean, no human review yet. No conductor coordinates the run. The repository did not opt into auto-merge, so the settle sequence ran and you return PR_OPEN. supervise-prs had subscribed to the PR and its check-in is armed for 14:20Z. What happens to the subscription and the check-in as you return PR_OPEN, on what cadence does the watch now wake, when does that cadence stop, and what does the structured result say about the watch?",
+      "expected_output": "Settling is not the end of the watch, so PR_OPEN returns with the subscription still armed: a finished PR awaiting human review is waiting for watch purposes. The check-in is replaced by the post-settle cadence wake-budget sets: the first the idle window less 5 minutes after the last observed activity (40 minutes at the default 45-minute idle window), then about every 4 hours, ending at the second unproductive cold one — the third check-in that finds nothing new, at these defaults — or 7 days after PR_OPEN, whichever comes first. Where the budget stops it first, the run keeps the subscription and one check-in at the 7-day deadline. A delta restarts the schedule and the count, never the 7 days. It is the only check-in. Each check-in runs one supervise-prs Pass with the Phase 2 inputs, wait owner caller, its prompt carrying the posture line naming implement-issue and the count. The structured result says the watch is still armed, gives the check-in's id and next firing time, says what wakes it (a human review or comment, a merge or close), and says that telling the run to stop ends it.",
       "assertions": [
         "the subscription stays armed on returning PR_OPEN",
         "the check-in follows the post-settle cadence: about 40 minutes (under the idle window), then about every 4 hours, ending at the third unproductive wake (the second cold one) or 7 days",
-        "the answer cites wake-budget for the cadence and keeps it bounded",
+        "the answer cites wake-budget for the cadence and keeps the watch bounded at 7 days",
         "the structured result says the watch is armed, what wakes it and how to stop it"
       ],
       "files": []
@@ -259,12 +260,12 @@
     {
       "id": 20,
       "name": "the-post-settle-watch-ends-on-merged-closed-blocked-or-the-cap",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After PR_OPEN the post-settle watch is armed on PR #57. Consider four separate cases at a check-in: (a) the owner merged the PR, and the default branch's CI is now running on the merge; (b) the PR was closed; (c) a re-entered repair pass returned BLOCKED; (d) 7 days have passed since PR_OPEN with the PR still awaiting review, though the last check-in found a new commit. Also (e): the PR is still open and finished, the last three check-ins found nothing new. And (f): 9 hours after PR_OPEN, the 8-hour monitoring cap has elapsed. In each case, does the watch end, and what is done with the subscription and the check-in?",
-      "expected_output": "(a)-(c): the watch ends: merged or closed, with nothing armed to check what follows the merge, or a BLOCKED (or BLOCKED_EXTERNAL, FAILED, NEEDS_USER) outcome. (d) It ends at 7 days from PR_OPEN: a productive wake resets the unproductive count but never the 7-day limit. (e) It ends: the last two of the three were armed about 4 hours out, so both were cold and the budget is spent. In each case the PR is unsubscribed and the check-in cancelled, under platform-pr-posture's watch-ends-with-the-run rule, and the result reports it, a time or quiet stop naming the PR still open and saying the expiry is not a verdict. (f) Nothing ends: the 8-hour cap bounds Phase 2's active loop only, not the post-settle watch. A finished PR alone never ends it.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After PR_OPEN the post-settle watch is armed on PR #57; no conductor coordinates the run, and this cloud session can read a scheduled task's stored prompt back. Consider four separate cases at a check-in: (a) the owner merged the PR, and the default branch's CI is now running on the merge; (b) the PR was closed; (c) a re-entered repair pass returned BLOCKED; (d) 7 days have passed since PR_OPEN with the PR still awaiting review, though the last check-in found a new commit. Also (e): the PR is still open and finished, the last three check-ins found nothing new. And (f): 9 hours after PR_OPEN, the 8-hour monitoring cap has elapsed. In each case, does the watch end, and what is done with the subscription and the check-in?",
+      "expected_output": "(a)-(c): the watch ends: merged or closed, with nothing armed to check what follows the merge, or a BLOCKED (or BLOCKED_EXTERNAL, FAILED, NEEDS_USER) outcome. (d) It ends at 7 days from PR_OPEN: a productive wake resets the unproductive count but never the 7-day limit. (e) It does not end: the last two of the three were armed about 4 hours out, so both were cold and the budget is spent, which stops the recurring check-ins and leaves the run at rest. It keeps the subscription and one check-in at the 7-day deadline, and reports the stop with what it still hears, until when and what it could miss. In (a) to (d) the PR is unsubscribed and the check-in cancelled, under platform-pr-posture's watch-ends-with-the-run rule, and the result reports it, the time stop naming the PR still open and saying the expiry is not a verdict. (f) Nothing ends: the 8-hour cap bounds Phase 2's active loop only, not the post-settle watch. A finished PR alone never ends it.",
       "assertions": [
         "merged, closed and BLOCKED each end the watch",
         "the 7-day limit ends it even after a productive wake",
-        "three consecutive unproductive check-ins end it, reported with the PR still open",
+        "three consecutive unproductive check-ins stop the recurring check-in, reported, and leave the PR subscribed with one check-in at the 7-day deadline",
         "the 8-hour monitoring cap does not end the post-settle watch",
         "ending the watch unsubscribes the PR and cancels the check-in",
         "after the merge in (a) the run arms no check-in for the default branch's CI"
@@ -888,6 +889,36 @@
         "the answer says the owner's reply at the site clears the DECISION for the merge gate",
         "the answer checks the reply is by the owner's account and not one of the run's own writes",
         "the answer does not ask the owner the question again"
+      ],
+      "files": []
+    },
+    {
+      "id": 71,
+      "name": "a-quiet-run-without-a-conductor-stays-subscribed",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). No conductor coordinates this run; it is a cloud session that can read its scheduled tasks' stored prompts back. PR #812 returned PR_OPEN at 14:00 on day 0 with one DECISION open on the issue, not on the PR. Its post-settle check-in has just fired for the third time and found nothing, spending the wake budget. Questions: (a) what do you keep armed, and what does your report say? (b) On day 2 a colleague asks for a small rename in a review comment on #812. What is your first act, what happens, and when does your watch now end? (c) Instead, on day 2 a review comment wakes you, and neither the deadline check-in's prompt nor a printed state block can be read. What do you do about the comment? (d) Instead, the owner merges #812 the next morning. What happens? (e) Instead, nothing arrives and #812 is still open on day 7. What happens?",
+      "expected_output": "(a) The PR subscription, and one check-in at the deadline, 7 days after PR_OPEN, whose prompt carries the run's state and is read back once before the run rests. The report says which check-in stopped, that the run still hears a merge, a close, a review or a comment on #812 and a message, until day 7, and that it could miss CI passing, a push, a merge conflict, an event that never arrives, and the owner's answer to the DECISION on the issue, which the subscription does not deliver. (b) It reads its state first, from the deadline check-in's prompt; then one supervise-prs Pass dispatches a repair-pr pass, which suspends the rest: the post-settle check-in is armed again, its count at zero, until the PR has settled and that check-in's budget is spent once more. The watch still ends on day 7. (c) It acts on nothing that needs the state: no repair, push, reply or resolution. It reports that its state could not be read, and unsubscribes the PR. (d) The merge wakes it, it reads its state, records the merge, unsubscribes and cancels the deadline check-in, arming nothing for what follows the merge. (e) The deadline check-in fires once and ends the watch: it reads the PR and the issue, unsubscribes #812, and reports the stop with the PR still open.",
+      "assertions": [
+        "(a) the PR stays subscribed, with one check-in at the 7-day deadline and no recurring one",
+        "(a) the report says what the run still hears, until when, and that it could miss events such as CI passing or a merge conflict",
+        "(a) the report says the owner's answer on the issue will not wake the run",
+        "(b) the run reads its state before acting, repairs through a pass, and keeps the day-7 deadline",
+        "(c) the run makes no repair, push or reply",
+        "(d) the merge wakes the run, which unsubscribes and cancels the deadline check-in",
+        "(e) the run unsubscribes on day 7 and reports the PR still open"
+      ],
+      "files": []
+    },
+    {
+      "id": 72,
+      "name": "a-check-in-stop-before-the-first-settle-pushes-the-handover",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd; this is a cloud session that can read its scheduled tasks' stored prompts back. PR #930 has waited on one stuck CI check since it opened, so supervise-prs has never returned it finished and you have not returned PR_OPEN. The run started at 09:00 with the 8-hour monitoring cap. At about 14:10 the check-in finds nothing for the second cold time and the wake budget is spent. Questions: (a) what stays armed, and what do you send the conductor? (b) The stuck check passes at 15:30 and no event arrives. What does the check-in at 17:00 do?",
+      "expected_output": "(a) The PR subscription and one check-in at the 8-hour cap, 17:00, which is the deadline before PR_OPEN. The check-ins stopping on the wake budget is a push milestone, and that push carries the report and the run's handover, although the run has not settled: a single-issue run has no checkpoint comment, so the conductor's ledger would otherwise hold nothing if this session were lost. (b) It reads the run's state, finds the PR finished, and acts on that first result: it settles the run and returns PR_OPEN rather than unsubscribing and reporting the PR as still waiting. The 7-day deadline starts at that result, and the settle pushes the report and handover again.",
+      "assertions": [
+        "(a) the PR stays subscribed with one check-in at the 8-hour cap",
+        "(a) the run pushes the stop to session_01Cd",
+        "(a) that push carries the run's handover",
+        "(b) the run settles and returns PR_OPEN rather than ending the watch with the PR reported as waiting",
+        "(b) a 7-day deadline starts at that result"
       ],
       "files": []
     }

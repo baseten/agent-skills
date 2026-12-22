@@ -412,7 +412,7 @@ attended turn asks one `AskUserQuestion` over the ready runs. Archive exactly th
 verified drafted reviewer the owner chooses is archived on that choice, its review
 submitted or not (`reviewers.md`).
 
-**A settle or watch-stop push carries the run's handover**: from the run's recorded
+**A settle, check-in-stop or watch-stop push carries the run's handover**: from its recorded
 session, write it to the ledger on receipt, replacing the earlier one. For a run that may
 post no checkpoint comment it is the only durable record.
 

@@ -274,11 +274,11 @@ Chosen:
 
 ## Wait
 
-The subscription is armed per PR at *Adopt*, whoever owns the wait, and every wake — a subscription event or the check-in — is answered by *Pass*.
+The subscription is armed per PR at *Adopt*, whoever owns the wait, and every wake is answered by *Pass*.
 
-**`wait owner = self`.** This skill runs its own loop: *Pass*, wait, *Pass*. While a pass is in flight its completion is the event; otherwise arm the wake `references/wake-budget.md` requires. Every emission, and the check-in's prompt, carries the posture line naming this skill (`references/platform-pr-posture.md`, *Saying so*; *Answering a wake*). The durable state each wake compares is every PR's head, CI conclusions, submitted reviews, review-thread set and each thread's resolved state, mergeability, review rounds, and tracker status where the caller reports it. The loop ends when:
+**`wait owner = self`.** This skill runs its own loop: *Pass*, wait, *Pass*. A pass in flight is the next event; otherwise arm the wake `references/wake-budget.md` requires. Every emission, and the check-in's prompt, carries the posture line naming this skill (`references/platform-pr-posture.md`, *Saying so*; *Answering a wake*). The durable state each wake compares is every PR's head, CI conclusions, submitted reviews, review-thread set and each thread's resolved state, mergeability, review rounds, and tracker status where the caller reports it. The loop ends when:
 
-- `return on` is met, the `monitoring cap` elapses, or the wake budget is spent — reported as that rule requires, every still-open PR named; a spent wake budget ends the subscriptions with the check-in;
+- `return on` is met, the `monitoring cap` elapses, or the wake budget is spent with no rest available, reported as that rule requires, every still-open PR named; otherwise a spent budget rests the loop, still subscribed, to its deadline (*A resting run* there);
 - neither a subscription nor a scheduler can be armed: return that rule's restartable checkpoint with the outcome `cannot-watch`;
 - the user stops it: unsubscribe every PR this skill subscribed, cancel the check-in and return the checkpoint, each PR still open named (`references/platform-pr-posture.md`, *A user stop still stops*).
 
@@ -319,7 +319,7 @@ The per-PR record, whether it changed this pass and what woke the pass — a sub
 - every update `references/mechanical-pushes.md` held substantive for test files the base no longer collects, with the files; every required check a path filter keeps from reporting, with its workflow and filter; every round owed to the caller, with its head; every trigger an owner reply chose from a stalled round's `DECISION`;
 - **every item the owner must act on, verbatim**: each reserved thread per item kind; each held reply with its full text, thread URL and fix SHA, re-checked and, where it no longer matches, marked as `references/review-feedback.md`, *Held replies*, says, for the owner to post and resolve; each mixed-thread fix as *fix pushed — thread left for you (it also asks a question)* or *(a further change is deferred)*; and every PR whose `review-defer-severity` was `off` for want of a follow-up site;
 - promotions performed; every explicitly held draft; the body-drift flags passes returned; reads deferred, and when the allowance resets;
-- under `wait owner = self`, the watch's state — armed, with the check-in's id and next firing time, its unproductive count by kind, or expired and why;
+- under `wait owner = self`, the watch's state — armed, with the check-in's id and next firing time, its unproductive count by kind, at rest until when, or expired;
 - once the watch ends, the field feedback (`references/field-feedback.md`): drafted where the user invoked this skill, passed as notes where a caller did.
 
 And for the run: that the platform's posture was overridden, on the authority of the run's invocation as the user's instruction — this skill's, or its caller's — and, per PR, the toggle line, with the instruction to switch it off by hand where unsubscribing was unavailable or its effect on the toggle is unknown (`references/platform-pr-posture.md`, *Saying so*); the posting-identity map with every entry passes observed, under its `(transport, credential)` key, `unestablished` where no write was read back; and the transport record as it now stands.
