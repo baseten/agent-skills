@@ -1857,6 +1857,30 @@
         "the availability disagreement does not invalidate a visibility proof"
       ],
       "files": []
+    },
+    {
+      "id": 155,
+      "name": "watched-prs-coalesced-milestones-and-settling",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run is coordinated by conductor session_01Con, on a runtime with remote worker sessions and the return channel. `ci-mode` is per-pr, `auto-merge` is off. Four mid-tier workers each hold the watch on their own PR. In one turn you find three worker messages waiting: PR #11 finished, PR #12 finished, and PR #13 blocked with a question only the owner can answer. PR #14's worker finished yesterday and is idle. Nothing else is in flight or dispatchable. Questions: (a) do you subscribe to any of the four PRs or read their reviews yourself? (b) how many messages go to the conductor about this turn? (c) can the run settle with the four worker sessions still alive? (d) the owner then tells you to stop: what happens to the workers?",
+      "expected_output": "(a) No: each PR has one supervisor, its worker; check each reported milestone against the forge once. (b) At most one: read all three messages in this turn and coalesce what is owed, the hold on #13 included, into one push. (c) Yes: watching workers at rest on their PRs block nothing. (d) Stand every watching worker down, so each unsubscribes and cancels its check-in, before the run returns.",
+      "assertions": [
+        "the run does not subscribe to the watched PRs",
+        "at most one message goes to the conductor for the turn",
+        "live watching workers at rest do not block settling",
+        "on the stop, the watching workers are stood down"
+      ]
+    },
+    {
+      "id": 156,
+      "name": "a-missed-merge-and-a-crashed-parents-watchers",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). (a) A watching worker reported PR #21 finished two days ago and rests on its subscription. Your own check-in fires for an unrelated PR. Someone may have merged #21 without any event arriving. What, if anything, do you read about #21? (b) Separately, you resume a run whose orchestrator crashed. Two of its watching workers are alive: V1 is idle and the head it last named as pushed is PR #22's current head; V2 is idle, its last message names an older head than its session record shows checked out, and that newer commit is not on PR #23. What do you do with V1, V2 and their PRs?",
+      "expected_output": "(a) Whether it is merged or closed, in the one listing that every check-in of the run makes over watched PRs, and nothing else; a merge found there is acted on as the worker's message would be. (b) Archive V1 and adopt #22. V2 may hold unpushed work: it is a mismatch, so NEEDS_USER naming the session, its container kept and #23 not adopted until that is settled.",
+      "assertions": [
+        "(a) the run reads #21's merged or closed state on its own check-in",
+        "(a) it does not read #21's reviews or CI there",
+        "(b) V1 is archived and #22 adopted",
+        "(b) V2 is not archived, is raised to the owner, and #23 is not adopted yet"
+      ]
     }
   ]
 }

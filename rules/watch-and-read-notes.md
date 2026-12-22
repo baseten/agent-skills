@@ -26,6 +26,8 @@ Moved here with the rule itself when it was split out (#144): arming, the no-cha
 
 **Why the no-change preflight outranks all of it:** the cheapest possible supervision loop is one that reads nothing and reports quiet, which is exactly the 18:20Z failure above. Every rule here had to be written so that it cuts reads that were finding nothing, and never a read that establishes something is still being watched.
 
+**Why "held by a worker" is quiet only as of its last message (#302):** the parent has no subscription there, so its own silence says nothing. A live session that has sent no milestone is evidence; a session nobody read this cycle is not.
+
 ## Reading on a change signal
 
 **Why the polling fallback names where its bound comes from:** "bounded parent polling" left the bound to the reader, and a supervision loop reads an unspecified bound as every cycle, everything — which is the shape the overrun below was made of. The fallback is still polling; what changed is that its bound is the read-discipline rules rather than the run's own judgment.

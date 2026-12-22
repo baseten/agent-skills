@@ -52,6 +52,34 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why escalation keys on something an earlier attempt wrote:** that is the signal the previous attempt was shallow and the root was never understood, and it is the one place model strength is the binding constraint rather than one variable among several. An escalated attempt still consumes its retry, or escalating becomes a way to buy extra attempts.
 
+**Why supervision is mid-tier (#304):** in a usage audit the four costliest sessions were a conductor, two orchestrators and a worker supervising its own PR. All four ran on the strongest model, and most of their turns found nothing. Nobody had chosen that: the axis was written for tasks, so a supervising session inherited its parent's model. Read on the same axis, supervision fails legibly, since a missed event shows at the next sweep. A misread owner's ruling, a bad merge and a shallow repair do not, so those stay on the strongest model.
+
+## A worker that watches its PR
+
+**Why the watch moved to the worker (#302):** *Supervision* used to say waiting was the parent's job and cost nothing. The same audit measured it. One orchestrator watching 11 PRs for 9 workers made over 155 turns and re-read 40.5M cached tokens, a partial count; another, with 4 PRs and 13 workers, made 122 turns and re-read 29.5M. The busiest conductor woke 324 times in about 34 hours at some 425k tokens a wake. Every CI and review event re-read the largest context in the run. The same event in the session holding one PR re-reads one PR's worth.
+
+**Why the parent announces a moved base:** observed in a cloud session: a review comment and a CI completion each woke the subscribed worker, and a merge conflict caused by its base moving sent nothing. The parent made or learned of the move, so it is the one party that can say so.
+
+**Why the parent does not read a watched PR between milestones:** in this change's own eval round a reader treated two days without a message as a gap and read the PR again. That puts back the cost the move takes out. The live-session read is what tells a quiet worker from a gone one.
+
+**Why nothing touches the PR before a stand-down:** also observed: a settled worker, still subscribed, woke on a new review and pushed a fix while a second session had been sent to repair the same PR. Neither was wrong by its own contract. Silence cannot stand in for the stand-down, because an idle watcher and a gone one look the same from outside, and the idle one wakes.
+
+**Why escalated and last passes go back to the parent:** both are judgement under *Model*, and a mid-tier session invoking `repair-pr` in its own context cannot raise its own tier. It also keeps the owner's word on *last repair, then stop* with the session that heard it.
+
+**Why a watching worker has its own side of the trigger bracket (review round 1 of #319):** it was first given the implementation worker's sides, whose trigger line allows one trigger. `create-pr` spends that one, so a repaired head would have had no re-review, and the parent, which does not watch the PR, would not have asked for one. The whole template was then walked for a watch holder: the trigger line was the only one that forbade something `supervise-prs` prescribes. The walk also found that a worker created only to hold a watch matched none of the named kinds, so its sides are now stated whoever opened the PR.
+
+**Why the handover needs both directions (owner-account audit of #319):** the first version tested only the return channel. The runtime grants each direction apart, and base moves, findings and stand-downs all go from parent to worker. A reader given a parent that could not send found no path for a base move or a finding.
+
+**Why the parent announces its own writes (same audit):** the ids travelled only from worker to parent. A ruling the parent posts from the owner's account would read to the worker as a new comment by the owner, and start a round that spends no budget. The notice comes first because the comment's wake can beat the message carrying its id.
+
+**Why an unpushed-work flag is not the test for archiving a watcher:** on 2026-12-22 a session holding nine local commits its branch's remote lacked read `unpushed_work: false`, while the same record's list of checked-out commits did show the new head. So the commits are compared, never the flag.
+
+**Why the counters travel in every milestone:** protected rule 5 bounds repairs per PR, not per session. A watch that moved without its counters would start again from zero, which is the unbounded loop with an extra step. The trailers on the branch are the fallback where the record is lost.
+
+**Why integration-branch PRs and parent-dispatched review rounds are left out:** the parent batches the first and routes the second, so its own loop has to see each event. Handing the watch over would leave two loops on one PR.
+
+**Why a strongest-tier implementer is replaced rather than kept:** its context is already the larger one, and its remaining work is the part that needs least from the model. Where the runtime can move the session to the mid tier, that is cheaper than a new session and is used instead.
+
 ## Countermanding the worker's ambient supervision posture
 
 
@@ -150,6 +178,8 @@ remote-state requirement still binds the archive.
 
 **Why the review session's row says where its named review or comment is looked for (the pinning round of 2026-12-17 on #267's PR):** `backlog-orchestrator` #53 puts a review-only session whose summary landed as an issue comment, its session record naming that comment's URL. The row said only "the review or comment on the PR whose URL or id it named", and that the result may sit among the PR's issue comments was stated nowhere a reader of the test met it. Two Haiku readers of that PR's text failed the scenario: one carried the review id and inline-comment ids a dispatch asks a review session to name onto what was an issue comment, the other never said it read issue comments at all. The row's text was byte-identical in both arms of that round, so the PR moved nothing here; the scenario was passing on a reading the text did not state. The clause names both places at the decision point. It changes no verdict: a named URL was always what identifies the deliverable, and a footer never does.
 
+**Why idle does not release a watching worker (#302):** condition 1 was written for workers that end when their work does, and between events a watching worker reads exactly like one of those. Archiving it on that reading drops the PR's only subscription, and nothing reports the loss.
+
 ## Blocked workers
 
 **Why the remedy is the owner allowing the tool, not an allowlist entry here (owner's ruling, 2026-11-25):** this repository shipped `permissions.json`, merged into each session's settings by `bootstrap.sh`, so that a worker would not stop on a prompt for a tool the skills call. It was removed: auto mode is the starting mode of interactive CLI sessions (v2.1.283 and later) and of cloud routine runs, and an allow rule there only spares a classifier check ([permission-modes](https://code.claude.com/docs/en/permission-modes.md); [routines](https://code.claude.com/docs/en/routines.md)); the CLI names claude.ai connector tools `mcp__claude_ai_<Name>__<tool>`, so the file's `mcp__GitHub_MCP__`, `mcp__github__` and `mcp__linear__` entries never matched there; and a connector the organization sets to "ask" prompts whatever an allow rule says, so its permission is the connector's own setting on claude.ai ([mcp](https://code.claude.com/docs/en/mcp.md)). Rule 9 is unchanged by it: a permission hold still names the literal tool string and still holds the slot. What moved is the remedy a redispatch waits on — the owner allowing the tool, in the session, in their own settings, or in the connector's setting — since there is no file here to add it to. **The send tool is the exposure**: the permission-modes page lists the cross-session messaging safeguards among actions no mode auto-approves, so the return channel's paragraph no longer says its prompt "should never appear".
@@ -217,6 +247,8 @@ So the contract stated the gap and failed safe: not releasable, `NEEDS_USER`, co
 ## Concurrency: a ceiling, and the caller sets it
 
 **Why there is a default at all (#123):** every caller set its own cap — `backlog-orchestrator`'s `concurrent-workers`, the npm orchestrator's begin-narrow rule — so the skill itself had none, and invoked directly, thirty tasks meant thirty workers. The one full-width dispatch on record is the npm orchestrator's: a batch dispatched at full width exhausted one machine's memory and killed a quarter of the run. **Why 4:** it is the only number a caller had already settled on and run under (`backlog-orchestrator`'s built-in `concurrent-workers`), so making it the default changes nothing for that caller and bounds the standalone case at a width that is known to work. The ceiling-not-target rule and the ban on widening because a runtime can moved here with it from that skill's *Default usage safeguards*, which kept only the budget list and its own override.
+
+**Why a watching worker holds a slot only while it repairs (#302, ruling on #319's audit):** the ceiling bounds sessions doing work at once. A watcher idles for as long as a human review takes, so counting it throughout would stop the queue on reviewers. Counting it never let twelve repairs run beside four workers. Asking costs two short messages per pass.
 
 ## Checkpoint compliance
 
