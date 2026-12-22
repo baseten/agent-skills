@@ -22,6 +22,14 @@ What went, by section:
 - **Blocked workers.** The four cases are a table, and recovering a slot is one list, which an owner's request for a slot back now points at. The empty-`sources` case moved to `runtime-remote.md`; what ends a hold moved to `held-workers.md`.
 - **Checkpoint compliance.** The two unreachable rows, in the state table's prose and in *Enforce, do not re-ask*, said the same thing and are stated once. The capture procedure and the ref's lifecycle moved to `capture.md`. "Test a proposed capture against the index, the branch and `HEAD` separately" went: only the tested script may capture, and its own test does that.
 
+**The comparison (2026-12-22).** The 31 scenarios pinning the most-cut sections, old text against new, one batched Haiku reader per arm with side files opened only where the text sent it, and one blind Haiku grader. Of 126 assertions the new text met 117 and the old 119; six failed both arms. Three failed only the new one:
+
+- #21: a held worker is left to the owner or the next invocation. The cut had dropped that clause; it is back in `held-workers.md`, *While it stands*. The scenario was not re-run.
+- #36: graded as not going through *Blocked workers*, but the answer names that section and tests the release conditions. A grading miss.
+- #53: the answer hides the comment by its URL over GraphQL without naming `minimizeComment`. Neither text of this skill names that mutation; the *posting identity* rule does, and neither reader was given it.
+
+This was not the pinning round a protected rule's change needs.
+
 **Observations that left `runtime-remote.md`:**
 
 - `SendMessage` did not address a worker session the run had created, in any state. An orphan has been seen reading exactly `available` while the caller had no send tool, `ListAgents` resolved no peers, and every send returned no-such-agent. That is why the channel has two halves.

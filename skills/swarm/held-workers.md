@@ -12,7 +12,8 @@ hold** (step 4), and the **mismatch hold** (`runtime-remote.md`, *A mismatch*).
 `references/wake-budget.md`, whose hourly status read covers a held worker. **When that
 bound is spent, return a restartable checkpoint** naming each held session as alive, with
 its URL, the literal tool string of a permission hold, and that it is never archived on the
-run's authority. Its item stays outstanding. A run that ends with a hold standing has not
+run's authority, so the owner or the next invocation picks it up from there. Its item stays
+outstanding. A run that ends with a hold standing has not
 failed, and is not clean either.
 
 **The owner answers a permission prompt in place**, and the worker resumes either way: a
