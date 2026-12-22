@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 25309,
+      "budget": 25336,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -11,7 +11,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/deep-validation.md": {
-      "budget": 454,
+      "budget": 453,
       "target": 1500
     },
     "skills/backlog-orchestrator/dynamic-workflow.md": {

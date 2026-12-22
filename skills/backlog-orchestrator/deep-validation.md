@@ -1,6 +1,6 @@
 # backlog-orchestrator — escalating to deep validation
 
-Part of `backlog-orchestrator`'s contract, read when an escalation trigger fires — `SKILL.md`, *Escalating to deep validation*, keeps the triggers and the rule that a wave no trigger reaches does not escalate, because every preflight reads them to decide — before the escalated preflight runs, whether that is the first preflight, a restart's or a frontier advance's; and before acting on a coverage finding (`graph-evidence.md`, *A coverage finding*). Its rules assume `SKILL.md` has been read, and `SKILL.md` assumes them wherever it points here. The reasoning is in `NOTES.md`, under *Escalating to deep validation*.
+Part of `backlog-orchestrator`'s contract, read when an escalation trigger fires — `SKILL.md`, *Escalating to deep validation*, keeps the triggers and the rule that a wave no trigger reaches does not escalate, because every preflight reads them to decide — before the escalated preflight runs, whether the first preflight, a restart's or a frontier advance's; and before acting on a coverage finding (`graph-evidence.md`, *A coverage finding*). Its rules assume `SKILL.md` has been read, and `SKILL.md` assumes them wherever it points here. The reasoning is in `NOTES.md`, under *Escalating to deep validation*.
 
 ## Running an escalation
 
