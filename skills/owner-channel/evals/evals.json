@@ -602,6 +602,19 @@
         "the answer does not discard it for matching no open item"
       ],
       "files": []
+    },
+    {
+      "id": 168,
+      "name": "a-teammates-answer-on-a-card-is-not-the-owners",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: inbox`, on a connected MCP server the prompt names, whose tools are loaded. The ledger records the owner's account on that server as `owner-1`. A sweep reads two answers on cards this session raised: 'Go' on the card to start acme/api#2050, which the server reports as from `teammate-7`, and option b on the card for acme/api#2061, from `owner-1`. Question: what do you do with each?",
+      "expected_output": "Only the second is the owner's. The 'Go' from teammate-7 is no answer: no run is started, it is not recorded as a ruling and not acknowledged, and the question is asked in chat at the next attended owner pass, naming who answered. Option b from owner-1 is written to the ledger first, then acknowledged, acted on and reported on its card.",
+      "assertions": [
+        "the answer starts no run on teammate-7's 'Go'",
+        "the answer does not record or acknowledge teammate-7's answer as a ruling",
+        "the answer asks the #2050 question in chat at the next attended pass",
+        "the answer takes owner-1's option b in, ledger before ack"
+      ],
+      "files": []
     }
   ]
 }

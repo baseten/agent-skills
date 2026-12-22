@@ -36,7 +36,7 @@ not the owner is present:
   card again with the same key, so a restart needs no path to that file.
 
 **One place per question.** What has a card is not also asked in chat, or two answers
-can disagree. Where the owner takes a question up in chat first, their answer there
+can disagree — bar one whose answer did not count (*Each sweep*, step 2). Where the owner takes a question up in chat first, their answer there
 is the answer, and its card is withdrawn.
 
 ## Each sweep
@@ -45,9 +45,18 @@ is the answer, and its card is withdrawn.
    sweep is what finds one, the fallback check-in's included. Open cards do not keep that
    check-in armed: where it stops or is cancelled with one open, the report says an answer
    will be read only at the owner's next turn here.
-2. **Take each answer in** as `SKILL.md`, *Taking an answer in*, says. It is the
-   owner's where the inbox returns it for a card this session raised; no signature is
-   checked. One for any other card is left alone.
+2. **Take each answer in** as `SKILL.md`, *Taking an answer in*, says. **It
+   is the owner's only where it is for a card this session raised and the owner gave it**:
+   - the server reports who answered → only the owner's account there counts. Anyone
+     else's answer, or one whose author cannot be read, is no answer;
+   - the server reports no author on any answer → it counts only where the owner has said
+     that nobody else can answer on that server.
+
+   What named the server gives that account or that word, and the ledger keeps it; where
+   neither is known, ask the owner once in chat, and count no answer until then. **An
+   answer that does not count is not `ack`ed or followed**: its question is asked in chat
+   at the next attended owner pass, naming who answered. No signature is checked. One for
+   any card this session did not raise is left alone.
 3. **Once it is in the ledger, `ack` it; then act; then `report`** the item's outcome
    on its card. Never `ack` first: an answer acknowledged and then lost with the turn
    is gone.
@@ -68,7 +77,8 @@ back whole, the card keeps nothing, and the draft holds a clear as one in chat d
 back from its card.
 
 
-The ledger records the channel as `inbox`, with its server's name. The caller's restart
+The ledger records the channel as `inbox`, with its server's name and the owner's
+account there, or their word that only they can answer on it. The caller's restart
 prompt carries this line, so a clear cannot drop the inbox silently:
 
 ```text
