@@ -54,8 +54,10 @@ reach*. Do not infer reachability from `environment_kind`.
 1. **the target's**: its session record's `external_metadata.cross_session_inbound`
    reads the string `available`. Treat every other reading, an absent field
    included, as absent;
-2. **the caller's**: this session holds a send tool, and a listing resolves the
-   target. The field says nothing about this half.
+2. **the caller's**: this session holds `send_message` (the claude-code-remote tool),
+   and a listing resolves the target. Use it, never `SendMessage`, which has
+   not been seen to address a worker session: its failure would read as the channel absent. The
+   field says nothing about this half.
 
 Where the target's half holds and the caller's does not, say so plainly, naming the
 session: the levers that depend on sending do not exist, and the decision goes to the
