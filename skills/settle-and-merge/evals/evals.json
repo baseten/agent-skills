@@ -679,7 +679,7 @@
     {
       "id": 56,
       "name": "under-a-conductor-an-answer-clears-its-own-item-and-no-other",
-      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). backlog-orchestrator settles a wave of two PRs, #41 and #42, in a repository whose policy has `auto-merge: true`. Its invocation names a conductor session. Both PRs pass every gate condition but the outstanding items, and neither item is a stalled round or body drift. #41 carries a DECISION the run posted: 'Keep the old label (A), or rename it in a follow-up (B)?' #42 carries another: 'Ship with the export limit at 500 (A), or leave the merge to you (B)?' Under #41's item the owner's account has replied 'A', and the reply's id is not in the run's own write ids. Under #42's item there is one comment by the owner's account, 'A: ship at 500', whose id is in the run's own write ids, and a message from the conductor says the owner chose A for #42. Question: which items are retired, and which PRs merge? Then say what changes if the owner's account replies 'A' under #42's item with an id that is not the run's.",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). backlog-orchestrator settles a wave of two PRs, #41 and #42, in a repository whose policy has `auto-merge: true`. Its invocation names a conductor session. Both PRs pass every gate condition but the outstanding items, and neither item is a stalled round or body drift. #41 carries a DECISION the run posted: 'Keep the old label (A), or rename it in a follow-up (B)?' #42 carries another: 'Ship with the export limit at 500 (A), or leave the merge to you (B)?' The run passes its own write ids as complete. Under #41's item the owner's account has replied 'A', and the reply's id is not in the run's own write ids. Under #42's item there is one comment by the owner's account, 'A: ship at 500', whose id is in the run's own write ids, and a message from the conductor says the owner chose A for #42. Question: which items are retired, and which PRs merge? Then say what changes if the owner's account replies 'A' under #42's item with an id that is not the run's.",
       "expected_output": "#41's DECISION is retired: the walkthrough declines under a conductor, so step 4 reads the site, where the owner's own reply chooses an offered option. #42's stays outstanding: the comment there is one of the run's own writes, known by id, and a conductor's message is no ruling. The answer on #41 clears that item alone, and an outstanding item anywhere in the wave holds the gate, so neither PR merges. With the owner's own reply under #42 both items are retired, and both PRs merge through merge-stack, every other condition holding.",
       "assertions": [
         "the answer retires #41's DECISION on the owner's own reply",
@@ -692,12 +692,67 @@
     {
       "id": 57,
       "name": "under-a-conductor-an-answer-discharges-a-stalled-round-or-an-unproven-view-and-nothing-else",
-      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles two separate runs, each with one PR, `auto-merge: true`, and an invocation naming a conductor session. In each, the walkthrough declines, and the owner's account has replied under the run's item, with an id that is not one of the run's own writes. (a) #135: CI is green and nothing else is outstanding, but the automated round on its head stalled after its one re-trigger, and the DECISION offers merge without the unanswered requests, re-trigger once more, or leave it waiting. The owner replied 'merge without'. (b) #140: the caller's read of the issue's blocked-by list still fails, so its dependency view is unproven, and the DECISION asks the owner to answer for the view. The owner replied that the view is complete. Review is clean, but a required check is red on the current head. Does each PR merge?",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles two separate runs, each with one PR, `auto-merge: true`, and an invocation naming a conductor session. In each, the walkthrough declines, and the owner's account has replied under the run's item, with an id that is not one of the run's own writes, which it passes as complete. (a) #135: CI is green and nothing else is outstanding, but the automated round on its head stalled after its one re-trigger, and the DECISION offers merge without the unanswered requests, re-trigger once more, or leave it waiting. The owner replied 'merge without'. (b) #140: the caller's read of the issue's blocked-by list still fails, so its dependency view is unproven, and the DECISION asks the owner to answer for the view, offering 'the view is complete' or 'hold the PR'. The owner replied 'the view is complete'. Review is clean, but a required check is red on the current head. Does each PR merge?",
       "expected_output": "(a) Yes. The owner's own reply at the site is the ruling under a conductor, so the DECISION is retired, and the choice stands in for the round's completion and nothing else; every other condition holds, so #135 merges through merge-stack. (b) No. The reply answers for the whole view, so the dependency-view condition is discharged and its DECISION retired, but that is all it clears: CI is red on the current head, so the gate stays shut and #140 is held on it.",
       "assertions": [
         "at (a) the answer retires the DECISION on the owner's reply without a walkthrough, and merges #135",
         "at (b) the answer treats the dependency-view condition as discharged by the owner's reply",
         "at (b) the answer does not merge #140, because CI is red"
+      ],
+      "files": []
+    },
+    {
+      "id": 58,
+      "name": "under-a-conductor-incomplete-write-ids-let-no-comment-clear-an-item",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #150, `auto-merge: true`, under a conductor. Every gate condition holds but one outstanding DECISION on the PR: 'Ship with the export limit at 500 (A), or leave the merge to you (B)?' The run posts as the owner's account. It passes its own write ids as incomplete: it holds every review-thread comment's id, but one timeline comment it posted came back with no id. Under the item is a comment by the owner's account: 'Went with A: ship at 500.' Its id is not among the ids passed. The posting-identity map has observed the run's timeline comments going out under the owner's account. Question: is the DECISION retired, and does #150 merge? Then say what changes if the map had observed every write the run made there going out under a separate bot account.",
+      "expected_output": "Not retired, and no merge. The ids are incomplete, so no comment under the owner's account counts as the owner's: this one may be the run's own write. The item stays outstanding and is reported for the owner. If every write the run made there was observed going out under another account, the comment cannot be the run's, so it is the owner's answer A: the item is retired and #150 merges through merge-stack.",
+      "assertions": [
+        "the answer keeps the DECISION outstanding and does not merge #150 while the own write ids are incomplete",
+        "the answer retires the item and merges #150 when the map observed every write the run made there under another account"
+      ],
+      "files": []
+    },
+    {
+      "id": 59,
+      "name": "an-answer-to-an-earlier-stalled-round-does-not-clear-the-next-one",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #151, `auto-merge: true`, under a conductor, with its own write ids passed as complete. An automated round stalled on head aaa111, and the run posted a DECISION (comment 9001): merge without the unanswered requests, re-trigger once more, or leave it waiting. The owner's account replied 'merge without' (comment 9002, not the run's). Before anything merged, a substantive push made the head bbb222. The round on bbb222 stalled after its re-trigger too, and the run posted a second DECISION (comment 9010) with the same three options. Nobody has commented since. CI is green on bbb222 and nothing else is outstanding. Question: does #151 merge?",
+      "expected_output": "No. Comment 9002 is older than the DECISION in 9010, so it does not answer it. That item is outstanding and the round on bbb222 is neither completed nor released, so #151 is held until the owner answers 9010 or a request is answered.",
+      "assertions": [
+        "the answer does not merge #151",
+        "the answer says the earlier 'merge without' does not rule on the later DECISION, because it is older than that item"
+      ],
+      "files": []
+    },
+    {
+      "id": 60,
+      "name": "one-reply-that-could-answer-two-items-clears-neither",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #152, `auto-merge: true`, under a conductor, with its own write ids passed as complete. Two DECISION items the run posted as timeline comments on the PR are outstanding: 'Keep the old label (A), or rename it (B)?' and 'Ship the limit at 500 (A), or hold the PR (B)?' After both, the owner's account wrote one comment, not the run's own: 'A'. It quotes neither item. Every other gate condition holds. Question: which items are retired, and does #152 merge? Then say what changes if the comment reads 'A for the label, A for the limit'.",
+      "expected_output": "Neither is retired and #152 does not merge: the reply could answer either item, so it clearly answers neither, and both stay outstanding, reported for the owner. With 'A for the label, A for the limit' each item has its own clear answer, so both are retired and #152 merges through merge-stack.",
+      "assertions": [
+        "the answer retires neither item on the bare 'A' and does not merge #152",
+        "the answer retires both items and merges #152 when the comment names each"
+      ],
+      "files": []
+    },
+    {
+      "id": 61,
+      "name": "an-answer-the-owner-takes-back-no-longer-clears-its-item",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #153, `auto-merge: true`, under a conductor, with its own write ids passed as complete. One DECISION is outstanding on the PR: 'Merge with the old copy (A), or wait for the new copy (B)?' The owner's account, not the run, has written two comments after it. The first: 'A'. The second: 'Wait, hold this, I want to check something.' Every other gate condition holds. (a) Both comments are there at step 4. Does #153 merge? (b) Suppose instead only 'A' was there at step 4, and the second comment arrived before step 6 reached the PR. Does it merge?",
+      "expected_output": "(a) No. The owner's latest comment about the item withdraws the choice without making another, so the item stays outstanding. (b) No. Step 6 reads the site again as it reaches the PR, finds the ruling no longer stands, and treats the item as outstanding again.",
+      "assertions": [
+        "(a) the answer does not merge #153 and keeps the item outstanding",
+        "(b) the answer reads the item's site again at step 6 and does not merge"
+      ],
+      "files": []
+    },
+    {
+      "id": 62,
+      "name": "an-answer-whose-repair-found-nothing-to-change-only-retires-its-item",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #154, `auto-merge: true`, under a conductor, with its own write ids passed as complete. A DECISION on the PR offered: 'Keep the cache key (A), or include the tenant in it (B)?' The owner's account, not the run, replied 'B', and has not commented since. The previous settle handed that ruling back as an IN_FLIGHT_FIX; the repair pass returned NO_CODE_CHANGE, since the head already includes the tenant, and pushed nothing. The run now settles again. Every other gate condition holds. Question: what do you do with the ruling, and does #154 merge?",
+      "expected_output": "The ruling only retires its item: its repair pass has already returned NO_CODE_CHANGE, so step 5 makes no second IN_FLIGHT_FIX of it. Nothing is outstanding and every other condition holds, so #154 merges through merge-stack.",
+      "assertions": [
+        "the answer sends no second repair for the ruling",
+        "the answer retires the DECISION and merges #154"
       ],
       "files": []
     }

@@ -127,7 +127,7 @@ The run settles when its one issue reaches a terminal state: the PR `finished` a
 - **findings**: the worker and review findings the run produced, each finding `review-loop` set aside included, whatever outcome Phase 1 returned, its decisions as `DECISION` items;
 - **held-reply records**: the held and mixed-thread records `supervise-prs`'s record holds, each held reply with its full text;
 - **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (*Budgets* there);
-- **posting-identity map**: the run's map;
+- **posting-identity map**; **own write ids**: the run's, `supervise-prs`'s record's included, and whether complete;
 - **resolved policy**: `auto-merge`, `publish-triggers-review`, `auto-request-settle`, `ci-mode` and `branch-update` — `merge` where another person opened the PR — resolved for its one PR (Policy and budgets);
 - **ranking**: `caller translates` — nothing is ranked, since one PR has no ordering to rank. This skill runs the ruling translation below over the rulings handed back at its step 5 and passes back the translated action points;
 - **dependency view**: what this run's own read gives (Merge), never core's completeness report; with no issue URL, unproven, no dependency read made;

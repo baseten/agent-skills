@@ -38,7 +38,9 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why an integration-branch PR's unproven view raises no `DECISION` (#327 review, then the audit of #328):** step 4 names `auto-merge` alone while step 6 also runs the gate under `ci-mode: integration-branch`. Raising one there too, the first fix, let one failed read hold the whole wave. *Merge behavior* now says the condition holds that PR alone. Step 5 had also cited the walkthrough as step 3.
 
-**Why step 4 reads the sites itself under a conductor (#329):** `rules/conductor-exchange-notes.md`, *A conductor's word*. A code-changing answer whose change is pushed only retires its item, or every later settle would send the same answer back for repair.
+**Why step 4 reads the sites itself under a conductor (#329):** `rules/conductor-exchange-notes.md`, *A conductor's word*. A code-changing answer whose change is pushed, or whose repair found nothing to change, only retires its item, or every later settle would send the same answer back for repair.
+
+**Why step 4 carries the reply watch's whole test (blind audit of #331, 2026-12-22; a shape finding):** step 4 took over retiring an item from the walkthrough but not the test that says which comment is an answer. So a run's own write with a lost id, a reply to an earlier stalled round, one "A" under two items, or an answer since taken back could each merge a PR. The own write ids are an input because no other passed the ids of timeline comments, and step 6 reads the sites again because an answer can be withdrawn after step 4.
 
 ## Merge behavior
 
