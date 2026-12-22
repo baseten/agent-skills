@@ -6,6 +6,29 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **The #157 restructure.** The contract was cut from about 15k words to a smaller `SKILL.md` plus `runtime-remote.md`, with no rule dropped or weakened: incident narrative, history and restated rationale moved here, under the section they explain; *Releasing a worker*'s condition 2, *Blocked workers*' step 3 and hold endings, and *Enforce, do not re-ask* became tables; and the Claude Code Remote session mechanics — session arguments, the checkout check, ending a failed start, capability detection, and the countermand's placement and residue on that tier — moved to `runtime-remote.md`, which `SKILL.md` tells a tier-2 run to read before dispatching. Entries below keep their `SKILL.md` section names; where the rule they explain now sits in `runtime-remote.md`, that is noted in the entry. Quotations in older entries ("the one row of *Releasing a worker*'s three-state table", "step 11's hedge") describe text as it stood when written. **`runtime-remote.md` is a plain file beside `SKILL.md`, not under `references/`**, because `references/` is generated from `rules/` and gitignored; `bootstrap.sh` copies the whole skill directory, so it installs with the skill, and `scripts/run_evals.py` puts every top-level `.md` of a skill into a round's contract directory so both arms carry it.
 
+## What the #278 cut removed
+
+`SKILL.md` went from 13,284 words to about 5,920. About 2,800 words moved to files a run opens on entry, and about 4,400 are gone. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*: state the goal, the limits and the interface, and let the model work out the steps. Each condition was listed before the cut and looked for after it, and nothing here was meant to change a verdict. Every heading stays, because other skills cite them; where the text moved, the heading keeps the rule a reader must not miss and names the file.
+
+**The files.** `runtime-remote.md` holds what only tier 2 needs. `watching-worker.md`, `held-workers.md` and `capture.md` are each one rare branch. `capture.md` is never opened on tier 2, whose checkouts the parent cannot reach.
+
+What went, by section:
+
+- **Runtime, Isolation, Model, Concurrency, Authority.** Reasons this file already holds, and second statements: the subagent question's reason, the three-source table for a session's identity (now two sentences), the examples of a dangerous small edit and a safe large one.
+- **A worker that watches its PR.** The handover test and the one-watcher limit stay. The rest is `watching-worker.md`, with every message, the stand-down and the counters table. The two rows of that table the parent spends became one.
+- **Countermanding the worker's ambient supervision posture.** The template is unchanged, word for word: it is what a worker is told. The prose that said which side of each bracket goes to whom is now two tables, by carrier and by kind.
+- **How a worker's report actually reaches you.** Both remote rows moved. The message's form was printed twice, here and in the template's send clause; only the template's is left.
+- **Releasing a worker.** Condition 1 is a table. Condition 2's remote half, the residual and the mismatch moved to `runtime-remote.md`, *Releasing a session*.
+- **Blocked workers.** The four cases are a table, and recovering a slot is one list, which an owner's request for a slot back now points at. The empty-`sources` case moved to `runtime-remote.md`; what ends a hold moved to `held-workers.md`.
+- **Checkpoint compliance.** The two unreachable rows, in the state table's prose and in *Enforce, do not re-ask*, said the same thing and are stated once. The capture procedure and the ref's lifecycle moved to `capture.md`. "Test a proposed capture against the index, the branch and `HEAD` separately" went: only the tested script may capture, and its own test does that.
+
+**Observations that left `runtime-remote.md`:**
+
+- `SendMessage` did not address a worker session the run had created, in any state. An orphan has been seen reading exactly `available` while the caller had no send tool, `ListAgents` resolved no peers, and every send returned no-such-agent. That is why the channel has two halves.
+- 2026-10-31: `send_message` delivered both ways between cloud sessions. Four idle orchestrator sessions answered by it, each reply a new turn within three minutes, and every session record read `cross_session_inbound: available`. `{"status":"delivered"}` is delivery, not a reply. The `ListAgents` description says a cloud session cannot message back; that is stale.
+- 2026-11-12: a local CLI parent held no `send_message` and listed no cloud session.
+- A self-hosted pool that mounts worker files where the parent can see them would be reachable, but no field known here carries such a path, so it is classed unreachable.
+
 ## Runtime: take what is there, and say which
 
 **Why the session name exists, and why it answers two questions (moved from the contract in #157):** without the automation marker a session is indistinguishable from one the owner opened by hand — observed, and it is why sessions were left alive rather than archived: nobody could tell whose they were. Without the run id, a sweep over one run cannot be told from a sweep over a concurrent one.
