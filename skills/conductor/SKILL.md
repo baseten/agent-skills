@@ -136,10 +136,10 @@ there from the forge alone.
   word*). **That rule lists what such a message never carries — a merge or anything its
   gate reads, *last repair, then stop*, a held reply, a retirement among them.** Check each
   ruling against it before sending; one it lists, the owner answers at its site, with the
-  text and link this skill hands them. **This skill posts no go on a forge.** A go the
-  owner posts there — every one, from the CLI (`runtime-local.md`) — counts once read at
-  its site: the owner's account, no agent footer, not an own write by id, unedited, not
-  superseded.
+  text and link this skill hands them. **This skill posts no go on a forge.** One it
+  drafted for the owner to post — every one, from the CLI (`runtime-local.md`) — counts
+  once read at its site: the owner's account, not an own write by id, word for word the
+  draft, unedited, not superseded.
 - **On an issue this skill did not create**, it posts only a ruling whose complete text
   the owner approved word for word (`references/authored-write-form.md`, *Issues the run
   did not create*), that approval recorded in the ledger before and the write's id after.
@@ -435,7 +435,8 @@ report it. **Where the record carries no context use, the report says once that 
 unread**, and the routine runs when the operator asks.
 
 **Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
-the routine, and the hand-over to a fresh conductor where nobody is there to clear. Only
+the routine, the field feedback it drafts (`references/field-feedback.md`), and the
+hand-over to a fresh conductor where nobody is there to clear. Only
 the operator can type `/clear`; no tool runs it.
 
 **After a restart or a hand-over**, where this session's id is not the ledger's, first send

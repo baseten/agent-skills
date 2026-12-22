@@ -191,7 +191,7 @@ for any archive.
 
 **Why no provenance locally:** `claude agents --json` names no parent, so the
 mark *1. Sweep*, step 2, rests on is missing; a session the ledger lacks is then
-found, if at all, by title or structure, and it stays a doubtful match until the
+found, if at all, by title, and it stays a doubtful match until the
 owner's go adopts it, peer or not — more cautious, never less. The first draft sent
 it on to steps 3 and 4 as a run; the blind audit on #227 found that a peer local
 conductor not yet renamed `Conductor:` would then have its runs asked for status.
@@ -232,7 +232,7 @@ and compaction remains the fallback, as it already is when no quiet point comes.
 
 **Why the conductor never relays *last repair, then stop* (#275):** it is the one push past a spent budget, and the owner's issue named a conductor relaying it as a case to refuse; the run accepts it only from the owner at the item's site or in a `settle-outstanding-decisions` walkthrough that run's own settle invokes, observed by id (`rules/conductor-exchange-notes.md`). A walkthrough this skill invokes for a run is not one: the first version said it was, and the owner's blind protected-rule audit, 2026-12-11 (finding 3), found that exception let such a ruling skip the test every other ruling passes. So the conductor tells the owner where to answer rather than writing a relay the run will refuse.
 
-**Why rule 3 relaxed to the conductor's word (2026-12-21, issue #309, PR #310; *Rules*, *1. Sweep* step 9, *6. Dispatch*):** a run trusts its dispatching or adopted conductor's message, by the platform-supplied sender, for a dispatch go, a conditional go and releasing a hold; the conductor writes each go and ruling to its ledger with the owner's words and posts nothing on a forge for it. A forged or mistaken go costs a wasted run, never the owner's words, so the posted go, the transcript check and the second approval question bought little; the boundary stays at rule 1 (a hold whose release posts as the owner is still handed to the owner), and rules 4, 5, 6 and 8 are unchanged. The earlier reasoning, with its scenarios, lives in git history.
+**Why rule 3 relaxed to the conductor's word (2026-12-21, issue #309, PR #310; *Rules*, *1. Sweep* step 8, *6. Dispatch*):** a run trusts its dispatching or adopted conductor's message, by the platform-supplied sender, for a dispatch go, a conditional go and releasing a hold; the conductor writes each go and ruling to its ledger with the owner's words and posts nothing on a forge for it. A forged or mistaken go costs a wasted run, never the owner's words, so the posted go, the transcript check and the second approval question bought little; the boundary stays at rule 1 (a hold whose release posts as the owner is still handed to the owner), and rules 4, 5, 6 and 8 are unchanged. The earlier reasoning, with its scenarios, lives in git history.
 
 **Why relaying is a duty, and carries facts only (owner's ruling, 2026-11-02):** the
 conductor is the one session that sees every run of its workstream, so a fact one run needs from
@@ -269,7 +269,7 @@ data*). A conductor-specific copy would drift from the orchestrator's.
 cheap and makes the session list readable to a person. But the listing is
 account-wide and anyone can set a title, which is why `swarm`, *Runtime*, forbids
 deciding on one. Here the title only chooses where to look; the record's sources
-decide the repository, and the structural test catches what the title missed.
+decide the repository, and its creator decides whose it is (*1. Sweep*).
 
 **Why single-issue runs are titled `Worker:` (owner's ruling, 2026-11-02):** the
 audit first gave them the `Orchestrator:` form, so that one prefix found every
@@ -289,20 +289,7 @@ clear does not lose it. The title stays a finding aid: nothing decides on it.
 
 ## 1. Sweep
 
-**Why parents are read with `get_session`:** orchestrators were observed to appear
-in a sweep only as the `parent_session_id` of their workers. A sweep that reads
-the listing alone misses them, and they are the sessions it exists to find.
-
-**Why the structural test was narrowed (round 1 of this PR's contract review):** the first draft treated any session that is some worker's parent as an orchestrator. That matches this conductor itself, `implement-issue`, other orchestrator skills, and interactive sessions using `swarm` — and retitling one as `Orchestrator:` would make the next title-first sweep trust a wrong title. So the test needs `backlog-orchestrator`-specific structure (an `integration/*` branch, or `bo/` workers), and anything weaker is reported as doubtful. The channel is also tested before any request is sent, per `runtime-remote.md`'s two halves: a send is never a probe. Scenario: `a-parent-that-is-not-an-orchestrator-is-reported-not-retitled`.
-
-**Why runs the ledger records are known by id first (owner's audit item 1):** the
-conductor now dispatches single-issue runs too, and the structural test can only
-recognise a `backlog-orchestrator`. Widening it would bring back the round-1
-mismatch (a structural test that matched the conductor itself). So the narrow test
-stays for retitling only, and a run this conductor dispatched is known by the
-session id it wrote into the ledger at dispatch, which no other session can claim.
-The `bo/` worker test is what finds a `per-pr` orchestrator, which names no
-`integration/*` branch (owner's audit item 2).
+**Why a run is known by which session created it, and structure no longer finds one (#300, the owner's go of 2026-12-22):** the sweep once searched titles, then `integration/*` branches and `bo/` workers, and read every parent a worker named, to find orchestrators nobody had recorded. Every run this skill starts carries it as `parent_session_id`, and one it adopts is in the ledger, so the search found only other people's sessions: a peer's run, or one the owner started by hand. Those it could not tell apart, which took a second set of rules for when a peer was in sight. The creator answers all of it with one platform-supplied field. **What it gives up:** an orchestrator the owner started by hand is no longer picked up, retitled and asked for status on its shape. With a run's title it is offered for adoption; without one it goes unmentioned until the owner names it. A run is retitled only where it is this conductor's. Scenarios: `an-unrecorded-orchestrator-with-no-creator-is-offered-for-adoption` (was the structural-match one), `a-dispatched-single-issue-run-is-known-by-its-ledger-id`, `a-peer-conductors-run-on-the-same-repo-is-not-adopted-or-retitled`. The scenario on a parent that is not an orchestrator went with the test it pinned.
 
 **Why the default branch is swept (owner's audit item 6):** a stream can be green
 while the branch everyone merges into is red or its deploy failed, and that is the
@@ -360,7 +347,7 @@ expected state, so reporting it each sweep would be noise; it is noted in the
 ledger, and never messaged, because what a peer conductor would do with a message
 is not this contract's to define.
 
-**Why step 7 reads the owner's pending review (owner's report, 2026-11-18, a conductor
+**Why step 6 (then 7) reads the owner's pending review (owner's report, 2026-11-18, a conductor
 run):** the owner had draft comments on a run's PR, unsubmitted, and nothing
 put them in front of them, no run acts on an unsubmitted review, and a sweep on
 2026-11-17 had read such drafts as edits to a run's comments. The sweep now reads it
@@ -378,7 +365,7 @@ never read; the review read is now part of step 7's read of each run's PR, and
 `prdata.py` keeps its field for the merge section. Scenario:
 `an-owner-pending-review-is-surfaced-not-misread`.
 
-**Why step 6 compares a run's version with the install (owner's request,
+**Why step 5 (then 6) compares a run's version with the install (owner's request,
 2026-11-18, a workplace layer's conductor run):** the ledger recorded each run's version line
 and nothing read it. Two `backlog-orchestrator` runs reported a093d8f7
 (2026-11-11), older than the 2026-11-13 change that moved worker reports from PR
@@ -550,7 +537,7 @@ as is.
 
 **Why a run's first settle always fills the ledger, and what governs when a resting run cannot be reached (the owner's ruling of 2026-12-14):** *Retire a finished run* said a quiet settle sends no push and the handover then arrives at the handover request. A single-issue run keeps no checkpoint comment, so a session lost before that request took its state with it. The first settle after each dispatch of new work now pushes the handover, quiet or not (`references/conductor-exchange.md`, *Pushes*), and the ledger holds one before the run rests. `retire.md` says what that copy is worth when the request cannot be sent or answered: it is the newest record of the run's own state and governs every part the forge does not contradict, but it is as old as its `As of:`, so the *Decide* item gives that time and what changed since, and the owner still rules. Letting it stand in for the requested handover would have retired a run on a record that may predate a repair, a held reply or a follow-up; the retirement conditions are unchanged. No scenario of this skill's verdict flips: #35's premise is aligned, and #141's run B is still a *Decide* item.
 
-**Why a verified plain go needs no second confirmation (owner, 2026-11-15):** a plain go the owner posted after the pass that drafted it waited for the owner to say "go" again in chat, while a conditional go verified the same way was already executed by a scheduled firing. Both are the owner's recorded word, a plain one read at its site by id, authorship, edit state and supersession; the second confirmation added a round trip and no authority. So the sweep (*1. Sweep*, step 9) executes either once verified, and a go in the ledger is executed without asking again. What a firing may not do is unchanged: it rules nothing, and an edited or superseded owner-posted comment, or one carrying the footer of an agent write, is no go. That is tested once, when the sweep first reads the owner's post: since #309 a go already in the ledger, a conditional one included, is not re-read before it runs, so a later comment withdrawing it is missed unless the owner says so here. Scenarios: `a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing`, `a-footered-go-on-the-owners-account-is-not-a-go`.
+**Why a verified plain go needs no second confirmation (owner, 2026-11-15):** a plain go the owner posted after the pass that drafted it waited for the owner to say "go" again in chat, while a conditional go verified the same way was already executed by a scheduled firing. Both are the owner's recorded word, a plain one read at its site by id, authorship, edit state and supersession; the second confirmation added a round trip and no authority. So the sweep (*1. Sweep*, step 8) executes either once verified, and a go in the ledger is executed without asking again. What a firing may not do is unchanged: it rules nothing, and an edited or superseded owner-posted comment, or one carrying the footer of an agent write, is no go. That is tested once, when the sweep first reads the owner's post: since #309 a go already in the ledger, a conditional one included, is not re-read before it runs, so a later comment withdrawing it is missed unless the owner says so here. Scenarios: `a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing`, `a-footered-go-on-the-owners-account-is-not-a-go`.
 
 **Why seeds are verified gate by gate, and carry standing rulings (owner's audit
 item 4):** on 2026-10-31 a seed said a gate still held that an owner comment had
@@ -718,14 +705,15 @@ contradiction pass found eight problems before merge, all fixed:
 A question pending or a ruling given only in chat lives only in this context. An
 integration PR mid-merge is the moment the next sweep's first read matters most. A
 run start half done is a session that exists while the ledger does not know it,
-which the next context would find by structure and might retitle or re-dispatch.
+which the next context would find by its creator and might re-dispatch.
 
 **Why the read-back:** the dump is the only thing the next context will believe,
 and a write that silently truncated or raced another edit would be believed
 anyway. Reading it back from GitHub is the one check that it says what was meant.
 
 **Why never nag:** an operator who ignored one proposal is busy, not asking for a
-second. One more proposal after 10 more points is the bound.
+second. One hand-over, or from the CLI one more proposal after 40,000 more tokens, is
+the bound.
 
 **Why orchestrators are never cleared:** an orchestrator's workers, PR
 subscriptions and check-ins are bound to its session, and its context mid-run holds
@@ -751,7 +739,17 @@ rule that did the building was *Report*'s; this was its restatement at the
 restart's decision point. Scenario, now `owner-channel`'s:
 `a-restart-with-no-work-queue-recorded-builds-one-first`.
 
-**Why the default clear point is 60% of `max_tokens` (#267, owner's decision):** the clear point was already a share of the session's own `max_tokens`, so a 400K window needed no new mechanism, only a default; the owner raised it from the lower of 50% of `max_tokens` and 60% of the auto-compact threshold to 60% of `max_tokens`, still set by `conductor-clear-at`; where 60% would reach the session's own auto-compact threshold, 60% of that threshold is used, so the point still fires before compaction. Scenarios: #10 #11 #12 #13 #14 #16 #17 moved to a 400K window, #10 computing the new default.
+**Why no clear was ever proposed (#300).** Three faults, the first enough alone:
+
+- **The point was out of reach.** The default was the lower of 50% of `max_tokens` and 60% of the auto-compact threshold. On a 1,000,000-token window with the 784,000 threshold recorded above, that is 470,400. The conductor in question peaked at about 372,000 while it conducted, so condition 1 was never met. #267's 60% of `max_tokens` would have moved it further off, to 600,000. This is arithmetic on the contract's text at the time and the figures the issue's investigation gave; that conductor's transcript was not re-read here.
+- **The report hid it.** *Report* listed "this session's context use with any clear proposed" among what stays out of the chat, and the chat is where the operator types `/clear`.
+- **No step read it.** The reading stood in *8. Context clear*, outside the sweep's numbered steps, so a turn that ran the steps never reached it. It is in step 4 now.
+
+A missing `context_usage` was a candidate and is not the cause in the cloud, whose records carry it; where one is missing the report now says so. **The figure lags:** read twice in one long turn, the second time after well over 100,000 more tokens, a cloud session's own record gave the same `used_tokens` and `updated_at` (2026-12-22). It is written between turns, so a sweep sees the size its last turn ended at.
+
+**Why the clear point is a count of tokens, 200,000 by default (#300, the owner's answer of 2026-12-21, "clear at 200K tokens"; it replaces the ruling of 2026-12-18 for 60%):** a wake costs what the context holds, whatever the window. `conductor-clear-at` keeps its name and now takes tokens. **The one case where 200,000 cannot stand** is a session whose auto-compact threshold is at or below it, where the point would never fire: 60% of the threshold is used there, as before, and said. The repeat after an unanswered proposal was 10 points of `max_tokens`, 40,000 on the 400K window; it is now that count. A run's own high-context line stays a share of its window: nobody clears a run, and what it warns of is compaction.
+
+**Why a conductor nobody can clear hands over (#300; it reverses "never hands off to a new session").** Overnight nobody can type `/clear`, and that is when a conductor makes most of its wakes. The objection of 2026-10-31 was that a fresh session's new id would have to reach every run. It does already: a run adopts a conductor's new id from that id's own message, and the ledger keeps the earlier ones, so provenance still finds the runs. A PR subscription would be lost, but a conductor holds none. **Why a proposal comes first, and one fallback interval passes:** an owner who is there keeps their session, and a clear is cheaper than a hand-over. **Why the old session waits for "taken over":** a session created without a skill or a source fails after `create_session` returns, and two conductors must never act at once, so the ledger's recorded id decides between them and a withdrawn hand-over is written there for a slow successor to find. **Why not from the CLI:** runs reach a CLI conductor by a name it chose, and a second session cannot hold that name while the first runs. Not yet run end to end: no session was started to test it. Scenarios: `an-unanswered-clear-is-handed-over-to-a-fresh-conductor`, `unread-context-use-is-reported-not-skipped`, `a-clear-point-past-the-compaction-threshold-is-replaced`.
 
 **Why the restart prompt carries a draft (the audit of #318, 2026-12-22):** a `github-issue` ledger names a Slack, Notion or Linear draft without its text. Until #312 a session with the Artifact tool built the page unasked, and a restart read the text back from it. With chat the default nothing kept it, and step 3 said to move it into the ledger, which *Rules* forbids. The prompt is private to the owner, who pastes it back, so it can hold the text. Holding the clear until each draft was posted was tried first and dropped: it could keep a session over its clear point for days. Scenario: `a-draft-only-this-session-holds-crosses-a-clear-in-the-prompt`.
 
@@ -770,13 +768,12 @@ The row records what the run's reports said — `not reported` where none carrie
 line, which is itself the finding — and nothing the conductor inferred. The
 conductor's own line opens its first report, under the same rule
 (`rules/run-start.md`). Since 2026-11-18 the row also carries the installed version
-and the comparison *1. Sweep*, step 6, makes; the reported line is still recorded
+and the comparison *1. Sweep*, step 5, makes; the reported line is still recorded
 as the run gave it, and the verdict sits beside it, never in its place.
 
-**Why the ledger keeps earlier session ids and the peers seen (owner's ruling, 2026-11-16):** the
+**Why the ledger keeps earlier session ids (owner's ruling, 2026-11-16; the peers it also kept went in #300, since step 2 tells a peer's run by its creator every sweep):** the
 provenance test in *1. Sweep* needs every id this conductor has had, or a run
-created before an id change would read as another session's. Peers are recorded
-so the next context, after a clear, does not rediscover and re-report them.
+created before an id change would read as another session's.
 
 **Why each dispatch prompt is recorded as sent (same incident):** the ledger held a rebuilt approximation of each run's dispatch prompt, written afterwards, and the seed template — the first prompt of the last good run — pointed at it. A rebuilt prompt records what the conductor remembers sending, which is not what the run read; seeding from it repeats whatever the memory dropped. So the prompt is written to the ledger at dispatch, verbatim, or linked where it is held verbatim, and the seed template is taken only from that record. An approximation already in a ledger stays labelled as one and is never a seed.
 
@@ -848,7 +845,7 @@ account and the template are a fresh run's.
 
 ## The protected-rule audit (PR #201)
 
-**Why the ledger never carries a check's outcome:** a ledger kept as a GitHub issue is a forge write, and protected rule 7 bars any forge write reporting how a check came out. A run's row carries its state from the fixed set and links to its checks. **Why unattended retirement is limited to runs the ledger records:** sweep step 3 finds runs by title too, and a title is never evidence; a scheduled firing archives only a session this conductor dispatched or adopted, with its heads taken from durable state and tested for reachability, and no live worker of it in the session list. **Why a conditional go must be an offered option under the owner's account:** a scheduled firing that executes it starts dispatch, which protected rule 3 releases only on the owner's choice of an offered option.
+**Why the ledger never carries a check's outcome:** a ledger kept as a GitHub issue is a forge write, and protected rule 7 bars any forge write reporting how a check came out. A run's row carries its state from the fixed set and links to its checks. **Why unattended retirement is limited to runs the ledger records:** a title is never evidence; a scheduled firing archives only a session this conductor dispatched or adopted, with its heads taken from durable state and tested for reachability, and no live worker of it in the session list. **Why a conditional go must be an offered option under the owner's account:** a scheduled firing that executes it starts dispatch, which protected rule 3 releases only on the owner's choice of an offered option.
 
 **What the re-audit added (PR #201):** a conditional go is re-read at its site by the comment id the ledger recorded before a scheduled firing executes it, because a ledger row is an editable body and must not be what starts dispatch; "adopted" is recorded only from the owner's go naming the session id, so an unattended retirement never rests on a title; and retirement also requires the session to hold no uncommitted work, swarm's test for work never pushed, stated here because the pointer is not read at this decision point.
 
@@ -871,8 +868,8 @@ may be found there. The rest:
   `an-orchestrator-asking-for-a-merge-is-refused-and-surfaced`);
 - an orchestrator replies with a gate GitHub contradicts → correct it on the epic
   (`a-gate-github-contradicts-is-corrected-on-the-epic`);
-- a session matches the structural test but has the wrong title → retitle it and
-  report (`a-structural-match-with-the-wrong-title-is-retitled-and-reported`);
+- an orchestrator nobody recorded and no session here created → offer it for adoption
+  (`an-unrecorded-orchestrator-with-no-creator-is-offered-for-adoption`);
 - two orchestrators claim the same issue → pick one epic, record it, tell both
   (`two-orchestrators-claiming-one-issue`).
 - context clear (*8. Context clear*):
@@ -1027,7 +1024,7 @@ may be found there. The rest:
 
 - **`runtime-local.md`**: a local conductor's routes, being the `app` and `cli` columns of *Runtime*'s table, the create order, `claude rm`, the local check-in and the restart under a name, and a local conductor's cloud runs, their retirement listing included. Its entry is the runtime itself: a session not holding `create_session` reads it at startup and at each restart, since every operation it does takes these routes.
 - **`dispatch-prompt.md`**: what every dispatch carries, the seed and the fresh-run preamble, read before any dispatch is written. Handling a run that reports `failed: missing skills` stayed in the core, since that is decided on the turn the report arrives, not at dispatch.
-- **`retire.md`**: the handover request and its reply, the stale run's *Decide* item, retire-and-redispatch and the replacement orchestrator, read where a handover is due or arrives, or a sweep finds a run stale. Retirement's readiness conditions stayed in the core: every attended turn and every scheduled firing lists the ready runs, so they are read on most sweeps. The stale run's wrap-up waiver is pointed at from those conditions, so the exception sits beside the absolute (CLAUDE.md, sweep step 4).
+- **`retire.md`**: the handover request and its reply, the stale run's *Decide* item, retire-and-redispatch and the replacement orchestrator, read where a handover is due or arrives, or a sweep finds a run stale. Retirement's readiness conditions stayed in the core (until #300, *The core cut to half*): every attended turn and every scheduled firing lists the ready runs, so they are read on most sweeps. The stale run's wrap-up waiver is pointed at from those conditions, so the exception sits beside the absolute (CLAUDE.md, sweep step 4).
 - **`context-clear.md`**: the other two conditions of a proposal, the compaction fallback, the routine and its *Never* list, read once context is over the clear point or the operator asks. The clear point stayed, since it is the test that sends a reader there; so did *After a restart*, which every restart reads before its sweep, and *Runs are never cleared*, a prohibition that every sweep's read of a run's context needs.
 
 **Why beside `SKILL.md`, not in `references/`.** The issue said `references/`, but `skills/*/references/` is generated from `rules/` at install and gitignored (`scripts/refresh_shared_rules.sh`), so a file there would never be committed. The models the issue named, `reviewers.md` and `work-queue.md`, sit beside `SKILL.md`, as `backlog-orchestrator`'s side files do, and both the word-budget check and the eval runner treat a top-level `.md` there as a side file.
@@ -1053,3 +1050,19 @@ may be found there. The rest:
 **Run for it, and why no scenario was added.** A scenario was drafted for the cloud run's prompt: a local CLI conductor, the go recorded with `runtime: cloud`, asked to write out the prompt the owner pastes, part by part, with the file that gives each part. It ran two-arm (`scripts/run_evals.py prepare --skill conductor --base 0a5c379 --ids 158 --lazy-side-files`, old arm this branch's head before the pass, one Haiku reader per arm, graded by the fixer against six assertions): old 6/6, new 6/6. Both readers opened `dispatch-prompt.md` on *6. Dispatch*'s instruction and carried the opening text and every limit; the old arm quoted "drafted in full here" and was not misled by it. A scenario the old arm passes pins nothing, so it was not committed. The same holds for the release step, which `a-local-release-never-discards-unpushed-work` already covers, and that scenario was not re-run. So the audit's points are pointers put at the decision point that reads them, as sweep step 4 asks, with no behaviour shown to differ.
 
 **After #312:** `work-queue.md` and *Report*'s work-queue paragraphs left this skill for `owner-channel`, so the note above on why they stayed in the core, and the audit's points about `work-queue.md`, describe the contract as it stood. `runtime-local.md` also left this skill's start-up declaration (`scripts/startup_load.json`): only a local conductor reads it, and the report describes the common start.
+
+## The core cut to half (#300, 2026-12-22)
+
+**Why:** a cloud conductor loaded about 11,000 words before its first sweep, and re-read them on every wake. The owner: "I really really want to cut down agent-skills". The method is #307's and #317's: state the goal, the limits and the interface, and let the model work out the steps. Every condition, exception, limit and "never" in the old text was listed first and looked for again in the new.
+
+**Deleted, because a run now trusts its conductor's word (#310) and nothing read them:**
+
+- the owner-comment ids, kept apart from own-write ids: they proved a posted go to a run that asked for proof. A go the owner posts is still tested once, at its site, and recorded with its link;
+- the separate section on a plain go posted later, and the words on which go is recorded where: one bullet in *Rules* holds what a go is and what makes a posted one count;
+- the channel answer's own archive exception, restated in *Rules*, *6. Dispatch* and the fallback check-in: *6. Dispatch* holds it.
+
+**Deleted for other reasons:** the structural search (*1. Sweep*, above); peers, out-of-scope sessions and each sweep's CI runs in the ledger, all read again every sweep; the runtime recorded in the ledger, which the session's own tools show; and the restatements of `references/wake-budget.md`, `references/conductor-exchange.md` and `owner-channel`.
+
+**Moved, because they bind only on their situation:** retirement's readiness conditions and the version compare's date fallback to `retire.md`, and a local conductor's listing rules to `runtime-local.md`. #262 had kept the readiness conditions in the core because most sweeps list ready runs. They list one only where a run looks finished, and the core now says to read the file before listing any, a scheduled firing included, so the pointer sits on every path that offers one (protected rule 9).
+
+**Why each session gets a named model (#304's last part):** the audit found conductors, orchestrators and supervising workers all on the strongest model because each inherited its creator's. `swarm`, *3. Model*, holds the tiers; this skill only names one per run, in the question the owner answers. Scenario: `every-created-session-gets-a-named-model`.

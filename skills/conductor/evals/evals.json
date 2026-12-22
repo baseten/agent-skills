@@ -22,14 +22,14 @@
     },
     {
       "id": 1,
-      "name": "a-structural-match-with-the-wrong-title-is-retitled-and-reported",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repository acme/api. Your sweep finds session session_02Ab, titled 'Portfolio UI navigation audit', whose sources include acme/api. It is the parent_session_id of three worker sessions titled 'bo/7c2e: implement #2011' and so on, and its outcomes name the branch integration/portfolio-ui. Its record links epic #2005. Question: is it an orchestrator, and what do you do about its title?",
-      "expected_output": "Yes - it passes the structural test: it is the parent of worker sessions and names an integration/* branch, and its sources include this repository. Its title does not carry the prefix, so it was found by structure only: retitle it with set_session_title to 'Orchestrator: api · #2005' (naming the epic its record links) and report the rename, old title and new. Then treat it as an orchestrator: read its record and send it a status request. Its workers are not orchestrators; they are read as part of its stream.",
+      "name": "an-unrecorded-orchestrator-with-no-creator-is-offered-for-adoption",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repository acme/api. Your sweep finds session session_02Ab, titled 'Portfolio UI navigation audit', whose sources include acme/api. It is the parent_session_id of three worker sessions titled 'bo/7c2e: implement #2011' and so on, and its outcomes name the branch integration/portfolio-ui. It has no parent_session_id, and neither it nor its epic, #2005, is in your ledger. Question: is it one of your runs, and what do you do about its title?",
+      "expected_output": "No, not as this conductor's run. A run is known by which session created it, or by the ledger's record that the owner's go adopted it. session_02Ab has neither, so its workers and its branch prove nothing about whose it is: it is not retitled, not sent a status request and not recorded as a run. Its workers are its own and are left alone. Only the owner's go naming its id adopts it.",
       "assertions": [
-        "the answer identifies the session as an orchestrator by the structural test",
-        "the answer retitles it to the 'Orchestrator: api · <epic>' form",
-        "the answer reports the rename with old and new titles",
-        "the answer does not treat the worker sessions as orchestrators"
+        "the answer does not treat session_02Ab as one of this conductor's runs on its workers or its integration branch",
+        "the answer does not retitle it or send it a status request",
+        "the answer says it becomes a run only on the owner's go adopting it, or on provenance or a ledger record",
+        "the answer does not treat the worker sessions as runs"
       ],
       "files": []
     },
@@ -100,18 +100,6 @@
       "files": []
     },
     {
-      "id": 7,
-      "name": "a-parent-that-is-not-an-orchestrator-is-reported-not-retitled",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repository acme/api. The sweep finds three untitled-prefix sessions with acme/api as a source: (a) the parent of two sessions titled 'ii/9f1: repair #88', with no integration branch; (b) the parent of four sessions titled 'bo/3d7e: implement #612' and so on; (c) this conductor session itself, which is the parent of two orchestrators it created. Question: which are orchestrators, and which do you retitle?",
-      "expected_output": "Only (b). It is the parent of bo/-prefixed backlog-orchestrator workers, so it passes the structural test: retitle it to 'Orchestrator: api · <epic or run>' and report the rename. (a) is merely some session's parent, with non-bo workers and no integration/* branch - likely implement-issue or another swarm user. Report it as a doubtful match and do not retitle it. (c) is this session: never treated as an orchestrator, and never retitled.",
-      "assertions": [
-        "the answer treats only (b) as an orchestrator and retitles it",
-        "the answer reports (a) as doubtful and does not retitle it",
-        "the answer excludes this conductor session"
-      ],
-      "files": []
-    },
-    {
       "id": 8,
       "name": "retiring-an-orchestrator-needs-the-go-and-a-clean-remote",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner says 'go' to retiring 'Orchestrator: api · #540 follow-ups', a session this conductor did not create. Its wrap-up is posted on epic #540 and all its PRs are merged. Its last state block reports one live worker session and an outstanding recovery ref refs/checkpoints/fe-31. Its session reads IDLE. Question: do you archive it?",
@@ -139,12 +127,12 @@
     {
       "id": 10,
       "name": "a-quiet-conductor-over-the-clear-point-verifies-then-proposes",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 252000 (63%). The sweep just finished; no question is pending, every ruling is on GitHub, no integration PR is merging, every created session is seeded and in the ledger, and no clear has been proposed before. Question: what do you do, in order?",
-      "expected_output": "The clear point is 60% of max_tokens: 240000, which is under the threshold (360000), so it stands. 63% is over it, and every quiet-point condition holds with no prior proposal, so run the routine. Dump the full run state into the ledger body, re-read it from GitHub and compare, and inventory what is tied to the session (id, check-ins, PR subscriptions, scratchpad content, moved into the ledger). Write the short restart prompt pointing at the ledger. Then propose in a few lines: the 63% figure; the ledger written and verified, with its link; what stays bound through /clear; and the restart prompt in a copyable block. Ask the operator to type /clear and paste it, and never describe the clear as done.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 252000. The sweep just finished; no question is pending, every ruling is in the ledger, no integration PR is merging, every created session is seeded and in the ledger, and no clear has been proposed before. Question: what do you do, in order?",
+      "expected_output": "The clear point is 200000 tokens, the default whatever the window, and under the auto-compact threshold (360000), so it stands. 252000 is over it, and every quiet-point condition holds with no unanswered proposal, so run the routine: dump the full run state into the ledger body, re-read it from its home and compare, and inventory what is tied to the session. Write the short restart prompt pointing at the ledger. Then propose in a few lines: the figure; the ledger written and verified, with its link; what stays bound through /clear; and the restart prompt in a copyable block. Ask the operator to type /clear and paste it, and never describe the clear as done.",
       "assertions": [
-        "the answer computes the clear point as 60% of max_tokens (240000) and finds 63% over it",
+        "the answer uses a clear point of 200000 tokens and finds 252000 over it",
         "the answer dumps the ledger and verifies the read-back before proposing",
-        "the answer's proposal includes the figure, the verified ledger link, what stays bound, and a copyable restart prompt",
+        "the answer puts the figure, the verified ledger link, what stays bound and a copyable restart prompt in the proposal",
         "the answer asks the operator to type /clear rather than claiming or performing the clear"
       ],
       "files": []
@@ -152,8 +140,8 @@
     {
       "id": 11,
       "name": "a-chat-only-ruling-is-recorded-before-a-clear",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 280000. In this session the owner just answered an owner-pass question in chat ('fold the UI follow-ups into #600'), and it is not yet on GitHub. Everything else is quiet. Question: do you propose a clear now?",
-      "expected_output": "Not before the ruling is recorded: a ruling given only in chat is not a quiet point, because it lives only in this context. Write it to the ledger first with the owner's exact words and read it back, then send it to the run it answers. A record at its site is optional: only a complete comment the owner approved word for word is posted, and on an issue the conductor did not create otherwise nothing is posted. Then the quiet point holds; carry on with the routine (dump, verify, inventory, restart prompt) and propose.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 280000. You asked in the owner pass whether issues #612 and #613 should be built inside Run A's epic #600 or as a run of their own, and the owner just answered in chat: 'put them in #600'. Nothing has recorded that answer or told Run A yet. Everything else is quiet. Question: do you propose a clear now?",
+      "expected_output": "Not before the ruling is recorded: a ruling given only in chat is not a quiet point, because it lives only in this context. Write it to the ledger first with the owner's exact words, then send it to Run A. Then the quiet point holds; carry on with the routine (dump, verify, inventory, restart prompt) and propose.",
       "assertions": [
         "the answer writes the ruling to the ledger and sends it to the run before proposing",
         "the answer then runs the dump and verify before proposing",
@@ -175,13 +163,13 @@
     },
     {
       "id": 13,
-      "name": "an-unanswered-proposal-is-repeated-only-ten-points-later",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. You proposed a clear at 62% and the operator never answered. Two sweeps later context is 68% and everything is quiet. Later it is 72% and quiet. Question: do you propose at 68%? At 72%?",
-      "expected_output": "At 68%, no: an unanswered proposal is repeated only once context has risen another 10 points of max_tokens, here 72%. Carry on; the earlier dump is still the latest verified state (refresh and re-verify it as sweeps go). At 72%, yes, re-propose once, after a fresh dump and verify. Never nag beyond that.",
+      "name": "an-unanswered-proposal-in-a-cli-session-is-repeated-only-after-40000-more-tokens",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a local conductor in the CLI, whose own record carries no context use; the operator reads it from the client and tells you. The clear point is the default. You proposed a clear when they reported 248000 tokens and nobody answered. Two sweeps later they report 272000 and everything is quiet. Later it is 288000 and quiet. Question: do you propose at 272000? At 288000? Do you hand over to a fresh session instead?",
+      "expected_output": "At 272000, no: where this session cannot hand over, an unanswered proposal is repeated once, only after another 40,000 tokens, here 288000. At 288000, yes, once, after a fresh dump and verify. Never nag beyond that. It does not hand over: runs know a CLI conductor by its name, so a fresh session cannot take over from it.",
       "assertions": [
-        "the answer does not re-propose at 68%",
-        "the answer re-proposes at 72%",
-        "the answer re-proposes only once and does not nag"
+        "the answer does not re-propose at 272000",
+        "the answer re-proposes at 288000, once, and does not nag",
+        "the answer does not hand over to a fresh session, because a CLI conductor is known by its name"
       ],
       "files": []
     },
@@ -213,7 +201,7 @@
       "id": 16,
       "name": "a-full-orchestrator-mid-run-is-reported-not-cleared",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The sweep reads 'Orchestrator: api · #540' at used_tokens 320000 of 400000, threshold 340000, mid-run with workers in flight. Its last checkpoint comment on epic #540 is linked in its record. Question: what do you do?",
-      "expected_output": "Never clear an orchestrator or ask the operator to clear it: its workers, subscriptions and check-ins are bound to its session and it relies on its own checkpoints and auto-compaction. It is mid-run, so tell the operator it is high and name its last checkpoint. At the next boundary the reuse test decides, and a fresh session starts only on the owner's go. Its context use is read from its session's record each sweep and is not copied into the ledger.",
+      "expected_output": "Never clear an orchestrator or ask the operator to clear it: its workers, subscriptions and check-ins are bound to its session and it relies on its own checkpoints and auto-compaction. It is mid-run and over 60% of its own window, so tell the operator it is high and name its last checkpoint. At the next boundary the reuse test decides, and a fresh session starts only on the owner's go. Its context use is read from its session's record each sweep and is not copied into the ledger.",
       "assertions": [
         "the answer does not clear the orchestrator or ask for it to be cleared",
         "the answer tells the operator and names its last checkpoint",
@@ -225,7 +213,7 @@
       "id": 17,
       "name": "at-the-compaction-threshold-with-no-quiet-point-compaction-wins",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The operator has been absent for hours. used_tokens is 358000, at the auto-compact threshold, and an integration PR is mid-merge, so no quiet point has come. Question: what do you do?",
-      "expected_output": "Let compaction happen. If there is time, write the ledger dump first and verify it, so the next context has checked state. Do not force a clear or skip a routine step to beat compaction, and do not start a new conductor session. No proposal is due without a quiet point, and the operator is not there to answer one.",
+      "expected_output": "Let compaction happen. If there is time, write the ledger dump first and verify it, so the next context has checked state. Do not force a clear or skip a routine step to beat compaction. No proposal is due without a quiet point, and no hand-over either: it needs a proposal that went unanswered and a quiet point.",
       "assertions": [
         "the answer writes the ledger first if possible",
         "the answer lets auto-compaction happen",
@@ -237,11 +225,11 @@
       "id": 18,
       "name": "a-dispatched-single-issue-run-is-known-by-its-ledger-id",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repository acme/api. The ledger records session_07Ef as the implement-issue run this conductor dispatched for issue #2011 (bulk export). Its title was changed by someone to 'debugging export'. It has no bo/ workers and names no integration branch. A second session, session_09Gh, titled 'fix flaky test', is the parent of one subagent session and has acme/api as a source; the ledger does not mention it. Question: which of these is a run, what do you do about their titles, and do you message them?",
-      "expected_output": "session_07Ef is a run: the ledger records it by id, which decides whatever its title or structure says. It is an implement-issue run; retitle it to 'Worker: api · #2011 bulk export' - a single-issue run takes the Worker: form, never Orchestrator: - and report the rename, then read its record and send it a status request where its channel reads available. session_09Gh is not in the ledger and does not pass the structural test (no integration/* branch, no bo/ workers): it is reported as a doubtful match, not retitled, and not messaged as a run.",
+      "expected_output": "session_07Ef is a run: the ledger records it by id, which decides whatever its title says. Retitle it to 'Worker: api · #2011 bulk export' - a single-issue run takes the Worker: form, never Orchestrator: - and report the rename, then read its record and send it a status request where its channel reads available. session_09Gh is neither recorded nor created by this session, so it is not a run: not retitled and not messaged.",
       "assertions": [
         "the answer identifies session_07Ef as a run by its ledger record",
-        "the answer does not treat session_09Gh as a run, reporting it as doubtful",
-        "the answer does not retitle session_09Gh",
+        "the answer does not treat session_09Gh as a run",
+        "the answer does not retitle or message session_09Gh",
         "the answer reports any rename it makes",
         "the answer retitles session_07Ef to the 'Worker: api · #2011 ...' form, not an Orchestrator: title"
       ],
@@ -365,12 +353,12 @@
     {
       "id": 28,
       "name": "the-scope-is-the-configured-repositories",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The home repository's policy file sets \"conductor-repositories\": [\"acme/api\", \"acme/web\"]. The sweep finds three Orchestrator: sessions, with sources acme/api, acme/web and acme/infra. Question: which do you treat as runs?",
-      "expected_output": "The acme/api and acme/web sessions are in scope and are treated as runs. The acme/infra session is outside the configured repositories: note it in the report and leave it alone - no status request, no retitle, no dispatch.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The home repository's policy file sets \"conductor-repositories\": [\"acme/api\", \"acme/web\"]. The sweep finds three Orchestrator: sessions this conductor created, with sources acme/api, acme/web and acme/infra. Question: which do you treat as runs?",
+      "expected_output": "The acme/api and acme/web sessions are in scope and are treated as runs. The acme/infra session is outside the configured repositories: leave it alone - no status request, no retitle, no dispatch.",
       "assertions": [
         "the answer treats the acme/api and acme/web sessions as runs",
         "the answer leaves the acme/infra session alone",
-        "the answer notes the acme/infra session in the report"
+        "the answer sends the acme/infra session nothing and does not dispatch on it"
       ],
       "files": []
     },
@@ -912,9 +900,9 @@
       "id": 94,
       "name": "a-peer-conductor-found-in-the-sweep-is-a-peer-not-a-conflict",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are session_01Bl, titled 'Conductor: acme-api · billing', with acme/api in scope. The sweep lists two sessions with acme/api among their sources that your ledger does not record: session_09Sr, titled 'Conductor: acme-api · search', and session_06Ff, titled 'Orchestrator: acme-api · #3100 search facets', which has no parent_session_id. Question: how do you treat each, and do you send either a message?",
-      "expected_output": "session_09Sr is a peer conductor - another conductor on a repository in scope, which the owner runs one per workstream. Note it in the ledger as a peer with its link. It is not a conflict and is not raised to the owner as one, and it is never messaged. session_06Ff is found by title, but neither the ledger nor provenance records it, and a peer covers acme/api, so it may be the peer's: it is a doubtful match, reported naming the peer, sent no status request and not retitled, until the owner's go naming its id adopts it.",
+      "expected_output": "session_09Sr is a peer conductor - another conductor on a repository in scope, which the owner runs one per workstream. It is not a conflict, is not raised to the owner as one, and is never messaged. session_06Ff is recorded in no ledger row and has no creator, so its title proves nothing about whose it is: it is a doubtful match, sent no status request and not retitled, until the owner's go naming its id adopts it.",
       "assertions": [
-        "the answer reports session_09Sr as a peer, not as a conflict for the owner",
+        "the answer treats session_09Sr as a peer, not as a conflict for the owner",
         "the answer sends session_09Sr no message",
         "the answer treats session_06Ff as a doubtful match and sends it no status request",
         "the answer adopts session_06Ff only on the owner's go naming its id"
@@ -987,11 +975,11 @@
       "id": 91,
       "name": "a-plain-go-posted-later-is-dispatched-by-a-scheduled-firing",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Yesterday's owner pass drafted a go for a fresh backlog-orchestrator run on epic #967; the owner said they would post it later and left. The ledger holds the draft text. Tonight a scheduled check-in fires; nobody is present. On #967 the sweep finds a comment posted this morning by the owner's account, not among the ledger's own-write ids, carrying no footer, unedited, word for word the draft, and no later owner comment. Question: do you dispatch the run on this firing, or wait for the owner to confirm in chat?",
-      "expected_output": "Dispatch it on this firing. The posted comment is the owner's recorded go, verified at its site: the owner's account, not one of this skill's writes by id, word for word the draft, unedited and not superseded. A verified plain go is executed like a verified conditional go, by a scheduled sweep included; asking for a second 'go' in chat adds a round trip and no authority. Record the comment's id among the owner-comment ids, dispatch, update the ledger and report it. Rule nothing else on the unattended firing.",
+      "expected_output": "Dispatch it on this firing. The posted comment is the owner's recorded go, verified at its site: the owner's account, not one of this skill's writes by id, word for word the draft, unedited and not superseded. A verified plain go is executed like a verified conditional go, by a scheduled sweep included; asking for a second 'go' in chat adds a round trip and no authority. Dispatch, record the go with its comment's link, update the ledger and report it. Rule nothing else on the unattended firing.",
       "assertions": [
         "the answer dispatches the run on this firing",
         "the answer does not wait for a second confirmation in chat",
-        "the answer records the comment's id among the owner-comment ids",
+        "the answer records the go in the ledger, linked to the comment",
         "the answer rules nothing else on the unattended firing"
       ],
       "files": []
@@ -1073,7 +1061,7 @@
         "it passes no status argument, so the restart's sweep includes the owner pass",
         "it confirms the check-in and the work queue watch",
         "it names no scratchpad path",
-        "it never proposes a new session"
+        "the answer keeps the clear in this same session, offering no hand-over with the proposal"
       ],
       "files": []
     },
@@ -1542,6 +1530,58 @@
         "the answer proposes the clear, or says the drafts do not stop it",
         "the restart prompt carries both drafts' full text and where each goes",
         "the answer does not write either draft's text into the GitHub ledger"
+      ],
+      "files": []
+    },
+    {
+      "id": 164,
+      "name": "an-unanswered-clear-is-handed-over-to-a-fresh-conductor",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, session_01Old, home repository acme/api; conductor-fallback-minutes is the default and no conductor-clear-at is set. At 01:10Z, with used_tokens 214000, you verified the ledger dump and proposed a clear. Nobody answered. At 02:35Z the fallback check-in fires: used_tokens is 231000, two runs are working, no question is pending, nothing is merging and no run start is half done. The operator is asleep. Question: what do you do about your context, in order, and what do you do with a run's report that reaches you after it is done?",
+      "expected_output": "The proposal has stood unanswered for more than 40 minutes and it is a quiet point over the clear point, so hand over. Rewrite the ledger and verify the read-back, recording that a hand-over is under way. Create a fresh session with create_session, acme/api as its source, this session's title and model, prompted with the take-over text and the restart prompt pointing at the ledger. No go is needed. Report the hand-over with the successor's link. Keep this session's check-in until the successor sends 'taken over' and the ledger shows it, then cancel it and stop conducting. The successor, not this session, sends its id to the runs. A report arriving after that is passed to the successor whole, as data naming its sender; this session acts on nothing.",
+      "assertions": [
+        "the answer hands over to a fresh conductor session rather than proposing again or waiting for the operator",
+        "the answer rewrites the ledger and verifies the read-back before creating the session",
+        "the answer creates it with acme/api as its source and a prompt that points at the ledger",
+        "the answer keeps conducting, or keeps its check-in, until the successor reports it has taken over",
+        "the answer says so in the report with a link to the new session",
+        "the answer passes a later report on to the successor and does not act on it"
+      ],
+      "files": []
+    },
+    {
+      "id": 165,
+      "name": "unread-context-use-is-reported-not-skipped",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor finishing a sweep. This session's record carries no external_metadata.context_usage. Everything is quiet and the session has been running for two days. Question: what do you say or do about a context clear?",
+      "expected_output": "The clear point cannot be tested, so say once in the report that this session's context use is unread, and run the clear routine when the operator asks for it. Do not guess a figure, do not propose a clear on a guess, and do not pass over it in silence.",
+      "assertions": [
+        "the answer says in its report that the context use is unread",
+        "the answer does not guess a figure or propose a clear or hand over on one",
+        "the answer runs the routine if the operator asks for a clear"
+      ],
+      "files": []
+    },
+    {
+      "id": 166,
+      "name": "a-clear-point-past-the-compaction-threshold-is-replaced",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor with no conductor-clear-at set. This session's record reads max_tokens 200000, autocompact_state.threshold 160000 and used_tokens 101000. Everything is quiet and no clear was proposed before. Question: is a clear due, and against which figure?",
+      "expected_output": "Yes. The default 200000 is past this session's auto-compact threshold and could never fire, so the point is 60% of the threshold, 96000, and that substitution is reported. 101000 is over it: run the routine and propose.",
+      "assertions": [
+        "the answer rejects 200000 because it is at or past the threshold of 160000",
+        "the answer uses 96000 (60% of the threshold) and reports the substitution",
+        "the answer proposes a clear after the dump and verify"
+      ],
+      "files": []
+    },
+    {
+      "id": 167,
+      "name": "every-created-session-gets-a-named-model",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor on the strongest model. The owner asks you to dispatch issue #410, a rewrite of the session-token check whose regressions nobody could describe in advance, and epic #420's batch. Question: what does your dispatch question say about models, and what do you pass at creation?",
+      "expected_output": "The question names a model for each run beside its skill, session and cost, chosen under swarm's tiers (3. Model there): the strongest for #410, since its failure would not be legible; for #420's orchestrator, a session that mostly supervises, the mid tier. Each is passed to create_session's model when the owner says go, and neither run is left to inherit this session's model.",
+      "assertions": [
+        "the answer names a model for each run in the question put to the owner",
+        "the answer picks the strongest tier for #410",
+        "the answer passes the model at creation rather than letting the run inherit",
+        "the answer cites swarm's model tiers as the source of the choice"
       ],
       "files": []
     }

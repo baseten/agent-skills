@@ -45,7 +45,7 @@ Never force a clear, and never skip a step to beat compaction.
    meant to be written. Fix any difference and re-read. **The dump does not count
    until the read-back matches.**
 3. **Inventory what is tied to this session** — its id, the fallback check-in
-   (`SKILL.md`, *1. Sweep*) by id and next time, and any other check-in or PR subscription
+   (`SKILL.md`, *The fallback check-in*) by id and next time, and any other check-in or PR subscription
    bound to it, with ids and times. Inventory too any scratchpad content the next
    context needs: **scratchpad files survive a clear, but the next context may be
    given a different scratchpad path**, so move that content into the ledger, and

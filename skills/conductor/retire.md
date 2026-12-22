@@ -16,7 +16,7 @@ waives none of these. **A run is ready, and so offered, only where every one hol
 on the forge this turn:**
 
 - it is this conductor's, dispatched or adopted, never a peer's, and not `RUNNING`;
-- **its wrap-up is posted** on its epic or issue: an orchestrator's checkpoint comment as
+- **its wrap-up is posted** on its epic or issue, bar a stale run's (below): an orchestrator's checkpoint comment as
   of its last settle or watch stop, or its state block's record of why it may post none; a
   single-issue run's `merged` report with its PR merged on the forge stands in for one;
 - **its handover is in the ledger** (below), and every issue in its set, as the forge
