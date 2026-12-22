@@ -460,7 +460,8 @@ one. On every one:
   authority;
 - the parent keeps watching it, within its check-in's bound;
 - **its `NEEDS_USER` item is retired only on observing the hold end**, never on a
-  ruling, the owner's word or a report.
+  ruling, the owner's word or a report. Read `held-workers.md` again before retiring
+  one: it says what ends each hold, and that only a recorded write id retires it.
 
 ### Lost workers
 
