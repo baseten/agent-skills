@@ -2,7 +2,7 @@
 
     python3 -I sessions.py --ledger ledger-sessions.json --state state.json
 
-`ledger-sessions.json` is written each build as conductor, work-queue.md, *Sessions
+`ledger-sessions.json` is written each build as owner-channel, work-queue.md, *Sessions
 to archive*, says how; this adds to `state.sessions` each row it implies that the
 state lacks, and prints it. build.py and carry.py load `derive` and `missing` from
 here by path.

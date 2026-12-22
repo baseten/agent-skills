@@ -16,9 +16,8 @@ clear*.
 2. **It is a quiet point** — this section's own test, not a quiet turn; a turn
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
-   - no question to the owner waiting for an answer, and no work-queue answer
-     received but its card not yet given its state, nor the page not yet
-     republished after it (`work-queue.md`, *Answers*);
+   - no question to the owner waiting for an answer, and no answer from their
+     channel received but not yet given its outcome and shown there;
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *4. Owner pass*, step 4), then
      carry on;
@@ -37,9 +36,9 @@ Never force a clear, and never skip a step to beat compaction.
 
 1. **Dump.** Rewrite the ledger body with the full run state: each stream's state
    and next step; each run's session id, last known PR or head, its channel state
-   (absent for the run, or not), whether it answered this sweep, and its context
-   use; each reviewer's row; this session's id; the work queue's URL, or that none
-   is recorded; the resolved `conductor-clear-at` and its source; the
+   (absent for the run, or not), and whether it answered this sweep; each reviewer's
+   row; this session's id; the owner's channel, with what its file has the ledger
+   record, or that none of it is recorded yet; the resolved `conductor-clear-at` and its source; the
    last clear proposal's level, if unanswered; what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`).
@@ -51,11 +50,15 @@ Never force a clear, and never skip a step to beat compaction.
    bound to it, with ids and times. Inventory too any scratchpad content the next
    context needs: **scratchpad files survive a clear, but the next context may be
    given a different scratchpad path**, so move that content into the ledger, and
-   verify again.
+   verify again — bar a draft the ledger may only name (`SKILL.md`, *Rules*), which goes
+   in the restart prompt (step 4).
 4. **Restart prompt.** Short, pointing at the ledger rather than restating it, and
    **never naming a scratchpad path**. It invokes the skill this session was first
    invoked as — the layer, where one extends this skill — since a clear drops the
-   contract:
+   contract. **A draft the ledger only names, that no run can resupply, goes in it in
+   full**, with where to post it, unless the owner's channel keeps the text, as its file
+   says: then the prompt says to read it back from there. The prompt is the owner's to
+   paste back: one carrying a draft goes in no ledger and no forge write.
 
    ```text
    Invoke <that skill> with: <every invocation argument, verbatim>. Before its
@@ -64,24 +67,19 @@ Never force a clear, and never skip a step to beat compaction.
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
    operator to /rename it to the ledger's. Confirm the fallback check-in <id> is
-   still armed, re-arming it where it is gone; where the ledger records a work queue, re-read its watch
-   (ArtifactComments, watch, no url) and record interactive or read-only beside
-   its URL. Read queued notifications. Check first: <the one or
+   still armed, re-arming it where it is gone. The owner's channel is <channel>: <the line its
+   file gives for a restart, or nothing for chat>. <Each draft
+   only this session holds: its text in full and where to post it.> Read queued notifications. Check first: <the one or
    two checks the dump named>.
    ```
 
-   **Where the ledger records no work-queue URL and this session holds the Artifact
-   tool**, the prompt says instead "Build the work queue first and record its URL in
-   the ledger" (`SKILL.md`, *Report*), in place of re-reading its watch.
 5. **Propose**, in a few lines: the context figure; that the ledger is written and
    verified, with its link; what is expected to stay bound to this session through
    a clear — its id, its check-ins and PR subscriptions, and runs' `send_message`
    or `SendMessage` target, with messages arriving meanwhile queued — and that the restart prompt
    checks the id rather than assuming it; and the restart prompt in a copyable
-   block. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
-   is the approval.** Never describe the clear as done before it happens. Where a
-   work queue is kept, its refresh card carries the same prompt, the reason and
-   this session's link until the next build.
+   block, on the owner's channel too where its file says so. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
+   is the approval.** Never describe the clear as done before it happens.
 6. **Declined or unanswered** — carry on. The dump is still the latest verified
    state.
 
