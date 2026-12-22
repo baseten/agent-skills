@@ -67,10 +67,9 @@ as a marketplace name for Anthropic's own.)
 
 This is the route to use. A plugin enabled on a claude.ai account reaches every
 session signed in to that account: Claude Code on the web, a self-hosted runner
-and the local CLI alike. The one exception today is a cloud session that another
-session creates, which is how `conductor`, `backlog-orchestrator` and `swarm`
-start their runs and workers (see [Sessions another session
-creates](#sessions-another-session-creates)).
+and the local CLI alike. That includes a cloud session another session creates,
+which is how `conductor`, `backlog-orchestrator` and `swarm` start their runs and
+workers.
 
 1. On claude.ai, open **Customize > Plugins**, choose **Add > Add marketplace**
    and enter `baseten/agent-skills`.
@@ -96,58 +95,6 @@ claude plugin install agent-skills@baseten --scope user
 To update later, run `claude plugin marketplace update baseten`, then `claude
 plugin update agent-skills`.
 
-### Sessions another session creates
-
-A cloud session created by another session's `create_session` tool gets the
-account's skills but none of its plugins. It starts without the variable that
-turns plugin sync on, so its synced-plugins folder stays empty
-([anthropics/claude-code#111802](https://github.com/anthropics/claude-code/issues/111802),
-open as of 2026-11-27). That's every cloud session `conductor` dispatches,
-`swarm` starts as a worker, and `backlog-orchestrator` starts through `swarm`. A
-conductor's run stops at its preamble with `failed: missing skills`, having
-written nothing, and a worker starts without the skills its brief names.
-
-Until that's fixed, install the plugin from the CLI in the environment's setup
-script, and turn claude.ai plugin sync off there so no session gets two copies:
-
-```bash
-{
-  claude plugin marketplace add baseten/agent-skills &&
-  claude plugin install agent-skills@baseten &&
-  python3 - <<'EOF'
-import json, os
-p = os.path.expanduser("~/.claude/settings.json")
-s = json.load(open(p)) if os.path.exists(p) else {}
-s["syncClaudeAiPlugins"] = False
-json.dump(s, open(p, "w"), indent=2)
-EOF
-} >>~/agent-skills-setup.log 2>&1 || true
-```
-
-Sync goes off only once the install succeeds, so a failed install leaves the
-environment on synced plugins rather than none. The session and the sessions it
-creates then load the same `agent-skills:*` skills from the same snapshot, so
-their version lines match. A few things come with it:
-
-- **Sync is off for every claude.ai plugin in that environment**, not just this
-  one. Account skills still sync.
-- **A private layer can't install this way.** The setup script has no GitHub
-  credentials for a private marketplace ([Why this repository is
-  public](docs/other-install-routes.md#why-this-repository-is-public)), and it
-  runs before the environment's variables are set, so a token saved there
-  doesn't reach it either. A workplace layer needs a self-hosted
-  environment, whose created sessions do get claude.ai plugins, or a local run.
-- **The version is the snapshot's.** The setup script runs once and its result
-  is reused for about seven days, so the plugin stays at the `release` it
-  installed. Any edit to the script rebuilds it sooner.
-- **Fixing it from inside the created session doesn't hold up.** The session can
-  clone and install the skills mid-session, and they do load, but it stops to
-  ask permission to download and run the script, and nothing in its prompt
-  avoids that.
-
-When the bug is fixed, delete the block. The snapshot rebuilds and the synced
-plugin comes back.
-
 ### Gotchas
 
 - **One route per machine.** Don't CLI-install a plugin you've also enabled on
@@ -156,6 +103,11 @@ plugin comes back.
   place of the plugin. To move a machine off copies, delete them, and
   `~/.claude/.agent-skills-install` with them, since the version line falls back
   to that stamp. `AGENT_SKILLS_SKILLS=0 bash bootstrap.sh` names any it finds.
+- **Remove the old setup-script install.** A cloud environment set up before
+  December 2026 may install the plugin in its setup script and set
+  `syncClaudeAiPlugins` to `false`, because created sessions used to get no
+  claude.ai plugins. Delete that block: it keeps every claude.ai plugin out of
+  the environment.
 - **Old uploads shadow the plugin.** A skill zip-uploaded to claude.ai under the
   same name as a plugin's skill wins over it. Delete the upload.
 - **A synced plugin doesn't meet a CLI-installed plugin's dependency.** A
