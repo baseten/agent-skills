@@ -386,7 +386,9 @@ it**, in an attended turn or on their channel; no standing ruling, go or schedul
 stands in. **Before listing or offering any run as ready, a scheduled firing
 included, read `retire.md`, *Retire a finished run*, and check every condition there on the
 forge this turn**: nothing of a run may be stranded, and its handover comes first. An
-attended turn asks one `AskUserQuestion` over the ready runs. Archive exactly the runs chosen.
+attended turn asks one `AskUserQuestion` over the ready runs. Archive exactly the runs chosen. A
+verified drafted reviewer the owner chooses is archived on that choice, its review
+submitted or not (`reviewers.md`).
 
 **A settle or watch-stop push carries the run's handover**: from the run's recorded
 session, write it to the ledger on receipt, replacing the earlier one. For a run that may
@@ -429,9 +431,10 @@ Every wake re-reads this session's whole context, and compaction keeps a summary
 checked, so past a point this skill hands its state to the ledger and starts clean.
 
 **The clear point is `conductor-clear-at` tokens, 200,000 by default, whatever the
-window.** Compare it each sweep with `external_metadata.context_usage.used_tokens`. A point
-at or past `autocompact_state.threshold` could never fire: use 60% of that threshold, and
-report it. **Where the record carries no context use, the report says once that it is
+window.** Compare it each sweep with `external_metadata.context_usage.used_tokens`. It
+stands wherever it is below `autocompact_state.threshold`, as 200,000 is below 360,000.
+Only a point at or above that threshold, which could never fire, is replaced, by 60% of
+the threshold, and reported. **Where the record carries no context use, the report says once that it is
 unread**, and the routine runs when the operator asks.
 
 **Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
@@ -440,8 +443,8 @@ hand-over to a fresh conductor where nobody is there to clear. Only
 the operator can type `/clear`; no tool runs it.
 
 **After a restart or a hand-over**, where this session's id is not the ledger's, first send
-the new id to every run the ledger records (*Rules* on a stale one), never a peer's, and
-record it, keeping the old, before the sweep. From the CLI the name is what must match.
+the new id to every run the ledger records, holding only a stale one's (*Rules*) and
+never a peer's, and record it, keeping the old, before the sweep. From the CLI the name is what must match.
 
 **Runs are never cleared, nor the operator asked to**: their workers, subscriptions and
 check-ins are tied to their session. Mid-run and over 60% of its own `max_tokens`, or of
@@ -469,5 +472,6 @@ renames, facts relayed, plans, the check-in's state — bar **a clear proposed o
 made, which is always said here**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that
-changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. A
-channel outside the chat is linked beside the ledger, only where the ledger records it.
+changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. The
+report ends with the ledger's link, and beside it a channel outside the chat, only where
+the ledger records one.

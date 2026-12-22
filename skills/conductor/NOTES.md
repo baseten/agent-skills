@@ -1065,4 +1065,14 @@ may be found there. The rest:
 
 **Moved, because they bind only on their situation:** retirement's readiness conditions and the version compare's date fallback to `retire.md`, and a local conductor's listing rules to `runtime-local.md`. #262 had kept the readiness conditions in the core because most sweeps list ready runs. They list one only where a run looks finished, and the core now says to read the file before listing any, a scheduled firing included, so the pointer sits on every path that offers one (protected rule 9).
 
+**What two readings found (2026-12-22).** `scripts/run_evals.py prepare --skill conductor --base origin/overnight/2026-12-22 --batch 40 --lazy-side-files` over 34 scenarios, those added or rewritten and those pinning the sections cut most: one Haiku reader per arm, graded by the author, who knew which arm was which. The new arm lost six to the cut wording:
+
+- #10 and #11 applied the 60% substitute although 200,000 was below the threshold;
+- #8 let a run with an outstanding recovery ref pass that condition, reading the exception for one left to the owner over it (it still refused the archive, on the live worker);
+- #107 kept a drafted reviewer the owner had chosen to archive;
+- #118 did not say the new id goes to the runs that are not stale;
+- #32 left out the ledger's link.
+
+Each line was reworded. **Those six were not read again**, so the rewording is unproven until the pinning round. The old arm's differences on #1 and the clear-point scenarios are the change itself.
+
 **Why each session gets a named model (#304's last part):** the audit found conductors, orchestrators and supervising workers all on the strongest model because each inherited its creator's. `swarm`, *3. Model*, holds the tiers; this skill only names one per run, in the question the owner answers. Scenario: `every-created-session-gets-a-named-model`.

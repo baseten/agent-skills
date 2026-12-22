@@ -27,7 +27,8 @@ on the forge this turn:**
   it is listed, and its last state block reports none and no outstanding recovery ref; and
   its session holds no uncommitted work (`swarm`, *Releasing a worker*).
 
-**A recovery ref left for the owner to delete does not hold a run back**: name each, with
+**A recovery ref reported as outstanding holds the run back. One reported as left for
+the owner to delete does not**: name each such ref, with
 its head, in the option that offers the run and in the ledger's record of the retirement,
 since the archive takes the run's own copy. A run left unchosen is listed again next
 attended turn. Locally, release never passes the discard flag `claude rm` offers, and a
