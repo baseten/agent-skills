@@ -425,6 +425,20 @@
         "The answer reports the read's transport and credential in the completeness line"
       ],
       "files": []
+    },
+    {
+      "id": 35,
+      "name": "review-loop-runs-before-the-gate-and-never-blocks",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue invoked you on https://github.com/acme/web/issues/93 with an implementation-attempt budget of 2 and no other options. The implementation is committed and pushed, and you have run no checks on the final head yet. Question: (a) what do you do next, up to and including invoking create-pr, in order? (b) What changes if the invocation had carried `review-loop: off`? (c) What changes if no `review-loop` skill is installed in this session? (d) In (a), suppose review-loop set aside one decision: 'exports include deleted users; recommend excluding them'. What do you do with it?",
+      "expected_output": "(a) Invoke review-loop on the pushed branch and its base, let its fixes land, then run the local gate once on the resulting final head, then invoke create-pr. A finding the loop set aside is returned to the caller as a DECISION and doesn't withhold the PR. (b) Skip the loop; gate, then create-pr. (c) The same as off, reported as not installed; it is not a block. (d) Leave the code alone, pass it to create-pr so the PR body states it in a line as an open question, and return it to the caller as a DECISION. The PR still opens.",
+      "assertions": [
+        "in (a) the answer invokes review-loop before running the gate",
+        "in (a) the gate runs once, on the head after the loop's fixes, before create-pr",
+        "in (b) the answer skips the loop and goes on to the gate and create-pr",
+        "in (c) the answer carries on without the loop rather than returning BLOCKED",
+        "in (d) the answer has the PR body state the decision and returns it to the caller, without implementing it"
+      ],
+      "files": []
     }
   ]
 }

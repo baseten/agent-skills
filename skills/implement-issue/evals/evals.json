@@ -754,6 +754,18 @@
         "The answer says the view is unproven because example/web is not covered by the edge into example/api"
       ],
       "files": []
+    },
+    {
+      "id": 60,
+      "name": "a-finding-the-review-loop-set-aside-reaches-the-merge-gate",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The repository resolves auto-merge to true. implement-issue-core returned PR_OPEN for PR #94, with this in its result: 'review-loop: 2 rounds, clean. Set aside: new share links never expire (src/share.ts:18); recommend a 30-day expiry.' The bot review came back clean, CI is green, the dependency view is proven, and supervise-prs returned `finished`. No thread on the PR mentions share links. Question: what do you do with the set-aside finding between now and the merge gate, and does the PR merge?",
+      "expected_output": "Settle passes it to summarize-wave among the run's findings, so it becomes a DECISION action point and settle-outstanding-decisions can put it to the owner. While it is outstanding the merge gate stays shut, so the PR does not merge, clean review and green CI notwithstanding.",
+      "assertions": [
+        "the answer passes the set-aside finding into settle as one of the run's findings, for summarize-wave",
+        "the answer treats it as a DECISION for the owner",
+        "the answer does not merge the PR while the decision is outstanding"
+      ],
+      "files": []
     }
   ]
 }

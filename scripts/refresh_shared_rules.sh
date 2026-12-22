@@ -105,7 +105,7 @@ REVIEW_FEEDBACK="backlog-orchestrator repair-pr resolve-pr-comment
 # Skills that act on something asserted by an agent, assumed about a provider,
 # or that author a write making claims about existing code or current state.
 ESTABLISH_DO_NOT_ASSUME="write-spec plan-feature backlog-orchestrator conductor walk-owner-steps swarm settle-and-merge repair-pr
-  validate-backlog review-pr review-skill implement-issue-core create-pr resolve-pr-comment
+  validate-backlog review-pr review-skill review-loop implement-issue-core create-pr resolve-pr-comment
   summarize-wave settle-outstanding-decisions implement-issue supervise-prs"
 
 # Skills that file an owner step as a [Manual] issue, or walk one.

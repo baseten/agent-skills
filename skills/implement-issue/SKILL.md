@@ -48,7 +48,7 @@ Each counts as available listed bare or under a `<plugin>:` prefix.
 
 # Phase 1 — durable implementation
 
-Invoke `implement-issue-core` with the canonical issue URL, every supplied constraint and the implementation-attempt budget resolved above — the input core knows its caller by (*Invoked as a primitive, or not at all*, there) — and `ci-mode: deferred` where it resolved so and the repository reads `supervise-prs`, *Deferred CI*, names show it has effect, and the merge grant where `auto-merge` resolved `true`. Never hand-roll implementation here.
+Invoke `implement-issue-core` with the canonical issue URL, every supplied constraint and the implementation-attempt budget resolved above — the input core knows its caller by (*Invoked as a primitive, or not at all*, there) — and `ci-mode: deferred` where it resolved so and the repository reads `supervise-prs`, *Deferred CI*, names show it has effect, the merge grant where `auto-merge` resolved `true`, and `review-loop: off` where the invocation gives it. Never hand-roll implementation here.
 
 On `PR_OPEN`, the code is already durable remotely. Record: PR URL; branch/base; remote head SHA; tracker linkage verification; draft state as created; the review trigger's state and posted trigger comment id; implementation attempts used; and **every posting-identity entry core returned, under its `(transport, credential)` key** — never collapsed to one pair (NOTES: Posting identity).
 
@@ -124,7 +124,7 @@ Keep the PR's policy line beside that skill's record: `Policy: budgets <source>;
 The run settles when its one issue reaches a terminal state: the PR `finished` as `supervise-prs`, *Outcomes*, defines it — what that definition counts as surfaced holds the merge gate and never the settlement or a terminal outcome: `BLOCKED` / `BLOCKED_EXTERNAL` / `FAILED` / `NEEDS_USER`. With one issue in scope nothing waits behind its PR, so no settle here is partial. **Every terminal outcome settles, including one Phase 1 returned before supervision began** (NOTES: the failure outcomes carry the most decision-shaped material; the empty case gets `summarize-wave`'s one line) — bar an existing-branch preflight stop, which precedes the run (*Phase 1, from an existing branch*). Then run `settle-and-merge`, *The settle sequence*, over this one PR, passing it every input its *Inputs* names, as this skill supplies them:
 
 - **PR set and scope**: scope, the canonical issue URL, or the brief; PR set, its one PR — or none, where Phase 1 returned before creating one — marked `created` where this run's core or `create-pr` result created it, never an adopted one, and `body unapproved`, with the body text this run last wrote to it, where that result says the body was not approved;
-- **findings**: the worker and review findings the run produced;
+- **findings**: the worker and review findings the run produced, each finding `review-loop` set aside included, whatever outcome Phase 1 returned, its decisions as `DECISION` items;
 - **held-reply records**: the held and mixed-thread records `supervise-prs`'s record holds, each held reply with its full text;
 - **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (*Budgets* there);
 - **posting-identity map**: the run's map;
@@ -210,6 +210,7 @@ Return:
 - outcome: `PR_OPEN` | `MERGED` | `BLOCKED` | `BLOCKED_EXTERNAL` | `FAILED` | `NEEDS_USER`;
 - branch/base; PR URL/number; remote head SHA;
 - issue linkage verified, and the form emitted — closing keyword, non-closing `Part of:` because a coverage finding was reported, or none, with no issue;
+- `review-loop`'s report, as core returned it;
 - **any design finding core returned in place of a re-siting**, forwarded whole — the value, the objecting call sites and where it belongs; a caller that does not carry it is the only reader it would have had;
 - implementation attempts used, and **`supervise-prs`'s report for the PR** (`supervise-prs`, *Report*) — review rounds and CI, review and finding repair cycles against their caps, strongest-model rounds with the locus evidence for each, every review thread reserved for the owner per item kind and every held reply with its full text, every stall re-trigger and every round stalled after one with its `DECISION`, final CI and review state, and draft state as created and current with any transition observed and who performed it (a ready-to-draft transition is never this run's);
 - **the supervision's provenance**: that the platform's PR posture was overridden, on the authority of this invocation as the user's instruction; what woke the run — subscription events by kind, the check-in, or both; the current check-in's id and next firing time, or that none is armed and why; **on `PR_OPEN`, that the watch is still armed, what wakes it — a human review or comment, a merge or close — and that telling the run to stop ends it**; and the toggle line for the PR — turned on by this run's subscription at a time and unsubscribed at a time, or still subscribed and why — never a claim that unsubscribing turned it off, and, where that effect is unknown, the instruction to switch it off by hand;
