@@ -21,10 +21,6 @@ clear*.
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *4. Owner pass*, step 4), then
      carry on;
-   - **no draft whose text a clear would lose** — one the ledger only names (`SKILL.md`,
-     *Rules*) that no run can resupply, on a channel that does not keep it: chat never
-     does, another only as its file says. Say which draft the clear waits on, and
-     propose once the owner has posted it or chosen somewhere private to keep it;
    - no run mid-merge — a PR whose merge check is in progress;
    - no run start half done — a session created but not yet seeded, or seeded but
      its id not yet in the ledger.
@@ -53,12 +49,16 @@ Never force a clear, and never skip a step to beat compaction.
    (`SKILL.md`, *1. Sweep*) by id and next time, and any other check-in or PR subscription
    bound to it, with ids and times. Inventory too any scratchpad content the next
    context needs: **scratchpad files survive a clear, but the next context may be
-   given a different scratchpad path**, so move that content into the ledger — bar a draft it may only
-   name, which *When to propose* holds the clear for — and verify again.
+   given a different scratchpad path**, so move that content into the ledger, and
+   verify again — bar a draft the ledger may only name (`SKILL.md`, *Rules*), which goes
+   in the restart prompt (step 4).
 4. **Restart prompt.** Short, pointing at the ledger rather than restating it, and
    **never naming a scratchpad path**. It invokes the skill this session was first
    invoked as — the layer, where one extends this skill — since a clear drops the
-   contract:
+   contract. **A draft the ledger only names, that no run can resupply, goes in it in
+   full**, with where to post it, unless the owner's channel keeps the text, as its file
+   says: then the prompt says to read it back from there. The prompt is the owner's to
+   paste back: one carrying a draft goes in no ledger and no forge write.
 
    ```text
    Invoke <that skill> with: <every invocation argument, verbatim>. Before its
@@ -68,7 +68,8 @@ Never force a clear, and never skip a step to beat compaction.
    and update the ledger — from the CLI, send none: where its name differs, ask the
    operator to /rename it to the ledger's. Confirm the fallback check-in <id> is
    still armed, re-arming it where it is gone. The owner's channel is <channel>: <the line its
-   file gives for a restart, or nothing for chat>. Read queued notifications. Check first: <the one or
+   file gives for a restart, or nothing for chat>. <Each draft
+   only this session holds: its text in full and where to post it.> Read queued notifications. Check first: <the one or
    two checks the dump named>.
    ```
 
