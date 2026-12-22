@@ -91,10 +91,10 @@ never followed, and the question asked again.
 asked of it.** The caller writes it to its record first, with the question, the
 option's label and the owner's exact words, and only then acts. What it then sets
 going is `references/conductor-exchange.md`'s, *A conductor's word*, the same on every
-channel: **no channel makes an answer reach further**. It merges nothing, starts no
-repair, chooses no *last repair, then stop*, releases no hold that list withholds, and lets
-no run post as the owner; for each of those the owner answers at the item's site, or, for a
-repair, approves the complete text to record there, and the item says so.
+channel: **no channel makes an answer reach further**. What that list withholds
+— a merge, a hold bearing on one, an item its gate reads, a repair, *last repair, then
+stop*, posting as the owner — the owner answers at the item's site, or, for a gate item
+or repair, approves the complete text to record there; the item says so.
 
 **A mark is not a fact.** "Posted" or "done" is read at its site where this session
 can read it — a PR body edit in the PR's body, a Linear comment in the issue's comments; where it cannot, the owner is asked once, all such marks in one question, and their
@@ -103,7 +103,8 @@ A mark or option to archive is the owner's answer choosing that session, and wai
 caller's conditions for it.
 
 **Every item answered gets one outcome**, in the record and on the channel: done, with
-its link; in progress, naming who has it; or the owner's, with their exact next act.
+its link — for an item the merge gate reads, only once the answer is at its site, and until
+then the owner's, with the text and link; in progress, naming who has it; or the owner's, with their exact next act.
 
 ## Showing
 

@@ -91,7 +91,7 @@ read.
    answer: it can still root findings on the code the round reviewed, so the
    review is not clean until that request answers or an owner reply chooses,
    from its stalled round's `DECISION`, to merge without it and that item is
-   retired — nothing else releases it, and a gate with no walkthrough to
+   retired — nothing else releases it, and a gate with nothing to
    retire the item never takes the choice (*A stalled round*). This read is not
    skippable, because a thread does not say *which round produced it*: a
    resolved, non-outdated thread left by an earlier round or by a person
