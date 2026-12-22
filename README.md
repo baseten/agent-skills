@@ -316,7 +316,7 @@ docs/                   audits, workflows and reference that outlive one PR
 scripts/                repository checks (run in CI, runnable locally)
 bootstrap.sh            the setup-script installer (docs/other-install-routes.md)
 .github/workflows/      checks, and the release build
-.claude/                this repository's own policy and skills
+.claude/                this repository's own policy, skills and eval agents
 ```
 
 Adding a skill needs no change to the plugin manifest or `bootstrap.sh`. Create
@@ -438,8 +438,8 @@ half of it, so the method no longer depends on whoever remembers it:
 
 ```bash
 python3 scripts/run_evals.py prepare --skill <name> --base origin/main
-# dispatch one reader per packet.json; save its reply to answer.md beside it
-# grade answer.md against key.json into grading.json
+# dispatch one eval-reader agent per packet.json; save its reply to answer.md beside it
+# dispatch one eval-grader agent over the answers; save its reply into each grading.json
 python3 scripts/run_evals.py score --round <dir>
 ```
 
@@ -449,6 +449,21 @@ prompt and the contract path, and `key.json` for a grader, with
 `expected_output` and the assertions. The split is the point, because a reader
 that has seen either is grading its own answer. `name` is withheld too, because
 a scenario name telegraphs its verdict in three words.
+
+**Readers and graders are two agents in `.claude/agents/`, not general-purpose
+ones.** `eval-reader` and `eval-grader` run on Haiku with only the Read tool and
+set `omitClaudeMd`, which the documentation says keeps this repository's
+`CLAUDE.md` out of a sub-agent. A reader that has read `CLAUDE.md` holds rules
+its arm's contract may not state. Give `eval-reader` the absolute path of one
+`packet.json` and nothing else. The packet lists its contract files, because
+Read can't list a directory. Give `eval-grader` the absolute paths of each
+`key.json` and its answer. It replies with a JSON array, and each element is
+saved as the `grading.json` beside its key. `prepare`'s paths name the arm, so
+for a blind grading copy each pair to a neutral path first.
+
+Both are found by a session whose checkout has them when it starts. When
+`.claude/agents/` was created during a session, the agents couldn't be used for
+the rest of that turn and appeared by the start of the next.
 
 **A skill that cites another's rules as its own names it in `"companions"`** at
 the top of its `evals.json`. `backlog-orchestrator` and

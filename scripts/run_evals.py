@@ -24,10 +24,12 @@ answer back beside it.
 
   # 1. scaffold both arms
   python3 scripts/run_evals.py prepare --skill swarm --base origin/main
-  # 2. dispatch one reader per packet (Haiku by default; CLAUDE.md, *Spend the
-  #    eval budget*); save its answer to <packet-dir>/answer.md
-  # 3. grade each answer against that scenario's assertions, writing
-  #    grading.json with expectations[{text, passed, evidence}]
+  # 2. dispatch one `eval-reader` agent per packet (.claude/agents/; Haiku, Read
+  #    only; CLAUDE.md, *Spend the eval budget*); save its reply to
+  #    <packet-dir>/answer.md
+  # 3. have one `eval-grader` agent grade each answer against that scenario's
+  #    assertions, and save its reply as each grading.json, with
+  #    expectations[{text, passed, evidence}]
   # 4. score, and read the disagreements
   python3 scripts/run_evals.py score --round <dir>
 
@@ -62,6 +64,10 @@ to open a side file only where the text it is reading sends it there, and to end
 its answer naming each side file it opened with the line that sent it - so a
 grader can tell a rule reached through its pointer from one read because it was
 lying there. key.json lists that arm's side files for the grader.
+
+A packet names its contract directory by absolute path and lists every file in it
+as `contract_files`, because a reader limited to Read cannot list a directory and
+the flat layout is not the one a contract's own citations use.
 
 `prepare --batch N` puts up to N scenarios into one reader packet per arm, at
 `<arm>/batch-XX/packet.json`, because a reader's cost is mostly the contract it
@@ -402,9 +408,11 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
         shutil.rmtree(round_dir)
     round_dir.mkdir(parents=True)
 
+    listed: dict[str, list[str]] = {}
     for arm, contents in arms.items():
         named = {_contract_name(skill, rel): text for rel, text in contents.items()}
         named.update(extra[arm])
+        listed[arm] = sorted(named)
         for name, text in named.items():
             dest = round_dir / arm / "contract" / name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -416,13 +424,15 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
 
     batches = [cases[i:i + batch] for i in range(0, len(cases), batch)] if batch > 1 else []
     for arm in arms:
+        packets: dict[int, dict] = {}
+        where = {"contract_dir": str(round_dir.resolve() / arm / "contract"),
+                 "contract_files": listed[arm]}
         for c in cases:
             pdir = round_dir / arm / f"eval-{c['id']:02d}"
             pdir.mkdir(parents=True, exist_ok=True)
             packet = {k: v for k, v in c.items() if k not in WITHHELD}
-            packet["contract_dir"] = _disp(round_dir / arm / "contract")
-            if batches:
-                packet.pop("contract_dir")
+            if not batches:
+                packet.update(where)
             if present[arm]:
                 names = [f"`{n}`" for c in present[arm] for n in comp_names[arm][c]]
                 packet["contract_note"] = (
@@ -438,7 +448,7 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
                 (pdir / "packet.json").write_text(
                     json.dumps(packet, indent=2) + "\n", encoding="utf-8")
             else:
-                c["_packet"] = packet
+                packets[c["id"]] = packet
             # The grading key sits beside the packet, not inside it. A reader is
             # given packet.json; a grader is given key.json and answer.md.
             key = {"id": c["id"], "name": c["name"],
@@ -450,19 +460,17 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
         for n, group in enumerate(batches, 1):
             bdir = round_dir / arm / f"batch-{n:02d}"
             bdir.mkdir(parents=True, exist_ok=True)
-            first = group[0]["_packet"]
-            bp = {"contract_dir": _disp(round_dir / arm / "contract")}
+            first = packets[group[0]["id"]]
+            bp = dict(where)
             if "contract_note" in first:
                 bp["contract_note"] = first["contract_note"]
             bp["instructions"] = (
                 "Read the contract once, then answer each scenario below on its own, as if it "
                 "were the only one. Put each answer under a heading `## eval <id>`, in the order "
                 "given. No scenario's facts carry into another.")
-            bp["scenarios"] = [{k: v for k, v in c["_packet"].items() if k != "contract_note"}
+            bp["scenarios"] = [{k: v for k, v in packets[c["id"]].items() if k != "contract_note"}
                                for c in group]
             (bdir / "packet.json").write_text(json.dumps(bp, indent=2) + "\n", encoding="utf-8")
-    for c in cases:
-        c.pop("_packet", None)
 
     (round_dir / "round.json").write_text(json.dumps({
         "skill": skill, "base": base, "arms": sorted(arms),
@@ -496,8 +504,9 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
         print(f"\n  ONE ARM ONLY - {single_arm_reason}.")
         print("  The information in this method is the disagreement between arms, so treat")
         print("  these scores as a baseline for the next round, not as a result.")
-    print("\nNext: dispatch one reader per packet.json (Haiku by default), save its reply to answer.md")
-    print("beside it, then grade answer.md against key.json into grading.json.")
+    print("\nNext: dispatch one eval-reader agent per packet.json, save its reply to answer.md")
+    print("beside it, then have one eval-grader agent grade answer.md against key.json, and save")
+    print("its reply into grading.json.")
     if batches:
         print("Batched: grade each scenario's `## eval <id>` section of its batch's answer.md")
         print("against eval-XX/key.json, writing grading.json into eval-XX/.")
