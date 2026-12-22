@@ -248,7 +248,7 @@ So the contract stated the gap and failed safe: not releasable, `NEEDS_USER`, co
 
 **Why there is a default at all (#123):** every caller set its own cap — `backlog-orchestrator`'s `concurrent-workers`, the npm orchestrator's begin-narrow rule — so the skill itself had none, and invoked directly, thirty tasks meant thirty workers. The one full-width dispatch on record is the npm orchestrator's: a batch dispatched at full width exhausted one machine's memory and killed a quarter of the run. **Why 4:** it is the only number a caller had already settled on and run under (`backlog-orchestrator`'s built-in `concurrent-workers`), so making it the default changes nothing for that caller and bounds the standalone case at a width that is known to work. The ceiling-not-target rule and the ban on widening because a runtime can moved here with it from that skill's *Default usage safeguards*, which kept only the budget list and its own override.
 
-**Why a watching worker takes no slot (#302):** the ceiling bounds sessions doing work at once. A watcher idles for as long as a human review takes, so counting it would stop the queue on reviewers. One per open PR bounds it, and the caller's cap on open PRs bounds that.
+**Why a watching worker holds a slot only while it repairs (#302, ruling on #319's audit):** the ceiling bounds sessions doing work at once. A watcher idles for as long as a human review takes, so counting it throughout would stop the queue on reviewers. Counting it never let twelve repairs run beside four workers. Asking costs two short messages per pass.
 
 ## Checkpoint compliance
 

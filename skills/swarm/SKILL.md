@@ -256,8 +256,8 @@ milestone**, several reached in one turn going in one message:
 
 Each carries the PR's `supervise-prs` record: counters, own write ids, held
 replies in full, `last repair`. The parent checks it against the forge once
-before acting on it. **Between milestones it reads only the
-PR's state and head**, on its own check-ins (`references/wake-budget.md`, *A worker
+before acting on it. **Between milestones it reads only
+whether the PR is merged or closed**, on its own check-ins (`references/wake-budget.md`, *A worker
 that watches its PR*): with the worker's session read alive, everything else is quiet
 as of the last message, however old.
 
@@ -277,9 +277,9 @@ set. The parent sends the worker five things, which its prompt lets it act on:
 - **a repair slot**, granted once one is free;
 - **stand down**.
 
-**A send to the worker that errors or is refused is retried once.** Failing again,
-the worker counts as one that does not answer a stand-down (below), and the parent
-takes the PR back.
+**A send to the worker that fails ends the arrangement for that PR**: the parent
+reports it, treats the worker as one that does not answer a stand-down (below), and
+takes the PR back once it is confirmed stopped.
 
 **Anything else that must touch the PR waits for the stand-down**: an escalated
 pass, *last repair, then stop*, a released head, a restack after its stack parent
