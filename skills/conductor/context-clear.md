@@ -19,8 +19,8 @@ clear*.
    - no question to the owner waiting for an answer, and no work-queue answer
      received but its card not yet given its state, nor the page not yet
      republished after it (`work-queue.md`, *Answers*);
-   - **no owner ruling given only in chat** — write it to the ledger and record it
-     at its site first, or hand the owner its draft (`SKILL.md`, *Rules*; *4. Owner
+   - **no owner ruling given only in chat** — write it to the ledger first, and
+     hand the owner a draft where it would post as them (`SKILL.md`, *Rules*; *4. Owner
      pass*, step 4), then carry on;
    - no run mid-merge — a PR whose merge check is in progress;
    - no run start half done — a session created but not yet seeded, or seeded but

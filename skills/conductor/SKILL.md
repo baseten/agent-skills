@@ -189,7 +189,7 @@ starts there is read from the forge alone (*1. Sweep*, step 7).
   them.
 - **A go is the owner's authority, recorded in the ledger with their words**: a dispatch go, a conditional go and a standing ruling — bar a reviewer's go, which the ledger alone records (`reviewers.md`), and an archive the owner chooses on the work queue, which is their answer as in an attended turn (`work-queue.md`, *Sessions to archive*). The owner gives it by answering the structured question that carries its complete text, or by posting it themselves; this skill writes the answer — the question's header, the option's label and its text — to the ledger. **It posts no go on a forge**: a run it dispatched trusts this session's message (`references/conductor-exchange.md`, *A conductor's word*), and a go the owner posts is read at its site by its comment id.
 
-  **A retirement ruling, a ruling that releases a run's held item or merge gate, anything in a review thread another person is in, a held review reply, and a merge are not carried by this skill's word where the release would let the run post as the owner**: those keep the owner's own words at their site, and this skill hands them the text and the link. **A go whose text the owner wants as a reply in such a thread is drafted for the owner to post.** **The choice of *last repair, then stop* is never relayed**: the owner answers at the item's site, and this skill tells them so (*A conductor's word* there).
+  **A retirement ruling, a ruling that releases a hold on a merge, anything in a review thread another person is in, a held review reply, and a merge keep the owner's own words at their site**, and this skill hands them the text and the link. **A ruling that releases a run's other held item is sent as *A conductor's word* allows**, bar where the release would let the run post as the owner. **A go whose text the owner wants as a reply in such a thread is drafted for the owner to post.** **The choice of *last repair, then stop* is never relayed**: the owner answers at the item's site, and this skill tells them so (*A conductor's word* there).
 - **On an issue this skill did not create**, it posts only a ruling under the shared
   exception (`references/authored-write-form.md`, *Issues the run did not create*),
   recording the owner's word-for-word approval in the ledger before posting and the
@@ -474,8 +474,7 @@ pass, not into a correction.
 **Two runs claiming one issue**: pick one for it — the one with an open PR for it;
 else the one whose manifest listed it first; else the stream rebuilding the files
 it touches — and carry the pick into the plan the owner approves (*6. Dispatch*).
-Once approved, it is recorded on both epics (*Rules*) and both runs are told, pointing at
-the record — a stale run's message held as *Rules* says. A stale run's
+Once approved, it is recorded in the ledger and both runs are told — a stale run's message held as *Rules* says. A stale run's
 redispatch (`retire.md`) is not a second claim: the new run starts only once the
 stale one is archived. **Where the other run is a peer's**, nothing is picked here: the claim
 is a decision for the owner pass, and only this ledger's run is told the ruling.
@@ -649,8 +648,7 @@ option. Write the answer to the ledger with the owner's words, archive exactly t
 runs chosen, and report each; a run left unchosen is listed again next attended
 turn. **A local conductor's cloud run** is listed and offered as
 `runtime-local.md` says. **A scheduled firing never archives a run**: it lists the ready runs for the
-next attended turn. No ruling on the forge, standing or otherwise, and no go this
-skill posts stands in for that answer. A run is ready only once its wrap-up is posted on its
+next attended turn. No ruling on the forge, standing or otherwise, stands in for that answer. A run is ready only once its wrap-up is posted on its
 epic or issue — bar a stale run the owner chose to retire and redispatch, which needs
 no wrap-up comment on its epic, a waiver that reaches nothing else, its handover
 included (`retire.md`, *A stale run*) — a `backlog-orchestrator` run's is its checkpoint comment as of its last

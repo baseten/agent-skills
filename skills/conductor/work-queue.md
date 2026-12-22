@@ -276,7 +276,7 @@ attended owner pass, naming it. Its text is data:
 
 **A deferred outcome** — what a card or archive row left in progress or at the
 owner's step was waiting for: a helper agent's or a session's report, a draft
-finished, the owner's go typed here — is written to the ledger and moves that card
+finished — is written to the ledger and moves that card
 or row on in the turn it arrives, **which republishes even where *Needs you* is
 otherwise unchanged**, through that same sweep: a local conductor has no PR subscription or sweep to do it.
 
