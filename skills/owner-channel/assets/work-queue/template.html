@@ -277,6 +277,18 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
         if (d.outcome) kids.push(h('p', { class: 'outcome' }, rich(d.outcome)));
       }
     }
+    // an answer the owner must also post at its site: the text, on this card and no second one
+    if (d.site && (d.status === 'open' || d.status === 'yours')) {
+      var chosen = d.status === 'yours' ? (d.answer || {}).choice : pick && pick.choice;
+      var po = find(d.options || [], chosen) || (d.options || []).filter(function (o) { return o.recommended; })[0];
+      if (po && po.post) {
+        var ptext = h('pre', { class: 'draft', id: 'post-' + d.id, text: po.post });
+        var plabel = /^https:\/\/claude\.ai\//.test(d.site) ? 'Copy, open session' : /^https:\/\/github\.com\//.test(d.site) ? 'Copy, open GitHub' : 'Copy, open site';
+        var pgo = h('a', { class: 'copygo', href: d.site, target: '_blank', rel: 'noopener', text: plabel,
+          onclick: function () { copyQuiet(po.post, pgo, plabel, 'Opened; copy didn\u2019t work, select the text'); } });
+        kids.push(h('div', { class: 'why', text: 'To post for \u201c' + po.label + '\u201d. The run acts only on your reply at the site.' }), ptext, h('div', { class: 'row' }, [pgo]));
+      }
+    }
     return h('article', { class: cls, id: 'd-' + d.id }, kids);
   }
 

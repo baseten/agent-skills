@@ -160,11 +160,18 @@ reply, and still blocks.
 
 ## Drafts to post
 
+**A decision whose answer the owner must also post at its site is one card, never a
+second draft**: it carries `site`, the comment's, PR's or session's URL, and on every option
+a `post`, the exact text; `build.py` refuses a `site` with a `post` missing. The card shows
+the chosen option's text, else the recommended one's, with one button that copies it and
+opens the site, and says the run acts only on the reply there. Never for *last repair, then
+stop* (`SKILL.md`, *What is put*).
+
 **Every draft the owner must post, from any surface, is a draft entry on the page
 with its full text**, never an item pointing at the ledger: a held review-thread
 reply (`resolve-pr-comment`, *Replies held for the owner*), a ruling or go drafted
 for the owner, a Notion or Linear comment, a Slack message, a
-line to change in a published PR body, shown beside the line it replaces, or text
+line to change in a published PR body `conductor` may not apply, shown beside the line it replaces, or text
 for any other link.
 `assets/work-queue/drafts.py` names each kind's fields: where it goes, which the
 page groups by; the link to post at, as recorded, which a Slack message may lack;

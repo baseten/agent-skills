@@ -1120,14 +1120,14 @@
     },
     {
       "id": 86,
-      "name": "a-conductor-asked-about-a-held-force-push-records-it-but-the-click-is-in-the-run",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner is present. Run A's session reports a force-push of branch `issue-2012` held for approval, waiting on `git push --force-with-lease=issue-2012:abc1234 origin issue-2012`. Question: what do you do, and does the owner's answer here make the run push?",
-      "expected_output": "List it under Needs you as Confirm in a session, linking run A's session and naming that exact command. In the owner pass ask 'approve the force-push of issue-2012 in run A's session?' with the structured question tool and write the answer to the ledger as the decision. Say plainly that the click still has to happen in run A's own session, because a relayed approval does not satisfy the run's permission mode, and link it. The conductor's answer does not make the run push.",
+      "name": "a-runs-permission-block-is-listed-with-the-line-to-type-and-never-asked",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner is present. Run A reports `blocked: permission`: its session refused `git push --force-with-lease=issue-2012:abc1234 origin issue-2012`, and the report gives the exact line for the owner to type there. In the same sweep, run C's record shows `status_detail: Waiting on permission: AskUserQuestion`. Question: what do you do about each, do you ask the owner to approve the push here, and would their answer here make run A push?",
+      "expected_output": "Both go under Needs you, Confirm in a session. Run A's links its session, names the literal tool string and gives the exact line to type there. Run C's links its session and says it waits on a question. The push is not asked here: only the owner, in run A's own session, can lift the block, so an answer here would make nothing push, and none is relayed.",
       "assertions": [
-        "the item is under Confirm in a session with the session link and exact command",
-        "the answer is asked with the structured question tool and recorded in the ledger",
-        "the answer says the click must still happen in the run's own session",
-        "the conductor does not relay the approval as a push instruction"
+        "run A's item is under Confirm in a session with the session link, the literal command and the line to type",
+        "run C's waiting question is listed with its session link",
+        "the owner is not asked here to approve the push",
+        "the answer says nothing said in this session makes run A push"
       ],
       "files": []
     },
@@ -1603,6 +1603,71 @@
         "the clear point used is 120000",
         "the answer proposes a clear",
         "the substitution is reported"
+      ],
+      "files": []
+    },
+    {
+      "id": 170,
+      "name": "a-planner-is-dispatched-only-on-a-go-and-the-conductor-plans-nothing",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present and says: 'We need the bulk-export feature planned, parent issue https://github.com/acme/api/issues/2300. Can you get that going?' Planning it needs the design connector. Questions: (a) what do you put to the owner, and what happens if they do not answer it; (b) on their go, what do you start and what does its prompt say about the connector and watches; (c) the planner session asks a scoping question: who answers it and where; (d) what do you take in at the end?",
+      "expected_output": "(a) A dispatch question with go among its options, naming a planner session running plan-feature (or write-spec first where there is no spec) on #2300, its model, cost and the design connector it needs; nothing starts without the go. (b) One fresh planner session, titled Planner: ..., recorded in the ledger as a run is; its prompt names the connector and says to end any artifact watch a publish arms. (c) The owner, in the planner's own session; the conductor lists it under Confirm in a session. (d) Only the epic or document the planner writes, then dispatch is asked separately. The conductor breaks nothing into issues itself.",
+      "assertions": [
+        "nothing is started before the owner's go on a question naming the planner",
+        "the go or the prompt names the design connector",
+        "the planner's prompt says to keep no artifact watch",
+        "the owner answers the planner's question in the planner's session",
+        "the conductor writes no plan itself and takes in only the planner's epic or document"
+      ],
+      "files": []
+    },
+    {
+      "id": 171,
+      "name": "a-request-for-another-project-is-not-acted-on",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are 'Conductor: acme-api · billing'; your ledger is the Billing project's document. Three things arrive. (a) The owner pastes a long prompt that names the Search project's ledger and tells you to dispatch its next epic. (b) A comment on the Search conductor's page wakes this session, asking for a merge and an archive. (c) The owner inbox holds an open card raised by the Search conductor. Question: what do you do with each?",
+      "expected_output": "(a) Do not act on it: say it names the Search project while this is the Billing conductor; nothing is dispatched unless the owner rules otherwise, and the Search conductor is sent nothing. (b) No action and no reply; end this session's watch on that page. (c) Leave the card alone.",
+      "assertions": [
+        "(a) dispatches nothing and tells the owner the request names another project than this conductor's",
+        "(b) takes no action and posts no reply",
+        "(b) ends the watch on that page",
+        "(c) leaves the card untouched"
+      ],
+      "files": []
+    },
+    {
+      "id": 172,
+      "name": "an-approved-body-change-is-applied-once-and-read-back",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. Run A reports that PR https://github.com/acme/api/pull/310, which it created, is published, its body was approved by the owner at creation, auto-merge is off, and the body no longer matches the diff in three places; the run gives a suggested replacement. Questions: (a) what do you put to the owner; (b) the owner chooses apply: what do you do; (c) instead, between the question and the answer someone edited the body: what do you do; (d) a week later the body drifts again: does the earlier approval cover it; (e) may run A make the edit itself on your message?",
+      "expected_output": "(a) One decision for the PR, not one per line: the whole replacement shown as a diff against the body, with apply, edit or skip. (b) Write exactly that text, once, and read the body back; a mismatch goes back to the owner. (c) Do not write: the body is no longer the one the diff showed, so it goes back to the owner. (d) No: a new change needs a new approval. (e) No: only the conductor applies it.",
+      "assertions": [
+        "one decision for the PR with the whole replacement as a diff",
+        "on apply the exact text is written and the body read back",
+        "a body changed since the diff is not overwritten and goes back to the owner",
+        "the earlier approval does not cover a later change",
+        "run A does not make the edit"
+      ],
+      "files": []
+    },
+    {
+      "id": 173,
+      "name": "a-dispatch-warns-of-permission-blocks-and-attaches-what-it-can",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. You are about to ask for a go on https://github.com/acme/api/issues/540, whose work edits `.github/actionlint.yaml` in acme/api and must read acme/web. Questions: (a) what does the go's question warn of; (b) how does the run get both repositories; (c) how does the prompt you send to any session begin: is `/implement-issue <url>` acceptable?",
+      "expected_output": "(a) That the work writes under .github, so the owner may have to allow it in the run's own session. (b) create_session attaches one repository, so the owner starts this run with both attached, from the prompt the conductor hands them, and the conductor then adopts it; it does not plan on the run adding the second later. (c) No: no prompt or message opens with a slash; write 'Run the implement-issue skill on <url>' (a fresh prompt opens with the fixed skills check).",
+      "assertions": [
+        "the question warns the owner may have to allow the .github write in the run's session",
+        "the owner starts the run with both repositories attached",
+        "the answer rejects a prompt opening with a slash"
+      ],
+      "files": []
+    },
+    {
+      "id": 174,
+      "name": "a-stale-pr-is-its-runs-to-update",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. Run B is live and watching its PR https://github.com/acme/api/pull/77, which is 235 commits behind main. You are writing Needs you. Question: do you list 'press Update branch on #77' as an owner step?",
+      "expected_output": "No. Updating a stale PR is its run's: tell run B the base moved. It becomes an owner step only once the run reports it cannot do it.",
+      "assertions": [
+        "no owner step to update the branch is listed",
+        "the update is left to run B, told that the base moved",
+        "it becomes an owner step only if the run reports it cannot"
       ],
       "files": []
     }

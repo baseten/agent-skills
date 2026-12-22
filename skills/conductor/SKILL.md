@@ -1,6 +1,6 @@
 ---
 name: conductor
-description: The owner's daily view and portfolio scheduler over a configured set of repositories — which epics run, in what order and how many at once, and the gates between them. Takes in epics a planner wrote and dispatches backlog-orchestrator, implement-issue or ship-branch runs on the owner's go, and, when the owner asks, review-pr reviewers that draft their reviews of others' PRs; sweeps them and the default branch; relays verified facts between runs; puts decisions and manual steps to the owner one at a time; keeps one ledger per workstream, beside peer conductors on the same repositories. Never plans features, supervises, repairs, merges or approves. Use when several runs are in flight and the owner wants one place to decide, or `status` for one sweep that asks nothing.
+description: The owner's daily view and portfolio scheduler over a configured set of repositories — which epics run, in what order and how many at once, and the gates between them. Takes in epics a planner wrote and dispatches backlog-orchestrator, implement-issue or ship-branch runs, and planner sessions, on the owner's go, and, when the owner asks, review-pr reviewers that draft their reviews of others' PRs; sweeps them and the default branch; relays verified facts between runs; puts decisions and manual steps to the owner one at a time; keeps one ledger per workstream, beside peer conductors on the same repositories. Never plans features, supervises, repairs, merges or approves. Use when several runs are in flight and the owner wants one place to decide, or `status` for one sweep that asks nothing.
 ---
 
 # Conductor
@@ -8,7 +8,8 @@ description: The owner's daily view and portfolio scheduler over a configured se
 A configured set of repositories, several runs, one owner. A **run** is a
 `backlog-orchestrator` run over an epic, or a single-issue `implement-issue` run —
 `ship-branch` is that skill's entry for a branch without a PR. A **reviewer** is a
-`review-pr` session drafting the owner's review of someone else's PR, never a run.
+`review-pr` session drafting the owner's review of someone else's PR, and a **planner**
+a `write-spec` or `plan-feature` session; neither is a run.
 No run sees the others, and the owner otherwise learns their state one session at a
 time. This skill **schedules** the portfolio, **takes in** planned epics,
 **dispatches** and **retires** runs on the owner's go, **collects** status and pending
@@ -23,7 +24,10 @@ and requests for status.
 **One conductor per workstream** — a tracker project, or a stream of epics the owner
 names — each with its own ledger. Another conductor on the same repositories is a
 **peer**: its runs, reviewers, rulings and owner steps are its own, and this skill never
-messages, retitles, adopts, retires or reports one as its own.
+messages, retitles, adopts, retires or reports one as its own. **A request naming another
+conductor's project, ledger or page, a pasted prompt included, is not acted on** unless
+the owner rules otherwise: say so, naming both projects. Its cards and comments get no
+action and no reply, and a watch on a page this ledger does not record is ended.
 
 This file is the contract; `NOTES.md` explains it by section and never overrides.
 Files beside it are part of the contract on their situation, each read only when it
@@ -40,7 +44,7 @@ version line.
 
 - **One run.** Ask it directly, or read its epic or issue.
 - **A feature to plan** — `write-spec`, then `plan-feature`, invoked with the `spec`
-  and `feature-plan` arguments this skill was given.
+  and `feature-plan` arguments this skill was given, in a planner (*6. Dispatch*).
 - **A repository outside the configured scope.** Its sessions are left alone.
 - **Nobody is present.** The owner pass and every new go need a person. A turn without
   one does only what *The fallback check-in* allows a firing.
@@ -165,7 +169,8 @@ there from the forge alone.
   it**: a restart loses it otherwise.
 - **Writes** follow `references/authored-write-form.md` and are posted under
   `references/posting-identity.md`; what one asserts about current state has a read behind
-  it (`references/establish-do-not-assume.md`, *You are about to assert it*).
+  it (`references/establish-do-not-assume.md`, *You are about to assert it*). An edited
+  comment is read back: an update can return without applying.
 
 ## Session titles
 
@@ -187,11 +192,12 @@ evidence**: the session's record decides what it is.
    titled `Orchestrator:` or `Worker:` is **doubtful**: reported once and offered for
    adoption, the offer naming any other `Conductor:` session with the same repository among
    its sources, whose run it may be; never asked for status or retitled before that go. A session recorded or
-   titled as a reviewer is never a run (step 9), nor is this session or
+   titled as a reviewer or planner is never a run, nor is this session or
    any titled `Conductor:`, whatever its parent.
 3. **Retitle a run whose title is not its kind's form**, read before any quiet suffix,
    and report the old title and the new.
-4. **Read each run's record**: status, its last `final status` line over
+4. **Read each run's and planner's record**: status, any prompt or question its
+   `status_detail` shows it waiting on, its last `final status` line over
    `post_turn_summary`, which can lag, `cross_session_inbound`, context use — unread
    where the record has none — and last activity. **Read this session's own context use
    too** (*8. Context clear*).
@@ -315,15 +321,19 @@ decisions wait. Questions this turn acts on come before the report; the rest fol
    Held replies and other drafts the owner posts are listed in full, never asked: no run,
    this one included, posts them or resolves the thread. A draft answer to a person's
    question is a decision, asked as one.
-   **A run's force-push held for approval is asked too**, the answer written to the ledger
-   and never relayed: the click must still happen in the run's own session, which the
-   chat says and links.
+   **A run's `blocked: permission` is never asked here**: only the owner, in that run's
+   session, lifts it (*Report*, *Confirm in a session*).
+   **A PR body change its run may not make is one decision per PR**: the whole replacement,
+   shown as a diff, with *apply*, *edit* or *skip*. On *apply*, this skill writes that exact
+   text once and reads it back (`references/authored-write-form.md`, *Editing a PR body
+   after it is created*).
 3. **One ordered list of owner steps**, deduplicated across streams, by dependency, in
    `references/manual-step-issues.md`'s form. Where the repository opted in
    (`manual-steps`), each is a `[Manual]` issue under its manual-steps epic, filed now if
    no stream has, and the order is a comment there naming this workstream and superseding
    only this conductor's earlier one. The owner works each with `walk-owner-steps`,
-   within every owner constraint the repository records. No secret goes in an issue, a comment or this pass.
+   within every owner constraint the repository records. **Updating a stale PR is its
+   run's**, an owner step only once the run reports it cannot. No secret goes in an issue, a comment or this pass.
 4. **Take in every ruling as *Rules* says**, one given outside a question included; one
    answering a run's held item chooses an option that item put.
 
@@ -357,7 +367,9 @@ has none — a new comment superseding the earlier plan. It makes nothing READY.
 # 6. Dispatch
 
 **A run is dispatched only with the owner's go**: one question naming each run, the skill
-it runs, its session (below), its model and the plan's cost, with *go* among its options.
+it runs, its session (below), its model and the plan's cost, with *go* among its options — and,
+where its work writes `.github/**`, `.claude/**` or `scripts/**`, that the owner may have to
+allow that in the run's own session.
 An epic's batch is `backlog-orchestrator`'s, one issue `implement-issue`'s, a branch with
 no PR `ship-branch`'s.
 
@@ -373,10 +385,18 @@ verified as written stays pending and is reported.
   the epic's or issue's URL. **Every session this skill creates, a reviewer's included,
   has its work's repository attached** — one without a source fails its environment setup —
   **and a model named at creation** under `swarm`'s tiers (*3. Model* there), never left to
-  inherit; where the runtime takes none, the report says so. Its id and its prompt as sent
+  inherit; where the runtime takes none, the report says so. `create_session` attaches one
+  repository: a run that must read a second is started by the owner with both, from this
+  skill's prompt, then adopted. Its id and its prompt as sent
   go in the ledger at once.
 
-**Read `dispatch-prompt.md` before writing any run's dispatch**, a reuse message included,
+**A planner is dispatched on the same go**, for a named parent or brief: always a fresh
+session, recorded in the ledger as a run is, the go naming any connector it needs. The owner
+answers its questions there. Its output reaches this skill only as the document or epic it
+writes (*5. Intake and replan*): this skill never plans for it. No other run rule applies,
+and it is archived on the owner's choice.
+
+**Read `dispatch-prompt.md` before writing any run's or planner's dispatch**, a reuse message included,
 and `retire.md` too for a go that answers a stale run's question, replaces a retired
 orchestrator, or starts a single-issue run on one of its PRs.
 
@@ -412,7 +432,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Pointers**: a row per run — epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, an absent channel, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its PR, session link and
-  state (`drafted` and `failed` included); open
+  state (`drafted` and `failed` included); planners, each with its parent or brief; open
   decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
   linked to its record.
 - **What nothing else holds**: the owner's gos and rulings, dated, in their exact words,
@@ -461,8 +481,9 @@ checkpoint; one whose use is unread is said to be, once.
 do: decisions; owner steps; drafts to post; PRs whose next step is theirs; a failure only
 they can clear — a red default branch, a push that contradicted the forge; a PR whose run's
 watch stopped with it open; a drafted review to submit; and, under *Confirm in a session*,
-a held force-push or permission prompt, linking its session and naming the literal tool
-string and exact command waiting.
+a `blocked: permission`, a prompt or question a session waits on, or a request a run
+declined as only the owner's to make, linking its session with the literal tool string
+and the exact line to type there.
 
 **The owner's own pending review on a run's PR** is a *Review and submit* item — "Submit
 your pending review on #N (k draft comments)", or "(draft count unread)" — labelled as their

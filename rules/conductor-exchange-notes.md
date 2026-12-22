@@ -32,11 +32,12 @@ meant. One line per word, beside the title it produces, puts the word, the skill
 the prefix in the one place a reader already looks, and the owner's private
 configuration points here rather than restating it. The conductor and planner rows
 carry no rule of this exchange: the conductor's title is its own (`conductor`,
-*Session titles*), and a planner is a session the owner starts and talks to directly.
+*Session titles*), and a planner is a session the owner talks to directly, started by them
+or, since the owner's ruling of 28 November (#272), by a conductor on their go.
 A reviewer is listed because the owner's word needs a home, not because it is a run:
 it answers no status request, pushes no milestone and holds no watch, so every other
 section here leaves it out. **Planner covers `write-spec` as well as `plan-feature` (owner's ruling,
-2026-11-09)**: both are planning sessions the owner runs directly, and the *operator
+2026-11-09)**: both are planning sessions the owner answers directly, and the *operator
 output* rule already treats both as planners.
 
 ## The handover
@@ -140,6 +141,8 @@ restated at the decision point.
 **Why the form is fixed (field feedback, 2026-11-02):** a day of running a conductor showed reports that ran on past the form, covered other issues, offered to start the next one, and called a missing link "blocked". Each cost the owner a read to find what, if anything, needed them. The three-link header lets a reader open the session, issue and PR without searching; the fixed state set makes a sweep's table mechanical; `blocked-on-owner` means the owner must act and nothing else; and choosing the next work is the conductor's, so a run never offers it. The final-status line exists because the platform's turn summary was seen reading "drafting…" on an idle session.
 
 **Why every report carries the version line (owner's decision, 2026-11-06):** an owner audit could not tell which skill revision a dispatched session had run. The conductor records each run's line in its ledger row, so the answer is in one place without opening sessions; the line rides in every report rather than only the first because a conductor can adopt a run, lose a send or rebuild its ledger after the first one. The rule and its reasoning are `rules/run-start.md` and its notes.
+
+**Why `blocked: permission` is its own state, with the line to type (#268, 2026-12-22):** a conductor read a permission hold as waiting on a ruling, and nothing it or the owner's go said could lift it. An orchestrator sat on an in-session question from one afternoon to the next day, and a worker for about two hours, until the owner happened to open the session. So a run under a conductor reports the block and asks nothing in its own session, and the owner gets one line to paste there. Auto mode refused some lease pushes and allowed others the same day, so a refusal is reported when it happens and never predicted. It also refused an allow rule written into the session's own settings, with the owner's go in hand: a run that can widen its own permissions has none. **Why other blocks quote their error:** a worker reported an install "blocked by permissions" that was a filesystem error.
 
 ## The watch after settling
 
