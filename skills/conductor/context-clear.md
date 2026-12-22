@@ -2,34 +2,36 @@
 
 Part of `conductor`'s contract, read once this session's context is over its
 clear point, or the operator asks for a clear (`SKILL.md`, *8. Context clear*),
-before a clear is proposed. `SKILL.md` points here from *8. Context clear* and
-*Session titles*, and `runtime-local.md` for the restart prompt; its rules assume
+before a clear is proposed. `SKILL.md` points here from
+*8. Context clear*, and `runtime-local.md` for the restart prompt; its rules assume
 `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *8. Context
 clear*.
 
 ## When to propose
 
-**Propose only when all three hold:**
+**Propose only in an attended turn, never a scheduled firing or a `status` one, and only
+when all three hold:**
 
-1. **Context is over the clear point** (`SKILL.md`, *8. Context clear*, which
-   sets it).
+1. **Context is over the clear point** (`SKILL.md`, *8. Context clear*), or the operator
+   asked.
 2. **It is a quiet point** — this section's own test, not a quiet turn; a turn
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
    - no question to the owner waiting for an answer, and no answer from their
      channel received but not yet given its outcome and shown there;
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
-     first, or hand the owner its draft (`SKILL.md`, *4. Owner pass*, step 4), then
-     carry on;
+     first, or hand the owner its draft (`SKILL.md`, *Rules*), then carry on;
    - no run mid-merge — a PR whose merge check is in progress;
    - no run start half done — a session created but not yet seeded, or seeded but
      its id not yet in the ledger.
-3. **No unanswered proposal at about this level.** After one goes unanswered,
-   propose again only once context has risen another 10 points of `max_tokens`
-   past it, and once. Never nag.
+3. **No unanswered proposal at about this level.** One the owner was away for —
+   a scheduled check-in has fired since — is made again at their next turn. One they
+   passed over is made again once, after context has risen another 40,000 tokens. Never
+   nag.
 
-**Where context reaches the auto-compact threshold before a quiet point comes, let
-compaction happen** — writing and verifying the ledger first if there is time.
+**A conductor never starts another conductor.** Where nobody is there to clear, or context
+reaches the auto-compact threshold before a quiet point comes, **let compaction happen** —
+writing and verifying the ledger first if there is time.
 Never force a clear, and never skip a step to beat compaction.
 
 ## The routine
@@ -39,14 +41,14 @@ Never force a clear, and never skip a step to beat compaction.
    (absent for the run, or not), and whether it answered this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
    record, or that none of it is recorded yet; the resolved `conductor-clear-at` and its source; the
-   last clear proposal's level, if unanswered; what the next sweep must do
+   last clear proposal's level and time, if unanswered (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`).
 2. **Verify.** Re-read the ledger body from its home and compare it with what was
    meant to be written. Fix any difference and re-read. **The dump does not count
    until the read-back matches.**
 3. **Inventory what is tied to this session** — its id, the fallback check-in
-   (`SKILL.md`, *1. Sweep*) by id and next time, and any other check-in or PR subscription
+   (`SKILL.md`, *The fallback check-in*) by id and next time, and any other check-in or PR subscription
    bound to it, with ids and times. Inventory too any scratchpad content the next
    context needs: **scratchpad files survive a clear, but the next context may be
    given a different scratchpad path**, so move that content into the ledger, and
@@ -73,19 +75,18 @@ Never force a clear, and never skip a step to beat compaction.
    two checks the dump named>.
    ```
 
-5. **Propose**, in a few lines: the context figure; that the ledger is written and
+5. **Propose**, writing the proposal's level and time to the ledger first, in a few lines: the context figure; that the ledger is written and
    verified, with its link; what is expected to stay bound to this session through
    a clear — its id, its check-ins and PR subscriptions, and runs' `send_message`
    or `SendMessage` target, with messages arriving meanwhile queued — and that the restart prompt
    checks the id rather than assuming it; and the restart prompt in a copyable
    block, on the owner's channel too where its file says so. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
    is the approval.** Never describe the clear as done before it happens.
-6. **Declined or unanswered** — carry on. The dump is still the latest verified
-   state.
+6. **Declined or unanswered** — carry on. The dump is still the latest verified state.
 
 ## Never
 
 - clear or compact without the operator's approval — the auto-compact fallback
   above aside;
-- hand this conductor off to a new session for a clean context;
+- start another conductor;
 - count an unverified dump as written.

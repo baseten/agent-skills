@@ -86,7 +86,7 @@ the workstream, `prs.json` and the merge notes from the ledger, and
 listing (*Which page*) and the live version (*Publishing*); then **run
 `refresh.py`**, the whole pipeline in its order: `prdata.py` as part of the
 sweep's read of every open PR of a run in this ledger, every PR the merge notes
-name and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 7, whose read of a
+name and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
 run's PR reads its reviews too), each repository by its route above; then `mergeq.py`,
 `prsteps.py` and `prune.py` over that output — never a second read of the forge
 (`conductor`, *The status snapshot*); then `sessions.py`, then `carry.py` over the live version, then `build.py`.
