@@ -26,7 +26,7 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 
 ## What the second cut removed (#278) — runtime, transport, preflight, safeguards, worker contract, checkpoint compliance
 
-*Runtime selection*, *Transport precedence*, *Proving a transport can see the graph*, *Mandatory validation preflight*, *Default usage safeguards*, *Implementation worker contract* and *Checkpoint compliance*, with their subsections, went from 8,134 words to 4,768 in `SKILL.md`. About 1,260 more are in files a run opens only on entry. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*. Nothing here was meant to change a verdict. Each condition was listed before the cut and looked for after it. What went, by section:
+*Runtime selection*, *Transport precedence*, *Proving a transport can see the graph*, *Mandatory validation preflight*, *Default usage safeguards*, *Implementation worker contract* and *Checkpoint compliance*, with their subsections, went from 8,423 words to 5,069 in `SKILL.md`. About 1,260 more are in files a run opens only on entry. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*. Nothing here was meant to change a verdict. Each condition was listed before the cut and looked for after it. What went, by section:
 
 - **Runtime selection.** The tier 2 and 3 trade and the three dispatched session shapes became tables. What `origin` and `environment_kind` each record went, since neither gates anything.
 - **Proving a transport can see the graph.** `validate-backlog`, *Transport visibility*, is the canonical statement, and this section had restated it bullet for bullet. What stays is what this run decides on for reads the validator does not make. Why each rule holds is there and under this section's own entry below.
@@ -34,6 +34,8 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 - **Default usage safeguards.** The list of defaults repeated *Policy keys and defaults*, one section down. What stays is what a key's name does not say.
 - **Implementation worker contract.** Everything about gate notes and the worker's passes as evidence moved to `integration-branch.md`, *Worker gate records*, which a run in that mode has already opened. The step numbers stay, because `swarm` and that file cite them. The reasons beside a prompt item went where an entry below already holds them.
 - **Checkpoint compliance.** The four-state ender and the refused delete moved to `recovery-refs.md`: most runs never capture. What stays is the trigger and the ref's effect while it is outstanding, because a run that never opens the file must still keep such a PR from merging and its issue from `DONE`.
+
+**The comparison (2026-12-22):** 31 scenarios, old text against new, one Haiku reader per arm in one packet, graded blind by one Haiku grader: 113 of 133 assertions on the old text, 114 on the new. One reader per arm is noisy, so read that as level. Five assertions regressed, in scenarios 21, 44, 47 and 113, and none was re-run. In 21, 44 and 47 the missing point is one the cut had not removed. 113 asks for each worker's gate-note ref, and the cut had moved recording it out of step 5 of *Before dispatch* into `integration-branch.md`, which that reader never opened, so step 5 names it again.
 
 ## Autonomy and interactive prompts
 

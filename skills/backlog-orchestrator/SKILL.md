@@ -538,7 +538,7 @@ Before dispatch:
 2. create or identify the issue branch;
 3. allocate the isolated checkout;
 4. resolve shared-resource access details (Shared environment, below);
-5. record canonical issue URL -> tracker -> repo -> worktree -> branch -> base -> worker;
+5. record canonical issue URL -> tracker -> repo -> worktree -> branch -> base -> worker — and, where `integration-branch.md` assigns the worker a gate-note ref, that ref;
 6. compose the dispatch prompt so it carries every default the worker skills already own. **A design ruling this run writes into it states the ruling, links the record of it, and names the chosen shape's failure paths** — what persists if a later step fails, what a retry does — because the worker implements a ruling without re-deriving it; the worker records it on the PR with the rest of its choices (step 8);
 7. state branch protection explicitly, since the branch assignment does not imply it: the worker pushes **only** to its assigned branch, never to the default branch or any other, including to fix or revert something it just broke. A worker convinced a change must land on the default branch stops and reports instead;
 8. countermand interactive questions explicitly, and state the substitute. The worker never calls `AskUserQuestion`, and never waits for a reply or a confirmation, since nobody is there to answer — **bar one question: a refused force-push, asked as `references/agent-policy.md`, *Branch updates*, says**, which the parent surfaces and never answers (`swarm`, *Blocked workers*). In its place:
