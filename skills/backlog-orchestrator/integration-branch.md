@@ -1,6 +1,6 @@
 # backlog-orchestrator — integration-branch mode
 
-Part of `backlog-orchestrator`'s contract, read wherever an in-scope repository's `ci-mode` resolved `integration-branch`: at the first preflight, before dispatching into that repository, at a merge into the branch, at settle, on a restart, and when the run returns or moves the repository to `per-pr`. `SKILL.md` points here from *Mandatory validation preflight*, *DAG and PR topology*, *Completion semantics* and *Settled wave*, and `restart-resume.md` from step 6. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Integration-branch mode*.
+Part of `backlog-orchestrator`'s contract, read wherever an in-scope repository's `ci-mode` resolved `integration-branch`: at the first preflight, before dispatching into that repository, at a merge into the branch, at settle, on a restart, and when the run returns or moves the repository to `per-pr`. `SKILL.md` points here from *Mandatory validation preflight*, *Implementation worker contract*, *DAG and PR topology*, *Completion semantics* and *Settled wave*, and `restart-resume.md` from step 6. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Integration-branch mode*.
 
 ## What the mode does
 
@@ -19,7 +19,7 @@ At the first preflight, before any dispatch into the repository, establish each 
 
 **Record one more, which holds nothing: whether every workflow's `pull_request` and `pull_request_target` trigger excludes the run's branch** — by the test `supervise-prs`, *Integration-branch CI*, step 1, states; `branches: [<default>]` or a `branches-ignore` for the prefix passes it. Recorded, PRs into the branch carry no token (`supervise-prs`, *Integration-branch CI*, step 1), and the run passes that with the mode to every worker, pass and caller push in the repository; unrecorded, they carry it, and the CI-cost audit proposes the filter, as a report and not a `NEEDS_USER`.
 
-**Any of the six missing → hold dispatch into that repository** — an item left to be observed is not missing — with a `NEEDS_USER` carrying the CI-cost audit's proposal (`SKILL.md`, *Mandatory validation preflight*): the exact diff — `push: branches: [<default>]`, or a `branches-ignore` for the prefix, say — and the instruction to land it with `[skip ci]` in its message, so the fix costs no run. The options: dispatch once the fix lands, or dispatch under `per-pr` for this run. Only a choice `SKILL.md`, *Arming the wait when nothing is in flight*, accepts releases it. The run never edits a workflow (`implement-issue-core`, *Hard constraints*).
+**Any of the six missing → hold dispatch into that repository** — an item left to be observed is not missing — with a `NEEDS_USER` carrying the CI-cost audit's proposal (`ci-hygiene.md`): the exact diff — `push: branches: [<default>]`, or a `branches-ignore` for the prefix, say — and the instruction to land it with `[skip ci]` in its message, so the fix costs no run. The options: dispatch once the fix lands, or dispatch under `per-pr` for this run. Only a choice `SKILL.md`, *Arming the wait when nothing is in flight*, accepts releases it. The run never edits a workflow (`implement-issue-core`, *Hard constraints*).
 
 ## The branch
 
@@ -45,6 +45,27 @@ At the first preflight, before any dispatch into the repository, establish each 
 **A checkpoint's result is a record of the whole tier**: every check in it, each `passed`, `failed`, `not run`, `not locally runnable` or `filtered off`, all at one head SHA, with the session that ran each. The tier is green only where every check but the `not locally runnable` and `filtered off` ones passed; a check a result leaves out — a remote session's relayed result included — is `not run`, never green — a pass a scoped re-run below leaves standing aside — and the integration PR does not open until it has run, unless an owner reply to a hold below chooses to open it.
 
 A full-tier failure at a checkpoint is bisected over the batch, first-parent — from the last passing full run where the run recorded one, otherwise the whole batch — to the first merge whose tree fails, and raised as a `NEEDS_USER` naming the failing checks, the commit they failed on and that merge's PR — never the checks that passed (`references/authored-write-form.md`, the hold-item carve-out) — with options: dispatch a fix — an issue filed under the manifest, dispatched into the branch within `new-issue-budget` — or open the integration PR anyway, or leave it to the owner. Only an owner reply choosing one releases it. An environment failure is not a gate failure (`references/ci-attribution.md`, *The environment hypothesis*): confirmed, it re-runs in a remote session — a fresh one where it already ran in one — **once per checkpoint**, scoped by cause as `implement-issue-core`, *Final local verification*, scopes it — after an outage, the checks it failed and every check that passed but uses the service that went down, a check that cannot be told re-running too; a container too slow, the checks it failed; one on the wrong toolchain, the whole tier, since a runtime differing from CI's voids its passes too. Failing there too, or with no remote session, it is a `NEEDS_USER` naming the checks it holds on — failed, or due to re-run and so `not run` — and the environment, never a check whose pass stands (`references/authored-write-form.md`, the hold-item carve-out), with options: re-run once the owner has fixed the environment, open the integration PR anyway — its CI runs every check — or leave it to the owner. Only an owner reply choosing one releases it.
+
+## Worker gate records
+
+`SKILL.md`, *Implementation worker contract*, points here for every implementation worker dispatched into the repository. The gate its prompt carries is the per-PR tier above, and a returned gate report missing a check of it is rejected there as anywhere.
+
+**A worker whose return value does not reach this run writes its gate report as a gate note.** Its prompt requires the note, in the form `supervise-prs`, *Integration-branch CI*, step 3, defines, with the gate-note line of `swarm`'s template, which opens on the probe:
+
+- **on a ref of its own**, `refs/notes/agent-gate/<branch>/<token>`, assigned at dispatch, told to that worker alone, and recorded with it (*Before dispatch*, step 5). The state block carries it from then on, with the `notes push:` answer the worker's message gives, through a restart that adopts the worker live (`restart-resume.md`, step 1);
+- **as the one exception to pushing only its assigned branch** (step 7), the ref's probe included. An `outcome_branch` mandate may refuse that push;
+- **best-effort**: a missing note leaves its checks to the gate run, so an unverified notes push never moves the worker off its tier.
+
+**The worker's passes are the evidence, since a PR into the integration branch runs no CI.** Pass them to `supervise-prs` as that PR's worker gate record: they stand for those checks at the head and toolchain each ran at, and the local gate it runs covers only the rest. The record is, by what reached this run:
+
+| reached this run | record |
+|---|---|
+| the returned gate report | its passes |
+| a gate note on the ref assigned that worker | that ref. A note on any other ref is not this worker's, whatever it says |
+| a message reporting the notes push refused | the check lines it carries, held in the state block's worker reports and passed with the sender's session id, which `supervise-prs` verifies by sender and head |
+| none of these | none: the local gate runs every check |
+
+A check the note or the message lacks is left to that local gate, never a reason to reject the PR.
 
 ## Merges and completion
 
