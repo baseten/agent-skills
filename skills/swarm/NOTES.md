@@ -68,6 +68,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why a watching worker has its own side of the trigger bracket (review round 1 of #319):** it was first given the implementation worker's sides, whose trigger line allows one trigger. `create-pr` spends that one, so a repaired head would have had no re-review, and the parent, which does not watch the PR, would not have asked for one. The whole template was then walked for a watch holder: the trigger line was the only one that forbade something `supervise-prs` prescribes. The walk also found that a worker created only to hold a watch matched none of the named kinds, so its sides are now stated whoever opened the PR.
 
+**Why the handover needs both directions (owner-account audit of #319):** the first version tested only the return channel. The runtime grants each direction apart, and base moves, findings and stand-downs all go from parent to worker. A reader given a parent that could not send found no path for a base move or a finding.
+
 **Why the counters travel in every milestone:** protected rule 5 bounds repairs per PR, not per session. A watch that moved without its counters would start again from zero, which is the unbounded loop with an extra step. The trailers on the branch are the fallback where the record is lost.
 
 **Why integration-branch PRs and parent-dispatched review rounds are left out:** the parent batches the first and routes the second, so its own loop has to see each event. Handing the watch over would leave two loops on one PR.

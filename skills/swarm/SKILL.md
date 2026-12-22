@@ -218,9 +218,9 @@ as the item.
 **Give a PR's watch to a worker where all of these hold; otherwise the parent
 keeps it:**
 
-- the worker is a remote session and the return channel is present (*Remote
-  worker session arguments*) — no other worker can both outlive its turn and
-  report;
+- the worker is a remote session, and messages work both ways: the return channel
+  is present, and this run can message the worker (*Remote worker session
+  arguments* detects each apart);
 - the caller's contract hands watches over, and repairs through `repair-pr`;
 - the PR is not under `ci-mode: integration-branch`, and owes no review round the
   parent dispatches: both need the parent's own loop.
@@ -267,6 +267,10 @@ set. The parent sends the worker three things, which its prompt lets it act on:
   owed (`supervise-prs`, *Review feedback*);
 - **a finding to repair**, verbatim with its site, inside the finding budget;
 - **stand down**.
+
+**A send to the worker that errors or is refused is retried once.** Failing again,
+the worker counts as one that does not answer a stand-down (below), and the parent
+takes the PR back.
 
 **Anything else that must touch the PR waits for the stand-down**: an escalated
 pass, *last repair, then stop*, a released head, a restack after its stack parent
