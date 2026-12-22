@@ -9,7 +9,7 @@ any worker, and create a new mid-tier worker to hold the watch.
 
 **What it runs**: `supervise-prs` on that one PR, its prompt carrying every input — the
 caps with their sources, the counters, `ci-mode`, `review-defer-severity` and its
-follow-up site, `branch-update`, the posting-identity map, the trigger state and any head
+follow-up site, `branch-update`, `working-hours`, the posting-identity map, the trigger state and any head
 check — with `wait owner` `self`, `return on` `any-terminal`, and `repair dispatch`
 `direct`, its escalated passes the caller's. After a terminal outcome it keeps the
 subscription, each wake running one *Pass*, until its watch ends

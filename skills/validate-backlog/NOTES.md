@@ -46,6 +46,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why prose is a legitimate mirror:** prose lives in issue text, so it survives transports that redact structured relationships. That is also why a textual blocker with no visible structured edge is as likely to be evidence of a blind spot as of a missing link — and why the mismatch is a finding, never a licence to trust one side by default.
 
+**Why the no-read case names no tracker (#327 review):** it still gave GitHub as the example, which downgraded every GitHub backlog once a native read became the proof.
+
 ## Tracker-specific behavior
 
 **Why the hierarchy preference chain does not apply to blocker reads:** the probe already settled the transport. Walking the chain instead is how a multi-repo run ends holding a curl read whose visibility proof can never pass — an unproven boundary and a `FAIL`, where the honest absence would have passed with the named warning.

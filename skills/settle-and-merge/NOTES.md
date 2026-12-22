@@ -22,6 +22,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the gate says it reads hidden comments and reviews (the owner's blind protected-rule audit, 2026-12-11, finding 5, protected rule 8):** a run hides superseded rounds and answered triggers, and the gate's conditions read rounds, requests and the owner's replies. The rule that a hide changes none of them lived only in the *posting identity* rule. Stated here, at the gate's one definition, so a read that filters minimized items is visibly not the gate's read.
 
+**Why an answered item holds under a conductor (#327 review):** `rules/conductor-exchange-notes.md`, *A conductor's word*.
+
 ## The settle sequence
 
 **The removed decision docket (why the unattended decline's aggregation loss is accepted):** a second durable record written to close that gap is the decision docket this skill already carried and removed — it needed an in-place rewrite `permissions.json` cannot perform and stopped an unattended session on the prompt `backlog-orchestrator`'s step 8 forbids. Re-deriving a lost aggregate costs one summary; the record that would have prevented it cost four review findings and could not run.
@@ -35,6 +37,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 **Why step 4 seeds the dependency-view `DECISION` (Oct 2026, the existing-branch entry's contradiction pass):** *Merge behavior* names the owner answering for the view as a discharge, "surfaced as a `DECISION`", but nothing produced that item: `implement-issue` forbids routing the hold through `summarize-wave`'s classification, and the walkthrough's sources never named it. The gap was latent while only core's unproven case reached it; `implement-issue`'s existing-branch entry made every such run unproven by construction (until #273: it now reads the issue's list itself), so an opted-in repository would never have merged one. It is seeded only where the repository opted into `auto-merge`, because elsewhere no gate is evaluated and the question would answer nothing.
 
 **Why a re-trigger ruling drops out at step 5 rather than un-settling (round 2 of the pre-merge audit of #200):** it changes no code, so it is not an `IN_FLIGHT_FIX`, and the round it re-requests is still unanswered, so the gate holds it without a constraint of its own. What carries it out is the supervisor reading the ruling at the item's site, which is where the trigger rule puts it.
+
+**Why step 4 raises an unproven view for every PR step 6 evaluates (#327 review):** it named `auto-merge` alone, so a PR under `ci-mode: integration-branch` was held on its view with no question asked. Step 5 had also cited the walkthrough as step 3.
 
 ## Merge behavior
 

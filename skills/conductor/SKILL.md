@@ -137,9 +137,9 @@ there from the forge alone.
   exact words and the question's option with it, then sent to the run it answers, which
   trusts this session's message (`references/conductor-exchange.md`, *A conductor's
   word*). **That rule lists what such a message never carries — a merge or anything its
-  gate reads, *last repair, then stop*, a held reply, a retirement among them.** Check each
+  gate reads, a repair's start, *last repair, then stop*, a held reply, a retirement among them.** Check each
   ruling against it before sending; one it lists, the owner answers at its site, with the
-  text and link this skill hands them. **This skill posts no go on a forge.** One it
+  text and link this skill hands them, told that a merge it holds stays theirs. **This skill posts no go on a forge.** One it
   drafted for the owner to post — every one, from the CLI (`runtime-local.md`) — counts
   once read at its site: the owner's account, not an own write by id, word for word the
   draft with nothing added, unedited, not superseded.
@@ -313,7 +313,8 @@ available, never in a `status` turn. Otherwise ask and rule nothing, and say whe
 decisions wait. Questions this turn acts on come before the report; the rest follow it.
 
 1. **A run is *finished*** once its last reported state is `merged`, `closed` or `failed`
-   with nothing of it left open.
+   with nothing of it left open; **a planner**, once its document or epic is taken in
+   (*5. Intake and replan*) or its session archived.
 2. **Every pending decision not already asked while unchanged, one at a time**
    (`references/operator-output.md`, *Questions*), the one freeing the most work first,
    what it asserts read before it is put, and each item put as `owner-channel`, *What is
@@ -393,7 +394,7 @@ verified as written stays pending and is reported.
 **A planner is dispatched on the same go**, for a named parent or brief: always a fresh
 session, recorded in the ledger as a run is, the go naming any connector it needs. The owner
 answers its questions there. Its output reaches this skill only as the document or epic it
-writes (*5. Intake and replan*): this skill never plans for it. No other run rule applies,
+writes and its `Ready to dispatch:` message (*5. Intake and replan*): this skill never plans for it. No other run rule applies,
 and it is archived on the owner's choice, once nothing of it is unpushed or unwritten.
 
 **Read `dispatch-prompt.md` before writing any run's or planner's dispatch**, a reuse message included,
@@ -429,9 +430,9 @@ never by title alone. **What can be read where it lives is linked, never copied.
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
   count; the last sweep's time and each default branch's head; the last clear proposal's
   level and time.
-- **Pointers**: a row per run — epic or issue, skill, session link, reported state, PRs
+- **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, an absent channel, and its reported version
-  (`not reported` where none) with step 5's result; reviewers, each with its PR, session link and
+  (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
   state (`drafted` and `failed` included); planners, each with its parent or brief; open
   decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
   linked to its record.
@@ -441,6 +442,8 @@ never by title alone. **What can be read where it lives is linked, never copied.
   run's latest handover, and what the owner ruled lost; each retirement, with any recovery
   ref left to the owner and its head; messages held for a stale run; and this skill's
   own-write ids, each with its site.
+
+A clear's dump adds what `context-clear.md` names.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
 nothing else — on a quiet one, only the settings it moved — and keeps no changelog. Where a

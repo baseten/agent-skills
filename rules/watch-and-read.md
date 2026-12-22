@@ -44,7 +44,7 @@ Otherwise the record **is** the answer, and a `last read` stamp on it is what di
 
 **Cheapest read that settles the question.** Expand into detail — logs, comment bodies, review threads, full diffs — only for an item that actually moved. Optimize total API work for the decision, not one allowance as such.
 
-**Fan out work, never supervision.** The supervising party makes the supervision reads, once, for all the items it watches together. No worker reads overlapping metadata for the same repositories, and **no agent is dispatched for the purpose of making a read the run could make itself** — least of all to re-ask a question the run was just refused. That is about dispatching *as a way of reading*; it does not reach a skill the run is required to invoke, which reads as part of doing its own analysis.
+**Fan out work, never supervision**, bar a PR's watch given to a worker (`swarm`, *A worker that watches its PR*). The supervising party makes the supervision reads, once, for all the items it watches together. No worker reads overlapping metadata for the same repositories, and **no agent is dispatched for the purpose of making a read the run could make itself** — least of all to re-ask a question the run was just refused. That is about dispatching *as a way of reading*; it does not reach a skill the run is required to invoke, which reads as part of doing its own analysis.
 
 ## Allowances belong to the credential
 

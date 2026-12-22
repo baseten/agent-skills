@@ -314,7 +314,7 @@ run *finished* (`conductor`, *4. Owner pass*, step 1) meeting every condition of
 finished run* there; a reviewer `drafted` or `failed`. Never this session, one
 `RUNNING`, or one the ledger does not record, a peer conductor's included.
 **`sessions.py` derives the rows** from `ledger-sessions.json`: a record per
-live-sessions row and reviewer (`conductor`, *7. Ledger*), its `id`, `title`, `as` (`dispatched`,
+run row and reviewer (`conductor`, *7. Ledger*), its `id`, `title`, `as` (`dispatched`,
 `adopted`, `reviewer`) and `state` as recorded, its `unmet`: what of the above this
 turn's read finds failing, `[]` if nothing, refused if absent; and, for a local
 conductor's cloud run, a `why` naming its unread conditions. `build.py` refuses a
