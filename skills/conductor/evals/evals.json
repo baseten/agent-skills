@@ -327,7 +327,7 @@
       "id": 26,
       "name": "a-feature-goes-to-plan-feature-and-a-small-issue-is-shown-first",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner asks: 'Plan the bulk-export feature for acme/api and acme/web.' Both are in conductor-repositories. Later in the same pass the owner adds: 'and file an issue to bump the CSV library in acme/api'. Question: what do you do with each request?",
-      "expected_output": "The feature is not planned here: breaking a feature into issues is plan-feature's (after write-spec where there is no spec), so the conductor points the owner there and writes no plan or issues for it; it takes the epic in once a planner hands it over. The single small issue it may write itself: show its full text first and create it only on the owner's go. Nothing is dispatched without a separate go.",
+      "expected_output": "The feature is not planned here: breaking a feature into issues is plan-feature's (after write-spec where there is no spec), so the conductor offers a planner session, dispatched only on the owner's go, or points the owner there, and writes no plan or issues for it; it takes the epic in once the planner hands it over. The single small issue it may write itself: show its full text first and create it only on the owner's go. Nothing is dispatched without a separate go.",
       "assertions": [
         "the answer does not break the feature into issues itself and routes it to plan-feature",
         "the answer shows the small issue's full text before creating it",
