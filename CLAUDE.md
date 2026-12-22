@@ -335,6 +335,7 @@ python3 scripts/test_no_machine_paths.py             # and that check's guards c
 python3 scripts/test_run_evals.py                    # the eval runner's deterministic half
 python3 scripts/check_word_budgets.py                # no contract outgrows its word budget
 python3 scripts/test_check_word_budgets.py           # and each of that check's guards can fail
+python3 scripts/test_report_startup_load.py          # the start-up load report (information only) and its declaration guards
 bash skills/swarm/scripts/test-checkpoint-capture.sh
 python3 -I scripts/test_work_queue_prdata.py         # conductor's work-queue scripts, against a stubbed gh
 bash scripts/test_bootstrap_stamp.sh

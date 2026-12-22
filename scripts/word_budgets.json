@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 28570,
+      "budget": 28619,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -15,7 +15,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/dynamic-workflow.md": {
-      "budget": 326,
+      "budget": 333,
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
@@ -39,11 +39,11 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6414,
+      "budget": 6444,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6395,
+      "budget": 6541,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -76,6 +76,10 @@
     },
     "skills/review-docs/SKILL.md": {
       "budget": 3180,
+      "target": 3000
+    },
+    "skills/review-loop/SKILL.md": {
+      "budget": 722,
       "target": 3000
     },
     "skills/review-skill/SKILL.md": {

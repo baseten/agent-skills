@@ -287,6 +287,8 @@ The notes on what two unbounded check-ins cost, why a subscription is not free, 
 
 ## PR promotion and central supervision
 
+**Why a finding `review-loop` set aside is recorded here (#306):** the loop never asks and never holds, so this record is what keeps an unanswered trade-off in front of the merge gate. For the same reason a worker doesn't settle one itself as an ordinary judgement call. The rest is in `review-loop/NOTES.md`.
+
 **Why the diagram no longer resumes a worker (#176):** a resumed implementation worker's push carries no repair trailers and spends no budget, so a restart rebuilds its counters as 0: the unbounded loop protected rule 5 forbids. Repairs are `repair-pr` passes `supervise-prs` dispatches.
 
 **Why the charter lives in the PR body and not only in the per-PR block (round 1, Sept 2026):** invariant 1 classifies that block as a cache, so a run recording the charter only there loses it at the session boundary — and a resumed run would rebuild one from the issue as it now stands, after the diff expanded and quite possibly after the issue was edited to match. That reconstruction agrees with anything, which is the same defect as recording it late. The body is durable, is written at creation anyway, and is where the comparison already had to look. Where no charter line is recoverable, the check is reported **unavailable** rather than performed against a guess: an unavailable check is a known blind spot, a check against a reconstructed charter is a clean result that means nothing.
