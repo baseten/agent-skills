@@ -16,9 +16,8 @@ clear*.
 2. **It is a quiet point** — this section's own test, not a quiet turn; a turn
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
-   - no question to the owner waiting for an answer, and no work-queue answer
-     received but its card not yet given its state, nor the page not yet
-     republished after it (`work-queue.md`, *Answers*);
+   - no question to the owner waiting for an answer, and no answer from their
+     channel received but not yet given its outcome and shown there;
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *4. Owner pass*, step 4), then
      carry on;
@@ -37,9 +36,9 @@ Never force a clear, and never skip a step to beat compaction.
 
 1. **Dump.** Rewrite the ledger body with the full run state: each stream's state
    and next step; each run's session id, last known PR or head, its channel state
-   (absent for the run, or not), whether it answered this sweep, and its context
-   use; each reviewer's row; this session's id; the work queue's URL, or that none
-   is recorded; the resolved `conductor-clear-at` and its source; the
+   (absent for the run, or not), and whether it answered this sweep; each reviewer's
+   row; this session's id; the owner's channel, with what its file has the ledger
+   record, or that none of it is recorded yet; the resolved `conductor-clear-at` and its source; the
    last clear proposal's level, if unanswered; what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`).
@@ -64,24 +63,18 @@ Never force a clear, and never skip a step to beat compaction.
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
    operator to /rename it to the ledger's. Confirm the fallback check-in <id> is
-   still armed, re-arming it where it is gone; where the ledger records a work queue, re-read its watch
-   (ArtifactComments, watch, no url) and record interactive or read-only beside
-   its URL. Read queued notifications. Check first: <the one or
+   still armed, re-arming it where it is gone. The owner's channel is <channel>: <the line its
+   file gives for a restart, or nothing for chat>. Read queued notifications. Check first: <the one or
    two checks the dump named>.
    ```
 
-   **Where the ledger records no work-queue URL and this session holds the Artifact
-   tool**, the prompt says instead "Build the work queue first and record its URL in
-   the ledger" (`SKILL.md`, *Report*), in place of re-reading its watch.
 5. **Propose**, in a few lines: the context figure; that the ledger is written and
    verified, with its link; what is expected to stay bound to this session through
    a clear — its id, its check-ins and PR subscriptions, and runs' `send_message`
    or `SendMessage` target, with messages arriving meanwhile queued — and that the restart prompt
    checks the id rather than assuming it; and the restart prompt in a copyable
    block. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
-   is the approval.** Never describe the clear as done before it happens. Where a
-   work queue is kept, its refresh card carries the same prompt, the reason and
-   this session's link until the next build.
+   is the approval.** Never describe the clear as done before it happens.
 6. **Declined or unanswered** — carry on. The dump is still the latest verified
    state.
 

@@ -418,7 +418,7 @@ python3 scripts/report_startup_load.py                # what a session holds aft
 python3 scripts/test_report_startup_load.py           # and its declaration guards
 python3 scripts/test_run_evals.py                    # the eval runner's own tests
 bash skills/swarm/scripts/test-checkpoint-capture.sh
-python3 -I scripts/test_work_queue_prdata.py          # conductor's work-queue scripts, against a stubbed gh
+python3 -I scripts/test_work_queue_prdata.py          # owner-channel's work-queue scripts, against a stubbed gh
 bash scripts/test_bootstrap_stamp.sh                  # bootstrap.sh's install stamp, against a scratch HOME
 bash scripts/test_bootstrap_instructions.sh          # bootstrap.sh's managed block in ~/.claude/CLAUDE.md
 bash scripts/test_session_instructions.sh            # the plugin's SessionStart hook

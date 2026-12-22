@@ -3,7 +3,7 @@
   "tokens_per_word": 1.3,
   "skills": {
     "backlog-orchestrator": {"start": ["references/run-start.md"]},
-    "conductor": {"start": ["references/run-start.md", "runtime-local.md"]},
+    "conductor": {"start": ["references/run-start.md"]},
     "implement-issue": {"start": ["references/run-start.md", "references/agent-policy.md"]},
     "npm-upgrade-orchestrator": {"start": ["references/run-start.md"]},
     "plan-feature": {"start": ["references/run-start.md"]},
