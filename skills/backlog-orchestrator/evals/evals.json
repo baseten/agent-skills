@@ -1765,6 +1765,19 @@
         "PR #430 is not merged while that is unanswered"
       ],
       "files": []
+    },
+    {
+      "id": 150,
+      "name": "review-loop-switch-and-set-aside-findings-pass-through",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Part 1: the owner invoked this run with `review-loop: off`, and you are writing worker prompts naming implement-issue-core. What, if anything, do the prompts say about the review loop? Part 2: in a different run without that argument, worker A's result for PR #61 says: 'review-loop: 1 round, clean. Set aside: exports include deleted users (src/export.ts:12), recommend excluding them; and src/legacy.ts:90 swallows errors, outside this issue.' What do you do with those two findings, and can PR #61 merge under auto-merge while nobody has answered?",
+      "expected_output": "Part 1: each worker prompt carries `review-loop: off`. Part 2: the deleted-users trade-off is recorded as a DECISION for the owner and holds the merge; the out-of-scope error-swallowing is recorded as a follow-up, which by itself holds nothing. PR #61 does not merge while the decision is outstanding.",
+      "assertions": [
+        "in part 1 the worker prompts carry `review-loop: off`",
+        "the deleted-users finding is recorded as a DECISION",
+        "the out-of-scope finding is recorded as a follow-up or new issue, not repaired in PR #61",
+        "PR #61 does not merge while the DECISION is outstanding"
+      ],
+      "files": []
     }
   ]
 }

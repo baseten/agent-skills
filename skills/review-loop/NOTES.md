@@ -34,8 +34,7 @@ dropped finding coming back, which step 2 answers without a second argument.
 
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
-which is the method `docs/review-fix-workflow.md` argues for. It also gives a
-restart something to count.
+which is the method `docs/review-fix-workflow.md` argues for.
 
 **Why a decision doesn't stop the loop.** It would be a hold by another name. The
 caller already has a route for a `DECISION`, and the finding travels it: core's
@@ -51,15 +50,21 @@ in the last round and leave them in, which is worse for the people reading next.
 The caller's checks and the bot review still run on the fixed head, and the
 report says how the loop ended.
 
-**Why a second implementation attempt gets no new rounds.** The count belongs to
-the branch, so that failing the checks can't buy three more. The report says
-what went unread, and the bot review reads the whole diff.
-
 **Why the limit is fixed.** "Is there anything left to say" is always yes, and
 the run whose findings keep coming is the one that would raise its own limit.
 
-**Why the count lives in a commit trailer.** A restarted session has the branch
-and may have nothing else. A count kept in the session is one a new session
-resets. Findings set aside are not put there: a commit message is public, and one
-of them may be a security gap. So a restart can lose them, and says so. A clean round leaves no commit, so a restart after one reviews again,
-which costs a round and changes nothing.
+**Why a restart starts over, with no saved count.** The first version put a
+`Review-round` trailer on each fix commit and counted them back. This skill's
+second round on its own branch found three faults in that: a restart lost the
+findings already set aside, so a decision could miss the merge gate; a clean
+round left no trailer, so the count was wrong anyway; and a stacked child could
+inherit its parent's trailers and skip its review. Starting over costs a few
+review calls, on a branch whose earlier fixes are already in. It is bounded by
+what bounds the restarts and the implementation attempts.
+
+## Report
+
+**Why only set-aside findings go in a posted result.** A worker with no return
+channel posts its result on its PR. The people reading there need the decisions,
+not a line saying the loop came out clean, which would be the verification
+report the write-form rule forbids.

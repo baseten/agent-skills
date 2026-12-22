@@ -50,7 +50,7 @@ Each counts as available listed bare or under a `<plugin>:` prefix.
 
 Invoke `implement-issue-core` with the canonical issue URL, every supplied constraint and the implementation-attempt budget resolved above — the input core knows its caller by (*Invoked as a primitive, or not at all*, there) — and `ci-mode: deferred` where it resolved so and the repository reads `supervise-prs`, *Deferred CI*, names show it has effect, the merge grant where `auto-merge` resolved `true`, and `review-loop: off` where the invocation gives it. Never hand-roll implementation here.
 
-On `PR_OPEN`, the code is already durable remotely. Record: PR URL; branch/base; remote head SHA; tracker linkage verification; draft state as created; the review trigger's state and posted trigger comment id; implementation attempts used; each finding `review-loop` set aside, a `DECISION` Settle passes on with its findings; and **every posting-identity entry core returned, under its `(transport, credential)` key** — never collapsed to one pair (NOTES: Posting identity).
+On `PR_OPEN`, the code is already durable remotely. Record: PR URL; branch/base; remote head SHA; tracker linkage verification; draft state as created; the review trigger's state and posted trigger comment id; implementation attempts used; and **every posting-identity entry core returned, under its `(transport, credential)` key** — never collapsed to one pair (NOTES: Posting identity).
 
 On a terminal outcome (`BLOCKED` / `BLOCKED_EXTERNAL` / `FAILED` / `NEEDS_USER`), surface it — Settle still runs afterwards, since it consumes every terminal outcome. Read the result by these rules:
 
@@ -124,7 +124,7 @@ Keep the PR's policy line beside that skill's record: `Policy: budgets <source>;
 The run settles when its one issue reaches a terminal state: the PR `finished` as `supervise-prs`, *Outcomes*, defines it — what that definition counts as surfaced holds the merge gate and never the settlement or a terminal outcome: `BLOCKED` / `BLOCKED_EXTERNAL` / `FAILED` / `NEEDS_USER`. With one issue in scope nothing waits behind its PR, so no settle here is partial. **Every terminal outcome settles, including one Phase 1 returned before supervision began** (NOTES: the failure outcomes carry the most decision-shaped material; the empty case gets `summarize-wave`'s one line) — bar an existing-branch preflight stop, which precedes the run (*Phase 1, from an existing branch*). Then run `settle-and-merge`, *The settle sequence*, over this one PR, passing it every input its *Inputs* names, as this skill supplies them:
 
 - **PR set and scope**: scope, the canonical issue URL, or the brief; PR set, its one PR — or none, where Phase 1 returned before creating one — marked `created` where this run's core or `create-pr` result created it, never an adopted one, and `body unapproved`, with the body text this run last wrote to it, where that result says the body was not approved;
-- **findings**: the worker and review findings the run produced;
+- **findings**: the worker and review findings the run produced, each finding `review-loop` set aside included, whatever outcome Phase 1 returned;
 - **held-reply records**: the held and mixed-thread records `supervise-prs`'s record holds, each held reply with its full text;
 - **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (*Budgets* there);
 - **posting-identity map**: the run's map;

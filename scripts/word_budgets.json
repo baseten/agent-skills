@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 28490,
+      "budget": 28499,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -39,11 +39,11 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6291,
+      "budget": 6289,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6403,
+      "budget": 6418,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
