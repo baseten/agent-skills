@@ -54,7 +54,7 @@ Where the worker's probed transport returns no edges — GitHub with no authenti
 
 ## A worker that stopped with no PR
 
-A worker that stopped **on a dependency** before any PR existed, whose return value and message did not reach this run, leaves only the `needs_action` line of its session record. **That line is a pointer, written by the runtime summarizing the turn, not by the worker.** It cannot carry several blockers, so its silence about others is no evidence there are none, and how reliably it keeps the blocker's URL and the worker's credential identity is **untested**. Where it names **any** blocker the worker could see and you could not, your view of that boundary is short. Repeating the read under your own credential reproduces the blind spot and looks like confirmation.
+This is for a worker that stopped **on a dependency** before any PR existed. Where neither its return value nor a message reached this run, all it leaves is the `needs_action` line of its session record. **That line is a pointer, written by the runtime summarizing the turn, not by the worker.** It cannot carry several blockers, so its silence about others is no evidence there are none, and how reliably it keeps the blocker's URL and the worker's credential identity is **untested**. Where it names **any** blocker the worker could see and you could not, your view of that boundary is short, whether or not the named edge was already in your set. Repeating the read under your own credential reproduces the blind spot and looks like confirmation.
 
 Decide in order. **Every step resolves to step 4 when its input is missing**: absent is never treated as matching, as empty or as agreeing, and an unknown credential identity is treated as differing.
 

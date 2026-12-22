@@ -156,48 +156,19 @@ Before depending on **relationship data** — dependency edges, hierarchy, cross
 
 ## Posting identity
 
-**Stated in full in `references/posting-identity.md`.** Apply it from there
-— the bundled copy, for the same reason as the authored-write-form rule below.
-This skill holds the
-run's map: it passes the whole map to every worker it dispatches (*Implementation
-worker contract*) and merges every entry a worker or repair returns (*CI/review
-repair*; *Parent supervision loop*, step 1).
+Apply `references/posting-identity.md`. This run holds the map: it passes the whole map to every worker it dispatches (*Implementation worker contract*) and merges every entry a worker or repair returns (*Parent supervision loop*, steps 1 and 4).
 
 ## Authored write form
 
-**Stated in full in `references/authored-write-form.md`.** Apply it from there
-— that path, not the repository's `rules/` source, which does not exist on an
-installed run. When a PR body may be edited after creation is that rule's — this
-run edits none except where *Editing a PR body after it is created* allows (a
-late coverage retrofit, `graph-evidence.md`, *A coverage finding*, is one such case); `settle-and-merge` and
-`merge-stack` apply it.
-
-`references/posting-identity.md` decides which **author** a write carries; that
-rule decides **what the write looks like** once it is authored; and
-`references/establish-do-not-assume.md`, *You are about to assert it*, decides
-what may be **claimed** in one — about existing code and about current state,
-this run's own state block and checkpoint included. Every skill that applies it
-carries a generated copy at that path; do not restate part of it here.
+Apply `references/authored-write-form.md` to what a write looks like, `references/posting-identity.md` to which author it carries, and `references/establish-do-not-assume.md`, *You are about to assert it*, to what it may claim about existing code or current state, this run's own state block and checkpoint included. Read each at that path, not in a repository's `rules/`, which an installed run does not have. This run edits a created PR's body only where *Editing a PR body after it is created*, in the first, allows it, a late coverage retrofit (`graph-evidence.md`, *A coverage finding*) included.
 
 # Tracker abstraction
 
-Determine tracker from each canonical issue URL.
+Determine the tracker from each canonical issue URL: GitHub Issues (`https://github.com/.../issues/...`) or Linear (`https://linear.app/.../issue/...`). Use another only where reliable read, status, dependency and PR-linking support exists.
 
-Primary supported trackers:
+Prefer its native structured metadata: hierarchy, `blocked by`/`blocking`, status, and project, priority or build-order fields. **On GitHub a dependency read depends on the probed transport**: no MCP read exists, an authenticated `gh` provides one, and with neither, prose is the only source and every blocker set is unproven (`validate-backlog`, *GitHub dependency reads depend on where you are running*). Linear is unaffected. Carry whichever state the validator probed into every dispatch prompt.
 
-- GitHub Issues: `https://github.com/.../issues/...`
-- Linear: `https://linear.app/.../issue/...`
-
-Other trackers may be used only when reliable read/status/dependency support and PR-linking semantics exist.
-
-Prefer tracker-native structured metadata where available:
-
-- parent/sub-issue hierarchy;
-- `blocked by` / `blocking` relationships — **readable or not depending on the probed transport, not on the tracker's name**: no MCP dependency read exists on GitHub, an authenticated `gh` does provide one, and where neither is present prose is the only source and every blocker set is unproven. Carry whichever state the validator probed into every dispatch prompt. Linear is unaffected. See `validate-backlog`, *GitHub dependency reads depend on where you are running*;
-- status/state;
-- project/priority/build-order fields.
-
-Also inspect descriptions/comments for explicit dependency language, because textual dependencies may not yet have been normalized.
+Also inspect descriptions and comments for explicit dependency language, which may not have been normalized yet.
 
 ## Completion semantics
 
@@ -381,7 +352,7 @@ An implementation retry escalates by that skill's evidence rule, never on exhaus
 | an implementation worker | `implement-issue-core`, `create-pr`; `review-docs` where the repository documents the documentation-review routing, since without it the worker silently falls back to the ordinary trigger | the worker returns `BLOCKED`, never an improvised replacement |
 | PR supervision | `supervise-prs`, `repair-pr`, `resolve-pr-comment`; `review-docs` under the same routing | a watching worker as the row above, this run as the *settle* row |
 | dispatch, release, capture, blocked and lost workers | `swarm` | the run dispatches nothing and raises `NEEDS_USER` naming it |
-| the preflight | `validate-backlog` | as the *settle* row |
+| the preflight | `validate-backlog` | as the *settle* row; with nothing validated, invariant 7 dispatches nothing |
 | settle | `settle-and-merge`, `summarize-wave`, `settle-outstanding-decisions` (only while `auto-request-settle` is on), `plan-merge-order` | the wave does not stop and nothing is improvised: that step's outputs are absent and reported, and a gate whose summary inputs never existed stays shut (`settle-and-merge`, *Merge behavior*) |
 | the merge gate, wherever any repository's resolved `auto-merge`, or `ci-mode: integration-branch`, leaves it reachable | `merge-stack`, checked at the run's first preflight | **the gate is unreachable for this run**: no stopped wave and no raw merge. Report it at the preflight and wherever the gate would have been evaluated, with a closing `NEEDS_USER` naming the skill, so the owner can install it or keep merging themselves |
 
@@ -433,39 +404,14 @@ Ask only where the default would lose work: the mandated branch already carries 
 
 # DAG and PR topology
 
-Classify validated dependencies by implementation reality:
+Classify each validated dependency by implementation reality: hard same-repo code dependency, execution dependency only, shared-parent fanout, cross-repo scheduler dependency, or external prerequisite. Ordinary PR base/head relationships are the durable stack representation.
 
-- hard same-repo code dependency;
-- execution dependency only;
-- shared-parent fanout;
-- cross-repo scheduler dependency;
-- external prerequisite.
+- **A same-repo chain** `main -> A -> B -> C`: B targets A's branch, and C targets B's.
+- **A fanout** from A to B and C: both target A, and never each other merely because of timing.
+- **Several unmerged sibling dependencies with no valid common base**: block, never invent an integration merge.
+- **A cross-repo dependency** is a scheduler edge only, never Git stack ancestry.
 
-Ordinary PR base/head relationships are the durable stack representation.
-
-Same-repo chain:
-
-```text
-main -> A -> B -> C
-```
-
-B targets A's branch; C targets B's.
-
-Fanout:
-
-```text
-main -> A
-        |-> B
-        `-> C
-```
-
-B and C both target A and never each other merely because of timing.
-
-Multiple unmerged sibling dependencies with no valid common base -> block rather than invent an integration merge.
-
-Cross-repo dependencies are scheduler edges only and never Git stack ancestry.
-
-**Under `ci-mode: integration-branch`, the integration branch stands where the default branch does** in these diagrams — `integration -> A -> B` — for that repository's issues; read `integration-branch.md` before dispatching into it.
+**Under `ci-mode: integration-branch`, the integration branch stands where the default branch does** — `integration -> A -> B` — for that repository's issues; read `integration-branch.md` before dispatching into it.
 
 # Implementation worker contract
 
@@ -527,7 +473,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 
 | the watch goes to | then |
 |---|---|
-| **a worker** | that section says which: it runs `supervise-prs`, reports milestones, and is released when the watch ends. The PR **stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**; its per-PR record is the one the last milestone carried, checked against the forge. Send the worker the messages that section lists, and stand it down before anything else touches the PR, a renumber (`artifact-collisions.md`) and a merge-gate branch update included |
+| **a worker** | it runs `supervise-prs`, reports milestones, and is released when the watch ends. The PR **stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**; its per-PR record is the one the last milestone carried, checked against the forge. Send the worker the messages `swarm`'s `watching-worker.md` lists, and stand it down before anything else touches the PR (*Standing down* there), a renumber (`artifact-collisions.md`) and a merge-gate branch update included |
 | **this run** | release the implementation worker at `PR_OPEN` (`swarm`, *Releasing a worker*), adopt the PR, arm its subscription and run `supervise-prs` in this loop |
 
 **Only a `repair-pr` pass that `supervise-prs` dispatches repairs a PR** (`references/platform-pr-posture.md`, *The override*). A worker given no watch never supervises its PR and is never resumed to repair it, and a Dynamic Workflow never supervises anything.
@@ -747,7 +693,7 @@ The advance relaxes nothing it dispatches under:
 
 `swarm`, *How a worker's report actually reaches you*, owns the carrier and the routing of a report by whether a PR exists. This is the dependency-specific half.
 
-**Where a worker stopped on a dependency before any PR existed, and only its session's `needs_action` line reached this run, read `graph-evidence.md`, *A worker that stopped with no PR*, before acting on it**: that line is a pointer, never a complete set of blockers, and re-reading under this run's own credential reproduces its own blind spot. A stop that is not on a dependency takes its own outcome: a tooling or implementation `FAILED` follows the retry policy, a product-decision `NEEDS_USER` its own handling.
+**Where a worker stopped on a dependency before any PR existed, read `graph-evidence.md`, *A worker that stopped with no PR*, before acting on it.** Where only its session's `needs_action` line reached this run, that line is a pointer, never a complete set of blockers, and re-reading under this run's own credential reproduces its own blind spot. A stop that is not on a dependency takes its own outcome: a tooling or implementation `FAILED` follows the retry policy, a product-decision `NEEDS_USER` its own handling.
 
 **So every dispatch prompt has the worker end a dependency-shaped stop, whatever its outcome, with these in `needs_action`**: the blocker's canonical URL, how it resolved, and the worker's transport tier and non-secret credential identity. For a `NEEDS_USER` it adds **which kind** — an unverifiable prerequisite, or an unproven dependency view — **and the exact measure that was out of reach**, since the two demand opposite handling and an empty blocker list does not tell them apart. A repair worker's prompt is `supervise-prs`'s (*Repair dispatch*).
 

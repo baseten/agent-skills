@@ -39,6 +39,25 @@ These three sections, with their subsections, went from 7,638 words to about 4,3
 
 **The blind audit (2026-12-22)** found no condition lost. It found one sentence false under `ci-mode: integration-branch` — that a worker whose return does not reach the run leaves no gate report, when there it leaves a note or a message — and two pointers to text the cut had moved or reworded. All three are fixed.
 
+## What the third cut removed (#278) — supervision, frontier, reports, output and the opening sections
+
+The rest of `SKILL.md`: everything the first two cuts left bar *Started from a handover*, *Bounded runtime probing*, *Shared environment* and *Remote checkpoint requirement*. The file went from 22,024 words to 18,537, and about 460 more are in `graph-evidence.md`, which a run opens only on entry. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*. Nothing here was meant to change a verdict. Each condition was compared with the old text after the cut. Section names, invariant numbers, loop step numbers and the frontier's five steps are kept, because other files cite them. What went, by section:
+
+- **The opening, *Invocation* and *Core invariants*.** The list of worker skills repeated the required-skills table in *Model and skill policy*, and the list of side files repeated the pointer at each decision point.
+- **Model and skill policy.** The required skills, and what a missing one does, were three paragraphs, the last correcting the first; they are one table. **Two cells are a reading, for the owner to confirm:** the old text never said what a missing PR-supervision skill or `validate-backlog` does on its own, so both take its general rule for the parent's skills, and with no validation invariant 7 dispatches nothing.
+- **PR promotion and central supervision.** The lifecycle diagram and the two paragraphs round it became one table by who holds the watch, and the inputs became a table that names only this run's values, since `supervise-prs`, *Inputs*, describes each. The three things recorded as a `DECISION` are one list.
+- **Parent supervision loop.** The reasons beside steps 1, 9 and 11 went; `swarm` holds them. The reachability test was stated in the table's follow-on paragraph and again after it.
+- **Frontier advance on merge.** The five edge cases repeated the five steps and the safeguards; what each added is now in the step or safeguard it qualified. That the preflight's delta form is optional and the preflight itself is not stayed in step 4.
+- **How a worker's report actually reaches you.** The ordered decision for a worker that stopped on a dependency with no PR moved to `graph-evidence.md`, *A worker that stopped with no PR*, with its step numbers. Most runs never meet one. What stayed is what every dispatch prompt must ask for, that only a parent-written record is a blocker, and that a report never lands on an issue.
+- **Progress / checkpoint output** and **The checkpoint comment.** When a conductor push carries the handover is `rules/conductor-exchange.md`'s (*Pushes*); only the case where the run may post no comment stayed.
+
+**Reasons that left the text, kept here:**
+
+- A tooling `FAILED` fed into the no-PR decision would send a compile error down the unproven-boundary path and hold every sibling, which is why outcomes are separated by kind first.
+- An unmerged close is not credited because that would dispatch a fresh worker to recreate the PR a person just declined.
+- `gate not yet evaluated` is narrow because a condition known before the summary is true and actionable then, and the summary cannot make it untrue. "Awaiting merge" is compatible with every gate condition and with none, so nothing in it can be checked.
+- A live trigger is not deleted on its own because the live session re-arms it.
+
 ## Autonomy and interactive prompts
 
 **Why a review-thread `NEEDS_USER` item never interrupts (moved in #157):** interrupting on one would stop a run that has work left and, on a fired trigger, ask a question with nobody present to answer it. The other `NEEDS_USER` kinds are surfaced in the closing output for the same reason — they need a person eventually, not now, and the run still has work to do meanwhile; the settled step is the one point where the run has nothing left to do, which is why the decision-shaped items get their sanctioned exception there.
@@ -393,7 +412,7 @@ The argument for `finding-repair-cycles` being its own counter moved to `rules/r
 
 **Why a refused-delete ref's re-check runs against the merged PR's head (#292, review round 1):** a remote that refuses deletion leaves a ref ended but present, its check re-run at each later enumeration. Once its PR squash-merges and the branch is deleted, the open-row check has no branch head to run against, so the ref re-enumerated as *already merged* — `NEEDS_USER`, issue not complete, delete nothing — and every such capture became a false hold on a merged issue. The forge keeps a merged PR's head after its branch goes, so the check runs there: a capture that is an ancestor of it ended before the merge. Only one that fails takes the *already merged* row, so that row still guards the case it was written for. The first wording said "run the check against the merged PR's head", and in this round's re-run of backlog-orchestrator#4 the new-arm reader again took that one check as the only ender and dropped the same-content redundancy, the regression #277's pinning round met on the pointer above it; the text now names the merged head as standing in for the branch head in both enders. `swarm`'s generic reachability counts a merged PR's head only by equality, so a generic caller has a narrower form of this gap; widening it is a rule-9 change and was left for its own decision. Scenario: `a-refused-delete-ref-stays-ended-after-a-squash-merge-deletes-the-branch`.
 
-## How a worker's report actually reaches you
+## How a worker's report actually reaches you — the no-PR decision in `graph-evidence.md`, *A worker that stopped with no PR*
 
 **Why step 11 now applies only where nothing else reaches the run (2026-11-13, a monorepo frontend PR):** the carrier change is `swarm`'s (NOTES, *How a worker's report actually reaches you*). Here it narrows step 11 to the remote tier with the return channel absent, and adds the state block's *worker reports* row. A report that reached the run by return value or message has no other durable home, and settle and `summarize-wave` both need it. The row carries it to settle, and a restart reads it from the last state block (`restart-resume.md`, step 2). Scenario: `a-messaged-report-is-carried-in-the-state-block`.
 

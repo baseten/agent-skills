@@ -4,6 +4,8 @@ Part of `backlog-orchestrator`'s contract, read before writing a Dynamic Workflo
 
 ## Writing the workflow script
 
+A workflow runs up to 16 subagents at once, 1,000 in all, and returns only their final results.
+
 When the user has opted into a workflow for this invocation (`SKILL.md`, *Invocation*), use it **only for the implementation fan-out**:
 
 - write the workflow script yourself so each `agent()` call's prompt/model explicitly encodes: the exact authorized issue set and normalized dependency DAG (as separate fan-out stages honoring the DAG's ordering), the model selected for that issue (per issue, not one model for the fan-out — see `SKILL.md`, *Model and skill policy*), one issue per worker, the `charter` flag (`SKILL.md`, *Implementation worker contract*), `review-loop: off` where the invocation gives it, an isolated checkout/worktree per worker, the exact calculated branch/base, remote checkpoint rules, and the retry budget. **Size the fan-out to the `concurrent-open-prs` headroom at launch, never to the whole authorized set**: a running workflow cannot be reached or paused once the cap fills, so the cap bounds nothing that runs inside it;
