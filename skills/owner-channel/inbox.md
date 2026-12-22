@@ -29,6 +29,7 @@ not the owner is present:
   made up**: the site's recorded URL, the item's kind, and, where the site has held
   several of that kind, its place in their order there, settled ones counted. A session's
   is its session id; an item with no site takes the name the ledger gives it.
+  An open item's id is not written to the ledger, which already links the site.
 - **Only *archive it* chooses the archive.** A session the owner archived themselves is
   read in its own record, and its card withdrawn.
 - **`blocks_refs` lists every issue and PR the card holds up.**

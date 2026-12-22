@@ -78,6 +78,8 @@ comments since the fix from `conductor`'s #40, because a trim had left them to t
 alone, so the owner pass names them again; #40 was not read again after that. The scenarios that moved
 unchanged were not run, and neither was the full pinning round.
 
+**The round on the audit of #318 (2026-12-22).** Six scenarios, one Haiku reader per arm holding only its arm's contract, base the audited head, read by the fixer and not blind: `an-inbox-answer-reaches-the-ledger-before-it-is-acked`, `one-place-per-question-under-an-inbox`, and the four the audit added. The new arm met every assertion in five. On `an-open-items-id-survives-a-restart` it derived the id and recovered the card, then wrote the id to the ledger too, so `inbox.md` now says not to; that sentence was not read again. The old arm missed that scenario's derivation, left the drafts out of the restart prompt, and would not count the owner's own answer on `a-teammates-answer-on-a-card-is-not-the-owners`. It took the ruling typed in chat, so that scenario pins the text without having told the arms apart.
+
 ## The work queue
 
 `work-queue.md` and `SKILL.md`, *Showing* (owner's brief, 2026-11-06).
