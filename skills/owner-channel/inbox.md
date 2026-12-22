@@ -83,7 +83,6 @@ back whole, the card keeps nothing, and the draft holds a clear as one in chat d
 (`conductor`, `context-clear.md`, *When to propose*). After a clear, read such a draft
 back from its card.
 
-
 The ledger records the channel as `inbox`, with its server's name and the owner's
 account there, or their word that only they can answer on it. The caller's restart
 prompt carries this line, so a clear cannot drop the inbox silently:
