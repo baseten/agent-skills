@@ -26,9 +26,9 @@ not the owner is present:
 - **Its idempotency key is the ledger's scope and the item's id**, so raising an item
   twice is one card.
 - **`blocks_refs` lists every issue and PR the card holds up.**
-- **A `post` whose whole text would be a bare letter or number gets a short label**:
-  `Decision: 1`, never `1`. Runs have refused a bare character as too risky to read
-  as an answer.
+- **A `post` whose whole text would be a bare letter or number is labelled in the text
+  itself**: what the owner posts reads `Decision: 1`, never `1`. Runs have refused a bare
+  character as too risky to read as an answer.
 - **Before raising a `post`, read its site.** The owner may already have posted
   there; then nothing is raised, and the item is settled from the site.
 - **A card's token stays out of the ledger, a prompt and any forge write**: keep it in

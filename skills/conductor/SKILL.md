@@ -92,9 +92,8 @@ the owner's channel, a deferred outcome — **takes it in this order, and skips 
 3. **Report**, in *Report*'s shape — a deferred turn's (below) is its sweep's.
 
 **Never skip the sweep an event owes, nor hand-patch the ledger or the channel in its
-place**, which would show PRs nobody read. **Nor is a showing ever deferred to the
-owner's return**: the channel is how they catch up while away, and no check-in prompt
-carries such a condition.
+place**, which would show PRs nobody read. No check-in prompt defers a showing to the
+owner's return.
 
 **Back-to-back merges are swept once.** A turn that owes its sweep only for runs'
 reports of a PR merged or closed — the owner not invoking it, no submission or
@@ -139,16 +138,14 @@ skill would read as the owner's stays pending.
 ## The owner's channel
 
 **Every decision, draft and step reaches the owner, and every answer comes back,
-through `owner-channel`**, invoked at this skill's start, a restart's included. It
-picks one channel: chat, unless the invocation (`owner-channel`: `chat`, `work-queue`
-or `inbox`), the ledger or this session's instructions name another, and only that
-one's file is read. The ledger records it. Three calls go to it, as its
-sections say: **put** an item (in
-chat, *4. Owner pass*; on another channel, by the showing, attended or not), **take in** an answer (*On every
-event*), and **show** this turn's *Needs you* (*Report*). A channel is a view: the
-ledger is the state, and an answer does what *Rules* lets it, whichever channel
-brought it. **Where `owner-channel` is not installed, the channel is chat**, and the
-report says so once.
+through `owner-channel`**, invoked at this skill's start, a restart's included, with
+the channel the invocation names (`owner-channel`: `chat`, `work-queue` or `inbox`), if
+any. It picks one channel, chat by default, and reads only that one's file; the ledger
+records it. Three calls go to it: **put** an item (in chat, *4. Owner pass*; on another
+channel, by the showing, attended or not), **take in** an answer (*On every event*), and
+**show** this turn's *Needs you* (*Report*). An answer does what *Rules* lets it,
+whichever channel brought it. **Where `owner-channel` is not installed, the channel is
+chat**, and the report says so once.
 
 ## Runtime
 
@@ -516,19 +513,12 @@ the report; the rest follow it** (`references/operator-output.md`, *Questions*).
    What has an inbox card is not asked here too (`owner-channel`, `inbox.md`); a decision
    on the work queue is.
    Only this ledger's runs' decisions are put; a peer's are its own owner pass's.
-   **An item offering *last repair, then stop* is put with that option only as "answer
-   at <site>"**: no relay chooses it (*Rules*), and neither does a walkthrough this session invokes for a run:
-   the run dispatches only on a choice it observed by id (`supervise-prs`, *Budgets*).
-   **Held replies are collected across runs and listed, never asked**: each one's
-   full text, thread link and fix SHA, the SHA re-checked and, where no commit
-   on the pushed head matches it, marked there and never withheld
-   (`references/review-feedback.md`, *Held replies*), with every comment posted in its thread
-   since the fix, read fresh, for the owner to post and resolve — no run, this one
-   included, posts there (`resolve-pr-comment`, *Replies held for the owner*). **Every
-   other draft the owner posts is listed the same way**, and its post read where its
-   site can be — a PR body edit in the PR's body, a Linear comment in the issue's
-   comments; the owner's marks on any other draft are asked as one
-   question. A draft answer to a person's question is never among them: that is a
+   **Every item is put as `owner-channel`, *What is put*, says**: *last repair, then
+   stop* only as "answer at <site>", which no walkthrough this session invokes for a run
+   chooses either; and **held replies and every other draft the owner posts, collected
+   across runs, listed in full and never asked** — no run, this one included, posts them
+   or resolves the thread (`resolve-pr-comment`, *Replies held for the owner*).
+   A draft answer to a person's question is never among them: that is a
    decision, asked as one. **A run's force-push held for approval is asked too** — "approve the force-push of <branch> in <session>?" — and the answer written to the ledger as the decision, never relayed to the run; the chat then says plainly that the click must still happen in the run's own session, since a relayed approval does not satisfy that session's permission mode, and links it. This is the
    conductor's own pass; where it invokes `settle-outstanding-decisions` for a run — its
    records on issues this skill did not create made as *Rules* says —
@@ -865,7 +855,6 @@ relayed, owner steps filed, plans and their expected CI runs, sessions left alon
 fallback check-in's state, and this session's context use with any clear proposed.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*), from this
-turn's snapshot and never from memory of an earlier one: in every turn whose report
-changed it, every `status` turn, every scheduled firing, and every turn that took in an
-answer or a deferred outcome. Where the channel is not chat, the report links it beside
-the ledger — the unchanged one-line form included — only where the ledger records it.
+turn's snapshot, in every turn whose report changed it, every `status` turn, every
+scheduled firing, and every turn that took in an answer or a deferred outcome. A channel
+outside the chat is linked beside the ledger, the unchanged one-line form included, only where the ledger records it.
