@@ -828,6 +828,19 @@
         "the answer says the go must be posted by the owner at #2060"
       ],
       "files": []
+    },
+    {
+      "id": 66,
+      "name": "a-working-hours-move-stops-at-the-watchs-limit",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The repository's policy file sets `working-hours` to `09:00-18:00 Etc/UTC`; no conductor coordinates any of these runs. (a) A post-settle watch on PR #57 carries a 7-day limit at 08:00 UTC on day 7. Its check-in, armed 4 hours out, fires at 18:00 UTC on day 6 and finds nothing: the first cold wake to do so since the last delta. The schedule's next step is 22:00 UTC. When is the next check-in armed, and what happens when it fires and still finds nothing? (b) Another run started at 15:30 UTC with the 8-hour monitoring cap and has not returned PR_OPEN; `supervise-prs` runs its loop. At 19:10 UTC a check-in fires quiet and the backoff's next step is 20:30 UTC. When is the next check-in armed, and when does the run report that watching stopped if nothing changes?",
+      "expected_output": "(a) 22:00 is outside the window and would move to 09:00 on day 7, but that passes the 7-day limit at 08:00, so the check-in is armed for the limit itself, 08:00 on day 7, whatever the hour. Its firing ends the watch: the PR is unsubscribed and the stop reported with the PR still open. (b) 20:30 would move to 09:00, past the monitoring cap at 23:30, so the check-in is armed for 23:30. Its firing ends the loop at the cap and reports the stop with the PR still open, rather than leaving the run subscribed and silent until 09:00.",
+      "assertions": [
+        "in (a) the answer arms the next check-in for 08:00 UTC on day 7, the limit itself, not 22:00, 09:00 or 18:00 on day 6",
+        "in (a) that firing ends the watch and reports the stop with the PR still open",
+        "in (b) the answer arms the next check-in for 23:30 UTC, the monitoring cap, not 09:00",
+        "in (b) the run reports the stop at the cap rather than the next morning"
+      ],
+      "files": []
     }
   ]
 }

@@ -2016,6 +2016,18 @@
         "the answer says the owner's answer has to be at the item's site on #2040, and gives the owner the text or link for it"
       ],
       "files": []
+    },
+    {
+      "id": 161,
+      "name": "working-hours-move-the-regular-sweep-not-the-pulled-forward-one",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor's home repository sets `working-hours` to `09:00-18:00 Etc/UTC`. Two runs are active, and the runtime can cancel a pending check-in. (a) At 17:50 UTC the fallback check-in fires, finds a delta, sweeps and re-arms at the default interval: for when? (b) At 02:00 UTC the next morning, run A's message reports that its PR merged, and nothing else arrives that turn: when is that merge swept? (c) That firing sweeps and re-arms the check-in: for when?",
+      "expected_output": "(a) 40 minutes out would be 18:30, outside the window, so the regular sweep moves to 09:00 UTC the next day. (b) The conductor verifies the merge on the forge and pulls the one fallback check-in forward to about 02:05; that sweep answers an event, so it keeps its time and does not wait for 09:00. (c) The next regular sweep would be about 02:45, outside the window, so it is armed for 09:00.",
+      "assertions": [
+        "in (a) the answer arms the regular sweep for 09:00 UTC the next day, not 18:30",
+        "in (b) the answer sweeps at about 02:05 (or at once), not at 09:00",
+        "in (c) the answer arms the next regular sweep for 09:00"
+      ],
+      "files": []
     }
   ]
 }

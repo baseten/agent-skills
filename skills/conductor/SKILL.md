@@ -106,13 +106,13 @@ the next publishing turn, never to the owner.
 **Back-to-back merges are swept once.** A turn that owes its sweep only for runs'
 reports of a PR merged or closed — the owner not invoking it, no submission or
 deferred outcome taken in, no conditional go executed — defers it: it verifies
-each merge and **pulls the one fallback check-in forward** to 5 minutes out
+each merge and **pulls the one fallback check-in forward** to 5 minutes out, at any hour
 (`references/wake-budget.md`, *A conductor's fallback sweep*), replacing it, or
-arming it where none is armed, and leaving it where it is due sooner; where the
+arming it where none is armed, and leaving it where due sooner; where the
 runtime cannot cancel the pending one, it sweeps at once instead. Its reply
 is the quiet-turn line naming when the sweep runs (`references/operator-output.md`,
 *Quiet turns*). That firing sweeps every merge since, with one ledger write and
-one publish, and re-arms the check-in on its usual schedule. **Any other event
+one publish, and re-arms the check-in on schedule. **Any other event
 before it fires** — the owner's message, an answer, a run's question — sweeps at
 once, re-arming the check-in as any sweep does. Nothing is lost to a restart
 meanwhile: the forge holds each merge, and the restart re-arms the check-in
