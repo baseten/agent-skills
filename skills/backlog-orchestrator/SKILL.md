@@ -52,9 +52,9 @@ Only these may interrupt the user mid-run:
 - a `FAIL` validation result leaving no safe independent path;
 - a genuine conflict with no documented default, where every available option loses work that cannot be recreated.
 
-**A `NEEDS_USER` item on a review thread is never an interruption**: a question, or a repair deferred because `review-repair-cycles` is spent, is reported in the checkpoint output, holds that PR's merge, and reaches the owner at settle (`references/review-feedback.md`, *Reserved for the owner*). There, with nothing left to do meanwhile, the run requests `settle-outstanding-decisions` over the decision-shaped items while `auto-request-settle` is on (`settle-and-merge`, *The settle sequence*, step 4), and that skill's own attendance precondition decides whether anything is asked.
-
 **Where the invocation names a conductor, none of these but the first is asked in this session**: each is raised and pushed as a hold (`references/conductor-exchange.md`, *Pushes*).
+
+**A `NEEDS_USER` item on a review thread is never an interruption**: a question, or a repair deferred because `review-repair-cycles` is spent, is reported in the checkpoint output, holds that PR's merge, and reaches the owner at settle (`references/review-feedback.md`, *Reserved for the owner*). There, with nothing left to do meanwhile, the run requests `settle-outstanding-decisions` over the decision-shaped items while `auto-request-settle` is on (`settle-and-merge`, *The settle sequence*, step 4), and that skill's own attendance precondition decides whether anything is asked.
 
 Everything else belongs in the checkpoint output.
 
