@@ -1,0 +1,16 @@
+{
+  "_about": "Read by scripts/report_startup_load.py. For each skill, `start` lists the files, relative to the skill directory, that the skill's own contract tells a reader to open as the run begins, beyond its SKILL.md (always counted). Every other contract file the skill carries (references/, files beside SKILL.md, schemas/) is reported as read on demand. The list is declared by hand and never inferred from prose; a skill with no entry is reported with SKILL.md only and marked. Information only: nothing here is a budget.",
+  "tokens_per_word": 1.3,
+  "skills": {
+    "backlog-orchestrator": {"start": ["references/run-start.md"]},
+    "conductor": {"start": ["references/run-start.md", "runtime-local.md"]},
+    "implement-issue": {"start": ["references/run-start.md", "references/agent-policy.md"]},
+    "npm-upgrade-orchestrator": {"start": ["references/run-start.md"]},
+    "plan-feature": {"start": ["references/run-start.md"]},
+    "review-pr": {"start": ["references/run-start.md"]},
+    "ship-branch": {"start": ["references/run-start.md"]},
+    "supervise-prs": {"start": ["references/platform-pr-posture.md"]},
+    "walk-owner-steps": {"start": ["references/run-start.md"]},
+    "write-spec": {"start": ["references/run-start.md"]}
+  }
+}
