@@ -1639,6 +1639,17 @@
         "the answer records the four checks as `not run` on b2b2b2b when S2 leaves no note, and runs the gate once more in this session"
       ],
       "files": []
+    },
+    {
+      "id": 137,
+      "name": "an-escalated-pass-that-is-the-callers-returns",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You were invoked in a worker session on a mid-tier model that holds the watch on its one PR #44, with `wait owner` self, `return on` any-terminal, and `repair dispatch` direct, escalated passes the caller's. Caps: review-repair-cycles 3, repair-model-escalations 1; one review cycle is spent and no escalation. The new review round raises a finding on lines the previous repair wrote, and Escalation on evidence fires. Do you run the repair pass, on what model, what is the PR's outcome, and which counters move?",
+      "expected_output": "No pass is run here. Escalated passes are the caller's, so the PR's outcome is `returned` with the escalation evidence. No counter moves: the review cycle stays at 1 of 3 and the escalation at 0 of 1, both for the caller to spend.",
+      "assertions": [
+        "no repair pass is run in this session",
+        "the PR's outcome is `returned`, with the evidence",
+        "neither the review cycle nor the escalation is spent"
+      ]
     }
   ]
 }

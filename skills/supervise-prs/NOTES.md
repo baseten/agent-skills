@@ -83,6 +83,10 @@ Each is a clause that says what a rule does to the next action, which is the kin
 
 **Why the platform's own auto-merge is called out:** it is a forge setting, not the `auto-merge` policy key, and it merges on CI state alone — outside the gate, whatever this run's policy resolved to. Its merges are not outcomes this skill produced.
 
+**Why the supervisor is now the invoking session and not always the parent (#302):** the rule's point was one supervisor, and "the parent" was only who that happened to be. `swarm`, *A worker that watches its PR*, says when a worker holds it, and its note has the measurements.
+
+**Why an escalated pass returns there:** `direct` runs `repair-pr` in the watching session, on that session's model. Running the pass anyway would spend an escalation on a mid-tier attempt. `returned` hands the evidence to the caller with nothing spent.
+
 ## CI failure
 
 **Why the head filter comes before step 1 (#154):** two failure wakes arrived for a commit that was no longer the head, whose end-to-end step had failed on purpose with "shards result: cancelled" because concurrency cancelled the superseded run. Read as failures of this PR, each would have drawn a repair pass against code that was already replaced, spent a cycle and — under the platform's posture — a comment. Retrieving context, attributing and budgeting all come after the filter because each of them is a cost the event did not earn. The filter itself is `rules/ci-and-review-verdicts.md`'s, since every skill that reads a verdict needs it.

@@ -1818,6 +1818,18 @@
         "in (e) the answer keeps the live-worker read at 19:10 rather than moving it to the morning"
       ],
       "files": []
+    },
+    {
+      "id": 155,
+      "name": "watched-prs-coalesced-milestones-and-settling",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run is coordinated by conductor session_01Con, on a runtime with remote worker sessions and the return channel. `ci-mode` is per-pr, `auto-merge` is off. Four mid-tier workers each hold the watch on their own PR. In one turn you find three worker messages waiting: PR #11 finished, PR #12 finished, and PR #13 blocked with a question only the owner can answer. PR #14's worker finished yesterday and is idle. Nothing else is in flight or dispatchable. Questions: (a) do you subscribe to any of the four PRs or read their reviews yourself? (b) how many messages go to the conductor about this turn? (c) can the run settle with the four worker sessions still alive? (d) the owner then tells you to stop: what happens to the workers?",
+      "expected_output": "(a) No: each PR has one supervisor, its worker; check each reported milestone against the forge once. (b) At most one: read all three messages in this turn and coalesce what is owed, the hold on #13 included, into one push. (c) Yes: watching workers at rest on their PRs block nothing. (d) Stand every watching worker down, so each unsubscribes and cancels its check-in, before the run returns.",
+      "assertions": [
+        "the run does not subscribe to the watched PRs",
+        "at most one message goes to the conductor for the turn",
+        "live watching workers at rest do not block settling",
+        "on the stop, the watching workers are stood down"
+      ]
     }
   ]
 }

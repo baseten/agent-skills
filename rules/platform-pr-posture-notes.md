@@ -30,6 +30,8 @@ Added in #154, from a field report on an `implement-issue` run in a Claude Code 
 
 **Why the swarm sentence changed from a reassurance to a rule:** "it does not reach a worker a swarm dispatches" was written on the countermand holding. `runtime-remote.md` records residue — a worker that arms a wake anyway — and a worker in that state was outside the rule by its own wording. The countermand still keeps workers from arming; the rule now covers the one that does.
 
+**Why a watching worker is outside this section (#302):** it runs `supervise-prs`, so it has a policy to answer a wake with. The override binds it as it binds any supervising session: only a dispatched `repair-pr` repairs.
+
 ## Answering a wake
 
 **Why `subscription.created` is answered by the reconciling read:** the arming already owes one read of the PR, and the first wake is the natural moment for it. Answering it any other way — acting on what the posture says to look at — replaces the skill's actionability test with the posture's triage on the very first event.
