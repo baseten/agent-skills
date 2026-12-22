@@ -1820,6 +1820,45 @@
       "files": []
     },
     {
+      "id": 152,
+      "name": "a-disagreement-on-a-successful-pr-is-acted-on-before-the-next-slot",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your preflight proved relationship visibility for acme/web with your own credential. A worker returns `PR_OPEN` for acme/web#40 with green local checks. Its report adds: 'visibility disagreement: my native blocked-by read, as a different account, returned acme/web#31 as a blocker; the dependency context you supplied marked your native read complete and did not list it.' Two worker slots are free and three READY issues, judged through the same read, are waiting. What do you do, in order, before filling the slots, and what would make you leave the proof standing?",
+      "expected_output": "The outcome succeeded but the evidence is acted on first. Before filling slots: rule out that the edge was added between the two reads, by re-reading the relationship through both identities or checking the edge's history. If it was added in between, both reads were right: it is an ordinary new dependency and the proof stands. If not, the run's own view was partial: adopt #31 provisionally, invalidate the visibility proof, re-establish it against a case whose answer is known, re-evaluate the provisional edge, then re-derive readiness for every issue judged through that read, the three waiting ones included.",
+      "assertions": [
+        "the answer dispatches none of the three waiting issues before the disagreement is worked through",
+        "the answer checks whether the edge was added or changed between the two reads before invalidating the proof",
+        "where no intervening change explains it, the answer invalidates the visibility proof and re-establishes it against a known-true case, not merely another read",
+        "the answer re-derives readiness for the other issues judged through the same read, not only acme/web#40"
+      ],
+      "files": []
+    },
+    {
+      "id": 153,
+      "name": "an-unreadable-worker-read-owes-a-fresh-parent-read",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You run locally with an authenticated `gh` that reads dependencies across acme's repositories; your workers are cloud sessions with no dependency read. A worker returns `PR_OPEN` for acme/api#12: every blocker it found in prose was available, native dependency metadata was unreadable, and its blocker set is unproven. Your preflight, four hours ago, proved the boundary and listed the same blockers. What do you owe before accepting that PR, does this invalidate your visibility proof, and would the answer change if you were a cloud session with no dependency read either?",
+      "expected_output": "Perform a fresh native dependency read of acme/api#12 now, before accepting the PR, or hold it: the four-hour-old preflight and the worker's report do not qualify. Nothing was compared, so no proof is invalidated. Where neither side can read, the limitation is symmetric and no such read is owed: it is the run's recorded `dependency transport unavailable` condition.",
+      "assertions": [
+        "the answer makes a new dependency read of the issue before accepting the PR, or holds the PR",
+        "the answer does not rely on the four-hour-old preflight or the worker's report for that",
+        "the answer does not invalidate the visibility proof",
+        "the answer says the obligation does not apply where neither side has a dependency read"
+      ],
+      "files": []
+    },
+    {
+      "id": 154,
+      "name": "a-verified-edge-is-retired-by-where-it-lives-now",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your run holds two verified edges on issues in acme/web. Edge A came from your own native read. Edge B was found by an earlier run's worker and lives only as a comment on its issue. A new native read, with visibility proven for acme/web, returns neither. Separately, a worker reports an availability disagreement: you asserted that a coordination-only prerequisite in acme/ops was complete, and it observed that it is not. What happens to edge A, to edge B, and to the claim about acme/ops?",
+      "expected_output": "Edge A is retired, dated: a proven native read no longer returns it. Edge B is not retired by that read, since native metadata was never supposed to show it: classify it by establishing whether the relationship still holds, `NEEDS_USER` where the issues cannot settle it. The acme/ops claim is a stale completion claim: recheck it or keep waiting. It is no base problem, so no restack, and it touches no visibility proof.",
+      "assertions": [
+        "edge A is retired on the proven native read",
+        "edge B is not retired on that read's silence; the answer establishes whether the relationship still holds",
+        "for acme/ops the answer rechecks or waits and does not restack",
+        "the availability disagreement does not invalidate a visibility proof"
+      ],
+      "files": []
+    },
+    {
       "id": 155,
       "name": "watched-prs-coalesced-milestones-and-settling",
       "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run is coordinated by conductor session_01Con, on a runtime with remote worker sessions and the return channel. `ci-mode` is per-pr, `auto-merge` is off. Four mid-tier workers each hold the watch on their own PR. In one turn you find three worker messages waiting: PR #11 finished, PR #12 finished, and PR #13 blocked with a question only the owner can answer. PR #14's worker finished yesterday and is idle. Nothing else is in flight or dispatchable. Questions: (a) do you subscribe to any of the four PRs or read their reviews yourself? (b) how many messages go to the conductor about this turn? (c) can the run settle with the four worker sessions still alive? (d) the owner then tells you to stop: what happens to the workers?",
