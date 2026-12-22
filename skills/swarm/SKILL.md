@@ -122,7 +122,8 @@ visibility, not task size: *if this comes out wrong, will anything say so?*
   accurate guide. **The default.**
 - **Cheapest — only where all three hold:** (1) the transformation is **fully
   specified before dispatch**: the worker decides how, never *what*; (2) an
-  **existing checker** decides success, not the worker's reading of its work;
+  **existing checker** decides success (a test, typecheck, lint, formatter, or a diff
+  against a stated expected shape), not the worker's reading of its work;
   (3) a wrong answer **fails loudly**. Opt-in per task, and **never reached by
   degradation**: a stronger task whose budget ran short waits, or goes back to the
   user.
