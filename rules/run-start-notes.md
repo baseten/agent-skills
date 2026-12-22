@@ -98,11 +98,17 @@ whether one reaches a container's disk with its `metadata` was never settled.
 **Observed in cloud containers (2026-11-26 and 27): a session created by another
 session's `create_session` tool gets no claude.ai plugins.** Its `plugins/synced/`
 bucket is created and stays empty while account skills arrive under
-`skills/synced/` (anthropics/claude-code#111802). The README's workaround, a CLI
-install in the environment's setup script with `syncClaudeAiPlugins` off, puts
+`skills/synced/` (anthropics/claude-code#111802). The README's workaround then, a
+CLI install in the environment's setup script with `syncClaudeAiPlugins` off, put
 the plugin under `plugins/cache/`, which the lookup above already searches; it
 loaded all 25 skills in a conductor and in the session it created, with no
 duplicates.
+
+**No longer so (2026-12-22, Claude Code 2.1.354):** a session created by
+`create_session` got the same seven synced plugins as the session that created
+it, with identical contents, so the README no longer carries the workaround. The
+issue was still open, with no reply from Anthropic. If a created session reports
+missing skills again, look at its `plugins/synced/` bucket first.
 
 **Still assumed:** that a generic skill invoked directly in a container, with the
 layer present only as a synced plugin, finds it by the `grep` as well as by the
