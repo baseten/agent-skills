@@ -243,8 +243,11 @@ first**, so each `Blocked by:` names a URL that exists:
   relations, priority, estimate and labels — `child-labels`, and
   `needs-validation-label` on a stub;
 - **GitHub** — each child as a sub-issue of the parent, its labels, its `Blocked by:`
-  line in its text; then `normalize-github-dependencies` over the written set for
-  the native edges, which writes only where it can prove its transport.
+  line in its text; then `normalize-github-dependencies` over the written set, which
+  sets every `Blocked by:` as a native blocked-by edge through GitHub's dependency
+  API and writes only where it can prove its read (a same-repository edge by a
+  successful read of the target's blocked-by list, a cross-repository one by a
+  known-true case).
 
 A reference to a later sibling is filled in by one edit once it exists. **Re-read a
 created issue before any retry.** Then **check every child**: its labels landed, and
