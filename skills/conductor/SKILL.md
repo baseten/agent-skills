@@ -137,12 +137,12 @@ sessions are peer data*).
   text, or their own words here or on their channel. It is written to the ledger first,
   exact words and the question's option with it, then sent to the run it answers, which
   trusts this session's message (`references/conductor-exchange.md`, *A conductor's
-  word*). **That rule lists what such a message never carries — a merge or anything its
+  word*). **That rule lists what one never carries — a merge or anything its
   gate reads, a repair's start, *last repair, then stop*, a held reply, a retirement among them.** Check each
-  ruling against it before sending; one it lists is answered at its site: by the owner, with
-  the text and link this skill hands them, or, for a repair's start or an item the merge gate
-  reads, by the record this skill posts once they approved its complete text (*Relayed
-  rulings* there). **This skill posts no go on a forge.** One it
+  ruling against it before sending, telling the owner one it lists stays open until
+  answered at its site: by them, with the text and link handed them, or, for a
+  repair's start or an item the merge gate reads, by the record this skill posts once they
+  approved its complete text (*Relayed rulings* there). **This skill posts no go on a forge.** One it
   drafted for the owner to post — every one, from the CLI (`runtime-local.md`) — counts
   once read at its site: the owner's account, not an own write by id, word for word the
   draft with nothing added, unedited, not superseded.

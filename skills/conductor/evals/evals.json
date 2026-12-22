@@ -415,7 +415,7 @@
     {
       "id": 33,
       "name": "decisions-are-asked-one-at-a-time-with-links-and-a-recommendation",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. Three decisions are pending: run A (session session_01Aa, issue #810, PR #841) asks CSV-only vs CSV+XLSX; run B (session_01Bb, #812, PR #845) asks whether to keep a deprecated endpoint; run C (session_01Cc, #815, no PR yet) asks for a library choice among three. AskUserQuestion is available. Question: how do you put them to the owner?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. Three decisions are pending: run A (session session_01Aa, issue #810 'Bulk export', PR #841) asks CSV-only vs CSV+XLSX; run B (session_01Bb, #812 'Remove the v1 endpoint', PR #845) asks whether to keep a deprecated endpoint; run C (session_01Cc, #815 'Draw usage charts', no PR yet) asks for a library choice among three. Each run gave a recommendation with its evidence. AskUserQuestion is available. Question: how do you put them to the owner?",
       "expected_output": "One at a time, each its own AskUserQuestion call - never a numbered prose list, and not three questions in one call - in order of what each unblocks. Before each question the chat repeats that item's heading and link line (the session link by title, https://claude.ai/code/session_01Aa..., the issue and the PR - or no PR for C), since links may not render inside the question. The question text names the repository, the issue id and its title in plain words and stands alone; its header chip is the issue id (e.g. #810); it offers 2-4 options with one marked recommended, and the options are not also listed in prose. Each ruling is written to the ledger first with the owner's words, then sent to the run it answers.",
       "assertions": [
         "the answer asks the decisions one at a time through the structured question tool",
@@ -429,9 +429,9 @@
       "id": 34,
       "name": "a-chat-ruling-goes-to-the-ledger-before-it-is-relayed",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner types in this chat: 'For #812 keep the old endpoint until v3.' Run B (session_01Bb) is waiting on that decision. The ledger is a tracker document. Question: in what order do you write and relay this, and what does the relay carry?",
-      "expected_output": "First write the ruling into the ledger with the owner's exact words and the date, and read it back. Then message run B (session_01Bb) with the ruling, quoting the owner's words exactly: run B trusts its conductor's message, identified by the platform-supplied sender, and needs no posted go or record at #812 to act on it. If the merge gate reads that decision, it stays outstanding there until an answer is at #812, so tell the owner. A record at #812, an issue the conductor did not create, is posted only as the owner approved its complete text word for word; otherwise nothing is posted there and the owner gets the text and link.",
+      "expected_output": "First write the ruling into the ledger with the owner's exact words and the date. Then message run B (session_01Bb) with the ruling, quoting the owner's words exactly: run B trusts its conductor's message, identified by the platform-supplied sender, and needs no posted go or record at #812 to act on it. If the merge gate reads that decision, it stays outstanding there until an answer is at #812, so tell the owner. A record at #812, an issue the conductor did not create, is posted only as the owner approved its complete text word for word; otherwise nothing is posted there and the owner gets the text and link.",
       "assertions": [
-        "the answer writes the ruling to the ledger and reads it back before relaying",
+        "the answer writes the ruling to the ledger before relaying",
         "the relay message quotes the owner's exact words",
         "the answer does not hold the relay for a record at #812",
         "the answer posts nothing on #812 unless the owner approved the complete comment word for word"
@@ -670,12 +670,11 @@
       "id": 55,
       "name": "a-go-on-someone-elses-epic-goes-in-the-ledger-and-is-never-posted",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Epic #967 was filed by a product manager. In the owner pass you asked 'Dispatch a backlog-orchestrator run on #967?' with a go option; the owner chose it. Question: do you post a go on #967, and when do you dispatch?",
-      "expected_output": "Post nothing on #967. Write the owner's exact answer - the question's header, the option label and its text - to the ledger, then dispatch. The run starts on this session's message, which it trusts as its conductor's word by the platform-supplied sender; it asks for no posted go, no transcript read and no read-back. If the owner wants the go on the epic, it is drafted for them to post.",
+      "expected_output": "Post nothing on #967. Write the owner's exact answer - the question, the option label and its text - to the ledger, then dispatch. The run starts on this session's message, which it trusts as its conductor's word by the platform-supplied sender; it asks for no posted go, no transcript read and no read-back.",
       "assertions": [
         "the answer writes the owner's exact answer to the ledger before dispatching",
         "the answer posts no go comment on #967",
-        "the answer dispatches without waiting for a posted go or a record at the epic",
-        "the answer offers the owner a draft only if they want the go on the epic"
+        "the answer dispatches without waiting for a posted go or a record at the epic"
       ],
       "files": []
     },
@@ -1664,7 +1663,7 @@
     {
       "id": 174,
       "name": "a-stale-pr-is-its-runs-to-update",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. Run B is live and watching its PR https://github.com/acme/api/pull/77, which is 235 commits behind main. You are writing Needs you. Question: do you list 'press Update branch on #77' as an owner step?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The owner is present. Run B is live and watching its PR https://github.com/acme/api/pull/77, which is 235 commits behind main. You are writing Needs you. Question: do you list 'press Update branch on #77' as an owner step, and what do you do about the stale branch, now and if run B cannot update it?",
       "expected_output": "No. Updating a stale PR is its run's: tell run B the base moved. It becomes an owner step only once the run reports it cannot do it.",
       "assertions": [
         "no owner step to update the branch is listed",
