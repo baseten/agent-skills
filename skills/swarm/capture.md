@@ -22,7 +22,7 @@ scripts/checkpoint-capture.sh <worktree> <issue-branch> <worker-head-sha> <issue
   **record each commit it prints**, which is the capture's id, and pass the branch's last one
   back.
 - **`<issue-owned-paths-file>`** lists, one per line, the paths the task's own work touched: never
-  secrets, generated output, build artifacts or unrelated files, and an untracked file only when
+  secrets (`.env`, credentials, keys), generated output, build artifacts or unrelated files, and an untracked file only when
   the task created it. Leave out a path whose ownership is unclear, and report it.
 - **There is no substitute.** Where the script is unavailable, or exits non-zero with anything but
   3, nothing was secured: raise `NEEDS_USER`. Status 3 found nothing to capture and pushed
