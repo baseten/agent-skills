@@ -26,6 +26,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -737,13 +738,13 @@ def guard_an_answer_counts_only_for_the_model_that_gave_it() -> list[str]:
                         failures.append(f"{label}: prepare failed")
                         continue
                     rd = tmp / "round"
-                    for arm in ("old", "new"):
-                        (rd / arm / "eval-00" / "grading.json").write_text(
-                            json.dumps({"expectations": [{"passed": True}]}))
                     (rd / "new" / answer_dir / "served.json").write_text(
                         json.dumps({"modelUsage": {NEW_ID: {}}}))
                     if served is not None:
                         (rd / "old" / answer_dir / "served.json").write_text(json.dumps(served))
+                    for arm in ("old", "new"):
+                        (rd / arm / "eval-00" / "grading.json").write_text(
+                            json.dumps({"expectations": [{"passed": True}]}))
                     buf = io.StringIO()
                     with contextlib.redirect_stdout(buf):
                         mod.score(rd)
@@ -756,6 +757,42 @@ def guard_an_answer_counts_only_for_the_model_that_gave_it() -> list[str]:
                         failures.append(f"{where}: counted, or not reported as {reason!r}")
                     if (reason is None or not intact) and not counted:
                         failures.append(f"{where}: a graded answer was not counted")
+    return failures
+
+
+def guard_a_stale_grade_is_not_counted() -> list[str]:
+    """A packet run again has a new answer, and the grade beside it is the old one's.
+
+    Without this, a scenario re-run because the wrong model answered would keep
+    the wrong model's grade, now under a served.json that names the right one.
+    """
+    failures = []
+    check = "if arm in models and (g.stat().st_mtime_ns"
+    for label, load, expect in (
+        ("intact", _load, True),
+        ("guard neutered", lambda: _load_edited(check, "if False and (g.stat().st_mtime_ns"), False),
+    ):
+        for batch, answer_dir in ((1, "eval-00"), (2, "batch-01")):
+            with tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                mod = load()
+                _model_round(mod, tmp, batch=batch)
+                rd = tmp / "round"
+                grade, served = (rd / "old" / "eval-00" / "grading.json",
+                                 rd / "old" / answer_dir / "served.json")
+                grade.write_text(json.dumps({"expectations": [{"passed": True}]}))
+                served.write_text(json.dumps({"modelUsage": {OLD_ID: {}}}))
+                os.utime(grade, (1000, 1000))
+                os.utime(served, (2000, 2000))
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    mod.score(rd)
+                stale = "graded before its answer was re-run" in buf.getvalue()
+                if expect and not stale:
+                    failures.append(f"{label}, batch {batch}: a grade older than its answer was counted")
+                if not expect and stale:
+                    failures.append("guard neutered but the stale grade was still refused, "
+                                    "so this case pins nothing")
     return failures
 
 
@@ -799,6 +836,7 @@ GUARDS = (
     ("model arms refuse a base", guard_model_arms_refuse_a_base),
     ("an answer counts only for the model that gave it",
      guard_an_answer_counts_only_for_the_model_that_gave_it),
+    ("a stale grade is not counted", guard_a_stale_grade_is_not_counted),
     ("the drift set names real scenarios", guard_the_drift_set_names_real_scenarios),
 )
 

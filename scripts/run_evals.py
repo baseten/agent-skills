@@ -85,7 +85,8 @@ model ids go in round.json only, never in a packet or a key. `eval-reader` is
 fixed to one model, so these packets go to `claude -p --model <full id>` (README,
 *Comparing two models*), whose JSON result is saved as served.json beside the
 answer. `score` reads the model that answered from it, and marks a scenario
-ungraded where that file is missing or names any model but the arm's own.
+ungraded where that file is missing, names any model but the arm's own, or is
+newer than the grade.
 """
 from __future__ import annotations
 
@@ -587,15 +588,20 @@ def score(round_dir: Path) -> int:
     for arm in meta["arms"]:
         results[arm] = {}
         for sid in meta["scenarios"]:
+            answer_dir = round_dir / arm / answered_in.get(sid, f"eval-{sid:02d}")
             if arm in models:
-                problem = _served_problem(
-                    round_dir / arm / answered_in.get(sid, f"eval-{sid:02d}"), models[arm])
+                problem = _served_problem(answer_dir, models[arm])
                 if problem:
                     missing.append(f"{arm}/eval-{sid:02d} ({problem})")
                     continue
             g = round_dir / arm / f"eval-{sid:02d}" / "grading.json"
             if not g.exists():
                 missing.append(f"{arm}/eval-{sid:02d}")
+                continue
+            # A packet run again leaves the last answer's grade beside the new one.
+            if arm in models and (g.stat().st_mtime_ns
+                                  < (answer_dir / "served.json").stat().st_mtime_ns):
+                missing.append(f"{arm}/eval-{sid:02d} (graded before its answer was re-run)")
                 continue
             gd = json.loads(g.read_text(encoding="utf-8"))
             exps = gd.get("expectations")
