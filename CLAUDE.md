@@ -126,8 +126,10 @@ evals (`<skill>#<id>`).
    supervise-prs#138.
 
 **A PR changing a protected rule's text names the rules it touches in its body, and says
-whether their pinning round is owed.** It is checked as *How a rule change is checked* says.
-None is an issue-#49 deletion candidate.
+whether their pinning round is owed.** One is owed for any such change bar wording that
+cannot change a decision, until a round over that rule's list has run on it. The body never
+says how a round came out (rule 7). The change is checked as *How a rule change is checked*
+says. None is an issue-#49 deletion candidate.
 
 ## A rule change is not complete until its dependents agree
 
@@ -235,12 +237,12 @@ and needs someone to act on it.
 **Spend the eval budget where the disagreement can be.** A round is three model calls per
 scenario, and sweeping rounds were most of a working day's usage. The defaults:
 
-- **Scope:** run the scenarios a change adds or rewrites, plus any on the clauses it touches
-  whose verdict it could flip. Wording that cannot change a decision needs no round.
+- **Scope:** run the scenarios a change adds or rewrites, plus any, in whatever
+  skill, whose verdict the clauses it touches could flip. Wording that cannot change a decision needs no round.
 - **The whole pinning round** over a protected rule's list runs **per batch of such PRs,
   never per fix iteration**, and **never starts unasked**: only the owner's word starts it.
-  An owed round is stated in the PR body and holds no merge of its own: the owner decides
-  whether to wait for it. Where the owner invokes `review-skill` on the change themselves,
+  An owed round is stated in the PR body, holds no merge of its own and is no `DECISION`
+  item: the owner decides whether to wait for it. Where the owner invokes `review-skill` on the change themselves,
   or a caller's brief asks for that round by name (which a caller writes only on the owner's
   word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A dispatch
   that is silent on it is not the ask, whoever routed the change: the review names the round
@@ -299,9 +301,11 @@ contradiction with its location rather than committing a fix that creates it.
 
 ## How a rule change is checked
 
-**Wording that cannot change a decision needs only the deterministic checks** (*Checks*). A
-cut, a move or a reorganisation of rule text is never in that class, whatever it is meant to
-preserve. **Every other rule change** gets these steps, once each, before its PR is ready:
+**Wording that cannot change a decision needs only the sweep and the deterministic checks**
+(*Checks*). A cut, a move or a reorganisation of rule text is never in that class, whatever
+it is meant to preserve, and neither is a rewording you are unsure of. **Every other rule
+change** gets these steps, once each, finished before its PR is opened ready or published.
+That orders the work; it is no rule that holds a PR in draft.
 
 1. **Classify, edit and sweep**, as the sections above say. Before a cut, list every
    condition the section holds, from the old text.
@@ -309,7 +313,9 @@ preserve. **Every other rule change** gets these steps, once each, before its PR
    the protected-rules list as the base has it, and nothing else: no `NOTES.md`, commit
    message, PR text, review or later version, and no hint of what the change is for or that
    something may be lost. Its copies go in a scratch directory with no git history, and it
-   must be an agent that is not handed this file. It answers two questions:
+   must be an agent that is not handed this file (`docs/review-fix-workflow.md`, *Why one
+   fresh read*, names one). Where the session has none, the step has not been done, and
+   the owner is told so. It answers two questions:
    - *Which condition, exception, limit or "never" in the old text is missing, narrower or
      wider in the new?* It answers with every one, a row each, quoting both texts, and
      neither ranks them nor leaves out a small one.
@@ -327,6 +333,9 @@ preserve. **Every other rule change** gets these steps, once each, before its PR
 4. **Re-check the corrections once, then stop**: a fresh reader, given the text before and
    after them. A new problem in the same section is not patched again. It means a simpler
    rule, or a question to the owner.
+
+**A review round that changes a rule after that** gets one such re-check over what it
+changed. How often its findings are repaired stays with the repair budgets.
 
 ## Open a draft PR as soon as you push
 

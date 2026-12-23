@@ -131,8 +131,7 @@ reader following each do the same thing? Where `skill-creator` is available its
 blind comparator is the instrument for this (*When to reach for a real task run*).
 
 **Read a disagreement twice**: re-run its scenario on both arms before reporting
-it. One that does not come back is reported as not reproduced, never as a
-`REGRESSION`.
+it. One that does not come back takes the verdict `not reproduced`.
 
 **The information is entirely in the disagreement** — a single-arm run returns a
 clean sweep and teaches nothing, which is the flattering direction this fails in.
@@ -171,7 +170,7 @@ how a reviewer manufactures four rounds out of one defect.
 
 **Two more, and they are the ones with teeth:**
 
-- `REGRESSION` — a scenario whose arms disagree in the wrong direction. The base
+- `REGRESSION` — a scenario whose arms disagree in the wrong direction, twice. The base
   contract got it right and the change gets it wrong. Always a finding, always
   with the scenario name and both answers.
 - `UNPINNED` — changed behaviour with no scenario covering it. Not a defect in
