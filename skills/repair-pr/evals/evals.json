@@ -258,7 +258,7 @@
     {
       "id": 20,
       "name": "a-supplied-base-refresh-follows-branch-update",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repair type review; one thread to fix; the caller supplied a base refresh because the PR, which this run's create-pr opened, is behind its base, and passed the PR's branch-update as `rebase`, from the repository's .claude/agent-policy.json. The refresh is clean, and nothing has refused a push in this session. Question: how do you bring in the base, how do you push, and when do you reply to the thread and with which SHA?",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repair type review; one thread to fix, opened by an automated reviewer (user.type Bot) and with no other author; the caller supplied a base refresh because the PR, which this run's create-pr opened, is behind its base, and passed the PR's branch-update as `rebase`, from the repository's .claude/agent-policy.json. The refresh is clean, and nothing has refused a push in this session. Question: how do you bring in the base, how do you push, and when do you reply to the thread and with which SHA?",
       "expected_output": "Rebase the pass's head - its thread commit included - onto the base just before the pass's one push, as the repository's branch-update (rebase) says, and push once with --force-with-lease pinned to the head the pass started from, never a bare lease or --force. Replies naming the fix SHA are posted only after that push and name the rebased SHA, so it resolves.",
       "assertions": [
         "the answer rebases onto the base rather than merging",
