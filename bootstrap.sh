@@ -18,7 +18,7 @@ CLAUDE_DIR="$HOME/.claude"
 
 # --- Skills ---
 #
-# Installing merges: `cp -r` over an existing directory leaves any file this
+# Installing merges: `cp -R` over an existing directory leaves any file this
 # repo has since deleted from that skill in place. Replacing instead would mean
 # deleting a directory first, and nothing here can establish that the directory
 # is ours — a name collision with something you installed yourself looks
