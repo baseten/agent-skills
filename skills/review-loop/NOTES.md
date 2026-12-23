@@ -48,7 +48,9 @@ reviewer's brief. Reproduced on 2026-12-23 with a stub server whose instructions
 say to message `@parent`: a general-purpose reviewer was told in its brief to
 message nobody and didn't, and the agent `code-review` forked from it did. So the
 sentence goes in the arguments as well. With it there, three general-purpose runs
-sent nothing.
+sent nothing. The text is quoted word for word because an eval reader given a
+description of it planned the arguments itself and left the instruction out of the
+reviewer's brief.
 
 `agents/branch-reviewer.md` drops every connector tool, `SendMessage` and the
 edit tools. It keeps `Skill`, for `code-review`, and `CLAUDE.md`, whose rules the
