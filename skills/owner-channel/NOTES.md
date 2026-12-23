@@ -802,7 +802,7 @@ and not yet read, since sending the pick posts nothing at the site (review of #3
 
 **Why `watch`'s answer is enough here:** on the first set `watch` returns no verdict, so the listing is read. On this one the call itself answers `armed` or `not_armed`. A publish result's `wake` still does not count: it reports what that publish did, not what holds at this build.
 
-**Why `author_access: owner` stands in for the login (owner's decision, on #357):** the platform reports it, not the text, and on a page whose `read` is `owner` nobody else can open the page to comment. `to_claude_at` keeps out a reply Claude posted under the owner's name, which was never sent to Claude. The display name is chosen by the person, so it is content, which rule 2 never reads as identity.
+**Why `author_access: owner` stands in for the login (owner's decision, on #357):** the platform reports it, not the text, and on a page whose `read` is `owner` nobody else can open the page to comment. `to_claude_at` keeps out a reply Claude posted under the owner's name, which was never sent to Claude, and `author_role: assistant` rules one out by name, since its author id and name are the owner's. `by_user` is not required: it marks a comment the person typed, and an answer the page sends does not carry it, so requiring it would refuse every answer. The display name is chosen by the person, so it is content, which rule 2 never reads as identity.
 
 **Why one set per build, the first held whole:** each set names versions and watches its own way, and a session with `Artifact` but no `ArtifactComments` can publish and never check its watch. Such a session, with no other set whole, still builds the read-only page, as it did before the table (pre-PR review, round 1: the first wording gave it no set to publish with). It has to be able to read the live page too, or its publish would drop the owner's saved answers, so without that it takes the first row (round 2). One that can do both but not declare leaves the old capabilities on a read-only page; the template takes no answer there whatever the page declares.
 
@@ -815,7 +815,15 @@ and not yet read, since sending the pick posts nothing at the site (review of #3
 - `publish_files` with a stale `base_version` after the page itself had changed was refused (409), marking `index.html` as one it would overwrite. Unlike the first set's refusal it hands over no page, only the live version, so *Publishing* says to read again.
 - `publish_files` refused a file outside the folders the session may read; the scratchpad works.
 - `watch` and `read_file` accept the page's link as well as its slug, and return the slug, so the URL the ledger records is enough for a restarted session.
-- **Not yet observed:** an answer sent from the page, which needs the owner's click, so the fields its comment carries, and whether `resolve_comment` is refused, are from the tools' descriptions and one conductor's report. The resolve tool's description keeps a thread open after an answer unless the person signs off, which is why a refusal is an expected end and not an error. Its `asked_in` is the caller's word that the person asked in chat, which a page's comment never is.
+- **Not yet observed on this page:** an answer sent from it, which needs the owner's click.
+
+**Read, 2026-12-23, by a live conductor on its own work queue, not on the throwaway page:** `read_comments` on a thread whose answer the owner had sent with the page's button.
+
+- The owner's comment: `author_access: owner`, `source: page`, `to_claude_at` equal to `created_at`, an `author_id` and an `author_name`; no `by_user`, no `author_role`.
+- The conductor's reply below it: `author_role: assistant`, the same `author_id` and `author_name`; no `author_access`, no `to_claude_at`.
+- The thread: `sent_by_user: false`, though the page had sent it and it woke the session.
+
+**Why this set never resolves an answer's thread:** `resolve_comment` takes a thread with `sent_by_user: false` only with `asked_in`, the caller's word that the person asked in chat, and its description says a message sent from the page is never that. So the reply goes in and the thread stays open, with no call made. Whether the server would refuse one is unobserved.
 
 **Why the ledger says interactive only once the live page is (pre-PR review, rounds 1 to 3):** on this set the check itself arms the watch, so a restart that only checked and recorded wrote `interactive since` over a page still published read-only, and nothing republished it. So a check that changes the row makes that turn publish, the 5-minute skip included. The two directions differ: `interactive` waits for the page, while a lost watch is recorded at once, because a turn that can publish nothing (no route to GitHub, an unread PR) would otherwise leave the ledger saying answers reach the session. The restart line makes the check and leaves the publish to its sweep: a build needs that turn's snapshot, and a turn gets one publish. That build reads and carries the page like any other, so the restart's own rule about reading the page is for what a build does not read.
 
