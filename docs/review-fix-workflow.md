@@ -163,9 +163,13 @@ required before merge while it was regularly deferred.
   2026-12-23: a sub-agent of the built-in `Plan` type reported being given no `CLAUDE.md`,
   git status or session hook text; a general-purpose one is given `CLAUDE.md`
   (`README.md`, *Running the evals*).
-- **The evals stay.** A reader finds a loss by comparing two sentences, and can judge a
-  dropped clause covered elsewhere when a run following the text would still act differently.
-  A scenario on the touched clause is what shows that.
+- **The first question asks for every row, unranked.** The loss a reader is weakest at is a
+  small clause that looks covered elsewhere: asked for a ranking, it files that one under
+  minor, where the author passes over it. For a cut, the author's own list of conditions,
+  made before editing, catches what the reader never listed.
+- **The evals stay.** The same weakness is why the read can't replace them: a clause judged
+  covered elsewhere can still make a run following the text act differently, and a scenario
+  on that clause is what shows it.
 - **One re-check, then stop**, because mechanism 2 has no last round: each fix to a section
   that keeps failing introduces the next finding, and the section is the problem.
 
