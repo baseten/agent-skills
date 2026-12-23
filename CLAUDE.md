@@ -127,9 +127,9 @@ evals (`<skill>#<id>`).
 
 **A PR changing a protected rule's text names the rules it touches in its body, and says
 whether their pinning round is owed.** One is owed for any such change bar wording that
-cannot change a decision, until a round over that rule's list has run on it. The body never
-says how a round came out (rule 7). The change is checked as *How a rule change is checked*
-says. None is an issue-#49 deletion candidate.
+cannot change a decision. That names what the change calls for: the body never says whether
+a round ran, or how it came out (rule 7). The change is checked as *How a rule change is
+checked* says. None is an issue-#49 deletion candidate.
 
 ## A rule change is not complete until its dependents agree
 
@@ -318,7 +318,8 @@ change** gets these steps, once each, before its PR is ready:
      wider in the new, clause by clause for a protected home?* It answers with every one, a
      row each, quoting both texts, and neither ranks them nor leaves out a small one.
    - *What now contradicts the new text, or never reaches it?* The old and new text are the
-     whole contract trees, so this one is answered across the repository, not the diff.
+     whole repository at each commit, less what is left out above, so this one is answered
+     across the repository, not the diff. The author's sweep covers what was left out.
 
    **Use two readers, one per question, where the change touches the text of protected rule
    1, 3 or 8, or cuts more than about a fifth of a file.** Check every row and finding
