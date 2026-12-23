@@ -22,6 +22,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the gate says it reads hidden comments and reviews (the owner's blind protected-rule audit, 2026-12-11, finding 5, protected rule 8):** a run hides superseded rounds and answered triggers, and the gate's conditions read rounds, requests and the owner's replies. The rule that a hide changes none of them lived only in the *posting identity* rule. Stated here, at the gate's one definition, so a read that filters minimized items is visibly not the gate's read.
 
+**Why "anywhere in the wave" says what the wave is (#337):** *Inputs* already says a one-issue run is a wave of one, but a reader of the gate alone held other PRs that were not in the scope passed, over one PR's ruling. The words repeat *Inputs* at the point that reads it and change no condition.
+
 ## The settle sequence
 
 **The removed decision docket (why the unattended decline's aggregation loss is accepted):** a second durable record written to close that gap is the decision docket this skill already carried and removed — it needed an in-place rewrite `permissions.json` cannot perform and stopped an unattended session on the prompt `backlog-orchestrator`'s step 8 forbids. Re-deriving a lost aggregate costs one summary; the record that would have prevented it cost four review findings and could not run.
@@ -43,6 +45,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 **Why step 4 carries the reply watch's whole test (blind audit of #331, 2026-12-22; a shape finding):** step 4 took over retiring an item from the walkthrough but not the test that says which comment is an answer. So a run's own write with a lost id, a reply to an earlier stalled round, one "A" under two items, or an answer since taken back could each merge a PR. The own write ids are an input because no other passed the ids of timeline comments, and step 6 reads the sites again because an answer can be withdrawn after step 4.
 
 **Why both routes share one author test, and an uncounted reply is named (second blind audit of #331, 2026-12-22):** the recorded-ruling clause named no author, so a bot's "owner ruling" passed on its wording. Walking every clearing route against both callers found the rest: a wave passed no PR's supervision ids, a re-raised dependency-view item outdated its own answer, and nothing supplied a conductor's record id, options an item never offered, or a way out once a restart lost the ids. A record known by id is that way out, since it needs no complete set.
+
+**Why step 4 says the pushed commit is not rewritten (#337):** `merge-stack`, *Readiness before each merge*, has the rule, but the run raising the `DECISION` reads only this step, and a reworded commit is the obvious third option to offer. The rule is unchanged.
 
 ## Merge behavior
 

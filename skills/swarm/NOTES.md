@@ -131,6 +131,8 @@ tools or connectors (`extra_allowed_tools` only pre-approves). Tier 1 is left un
 
 **Why its prompt carries `working-hours` (#327 review):** `supervise-prs` defaults it to none, so a watching worker polled overnight. `backlog-orchestrator`'s input table passes it too.
 
+**Why the message list names word that a pass returned (#337):** it allowed a request for a repair slot and milestones only, while `SKILL.md`, *5. Concurrency*, has the worker say when the pass returned, which is what frees the slot. A worker following the list alone would have kept its slot held.
+
 ## Countermanding the worker's ambient supervision posture
 
 
@@ -174,7 +176,7 @@ tools or connectors (`extra_allowed_tools` only pre-approves). Tier 1 is left un
 
 **What "persist the run state" would cost instead:** the session record already carries most of the run state for free, written by the runtime. A requirement phrased that broadly writes down a great deal that was already free, into a place that then has to be defended against every reader of it. Scoping the written report to judgment alone is what keeps the sink small and inert.
 
-**Why a permission prompt on the send tool is a hold for every worker:** the message is the report, and a worker blocked on sending it has delivered none; its final message does not exist until its turn ends. So it takes *Blocked workers*, at the cost of a container held until the owner answers the prompt. Scenarios: `a-no-pr-worker-blocked-on-the-send-tool-is-not-released-by-the-push-rule`, `a-send-tool-prompt-is-held-whatever-the-pr-says`, `a-pasted-footer-does-not-make-a-comment-a-workers-report`.
+**Why a permission prompt on the send tool is a hold for every worker:** the message is the report, and a worker blocked on sending it has delivered none; its final message does not exist until its turn ends, which the rule now says itself (#337), since its last `post_turn_summary` can look like a report. So it takes *Blocked workers*, at the cost of a container held until the owner answers the prompt. Scenarios: `a-no-pr-worker-blocked-on-the-send-tool-is-not-released-by-the-push-rule`, `a-send-tool-prompt-is-held-whatever-the-pr-says`, `a-pasted-footer-does-not-make-a-comment-a-workers-report`.
 
 ## Releasing a worker
 

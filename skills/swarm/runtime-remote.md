@@ -128,8 +128,8 @@ rule stops it because every live worker is at rest on its PR.
 **A session whose own checkpoint records it handed back acts on no message**: it replies
 in one line at most, naming its successor where it knows one.
 
-**A worker stopped on a permission prompt for the send tool has delivered no report**: it
-takes *Blocked workers* in the ordinary way.
+**A worker stopped on a permission prompt for the send tool has delivered no report**, its
+turn not having ended: it takes *Blocked workers* in the ordinary way.
 
 ## Releasing a session
 

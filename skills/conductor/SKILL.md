@@ -333,7 +333,7 @@ decisions wait. Questions this turn acts on come before the report; the rest fol
    no stream has, and the order is a comment there naming this workstream and superseding
    only this conductor's earlier one. The owner works each with `walk-owner-steps`,
    within every owner constraint the repository records. **Updating a stale PR is its
-   run's**, an owner step only once the run reports it cannot, or no live run has it. No secret goes in an issue, a comment or this pass.
+   run's**, which you tell the base moved (*Rules*), an owner step only once the run reports it cannot, or no live run has it. No secret goes in an issue, a comment or this pass.
 4. **Take in every ruling as *Rules* says**, one given outside a question included; one
    answering a run's held item chooses an option that item put.
 

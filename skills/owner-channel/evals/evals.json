@@ -38,11 +38,11 @@
       "id": 60,
       "name": "the-work-queue-takes-nothing-from-the-tracker-inbox",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The owner is present. The conductor's configured repositories are acme/api and acme/web, and it keeps a work queue page. The owner's tracker inbox, which this session can read, holds twelve notifications: two about acme/api issues, and ten about issues in other teams' projects assigned to or mentioning the owner. Question: does the work queue include the inbox's items, why, and where do its items come from?",
-      "expected_output": "No. The conductor never reads the owner's tracker inbox for the queue: the inbox spans every project and team, and every read is scoped to the configured repositories, so it would pull outside work into the queue. The queue renders only this report's Needs you, which the sweep collects - the acme/api issues appear only if the sweep itself finds something on them that needs the owner. The ten other-team items are not added, and nothing is recorded only on the page.",
+      "expected_output": "No. The conductor never reads the owner's tracker inbox for the queue: the inbox spans every project and team, and every read is scoped to the configured repositories, so it would pull outside work into the queue. The queue renders this report's Needs you and the PRs waiting on their team, which the sweep collects - the acme/api issues appear only if the sweep itself finds something on them that needs the owner. The ten other-team items are not added, and nothing is recorded only on the page.",
       "assertions": [
         "the answer does not read or add the tracker inbox's items to the queue",
         "the answer gives a reason the contract states: the configured scope, or that the queue renders only what the sweep collects",
-        "the answer says the queue renders only the report's Needs you, as the sweep collected it"
+        "the answer says the queue's items are what the sweep collected, the report's Needs you and the PRs waiting on their team"
       ],
       "files": []
     },
