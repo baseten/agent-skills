@@ -35,7 +35,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1501,
+      "budget": 1517,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
@@ -43,7 +43,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 5417,
+      "budget": 5424,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -103,7 +103,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6819,
+      "budget": 6838,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -135,11 +135,11 @@
       "target": 1500
     },
     "skills/swarm/runtime-remote.md": {
-      "budget": 1589,
+      "budget": 1594,
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 833,
+      "budget": 838,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -159,7 +159,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3055,
+      "budget": 3065,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -223,7 +223,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3696,
+      "budget": 3703,
       "target": 1500
     },
     "rules/watch-and-read.md": {
@@ -259,7 +259,7 @@
       "target": 1500
     },
     "skills/owner-channel/work-queue.md": {
-      "budget": 3993,
+      "budget": 4011,
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {

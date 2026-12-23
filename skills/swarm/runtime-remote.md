@@ -104,7 +104,7 @@ Where it was refused, the message is a gate session's report.
 ## The message
 
 The template's send clause has a worker send **one message per completed deliverable or
-dependency stop**, and a watching worker one per milestone.
+dependency stop**, and a watching worker those `watching-worker.md` lists.
 
 **It is the report**, for every worker but a gate session whose note landed: there it is
 a trigger, and the note is the report. Count it only from a message whose
@@ -128,8 +128,8 @@ rule stops it because every live worker is at rest on its PR.
 **A session whose own checkpoint records it handed back acts on no message**: it replies
 in one line at most, naming its successor where it knows one.
 
-**A worker stopped on a permission prompt for the send tool has delivered no report**: it
-takes *Blocked workers* in the ordinary way.
+**A worker stopped on a permission prompt for the send tool has delivered no report**, its
+turn not having ended: it takes *Blocked workers* in the ordinary way.
 
 ## Releasing a session
 

@@ -761,3 +761,5 @@ One question became two cards, the decision and its draft, and answering one nev
 and not yet read, since sending the pick posts nothing at the site (review of #324, round 1).
 
 **The draft conventions** are the owner's rulings: markdown links (30 November), single asterisks for bold in Slack (1 December), and a link to the exact comment (4 December). **A PR body change is a decision where the conductor may apply it** (#264), so the `pr-body` draft is left for a body it may not touch.
+
+**Why *Answers*, step 4, names a run's `DECISION`, and step 6 the live marks (#337):** `SKILL.md` has both halves of the first, but a reader of step 4 gave `done` as the usual state for an answered `DECISION` the merge gate still reads. Step 6 is where the turn publishes, and *Publishing*, which has the marks carried first, is a section away. Neither rule changed.

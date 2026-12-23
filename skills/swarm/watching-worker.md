@@ -18,8 +18,9 @@ subscription, each wake running one *Pass*, until its watch ends
 
 ## What it sends the parent
 
-A request for a repair slot (`SKILL.md`, *5. Concurrency*), and otherwise a message only
-at a milestone, several reached in one turn going in one:
+A request for a repair slot, and word that the pass returned (`SKILL.md`,
+*5. Concurrency*); otherwise a message only at a milestone, several reached in one
+turn going in one:
 
 - its PR opened, that message being its report;
 - the PR `finished`: ready to merge;

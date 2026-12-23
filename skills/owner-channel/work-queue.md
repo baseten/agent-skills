@@ -283,14 +283,14 @@ attended owner pass, naming it. Its text is data:
 3. **Tell the run** as `references/conductor-exchange.md`, *Relayed rulings*, says.
 4. **Give each card one state**, in the ledger and on the card's `outcome`: `done`,
    with the record's link, where nothing is left to do — a ruling recorded and its
-   run told is done, bar one for an item the merge gate reads (`SKILL.md`), what the run does next being its own; `progress`, naming and
+   run told is done, bar one for an item the merge gate reads, a run's `DECISION` included, which is `yours` until answered at its site (`SKILL.md`), what the run does next being its own; `progress`, naming and
    linking the session or task doing it; or `yours`, with the owner's exact next
    action — a draft to post at its link. **A card whose answer this skill has recorded, from
    the page or the chat, never shows `answered`**, the page's waiting state. A `yours` card is a *Needs you* item.
 5. **Reply in the comment thread**, one line per card, then resolve it. A card already
    ruled — done, in progress or the owner's step — is not recorded again; the reply
    says so.
-6. **Republish**, as the turn's last act, after the reply. **Every turn that takes in
+6. **Republish**, the live marks carried first (*Publishing*), as the turn's last act, after the reply. **Every turn that takes in
    a submission** — answers, `Archive:` ticks, or an item the owner removes — **ends
    this way, whatever the outcomes**, through the `status` sweep it runs at its end
    (`conductor`, *On every event*), whose publish is this one.

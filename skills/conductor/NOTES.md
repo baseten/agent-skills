@@ -499,6 +499,8 @@ since neither conductor can tell the other's run anything.
 
 **Why *finished* covers a planner (#327 review):** the fallback check-in tests it on one, which never reports `merged` or `closed`, so the check-in could not stop. *6. Dispatch* names the planner's message for the same reason: *5. Intake and replan* takes it.
 
+**Why the stale-PR rule says to tell the run (#337):** *Rules* already has the conductor tell a run that the default branch moved, but a reader of this step took the update as the run's and called telling it optional. A move of the base sends the run no event.
+
 ## 5. Intake and replan
 
 **Why a planner's pointer is only a pointer (2026-11-04):** it is a message from

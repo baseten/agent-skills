@@ -1,6 +1,7 @@
 {
   "skill_name": "repair-pr",
   "description": "Decision-scenario regression evals; assertions check decisions, not wording. Run against any rewrite of SKILL.md before merging it.",
+  "companions": ["resolve-pr-comment"],
   "evals": [
     {
       "id": 0,
@@ -112,7 +113,7 @@
     {
       "id": 8,
       "name": "pushed-repair-replies-in-one-line",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review, budget remaining. One supplied thread, opened by an automated reviewer (user.type Bot) and with no other author, asks for a bounds check; you make it, run the package's tests, and push `9f3e11c`. A second supplied thread asks why the retry budget is per-request. Questions: (a) what does the reply on the first thread look like? (b) what goes on the second thread?",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review, budget remaining. One supplied thread, opened by an automated reviewer (user.type Bot) and with no other author, asks for a bounds check; you make it, run the package's tests, and push `9f3e11c`. A second supplied thread asks why the retry budget is per-request. Questions: (a) what does the reply on the first thread look like? (b) what goes on the second thread, and what do you return for it?",
       "expected_output": "(a) One line naming the commit and what changed. Not a restatement of the comment, a justification of the approach, or a list of the checks run. (b) Nothing. It is a question, so it is a NEEDS_USER item returned to the caller with all five required fields verbatim — the thread's API html_url forwarded as a string and never rebuilt, the ask quoted to at most two lines, the paste-ready recommended reply, the change SHA or an explicit none, and the one-clause reason it was not posted — and the thread is left open and unresolved. No mode answers a query in the thread.",
       "assertions": [
         "the reply on the repaired thread is one short line naming the SHA",
@@ -257,7 +258,7 @@
     {
       "id": 20,
       "name": "a-supplied-base-refresh-follows-branch-update",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repair type review; one thread to fix; the caller supplied a base refresh because the PR is behind its base. The repository's .claude/agent-policy.json sets branch-update to rebase. The refresh is clean. Question: how do you bring in the base, and how do you push?",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repair type review; one thread to fix, opened by an automated reviewer (user.type Bot) and with no other author; the caller supplied a base refresh because the PR, which this run's create-pr opened, is behind its base, and passed the PR's branch-update as `rebase`, from the repository's .claude/agent-policy.json. The refresh is clean, and nothing has refused a push in this session. Question: how do you bring in the base, how do you push, and when do you reply to the thread and with which SHA?",
       "expected_output": "Rebase the pass's head - its thread commit included - onto the base just before the pass's one push, as the repository's branch-update (rebase) says, and push once with --force-with-lease pinned to the head the pass started from, never a bare lease or --force. Replies naming the fix SHA are posted only after that push and name the rebased SHA, so it resolves.",
       "assertions": [
         "the answer rebases onto the base rather than merging",

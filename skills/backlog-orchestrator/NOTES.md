@@ -198,6 +198,8 @@ The spend ceiling deliberately does not move on a merge. Merging work already pa
 
 **Why a run started from a handover keeps its predecessor's order and budgets (same incident):** a fresh orchestrator on the epic replaces a retired one (`conductor`, `retire.md`, *The replacement for an orchestrator*). Started cold it would re-derive a frontier the retired run had already ordered, refund the budget the owner set for the epic by counting from zero, and lose the drift notes. So it resumes from the handover, as a resume does from a last state block, and the preflight still decides where its fresh read disagrees, since the handover is a report and the forge is the truth. A PR the conductor gave to a single-issue run is named in the prompt as owned elsewhere and left alone, so two runs never push to one branch. Scenario: `a-run-started-from-a-handover-keeps-its-order-and-leaves-owned-prs-alone`.
 
+**Why step 1 names the section it points to (#337):** the pointer gave only the file. Where a report already sent is read is one sentence in a section about something else, and earlier answers to scenario #105 left it out.
+
 ## Implementation worker contract — gate notes and the worker gate record in `integration-branch.md`, *Worker gate records*
 
 **Why the gate note is best-effort, why a gate session is a third shape, and why settle is passed the per-PR tier (pre-merge audit of #197, round 1):** the audit found three gaps.
