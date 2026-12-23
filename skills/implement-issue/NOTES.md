@@ -70,7 +70,7 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 
 **Why the hold is stated where `auto-resolve-comments` is passed (PR #201):** this skill forwarded the key "with its source" and nothing else, so the rule that a person's thread is held unless the repository's own file turns that off was reachable only through `supervise-prs` and `repair-pr`. A run under a conductor resolved a person's thread; whatever path did it, the decision point now says the rule and where it lives, and that the invoking user's account is only ever the one the invocation names. Since the owner's ruling of 2026-11-16 the key is retired and the hold is absolute — no run posts in such a thread, whatever any key or message says (`resolve-pr-comment/NOTES.md`, *Replies held for the owner*) — and the decision point still states it, beside the keys it passes.
 
-**Why the refresh owed is standing (#341, the owner's ruling of 2026-12-23):** the input was always passed empty here, so a PR that conflicted with its base and needed nothing else was nobody's: `supervise-prs` could repair it, on its caller's authority, and this caller gave none. The run doesn't see a pass until `supervise-prs` returns, so it can't pass a refresh owed when the conflict appears; it passes the condition up front and the pass that reads `dirty` applies it. `finding-repair-cycles` bounds it, so there's no new budget. Merely behind stays out: updating on every base move would spend a CI run and maybe a review round each time, for a PR that merges as it stands. `ship-branch` runs through this phase and gets it with no text of its own. Scenarios: #73, and `ship-branch` #2.
+**Why the refresh owed is standing (#341, the owner's ruling of 2026-12-23):** the input was always passed empty here, so a PR that conflicted with its base and needed nothing else was nobody's: `supervise-prs` could repair it, on its caller's authority, and this caller gave none. The run doesn't see a pass until `supervise-prs` returns, so it can't pass a refresh owed when the conflict appears; it passes the condition up front and the pass that reads `dirty` applies it. `finding-repair-cycles` bounds it, so there's no new budget. Merely behind stays out: updating on every base move would spend a CI run and maybe a review round each time, for a PR that merges as it stands. `ship-branch` runs through this phase and gets it with no text of its own. The settle's reads can also be the first to show it; un-settling there was drafted and dropped (review-loop round 2), because `settle-and-merge` hands back only at its steps 3 and 5, and the one *Pass* after settle does the same work. Scenarios: #73, and `ship-branch` #2.
 
 | case | answer |
 | --- | --- |
@@ -79,7 +79,8 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 | behind, no conflict | nothing |
 | `unknown`, or unread | read once more in the same pass; still `unknown`, it dispatches nothing and holds nothing, and the settle's reads or the next pass decide |
 | finding budget spent | `needs-user`, reported as conflicted |
-| the pass returns without settling it | the same |
+| the pass returns without settling it | the same; where the PR's head moved under it, the next pass decides |
+| the settle's own read shows it | one *Pass* at once, before the run rests |
 | the base moves again during the pass | it pushed: a new pass, inside the same budget; it pushed nothing: `needs-user`, since only a push spends the budget |
 | a draft, `auto-merge` off, a conductor | no difference: a branch update is not a merge or a publish, and a refused force-push follows *Branch updates* |
 | at rest | seen at the next wake (Completion) |
