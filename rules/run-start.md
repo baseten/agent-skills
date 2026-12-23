@@ -20,21 +20,26 @@ The *config directory* below is `$CLAUDE_CONFIG_DIR` where it is set, otherwise 
 ```yaml
 metadata:
   extends: <generic skill>
+  applies-to: <patterns>
 ```
 
 says so by name in its description, holds only settings, and invokes the generic skill **in the same session** with them as invocation arguments, deciding itself how its settings combine with the arguments it was given. The process stays the generic skill's. A layer that ran the generic skill in another session or a subagent would be handed the run straight back, since the test below reads only this session.
+
+**`applies-to` is optional and names the repositories the layer is for**: space-separated patterns, each `owner/*` or `owner/repo`, compared without case. A layer without it is for every repository.
 
 **First, before the version line or any other read or write, find every available skill that extends this one**, from both sources:
 
 - **the frontmatter of every SKILL.md this session can read** under the config directory's `skills/`, account skills synced there included, its `plugins/cache/` and `plugins/synced/`, and the working repository's `.claude/skills/` — `grep -rlsE '^[[:space:]]+extends:[[:space:]]*<this skill>[[:space:]]*$' --include=SKILL.md "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/synced" .claude/skills`. Both plugin directories keep copies no longer loaded — the cache old versions, `synced/` a regenerated plugin's earlier folder — so a layer found only there counts where the session's skill listing names it;
 - **the session's skill listing**, where a description says the skill extends this one.
 
-One name, bare or under any namespace prefix (`<namespace>:<name>`, as a plugin lists its skills), is one skill — here and wherever a skill checks that another is available. Then:
+One name, bare or under any namespace prefix (`<namespace>:<name>`, as a plugin lists its skills), is one skill — here and wherever a skill checks that another is available.
+
+**Then drop every layer whose `applies-to` patterns all miss the run's repository**: the one the invocation's URL or `owner/repo` argument names, else the working repository's `origin`; for a `conductor`, its home repository. Never dropped, whatever its patterns say: **the layer that invoked this skill**. A layer also stays where it has no `applies-to`, where its frontmatter can't be read (copies that disagree, none known to be the loaded one, included), or where the run's repository can't be told. Count what is left:
 
 | found | act |
 |---|---|
 | none | carry on |
-| one, and this invocation came from it — its text invoked this skill in this session | carry on: it is the layer, and this is its process |
+| any number, and this invocation came from one of them — its text invoked this skill in this session | carry on: it is the layer, and this is its process |
 | one, and anything else invoked this skill | **stop and hand off**: write nothing, invoke it with this invocation's arguments verbatim, and follow it; it invokes this skill back with its settings added |
 | more than one, none of them the invoker | stop, write nothing, and ask the invoking user which to run, naming each; with nobody to answer, name them and end with `final status: failed · no PR`, sent as the run's report where its invocation names a conductor. Two layers over one skill is an install to fix, never one to pick silently |
 
@@ -55,6 +60,12 @@ running <skill> @ <commit> (<date>)
 3. the config directory's `.agent-skills-install`, **only where this skill's own directory cannot be found at all** — a directory found without a `.source` was left by an earlier install or came from elsewhere, and the install-wide stamp does not describe it.
 
 `<date>` is the date part of `committed`. **Each value nothing reads is written `unknown`**, as is one the stamp itself records as `unknown`: `running conductor @ unknown (unknown)`. **No skill keeps its own version by hand**: a version stated from memory, or taken from another skill's stamp, is the defect this line exists to expose.
+
+**Directly after it, one line for each layer dropped**, so a run that skipped a layer says so:
+
+```text
+skipped <layer>: applies to <patterns>
+```
 
 A layered skill prints its own line before it invokes the skill it extends, which then prints its own, so a layered run names both versions. **Where the line lands in a forge write** — a ledger row on a forge, a checkpoint comment — its commit is written as the *authored write form* shared rule writes any SHA there: bare, never in a code span, and as `owner/repo@sha` taken from `.source`'s `repo` where that names another repository.
 

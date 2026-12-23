@@ -47,6 +47,37 @@ account sync of one skill show up as `<name>` and `<namespace>:<name>` (observed
 below), and treating them as two would stop every run on a machine that has
 both.
 
+**Why a layer declares its repositories (2026-12-23, issue #348).** A layer
+shipped as a plugin is enabled on an account, so it reaches every repository that
+account works in. A company layer was therefore taken up on the same person's
+other repositories, with the wrong tracker, review trigger and PR rules. Two
+company layers on one account would also stop every run over a skill both extend.
+
+- **Declared, not judged from the description.** A description is written for
+  choosing a skill, is cut short or missing in some listings (below), and leaves
+  each reader to decide whether "for one company's work" covers this repository.
+  Two readers can differ, and the wrong answer runs the wrong settings. A pattern
+  gives one answer.
+- **Under `metadata`,** because claude.ai accepts only a fixed set of top-level
+  frontmatter keys (*The version line*, below).
+- **Every doubt keeps the layer.** A layer that wrongly stays behaves as all
+  layers did before this line existed. One wrongly dropped runs the generic skill
+  without the company's rules. So a layer without the line, unreadable
+  frontmatter and an unknown repository all leave it in place, and existing
+  layers keep working until they add the line.
+- **Copies that disagree.** The plugin directories keep old copies, so just after
+  a layer adds the line, one copy has it and another doesn't. The loaded copy
+  decides. Where nothing shows which that is, the layer stays.
+- **The invoker is never dropped.** Someone who invokes a layer by name on a
+  repository outside its patterns chose it, and its text is already driving the
+  run. Dropping it could hand that run to another layer. The carry-on row now
+  says "any number" for the same reason: an invoker whose patterns miss can sit
+  beside a layer whose patterns match, and the invoker still wins.
+- **A conductor is judged by its home repository,** since it covers several
+  repositories and its ledger, title and policy come from that one.
+- **The skipped line** is what makes a wrong pattern visible. Without it, a typo
+  in `applies-to` looks the same as no layer installed.
+
 **Why the layer must invoke the generic skill in its own session.** The loop
 guard is the session's own context. A layer that ran the generic skill through a
 subagent or a dispatched session would leave nothing there to read, and the
@@ -133,6 +164,15 @@ listing test as one found only in the cache. Run on a work machine: the grep for
 `conductor` returned `synced/…/close/`, the stale `synced/…/close~g2/` and a
 deleted upload under `skills/.trash/` — three files, one name, so one layer under
 the one-name rule above.
+
+**An unknown frontmatter key loads and validates (run 2026-12-23, Claude Code
+2.1.357).** Two throwaway plugins, each with one skill, carried `applies-to:
+acme/* other/site`: one under `metadata` beside `extends`, one at the top level.
+`claude plugin validate` passed both, with and without `--strict`, and never
+mentioned the key. `claude -p --plugin-dir <plugin>` then ran each skill by name,
+and each gave its reply. `scripts/check_skills.py --strict`, on a scratch copy of
+this repository's skills with both added, passed with no warning. What claude.ai's
+own plugin sync makes of the key was not run.
 
 ## The version line
 

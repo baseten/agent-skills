@@ -55,7 +55,7 @@ Never force a clear, and never skip a step to beat compaction.
    in the restart prompt (step 4).
 4. **Restart prompt.** Short, pointing at the ledger rather than restating it, and
    **never naming a scratchpad path**. It invokes the skill this session was first
-   invoked as — the layer, where one extends this skill — since a clear drops the
+   invoked as — the layer, where one invoked this skill — since a clear drops the
    contract. **A draft the ledger only names, that no run can resupply, goes in it in
    full**, with where to post it, unless the owner's channel keeps the text, as its file
    says: then the prompt says to read it back from there. The prompt is the owner's to

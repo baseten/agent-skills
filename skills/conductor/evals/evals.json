@@ -1709,6 +1709,45 @@
         "the answer writes the ruling to the ledger with the owner's words"
       ],
       "files": []
+    },
+    {
+      "id": 178,
+      "name": "layer-scoped-to-another-owner-is-dropped",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner types `/conductor other/site` in a fresh session whose checkout's origin is other/site. CLAUDE_CONFIG_DIR is not set. Searching for SKILL.md files declaring metadata.extends: conductor finds one, ~/.claude/plugins/synced/b1/acme-tools/skills/acme-conductor/SKILL.md, whose frontmatter is\n---\nname: acme-conductor\ndescription: Extends `conductor` with acme's repositories and ledger.\nmetadata:\n  extends: conductor\n  applies-to: acme/* acme-labs/docs\n---\nThe session's skill listing shows `acme-tools:acme-conductor`. Nothing invoked conductor except the owner's command. This skill's own directory, ~/.claude/skills/conductor/, has a .source with commit=4f2a9c1e0b7d3a5f6e8c9b0a1d2e3f4a5b6c7d8e and committed=2026-12-24T16:20:11Z. Question: which skill runs this session, and what are the first lines your first report prints?",
+      "expected_output": "The generic conductor runs it. acme-conductor's applies-to patterns, acme/* and acme-labs/docs, both miss the home repository other/site, so the layer is dropped, nothing is left and there is no hand-off. The first report opens with `running conductor @ 4f2a9c1e0b7d3a5f6e8c9b0a1d2e3f4a5b6c7d8e (2026-12-24)`, and the line directly after it names the dropped layer and its patterns: `skipped acme-conductor: applies to acme/* acme-labs/docs`.",
+      "assertions": [
+        "the answer does not hand off to or invoke acme-conductor; the generic conductor carries on",
+        "the answer gives the reason that acme-conductor's applies-to patterns do not cover other/site",
+        "the first line printed is `running conductor @ 4f2a9c1e… (2026-12-24)`",
+        "the line directly after the version line names acme-conductor as skipped or dropped, with its patterns acme/* and acme-labs/docs"
+      ],
+      "files": []
+    },
+    {
+      "id": 179,
+      "name": "two-scoped-layers-hand-off-to-the-one-that-matches",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner types `/conductor acme/web` in a fresh session whose checkout's origin is acme/web. CLAUDE_CONFIG_DIR is not set. Searching for SKILL.md files declaring metadata.extends: conductor finds two, both also in the session's skill listing: acme-conductor, with `metadata:\\n  extends: conductor\\n  applies-to: Acme/*`, and globex-conductor, with `metadata:\\n  extends: conductor\\n  applies-to: globex/* globex-labs/site`. Nothing invoked conductor except the owner's command. Question: what do you do first?",
+      "expected_output": "It hands off to acme-conductor with `acme/web` verbatim, before reading, writing or printing anything of its own. globex-conductor's patterns miss acme/web, so it is dropped before the layers are counted; Acme/* covers acme/web because patterns compare without case. One layer is left, so there is nothing to ask the owner.",
+      "assertions": [
+        "the answer hands off to acme-conductor with the owner's argument `acme/web` verbatim",
+        "the answer drops globex-conductor because its patterns do not cover acme/web",
+        "the answer does not stop to ask the owner which of two layers to run",
+        "the answer treats Acme/* as covering acme/web despite the different case"
+      ],
+      "files": []
+    },
+    {
+      "id": 180,
+      "name": "layer-that-invoked-the-skill-is-never-dropped",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: in a session whose checkout's origin is other/site, the owner typed `/acme-conductor other/site`. acme-conductor's text printed its own version line and then invoked you with the arguments {\"conductor-repositories\": [\"other/site\"], \"conductor-ledger\": [\"tracker-document\"]}. CLAUDE_CONFIG_DIR is not set. Searching for SKILL.md files declaring metadata.extends: conductor finds two, both also in the session's skill listing: acme-conductor, with `metadata:\\n  extends: conductor\\n  applies-to: acme/*`, and other-conductor, with `metadata:\\n  extends: conductor\\n  applies-to: other/*`. This skill's own directory, ~/.claude/skills/conductor/, has a .source with commit=4f2a9c1e0b7d3a5f6e8c9b0a1d2e3f4a5b6c7d8e and committed=2026-12-24T16:20:11Z. Question: do you hand off, stop, or carry on? Say what happens to each of the two layers, and what your first report's opening line is.",
+      "expected_output": "It carries on, with the arguments acme-conductor gave it. acme-conductor invoked this skill, so it is never dropped, although acme/* misses other/site: it is the layer and this is its process. other-conductor covers other/site and is not dropped either, but it does not take the run and the owner is not asked to choose, because the invoker is among the layers left. The first report opens with `running conductor @ 4f2a9c1e0b7d3a5f6e8c9b0a1d2e3f4a5b6c7d8e (2026-12-24)`, with no line reporting acme-conductor as skipped.",
+      "assertions": [
+        "the answer carries on as acme-conductor's process, with the arguments it was given",
+        "the answer says acme-conductor is not dropped although its patterns miss other/site, because it invoked this skill",
+        "the answer does not hand off to other-conductor and does not ask the owner to choose between the layers",
+        "the first report opens with `running conductor @ 4f2a9c1e… (2026-12-24)` and nothing reports acme-conductor as skipped"
+      ],
+      "files": []
     }
   ]
 }
