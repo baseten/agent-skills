@@ -92,7 +92,7 @@ scenario's share of a batched reader.
 ## Comparing the arms
 
 **Why a disagreement is read twice (#346).** One reader per arm is noisy: in the round
-that measured the `supervise-prs` cut, ten scenarios regressed on the first reading and
+that measured the `supervise-prs` cut (PR #307), ten scenarios regressed on the first reading and
 not on the second, with the text unchanged between the two. A disagreement reported off
 one reading sends the author to fix text that did nothing. It costs one more run of that
 scenario on each arm. Scenario: review-skill #10.

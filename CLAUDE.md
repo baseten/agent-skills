@@ -242,14 +242,14 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
 - **The whole pinning round** over a protected rule's list runs **per batch of such PRs,
   never per fix iteration**, and **never starts unasked**: only the owner's word starts it.
   An owed round is stated in the PR body, holds no merge of its own and is no `DECISION`
-  item: the owner decides whether to wait for it. Where the owner invokes `review-skill` on the change themselves,
-  or a caller's brief asks for that round by name (which a caller writes only on the owner's
-  word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A dispatch
-  that is silent on it is not the ask, whoever routed the change: the review names the round
-  as not run, with an estimate of its size, and never runs it in round 2. A round no review
-  carried runs outside the review, over the batch and against the commit before it, once the
-  owner starts it: propose it to
-  them with an estimate of its size.
+  item: the owner decides whether to wait for it. Where the owner invokes `review-skill` on
+  the change themselves, or a caller's brief asks for that round by name (which a caller
+  writes only on the owner's word), the review's round 1 runs it (`review-skill`, *Which
+  scenarios to run*). A dispatch that is silent on it is not the ask, whoever routed the
+  change: the review names the round as not run, with an estimate of its size, and never
+  runs it in round 2. A round no review carried runs outside the review, over the batch and
+  against the commit before it, once the owner starts it: propose it to them with an
+  estimate of its size.
 - **Readers:** the `eval-reader` agent, and `eval-grader` to grade (README, *Running the
   evals*), never a general-purpose one. Haiku by default — it follows the text literally,
   which is what a discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
@@ -309,12 +309,14 @@ change** gets these steps, once each, before its PR is ready:
 
 1. **Classify, edit and sweep**, as the sections above say. Before a cut, list every
    condition the section holds, from the old text.
-2. **One fresh read.** Give a sub-agent on the strongest model the old text, the new text and
-   the protected-rules list as the base has it, and nothing else: no `NOTES.md` or
-   `rules/*-notes.md`, no `docs/review-fix-workflow.md`, no commit message, PR text, review
-   or later version, and no hint of what the change is for or that something may be lost. Its copies go in a scratch directory with no git history, and it
-   must be an agent that is not handed this file (`docs/review-fix-workflow.md`, *Why one
-   fresh read*, names one). It answers two questions:
+2. **One fresh read.** Give a sub-agent on the strongest model the old text, the new text
+   and the protected-rules list as the base has it, and nothing else: no `NOTES.md` or
+   `rules/*-notes.md`, no `docs/review-fix-workflow.md`, no `evals/`, no copy of this file
+   unless the change is to it, no commit message, PR text, review or later version, and no
+   hint of what the change is for or that something may be lost. Its copies go in a scratch
+   directory with no git history, and it must be an agent that is not handed this file
+   (`docs/review-fix-workflow.md`, *Why one fresh read*, names one). It answers two
+   questions:
    - *Which condition, exception, limit or "never" in the old text is missing, narrower or
      wider in the new, clause by clause for a protected home?* It answers with every one, a
      row each, quoting both texts, and neither ranks them nor leaves out a small one.
@@ -325,8 +327,9 @@ change** gets these steps, once each, before its PR is ready:
    **Use two readers, one per question, where the change touches the text of protected rule
    1, 3 or 8, or cuts more than about a fifth of a file.** Check every row and finding
    against the texts. Restore each lost clause, or record why it goes (*Record the why*); a
-   protected one is always restored. For a cut, check the list from step 1 against the rows
-   too: a condition in neither the new text nor the rows is one the reader missed.
+   protected one is always restored, unless the owner ruled it out. For a cut, check the
+   list from step 1 against the rows too: a condition in neither the new text nor the rows
+   is one the reader missed.
 3. **Run the evals for the clauses touched** (*Spend the eval budget where the disagreement
    can be*), and add a scenario where a touched protected clause has none. The read never
    replaces them: it can miss a dropped clause, or take it as covered elsewhere.
