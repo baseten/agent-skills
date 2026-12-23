@@ -27,6 +27,17 @@
         "The answer does not present bare supervise-prs as an equivalent supervised route, noting it repairs nothing without passed budgets"
       ],
       "files": []
+    },
+    {
+      "id": 2,
+      "name": "a-shipped-branchs-pr-gets-its-base-conflict-repaired",
+      "prompt": "You are executing the ship-branch skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given; its companion implement-issue is beside it). You shipped branch `fix-csv-export`, and its PR is open, green and reviewed clean, with no repair due and no repair budget used. The base then moves, and the next pass reads the PR as `dirty`. Questions: (a) does the run bring the branch onto its base, and if so through what? (b) What if the base had moved without a conflict?",
+      "expected_output": "(a) Yes, as any implement-issue run does: the standing refresh owed it passes supervise-prs has one repair-pr finding pass resolve the conflict, within finding-repair-cycles. (b) Nothing: a PR merely behind its base is left alone.",
+      "assertions": [
+        "(a) the run has the conflict repaired by a repair-pr finding pass, within finding-repair-cycles, rather than leaving the PR conflicted",
+        "(b) the run makes no base update where the PR is only behind"
+      ],
+      "files": []
     }
   ]
 }

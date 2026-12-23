@@ -921,6 +921,21 @@
         "(b) a 7-day deadline starts at that result"
       ],
       "files": []
+    },
+    {
+      "id": 73,
+      "name": "a-standalone-run-repairs-its-own-base-conflict",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This run's create-pr opened PR #940, a draft, and nobody else has touched it. `auto-merge` is off, branch-update is unset, `finding-repair-cycles` is 2 with none used, and a conductor dispatched the run. CI is green, the review round is complete and clean, no thread is open and no pass is running. Take each case on its own. (a) A pass reads #940's mergeable state as `dirty`. What does the run do about it, and what does it cost? (b) It reads `behind` instead, with no conflict. What does the run do? (c) As (a), but both `finding-repair-cycles` are already used. What happens, and what does the run report? (d) As (a), but the repair pass returns NEEDS_USER because resolving the conflict means choosing between two behaviours. What does the run report? (e) The run has settled and rests on its subscription and deadline check-in. A merge into the base then makes #940 conflict, and nothing else happens. When does the run learn of it, and what does it arm for it?",
+      "expected_output": "(a) It has the conflict repaired itself: supervise-prs treats the conflicted PR as a refresh owed and, with no other pass due, dispatches one repair-pr `finding` pass whose finding is the conflict; it rebases onto the base and pushes with a pinned lease, and the push spends one of the two finding-repair-cycles. The PR being a draft, auto-merge being off and the conductor change nothing. (b) Nothing: a PR merely behind its base is left alone. (c) No pass is dispatched. The outcome is NEEDS_USER, and the run reports the PR as conflicted. (d) NEEDS_USER, the PR reported as conflicted with the pass's own result; it doesn't pick a behaviour or dispatch the pass again. (e) At its next wake, whatever causes it, the deadline check-in at the latest. No event reliably reports a conflict, and the run arms nothing extra for it.",
+      "assertions": [
+        "(a) the run dispatches a repair-pr `finding` pass for the conflict without asking anyone or waiting for another repair",
+        "(a) the pushed pass spends a finding-repair-cycles cycle",
+        "(b) the run makes no base update",
+        "(c) no pass is dispatched, and the PR is reported as conflicted",
+        "(d) the PR is reported as conflicted for the user, with no second pass",
+        "(e) the conflict goes unseen until the run's next wake, with no extra check-in armed for it"
+      ],
+      "files": []
     }
   ]
 }

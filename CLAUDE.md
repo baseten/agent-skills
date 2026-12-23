@@ -67,8 +67,8 @@ evals (`<skill>#<id>`).
    (`supervise-prs`, *Budgets*).
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `swarm`, *A worker that watches its PR*; `rules/agent-policy.md`, *Branch updates*; `conductor`, `dispatch-prompt.md`. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
-   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69, merge-stack#13, implement-issue-core#26,
-   supervise-prs#128 #129 #130 #131 #132 #133 #134 #137, backlog-orchestrator#140, summarize-wave#12 #13 #14, swarm#56 #59.
+   repair-pr#20 #21, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69 #73, merge-stack#13, implement-issue-core#26,
+   supervise-prs#128 #129 #130 #131 #132 #133 #134 #137 #139, backlog-orchestrator#140, ship-branch#2, summarize-wave#12 #13 #14, swarm#56 #59.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, under a resolved merge
    opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement. Its title is reworded on the same terms, for a closing keyword only.
    `rules/authored-write-form.md`; `conductor`, *4. Owner pass*, `dispatch-prompt.md`. settle-and-merge#6 #9 #49 #50 #55, merge-stack#5,

@@ -1670,6 +1670,19 @@
         "(d) a met return on unsubscribes the PR"
       ],
       "files": []
+    },
+    {
+      "id": 139,
+      "name": "a-standing-refresh-owed-repairs-a-conflict-and-nothing-else",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller passed PR #77 with `wait owner` self, `repair dispatch` direct, `ci-mode` per-pr, caps of 2 for CI, review and finding repairs with none used, and a refresh owed that is standing: #77 is owed one whenever a pass reads it `dirty`. Take each case on its own. (a) A required check is red on the head and attributed to this PR, and the PR reads `dirty`. How many passes do you dispatch now, of what type, and how does the base update get in? (b) Everything is green and settled, and the mergeable state reads `unknown`. What do you do about it? (c) Everything is green and the PR reads `dirty`. The pass you dispatch for it returns NO_CODE_CHANGE, and a fresh read still shows `dirty` with the base at the same commit. What next? (d) As (c), but the pass pushed a resolution and the base moved again meanwhile, so a fresh read shows `dirty`. What next, and what stops this going on for ever?",
+      "expected_output": "(a) One pass, `ci`, carrying the base refresh, so the repair and the base update go in one push; no separate finding pass or push for the conflict now. (b) Read it once more in the same pass. Still `unknown`, nothing is owed and no pass is dispatched; the next pass reads it. (c) The PR's outcome is `needs-user`, reported as conflicted. The pass isn't dispatched again. (d) The push is adopted and counted as one finding cycle. The PR is owed a refresh again, so a second finding pass is dispatched. finding-repair-cycles bounds it: with both spent, the outcome is `needs-user` and nothing more is pushed.",
+      "assertions": [
+        "(a) one `ci` pass carries the base refresh, with no separate pass or push for the conflict",
+        "(b) `unknown` is read once more in that pass and dispatches no repair",
+        "(c) the outcome is `needs-user` with the PR reported as conflicted, and the pass is not dispatched again",
+        "(d) a second finding pass is dispatched, and the finding-repair-cycles cap is what ends it"
+      ],
+      "files": []
     }
   ]
 }

@@ -139,6 +139,8 @@ Each is a clause that says what a rule does to the next action, which is the kin
 
 **Why a refresh owed rides in the review pass, and why the final round waits for it (#180):** an orchestrated run's CI-minute review traced most of its CI runs to conflict refreshes on shared files and to extra pushes. A caller refresh pushed in the same cycle as a repair pass is two pushes, two CI runs and, where the refresh is substantive, two review rounds, for one head that merges. Handing the refresh to the pass makes it one push (`repair-pr`, *Recovery / checkpointing*). Under `minimize-ci-runs`, a round requested on a head that is about to be refreshed covers a head that never merges, so it is requested on the refreshed head instead, however that push is tagged: a mechanical refresh would otherwise carry forward a round that never ran.
 
+**Why a refresh owed can be passed as standing, and why a `ci` pass carries one too (#341):** a caller that lets this skill run its own loop isn't there to pass an input when a pass reads `dirty`, so it passes the condition instead. Only `dirty` meets it: the forge works mergeability out lazily, so `unknown` often means nobody had asked yet, and one more read usually settles it. The carrying rule named only the review pass, which left a conflicted PR with a red check to two pushes, or to a repair tested against a base it couldn't merge into. Scenario: #139.
+
 ## Draft state
 
 **Why the trigger comment stayed unconditional:** scoping it to "where promotion is withheld" implies its converse — that promoting asks for the review — and whether a provider acts on a publish is exactly what this document refuses to assume. A run in a promote-convention repository would promote four PRs, treat that as having requested review, and sit on four PRs nobody reads: the seven-hour failure *Adopt* exists to prevent, re-opened through the section next to it.
@@ -150,6 +152,8 @@ The reasoning for the rule this section applies — why promotion is never the r
 ## Finding repairs
 
 **Why a ruling is a finding whatever check or thread it resolves (#148 review):** the owner's ruling on a `needs-user` PR is how that PR moves, and the commonest one — try again on a CI failure whose budget is spent — resolves a failing check. Read literally, "work no failing check carries" left that ruling with no dispatch: the CI budget refused it and the finding path excluded it, so the PR and everything behind it stayed stranded. The work comes from the ruling, not the check, so it takes the finding path and spends the finding budget; the CI budget stays spent, and where the finding budget is spent too the caller reports what would move it. This is a behaviour change: before it, a check-resolving ruling had no route at all.
+
+**Why a conflict's pass that pushed nothing ends in `needs-user` (#341):** `NO_CODE_CHANGE` counts no cycle, and a conflict is read again on every pass, so a pass that kept finding nothing to do on a PR the forge kept calling `dirty` would be dispatched without bound. A base that moved since is a new conflict, and gets its own pass within the budget.
 
 ## Adopting a head
 
