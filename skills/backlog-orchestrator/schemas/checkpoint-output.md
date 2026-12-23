@@ -34,7 +34,7 @@ For example:
 
 ```text
 As of: 2026-09-22T14:02Z
-Runtime: Dynamic Workflow
+Runtime: remote worker sessions
 Manifest: <full URL>
 Validation: PASS
 Scope: 18 issues

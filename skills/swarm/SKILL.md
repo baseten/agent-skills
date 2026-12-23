@@ -34,13 +34,12 @@ reaches its case:
 
 | Tier | Mechanism | Needs |
 | --- | --- | --- |
-| 1 | Dynamic Workflow | the user opted into one for this invocation |
 | 2 | Remote worker sessions (`create_session`) | the session can create them |
 | 3 | Subagents (the Agent tool) | in-process subagents available, and chosen (below) |
 | 4 | Serialized in this session | always |
 
 Take the first that is available, **but never tier 3 on detection alone**: a
-background subagent dies with this session. Where tiers 1 and 2 are unavailable,
+background subagent dies with this session. Where tier 2 is unavailable,
 ask once before the first dispatch — subagents, serialized, or stop — unless the
 invocation named one (`runtime: subagents` or `serialized`); an unattended run
 stops with the question as `NEEDS_USER`. The answer goes in the run's state, and
@@ -60,9 +59,6 @@ commit: propose it in the run's report, never add it or hold dispatch for it. Ne
 propose `mcp__*`, which also drops the `send_message` a worker reports with; where
 connectors are named by id, `mcp__*-*-*-*-*__*` keeps it and drops every connector,
 GitHub and the tracker included, so propose it only where no session there needs one.
-
-**A Dynamic Workflow supervises nothing once it returns**: everything under
-*4. Supervision* is then the parent's.
 
 **Name every session this run creates `<caller>/<run-id>: <task>`**, short enough
 that a truncated listing still shows the run id. The name is for a person reading
@@ -191,7 +187,7 @@ countermands:
 | runtime | where they go |
 |---|---|
 | remote worker session | `append_system_prompt` at creation, restated in the dispatch prompt (`runtime-remote.md`) |
-| subagent, Dynamic Workflow agent, serialized | the dispatch prompt |
+| subagent, serialized | the dispatch prompt |
 
 **Send the template whole, never paraphrased.** Fill `<branch>`, and keep one side
 of each bracket, removing the brackets. **The report bracket goes by carrier, never
@@ -275,9 +271,9 @@ the contrary.
 - Do not stop to ask the user a question, and do not wait for a reply or a
   confirmation: nobody is watching this session. One exception: where this
   session's permission mode refuses a `git push --force-with-lease` you were
-  told to make, and this is a session the user can open (never a subagent or
-  workflow agent) with a structured question tool, ask once: header the PR
-  number, naming the branch, the head the lease pins and the new head, with
+  told to make, and this is a session the user can open (never a subagent)
+  with a structured question tool, ask once: header the PR number, naming the
+  branch, the head the lease pins and the new head, with
   Force-push (Recommended) and Hold, never a merge. On Force-push retry that exact command once,
   never with other flags. Otherwise leave the branch and report the update
   held. Where your skill prescribes a stop,
@@ -465,7 +461,7 @@ disappears:
    lost-worker budget (*Concurrency*); past it, `NEEDS_USER` or an infrastructure
    failure.
 
-If the whole container or workflow disappears, assume local worktrees are lost and
+If the whole container disappears, assume local worktrees are lost and
 resume from the remote and the caller's durable state. Never apply again a repair a
 lost worker already pushed.
 
@@ -567,8 +563,7 @@ stalled repair pass's work is captured like any other's.
 
 For completed work uncommitted in a reachable worktree, on first observation tell the
 worker to commit and push; if the next cycle still shows it, **capture it yourself**,
-never a second nudge. A Dynamic Workflow's agent takes no input once started: capture
-its work on first observation.
+never a second nudge.
 
 #### Capturing without racing the worker
 

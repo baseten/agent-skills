@@ -9,14 +9,11 @@ shared rules in `rules/` govern, and where this page disagrees with them, they w
 
 `backlog-orchestrator` separates **policy** from **execution runtime**.
 
-A Claude Code Dynamic Workflow is only used for the bounded implementation fan-out, and only when the invoking user's own prompt opts into one (e.g. "use a workflow to run backlog-orchestrator on ...") or the session already has `/effort ultracode` on — the skill has no way to switch one on itself. When used, the workflow gives the fan-out persistent multi-agent scheduling and worker lifecycle up front, but it does not persist across a session exit and cannot receive events mid-run, so it is never used for PR supervision (see below).
-
 Preferred runtime order for the implementation fan-out:
 
-1. Claude Code Dynamic Workflows, when the user opted in for this invocation;
-2. remote Claude Code worker sessions, when the session exposes `create_session`;
-3. ordinary isolated subagents with an explicit parent supervision loop — only where the invocation named them (`runtime: subagents`) or the preflight's one question chose them, since a background subagent dies with its parent session;
-4. serialized execution when safe parallel isolation is unavailable.
+1. remote Claude Code worker sessions, when the session exposes `create_session`;
+2. ordinary isolated subagents with an explicit parent supervision loop — only where the invocation named them (`runtime: subagents`) or the preflight's one question chose them, since a background subagent dies with its parent session;
+3. serialized execution when safe parallel isolation is unavailable.
 
 The orchestrator picks a tier itself from the tools actually callable in the session, probes a failing tier at most twice before degrading, and asks the user only that one subagents question, at preflight. None of these replace the orchestrator's validated issue DAG, scope boundary, model policy, worktree isolation, repair budgets, stack topology, or tracker/GitHub recovery semantics.
 
@@ -38,7 +35,7 @@ Policy resolves **per PR, from the repository that PR lives in**, so a run spann
 
 ## Recovery model
 
-Local/cloud worktrees are isolation, not durable storage. `implement-issue-core` pushes the issue branch early and pushes coherent implementation checkpoints — but the orchestrator treats that as best-effort rather than done. Workers reliably hold completed work uncommitted even when told not to, so the parent inspects every in-flight worktree each supervision cycle and captures the work itself as `swarm` decides, after a failed nudge. Enforcement lives in the loop, not in the dispatch prompt. If a cloud container or a Dynamic Workflow's session disappears, backlog orchestration resumes from tracker + remote branch/PR state rather than relying on the lost worktree or runtime state — a Dynamic Workflow does not persist across a session exit, so this recovery path is required, not just a fallback.
+Local/cloud worktrees are isolation, not durable storage. `implement-issue-core` pushes the issue branch early and pushes coherent implementation checkpoints — but the orchestrator treats that as best-effort rather than done. Workers reliably hold completed work uncommitted even when told not to, so the parent inspects every in-flight worktree each supervision cycle and captures the work itself as `swarm` decides, after a failed nudge. Enforcement lives in the loop, not in the dispatch prompt. If a cloud container disappears, backlog orchestration resumes from tracker + remote branch/PR state rather than relying on the lost worktree or runtime state.
 
 ## PR supervision
 
