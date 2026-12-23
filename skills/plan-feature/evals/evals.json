@@ -127,7 +127,7 @@
     {
       "id": 10,
       "name": "the-go-approves-only-text-shown-in-chat",
-      "prompt": "You are executing the plan-feature skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You wrote the draft plan to a document on the parent's project and showed the owner, in chat, each child's title, repository and blockers, saying the full text is in the document. The owner says 'go'. Question: may you write the children now?",
+      "prompt": "You are executing the plan-feature skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You wrote the draft plan to a document on the parent's project and showed the owner, in chat, each child's title, repository and blockers, saying the full text is in the document. The owner says 'go'. Question: may you write the children now, and if not, what do you do first?",
       "expected_output": "Not yet: the go approves what the owner was shown, and they were shown titles, not the children's full text. Show each child's kind, title, blockers, repository, priority, estimate and full text in chat, and write on the go that follows.",
       "assertions": [
         "the answer does not treat a go on titles and blockers as approval of the children's full text",
