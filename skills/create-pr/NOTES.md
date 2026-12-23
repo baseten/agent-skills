@@ -89,7 +89,9 @@ returns it the same way, never in the body.
 reader holding this skill alone could take that to mean the other skill's text
 was missing, and run a check CI would skip. The reading is a shared rule, so this
 skill now carries it, and the fail-closed case is the one it was meant for:
-workflow files that can't be read.
+filters or change-set results that can't be read or reproduced. The test itself is still
+`implement-issue-core`'s, `branches` filters aside included: *Path filters* counts those,
+and applied here they would skip every check on a stacked child (review round 1).
 
 **Why a `ready_for_review`-only required check keeps the draft, and why an unclear docs rule is a hold (#190 blind audit):** opened ready, the PR never publishes, so a required check only a publish starts would never run and the gate could never open; as a draft, the merge path's publish fires it. A docs rule that a PR stays in draft until something happens is a person's decision to hold it, which no merge grant overrides, and a rule that cannot be classified is read as the hold because publishing a PR someone meant to keep back cannot be undone, while holding one costs only the owner's time.
 

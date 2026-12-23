@@ -135,7 +135,9 @@ For direct child C, preserve:
 
 ```text
 C_HEAD_OLD = C's head SHA before rewrite
-C_PASS_IDS = the distinct `Repair-Pass:` ids on C's own commits, <P_HEAD_OLD>..<C_HEAD_OLD>
+C_PASS_IDS = the distinct `Repair-Pass:` ids on C's own commits, <old-parent boundary>..<C_HEAD_OLD>,
+             each with its commit's other `Repair-*` trailers; the boundary is the one the rebase
+             below starts from: P_HEAD_OLD, or the proven one where that is not C's ancestor
 D_HEAD_OLD = each grandchild D's head SHA before its rewrite
 ```
 
@@ -181,11 +183,12 @@ handled as `references/agent-policy.md`, *Branch updates*, says of a refused
 force-push, the question it asks included; the stack below C waits.
 
 **Then read the ids again, over `origin/<P_BASE_BRANCH>..<C_HEAD_BRANCH>`: each of
-C_PASS_IDS no longer there is a dropped id**, and is returned with the push
-(*Output*). The rebase drops a commit already upstream, trailer included, but the
+C_PASS_IDS no longer there is a dropped id**, and is returned with the push,
+its recorded trailers beside it (*Output*): a budget is counted per type, and the
+model says whether an escalation was used. The rebase drops a commit already upstream, trailer included, but the
 repair pass it records was still spent, so its id stays counted
 (`references/agent-policy.md`, *Branch updates*). A dropped id stops nothing. The
-ids below `<P_HEAD_OLD>` are P's, and are never reported as C's.
+ids below the boundary are P's, and are never reported as C's.
 
 Then update C's PR base from `P_HEAD_BRANCH` to `P_BASE_BRANCH` using GitHub MCP/API.
 
@@ -215,7 +218,7 @@ git rebase --onto <C_HEAD_NEW> <C_HEAD_OLD> <D_HEAD_BRANCH>
 git push --force-with-lease=<D_HEAD_BRANCH>:<D_HEAD_OLD> origin <D_HEAD_BRANCH>
 ```
 
-Record D's `Repair-Pass:` ids over `<C_HEAD_OLD>..<D_HEAD_OLD>` before the rebase, and return each one missing from `<C_HEAD_NEW>..<D_HEAD_BRANCH>` after it, as for a direct child.
+Record D's `Repair-Pass:` ids and their trailers before the rebase, from the boundary it starts from (`<C_HEAD_OLD>` above) to `<D_HEAD_OLD>`, and return each id missing from `<C_HEAD_NEW>..<D_HEAD_BRANCH>` after it, as for a direct child.
 
 Its `Depends on:` URL remains C's PR URL because the logical parent PR has not changed.
 
