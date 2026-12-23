@@ -146,14 +146,28 @@ must not decide whether a run may merge." Budgets live in
 `.claude/agent-policy.json` and their values are stated there only. `CLAUDE.md`
 naming a budget number would be mechanism 2 applied to this very workflow.
 
-## Why the pre-flight round pays for itself
+## Why one fresh read, and what it does not replace
 
-`CLAUDE.md`, *Spend a free round before pushing*, carries the rule. The argument for it is
-mechanisms 1 and 3: both are invisible to a reviewer scoped to the diff, because the
-contradicting text is not in the diff. A repository-scoped pass sees them for nothing, and
-every one it catches is a round not spent — on this PR, the pre-commit sweep caught a
-misattributed cross-reference and two values that would have drifted, all three of which
-would otherwise have been round-one findings.
+`CLAUDE.md`, *How a rule change is checked*, carries the steps. A rule change here once went
+through an author's sweep, a contradiction pass, a blind audit that could repeat, a
+two-reader comparison and a pinning round. They overlapped, and the last was stated as
+required before merge while it was regularly deferred.
+
+- **Two questions, because there are two ways to miss.** The first compares old with new and
+  finds a clause that was lost. The second reads the rest of the repository against the new
+  text and finds mechanisms 1 and 3, which a reviewer scoped to the diff cannot see because
+  the contradicting text is not in it.
+- **The reader is told nothing about the change** because one told what to look for returns
+  it confirmed. `NOTES.md`, commit messages and reviews describe past losses, and
+  `CLAUDE.md` as it is loaded today can state the very rule an old text lacked. Observed
+  2026-12-23: a sub-agent of the built-in `Plan` type reported being given no `CLAUDE.md`,
+  git status or session hook text; a general-purpose one is given `CLAUDE.md`
+  (`README.md`, *Running the evals*).
+- **The evals stay.** A reader finds a loss by comparing two sentences, and can judge a
+  dropped clause covered elsewhere when a run following the text would still act differently.
+  A scenario on the touched clause is what shows that.
+- **One re-check, then stop**, because mechanism 2 has no last round: each fix to a section
+  that keeps failing introduces the next finding, and the section is the problem.
 
 ## Model choice
 

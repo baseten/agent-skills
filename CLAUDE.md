@@ -125,9 +125,9 @@ evals (`<skill>#<id>`).
    implement-issue#12 #36 #39 #42 #51 #52 #53 #66 #68 #69 #71 #72, merge-stack#12, swarm#57 #61 #62, backlog-orchestrator#155 #156 #159 #160,
    supervise-prs#138.
 
-**A PR changing a protected rule's text says so in its body**, and gets a blind
-rule-by-rule audit plus a pinning-eval round before merge. None is an issue-#49
-deletion candidate.
+**A PR changing a protected rule's text names the rules it touches in its body, and says
+whether their pinning round is owed.** It is checked as *How a rule change is checked* says.
+None is an issue-#49 deletion candidate.
 
 ## A rule change is not complete until its dependents agree
 
@@ -215,8 +215,8 @@ Where a finding is about behaviour — an invocation, a flag, what a command lea
 **run it, and record what you ran** in the skill's `NOTES.md`. That entry is the durable
 artifact, and it is what a grep was standing in for.
 
-**Where a change should not alter meaning, compare two readings of it.** A split, a
-reword, a reorganisation: the claim is that a reader reaches the same verdicts before and
+**An eval compares two readings of a change.** For a split, a cut or a reorganisation that
+should not alter meaning, the claim is that a reader reaches the same verdicts before and
 after, and the only way to know is to ask one. Derive the baseline from git —
 `git show origin/main:skills/<name>/SKILL.md` into a scratch directory, **never a copy
 committed to the tree**, which would be a second contract to maintain. Then, per scenario,
@@ -235,25 +235,24 @@ and needs someone to act on it.
 **Spend the eval budget where the disagreement can be.** A round is three model calls per
 scenario, and sweeping rounds were most of a working day's usage. The defaults:
 
-- **Scope:** run the scenarios a change adds or rewrites, plus any whose verdict it could
-  flip. A wording-only fix that cannot flip a verdict needs no round.
-- **The whole pinning round** that a protected rule's text change requires runs **once, before
-  merge** — never per fix iteration — and **never starts unasked**: only the owner's word
-  starts it. Where the owner invokes `review-skill` on the change themselves, or a
-  caller's brief asks for that round by name (which a caller writes only on the owner's
-  word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A
-  dispatch that is silent on it is not the ask, whoever routed the change: the review
-  names the round as not run, with an estimate of its size, and never runs it in round 2.
-  A round no review carried, or one a caller batching several such PRs defers to the
-  batch, runs outside the review once the owner starts it — over the batch, after a
-  large sweep of work, where it covers one: propose it to the owner with an estimate of
-  its size.
+- **Scope:** run the scenarios a change adds or rewrites, plus any on the clauses it touches
+  whose verdict it could flip. Wording that cannot change a decision needs no round.
+- **The whole pinning round** over a protected rule's list runs **per batch of such PRs,
+  never per fix iteration**, and **never starts unasked**: only the owner's word starts it.
+  An owed round is stated in the PR body and holds no merge of its own: the owner decides
+  whether to wait for it. Where the owner invokes `review-skill` on the change themselves,
+  or a caller's brief asks for that round by name (which a caller writes only on the owner's
+  word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A dispatch
+  that is silent on it is not the ask, whoever routed the change: the review names the round
+  as not run, with an estimate of its size, and never runs it in round 2. A round no review
+  carried runs outside the review, over the batch, once the owner starts it: propose it to
+  them with an estimate of its size.
 - **Readers:** the `eval-reader` agent, and `eval-grader` to grade (README, *Running the
   evals*), never a general-purpose one. Haiku by default — it follows the text literally,
   which is what a discriminating scenario needs. Escalate a scenario to a larger model only where Haiku fails
   both arms the same way on text the change did not touch.
-- **One reader per arm**, no repeats unless a disagreement needs confirming. **Re-run only**
-  the scenarios a fix touched.
+- **One reader per arm, and read a disagreement twice**: run that scenario once more on both
+  arms before acting on it. **Re-run only** the scenarios a fix touched.
 - **Grade by matching** where an assertion names a token — an id, an option, a tool string —
   and use one blind model grader for the rest of the round, not one per answer.
 - **A reader's cost is the contract it reads**, not the prompt: on a large skill each reader
@@ -298,13 +297,31 @@ above. Widening is picking up a second finding; sweeping is finishing the first.
 Where a sweep genuinely cannot be completed inside the pass's scope, report the
 contradiction with its location rather than committing a fix that creates it.
 
-## Spend a free round before pushing
+## How a rule change is checked
 
-A diff-scoped reviewer cannot see a rule stated at the wrong decision point, or one written
-on the negation of a limitation elsewhere, so its first round is routinely spent on findings
-a repository-scoped pass gets for nothing. Before pushing a rule change, run a pass framed
-as *"find every place this repository now contradicts itself"* rather than *"review this
-diff"* — `/code-review` at high effort, or an equivalent — and complete the sweep.
+**Wording that cannot change a decision needs only the deterministic checks** (*Checks*). A
+cut, a move or a reorganisation of rule text is never in that class, whatever it is meant to
+preserve. **Every other rule change** gets these steps, once each, before its PR is ready:
+
+1. **Classify, edit and sweep**, as the sections above say.
+2. **One fresh read.** Give a sub-agent on the strongest model the old text, the new text and
+   the protected-rules list as the base has it, and nothing else: no `NOTES.md`, commit
+   message, PR text, review or later version, and no hint of what the change is for or that
+   something may be lost. Its copies go in a scratch directory with no git history, and it
+   must be an agent that is not handed this file. It answers two questions:
+   - *Which condition, exception, limit or "never" in the old text is missing, narrower or
+     wider in the new, clause by clause for a protected home?*
+   - *What now contradicts the new text, or never reaches it?* The old and new text are the
+     whole contract trees, so this one is answered across the repository, not the diff.
+
+   **Use two readers, one per question, where the change touches the text of protected rule
+   1, 3 or 8, or cuts more than about a fifth of a file.** Check every finding against the
+   texts, the ones the reader ranks minor included.
+3. **Run the evals for the clauses touched** (*Spend the eval budget where the disagreement
+   can be*), and add a scenario where a touched protected clause has none.
+4. **Re-check the corrections once, then stop**: a fresh reader, given the text before and
+   after them. A new problem in the same section is not patched again. It means a simpler
+   rule, or a question to the owner.
 
 ## Open a draft PR as soon as you push
 

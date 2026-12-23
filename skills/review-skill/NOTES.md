@@ -89,6 +89,16 @@ say), a script can take the selection over.
 review, since an unrun scenario reports nothing, while running one extra costs a
 scenario's share of a batched reader.
 
+**Why a disagreement is read twice (#346).** One reader per arm is noisy: in the round
+that measured the `supervise-prs` cut, ten scenarios regressed on the first reading and
+not on the second, with the text unchanged between the two. A disagreement reported off
+one reading sends the author to fix text that did nothing. It costs one more run of that
+scenario on each arm. Scenario: review-skill #10.
+
+**Why the notes above still speak of a round before merge (#346).** `CLAUDE.md` now runs
+a pinning round per batch, and an owed one holds no merge of its own. What starts one
+inside a review, and that round 2 never does, is unchanged.
+
 ## What is a finding
 
 **Why `UNPINNED` is a finding at all**, given it names no defect in the change:

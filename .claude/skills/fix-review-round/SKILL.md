@@ -44,9 +44,9 @@ who had been handed that citation three times and never opened it.
   duplicate-rule check that passed on a paraphrase, a cross-reference checker
   that confirmed a heading existed while its rule had been gutted from under it
   (`README.md`, *Checks*). What earns CI here reads a token, not prose.
-- **Where a change should not alter meaning, compare two readings of it** rather
-  than looking for a check that will confirm it — `CLAUDE.md` states the
-  procedure, and with the prose checks gone it is the only signal there is.
+- **Check a rule change as `CLAUDE.md`, *How a rule change is checked*, says**,
+  rather than looking for a check that will confirm it: with the prose checks
+  gone, a fresh read and the evals are the only signal there is.
 - Where a finding is about behaviour — a shell invocation, a tool's flag, what
   a command leaves behind — **run it**. Reasoning about mechanics is how such a
   defect gets in, and one recipe here took three rounds because each corrected
