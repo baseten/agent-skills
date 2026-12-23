@@ -343,18 +343,22 @@ change** gets these steps, once each, before its PR is ready:
 
 **An unfinished check holds the merge; an owed pinning round does not.**
 
-- **Before the PR is ready.** A PR that changes a rule stays in draft while any of this check
-  is unfinished, and only the owner marks it ready once it is done. Such a draft is an
-  explicitly held one (`rules/draft-state.md`), so no run publishes or merges it, and a run
-  that cannot tell whether the check was finished treats it as held. Judge this when the PR
-  opens, not at run start: a PR whose check is finished by then opens as it otherwise would.
-- **Once the check is done, or the PR is ready.** Each later review round or repair that
-  changes a rule gets **one fresh re-read** in place of the four steps' read, evals and
-  re-check: one reader, briefed as step 2 says and answering both its questions, given the
-  text that round changed, old against new. Fix what it finds once. Those fixes are not read
-  again. The re-read is part of that round's verification, so it runs before the push, and
-  one that cannot be run is a failed check: the round's threads stay open and the merge
-  stays held.
+- **A PR that changes a rule and opens before its check is finished is an explicitly held
+  draft** (`rules/draft-state.md`), and so is one where the run cannot tell. No run publishes
+  or merges it, even once the check is done: then the run reports it as awaiting the owner's
+  publish, and the owner marks it ready. Its body says it is held. This is judged as
+  `create-pr` opens the PR, so a run passes no held-draft preference for it at its start: a
+  PR whose check is finished by then opens as it otherwise would.
+- **A PR found ready with its check unfinished** is raised as a `DECISION` on that PR, which
+  holds the merge, since no run returns a PR to draft.
+- **Once the check is done, or the PR is ready, each later push that changes a rule gets one
+  fresh re-read instead of the steps above**: a review round, a repair or any other, bar
+  wording that cannot change a decision. One reader is briefed as step 2 says, on the
+  repository before and after that push's changes, and its first question covers the text
+  they changed. Handle what it finds as step 2 says, once. Those fixes are not read again.
+- **The re-read is part of that push's verification, so it runs first.** One that cannot be
+  run is a failed check: nothing is resolved and the merge stays held. It is still owed, so
+  no later pass resolves those threads or reports the PR as clean until it has run.
 
 ## Open a draft PR as soon as you push
 
@@ -381,7 +385,9 @@ that a previous repair was shallow; this repository raises `repair-model-escalat
 
 ## Checks
 
-Every check is deterministic and runnable locally. Run them before committing:
+Every check is deterministic and runnable locally. Run them before committing. A later push
+that changes a rule also owes the re-read in *How a rule change is checked*, which is not one
+of these:
 
 ```bash
 python3 scripts/check_skills.py

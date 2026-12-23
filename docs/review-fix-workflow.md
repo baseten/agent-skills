@@ -180,9 +180,11 @@ required before merge while it was regularly deferred.
 - **A ready PR needs the other half**, because no run returns a PR to draft. There the
   re-read comes before the push, as part of verification. Until the push, the finding's
   thread or failed check holds the gate. A re-read that could not run leaves `repair-pr`
-  returning `FAILED`, which resolves nothing.
-- **One re-read per later round, never repeated after its own fixes**, on the same ruling.
-  Repeating it would rebuild the loop the single re-check ended.
+  returning `FAILED`, which resolves nothing. It stays owed because the next pass would
+  otherwise find the change already on the head and resolve the thread without it.
+- **One re-read per later push, never repeated after its own fixes**, on the same ruling.
+  Repeating it would rebuild the loop the single re-check ended. It stands in for the evals
+  too: the owner chose one re-read over running all the steps again.
 
 ## Model choice
 
