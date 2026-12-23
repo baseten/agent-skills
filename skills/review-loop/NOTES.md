@@ -34,6 +34,61 @@ dropped finding coming back, which step 2 answers without a second argument,
 unless a fix since has changed the code the first answer rested on: a fix that
 removes a guard is what the next round is there to catch.
 
+**Why the reviewer has its own agent, and its brief says to message nobody
+(#349).** One run's reviewer, a general-purpose subagent, messaged the conductor
+instead of returning to its parent. A subagent's message arrives under the run's
+own session id, so the conductor could have mistaken a reviewer's words for the
+run's report. The cause is the platform's own text: a session another session created is told to
+message its creator when it finishes, and its subagents are given that text too.
+
+**It was probably `code-review`'s agent that sent it, not the reviewer.** That
+skill runs forked, in an agent that sees the skill's arguments and never the
+reviewer's brief. Reproduced on 2026-12-23 with a stub server whose instructions
+say to message `@parent`: a general-purpose reviewer was told in its brief to
+message nobody and didn't, and the agent `code-review` forked from it did. So the
+sentence goes in the arguments as well. With it there, three general-purpose runs
+sent nothing. The text is quoted word for word because an eval reader given a
+description of it planned the arguments itself and left the instruction out of the
+reviewer's brief.
+
+`agents/branch-reviewer.md` drops every connector tool, `SendMessage` and the
+edit tools. It keeps `Skill`, for `code-review`, and `CLAUDE.md`, whose rules the
+review applies. It names no model, so it runs on the session's.
+
+**The sentence is needed with the agent too.** `disallowedTools: mcp__*` removes a
+server's tools and leaves its instructions. In the review run below, the agent
+reported that a server's instructions had asked it to message its creator, and
+that it hadn't because its brief said not to. The two research briefs, in
+`plan-feature` and `write-spec`, carry the sentence for the same reason.
+`plan-feature`'s self-check reader and `swarm`'s worker prompt don't yet.
+
+**What was measured (2026-12-23, Claude Code 2.1.357, Haiku):** the tree
+`scripts/build_plugin_release.sh` builds, loaded with `claude -p --plugin-dir` in
+a cloud container, listed `agent-skills:branch-reviewer`. Tokens for a one-word
+reply:
+
+| session | `branch-reviewer` | general-purpose |
+| --- | --- | --- |
+| `claude -p`, no connectors | 30,953 | 31,951 |
+| `claude -p`, one stub server with 201 tools | 27,616 | 34,762 |
+| the cloud session itself, with its connectors | not run | 121,599 |
+
+A session finds an agent only at its start, so the last row has no figure for the
+new one. The nearest is `swarm/NOTES.md`'s: 37,344 against 121,102 for a
+definition that dropped only connector tools. In the stub session the agent
+listed 30 tools, none of them a send tool or named `mcp__`. On a scratch
+repository with two planted defects it ran `code-review`, found both, and the
+stub's `send_message` was never called. A second run, at high effort, showed why
+the tool list matters more than the sentence: the agent `code-review` forked had
+the same restricted tools, searched for `send_message`, found nothing and returned
+its findings.
+
+**Not tested:** whether a cloud session with the plugin synced from claude.ai
+lists the agent, which needs a release that has it; and an agent this one starts
+with the `Agent` tool. The list above had no such tool, and the platform's docs let
+a subagent start its own, up to a depth the environment sets. That is why the
+definition says to pass the sentence on.
+
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
 which is the method `docs/review-fix-workflow.md` argues for.

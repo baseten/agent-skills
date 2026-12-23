@@ -95,7 +95,7 @@
       "target": 3000
     },
     "skills/review-loop/SKILL.md": {
-      "budget": 722,
+      "budget": 789,
       "target": 3000
     },
     "skills/review-skill/SKILL.md": {
@@ -235,11 +235,11 @@
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
-      "budget": 1276,
+      "budget": 1291,
       "target": 3000
     },
     "skills/plan-feature/SKILL.md": {
-      "budget": 2997,
+      "budget": 3012,
       "target": 3000
     },
     "rules/field-feedback.md": {

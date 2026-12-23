@@ -175,6 +175,11 @@ research dispatches that named no model, or had grown extra instructions, ran sl
 The questions are factual. Question (4) most often changes a plan; question (5)
 stops a child for work that exists.
 
+**Why the brief says to message no session (#349):** a subagent is given the
+platform's instruction to message the session that created this one, and a message
+it sends reads as this session's own. `review-loop/NOTES.md`, *Each round*, has the
+incident.
+
 ## 4. Ask
 
 **Why blocking questions go together once, up front:** see

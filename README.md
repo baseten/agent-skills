@@ -138,7 +138,8 @@ dir>/plugins/cache/baseten/agent-skills/`.
 ### Other routes
 
 `bootstrap.sh` predates the plugin and is no longer the way to install the
-skills. It stays for three things:
+skills. It doesn't install `agents/`, so `review-loop` uses a general-purpose
+reviewer there. It stays for three things:
 
 - a cloud environment's setup script where the plugin isn't available;
 - the managed rules block it writes into `~/.claude/CLAUDE.md`
@@ -307,6 +308,7 @@ skills/                 every directory with a SKILL.md ships
 skills/*/references/    generated from rules/ (gitignored)
 rules/                  shared rules, each with its -notes.md
 global-instructions.md  the general rules the SessionStart hook prints
+agents/                 the plugin's sub-agents: `branch-reviewer`, for `review-loop`
 hooks/                  the plugin's SessionStart hook
 .claude-plugin/         the plugin manifest and the `baseten` marketplace
 schemas/                the agent-policy.json schema
