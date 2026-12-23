@@ -23,7 +23,7 @@ Decided from what this session holds, read before each build:
 | one that does, but the watch check below does not confirm this page | `interactive: false`, published with no capabilities: read-only, each decision marked to answer in this session | here; **nothing on the page says an answer reaches this session** |
 | one that does, and the watch check confirms this page | `interactive: true`, capabilities `{artifact:{}, comments:{}}` | on the page; it checks `canSendToClaude()` and says when an answer will only save |
 
-**Two tool sets do this**; a build uses one throughout, the first this session holds whole, or with neither whole, the one that publishes, read-only:
+**Two tool sets do this**; a build uses one throughout, the first this session holds whole, or with neither whole, one that both reads and publishes it, read-only, else the first row:
 
 | act | `Artifact` with `ArtifactComments` | `mcp__claude-artifacts__*` |
 |---|---|---|
@@ -43,8 +43,8 @@ turn**: confirmed, republish at once with `interactive: true` and the full
 is off; otherwise record `read-only: no watch`, or the reason given. **A downgrade** —
 a page recorded interactive that the check no longer confirms — republishes read-only
 with `readonlyReason` saying why, in the page's banner. **The ledger's row is the live
-page's**: a check that changes it republishes that turn, before it is recorded. For a read-only page, the report's link
-says the page is read-only, with the recorded reason, and that answers go in the chat
+page's**: a check that changes it republishes that turn, before it is recorded. A read-only page's report link
+says so, with the recorded reason, and that answers go in the chat
 — a line beside the link, never a *Needs you* item.
 
 **`prdata.py` reads GitHub by the first route this session has**, with `python3`:
@@ -84,7 +84,7 @@ memory.** Every draft, every decision with its status and answer, every outcome 
 read back from the ledger (on a `tracker-document` ledger, in full), and every PR fact
 from this turn's `prdata.py`. **Never hand-author or hand-patch a `state.json` carried
 from an earlier turn**: `build.py` refuses a merge row or PR item whose `prdataReadAt`
-stamp is not this turn's, and says what to re-run.
+stamp is not this turn's.
 
 Each build, from the turn's snapshot: write `state.json` from it, the title naming
 the workstream, `prs.json` and the merge notes from the ledger, and
@@ -238,7 +238,7 @@ post a draft or resolve a thread.**
   listed under `closed`, before the next build. **A build writes each card once**;
   `carry.py` and `build.py` collapse any sharing an id, keeping the build's copy and
   the owner's saved answer or tick. Where a publish or `declare_capabilities` is refused, carry onto the live
-  version, the one the refusal hands over or a fresh read, and publish again. Carried
+  version, the one the refusal hands over or a fresh read, and repeat from the refused call. Carried
   marks are never acted on.
 - **A session that publishes the page starts watching it, and a watch belongs to
   the whole session.** A separate session that published it — one the owner asked
