@@ -292,7 +292,7 @@ def rest_route(tmp, gh_out):
     built = json.load(open(paths["state"]))
     assert [m["pr"] for m in built["merge"]] == [N] and built["merge"][0]["ready"] is False, built["merge"]
     assert "merge: +['acme/api#101']" in r.stdout and os.path.exists(out), r.stdout
-    assert "read: 1 PRs in 1 repositories" in r.stdout, r.stdout
+    assert "read: 1 PRs in 1 repositories" in r.stdout and "withheld" not in r.stdout, r.stdout
     opened = sum(1 for d in built["decisions"] if d.get("status") == "open")
     assert f"decisions open: {opened}" in r.stdout and opened >= 1, r.stdout
     with open(paths["sessions"], "w") as f:
@@ -308,6 +308,17 @@ def rest_route(tmp, gh_out):
           " carried and never read from GitHub")
     r = subprocess.run(args + ["--live", out], capture_output=True, text=True, env=env)
     assert r.returncode == 0 and "merge:" not in r.stdout, (r.stdout, r.stderr)
+    unapproved = rest_doc(fx)
+    unapproved["prs"][N]["reviews"] = [x for x in unapproved["prs"][N]["reviews"] if x["state"] != "APPROVED"]
+    with open(paths["reads"], "w") as f:
+        json.dump(unapproved, f)
+    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0 and f"withheld from the merge rows: {REPO}#{N} (No approval yet)" in r.stdout, r
+    with open(paths["reads"], "w") as f:
+        json.dump(rest_doc(fx), f)
+    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr
+    print("ok  refresh.py passes through each PR the merge rows withhold, with its reason")
     print("ok  refresh.py --live: carry.py over the published page; nothing reported changed")
     page = open(out).read()
     a, b = page.index('<script id="state" type="application/json">'), page.index("</script>", page.index('id="state"'))
@@ -369,6 +380,69 @@ def rest_route(tmp, gh_out):
     assert r.returncode == 0 and "read: 1 PRs" in r.stdout, (r.stdout, r.stderr)
     assert [d["id"] for d in json.load(open(paths["state"]))["drafts"]] == ["r1"]
     print("ok  refresh.py: an old state carrying only replies reads their PR and builds them as drafts")
+
+
+def merge_rows(tmp, clean):
+    """mergeq.py's rows and withheld PRs, and what prsteps.py says of each."""
+    def flow(prs, notes, entries=None):
+        paths = {}
+        for name, v in (("prdata", [dict(clean, pr=n, mergeable=kw.pop("mergeable", "clean"), **kw)
+                                    for n, kw in prs.items()]),
+                        ("notes", [dict(repo=REPO, pr=n, **kw) for n, kw in notes.items()]),
+                        ("prs", [dict(repo=REPO, pr=n, **(entries or {}).get(n, {})) for n in prs]),
+                        ("state", {})):
+            paths[name] = os.path.join(tmp, f"m-{name}.json")
+            with open(paths[name], "w") as f:
+                json.dump(v, f)
+        said = ""
+        for step, extra in (("mergeq.py", ["--notes", paths["notes"]]), ("prsteps.py", ["--prs", paths["prs"]])):
+            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, step), "--state", paths["state"],
+                                "--prdata", paths["prdata"], *extra], capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr
+            said += r.stdout
+        st = json.load(open(paths["state"]))
+        return {m["pr"]: m for m in st["merge"]}, {p["pr"]: p for p in st["prs"]}, said
+
+    mine = {"owner_merges": True}
+    rows, items, said = flow(
+        {"1": {"approvals": []}, "2": {"approvals": [], "fail": ["e2e"]},
+         "3": {"approvals": [], "changes": ["dana"]}, "4": {"approvals": []}, "5": {"approvals": []},
+         "6": {}, "7": {"approvals": []}, "8": {"approvals": [], "unresolved": 1},
+         "9": {"approvals": [], "owner_pending_review": 9, "owner_pending_drafts": 1}},
+        {"1": mine, "2": mine, "3": mine, "4": {}, "5": {"owner_merges": "false"}, "6": {"after": "4"},
+         "7": dict(mine, after="1"), "8": mine, "9": mine})
+    ready = {n: m["ready"] for n, m in rows.items()}
+    assert ready == {"1": True, "2": False, "6": False, "7": False, "8": False, "9": False}, ready
+    assert rows["1"]["owner_merges"] and rows["1"]["approvals"] == [], rows["1"]
+    print(f"ok  mergeq.py: owner_merges waives the approval alone; CI, threads, order and review still block: {ready}")
+    for n, why in (("3", "Changes requested by dana"), ("4", "No approval yet"), ("5", "No approval yet")):
+        assert f"{REPO}#{n} ({why})" in said, said
+        assert items[n]["steps"][-1]["label"] == why, items[n]
+    assert said.count("withheld") == 3, said
+    print("ok  mergeq.py names each PR it withholds with its reason, a flag that is not true included,"
+          " and prsteps.py gives the same reason")
+    assert rows["6"]["blockers"] == ["After #4, not listed: No approval yet"], rows["6"]
+    print("ok  mergeq.py: a PR after a withheld one is not Ready, and says what it waits for")
+    assert [s["label"] for s in items["3"]["steps"]] == ["Mark ready", "Changes requested by dana"], items["3"]
+    assert items["3"]["waitsOn"] == "changes" and len(items["4"]["steps"]) == 4, items
+    print("ok  prsteps.py gives an owner_merges PR no review steps")
+
+    awaiting = {"awaitingPublish": True}
+    rows, items, _ = flow(
+        {"1": {"draft": True, "ever_ready": True}, "2": {"draft": True, "ever_ready": False},
+         "3": {"draft": True, "ever_ready": False}, "4": {"mergeable": "dirty"},
+         "5": {"mergeable": "unknown"}, "6": {"mergeable": None}, "7": {"mergeable": "dirty"},
+         "8": {"draft": True, "ever_ready": None, "ever_ready_read": False}},
+        {"1": {}, "2": {}, "3": mine, "4": {}, "5": {}, "6": mine, "8": {}}, {"3": awaiting, "8": awaiting})
+    assert not any(m["ready"] for m in rows.values()), rows
+    got = {n: m["blockers"] for n, m in rows.items()}
+    assert got == {"1": ["Held in draft"], "2": ["Draft"], "3": ["Draft: yours to mark ready"],
+                   "4": ["Conflicts with its base"], "5": ["Mergeability unread"],
+                   "6": ["Mergeability unread"],
+                   "8": ["Draft awaiting your publish: its ready history is unread"]}, got
+    print(f"ok  a draft, a conflict and an unread mergeable state are never Ready: {got}")
+    assert items["7"]["steps"][-1]["label"] == "Blocked: conflicts with its base", items["7"]
+    print("ok  prsteps.py names a conflict on a PR outside the merge notes")
 
 
 def main():
@@ -487,6 +561,8 @@ def main():
         ready = {m["pr"]: m["ready"] for m in json.load(open(state))["merge"]}
         assert ready == {N: True, "102": False}, ready
         print(f"ok  mergeq.py marks only a clean row Ready, not one still after another: {ready}")
+
+        merge_rows(tmp, clean)
 
         # build.py: an interactive page never carries an open option with no ruling
         def build(st):

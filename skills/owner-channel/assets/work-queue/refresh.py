@@ -31,7 +31,8 @@ page lists itself still fail closed. Then, over that one read: prdata.py -> merg
 the refresh, naming it, and no page is written; state.json may be part-rebuilt,
 and a re-run rebuilds it.
 
-It prints the page's path and what changed against the live page: the merge rows,
+It prints the page's path, each open PR the merge notes name and mergeq.py withheld
+from the merge rows with its reason, and what changed against the live page: the merge rows,
 PR items, decisions, drafts, items and sessions added or dropped, and the merge
 rows now Ready, and the open decisions it rendered (`decisions open: N`). carry.py's own lines (what it carried back) pass through on stderr;
 each is read back into the ledger before the next build.
@@ -159,7 +160,7 @@ def main():
     mq = ["--state", a.state, "--notes", a.notes, "--prdata", prdata]
     for b in a.pending_blocker:
         mq += ["--pending-blocker", b]
-    run("mergeq.py", *mq)
+    withheld = run("mergeq.py", *mq)
     run("prsteps.py", "--state", a.state, "--prs", a.prs, "--prdata", prdata)
     run("prune.py", "--state", a.state, "--prdata", prdata)
     run("sessions.py", "--ledger", a.sessions, "--state", a.state)
@@ -172,6 +173,7 @@ def main():
     print(f"page: {os.path.abspath(a.out)}")
     print(f"read: {len(rows)} PRs in {len(set(by_repo) | {r for r, _ in draft_only})} repositories"
           + (f", {', '.join(sorted(docs))} from JSON" if docs else ""))
+    print(withheld, end="")
     for key in ("merge", "prs", "decisions", "drafts", "items", "sessions"):
         added, dropped = ids(new, key) - ids(old, key), ids(old, key) - ids(new, key)
         if added or dropped:
