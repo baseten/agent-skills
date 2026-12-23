@@ -7,8 +7,8 @@
 Run it after writing state.json from the turn's snapshot, prs.json and the merge
 notes from the ledger, ledger-sessions.json as *Sessions to archive* says (owner-channel,
 work-queue.md, *Building it*), and reading the
-live page (--live: the file the Artifact tool's `read` saved) or, where none is
-published yet, --first. It reads no watch listing and publishes nothing: choosing
+live page to a file (--live) or, where none is
+published yet, --first. It makes no watch check and publishes nothing: choosing
 the page's row (*Which page*) and the publish stay the session's.
 
 The PRs it reads are exactly the ones the build shows: each in prs.json, each the
@@ -92,7 +92,7 @@ def main():
     ap.add_argument("--from-json", action="append", default=[], metavar="REPO=FILE")
     ap.add_argument("--pending-blocker", action="append", default=[])
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--live", help="the live page as the Artifact tool's read saved it")
+    g.add_argument("--live", help="the live page, read to a file")
     g.add_argument("--first", action="store_true", help="no page is published yet")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

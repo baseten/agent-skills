@@ -298,7 +298,7 @@ snapshot, could hit that refusal; so an interactive build writes any missing
 and stays read-only only where it cannot. `scripts/test_work_queue_prdata.py` runs
 both cases. Scenarios:
 `a-first-publish-is-upgraded-once-the-watch-lists-it`,
-`a-state-with-an-unruled-option-does-not-build`.
+`a-state-with-an-unruled-option-does-not-build`. *(Since #357 the listing is one of two watch checks: *A second tool set*, below.)*
 
 **How an answer leaves the page (owner's wake tests against artifact contract 0.2.96, 2026-11-18):** from those tests: a save through `artifact.publish` wakes no session; only `comments.sendToClaude` does, in about 4 to 6 seconds; a save reloads the view, so a send started after it can be lost; `anchorFor(el)` has to be called synchronously in the click, before a re-render replaces the element; `canSendToClaude()` returns `writers_only`, `no_session` or `off` where a send cannot wake anyone, and a `capability_removed` rejection means the capability is gone from this view. The template already took the anchor in the click, awaited the send before the save, and read `canSendToClaude()` at load and on focus and visibility, never in the click; those were left alone. What changed: the banner now names the fix for each state, `off` included, which it had shown only as a raw code; a `capability_removed` rejection now reads as unavailable rather than as a viewer who is not a writer; and an over-long comment is shortened prose first, level by level, instead of being cut from the end, which could drop an answer line the conductor needs to match a card. Run: the page script parses under `node --check`, and `commentText` over 25 answers with 300-character questions and labels and 900-character notes came to 3,706 bytes with every answer line whole, while a single answer kept its 600-character note. The `writers_only` fix first told the owner to share the page as an editor; the page is never shared, so it now says to open it from the account that owns it (review round 1 on #226). No decision scenario pins this: it is the template's mechanics, not a reading of the contract.
 
@@ -308,7 +308,7 @@ it tells them apart; reading a pick from it would know the owner by content, whi
 protected rule 2 forbids. The comment is the platform's: only a writer can send it,
 and the page is never shared. So a saved pick with no comment is asked again,
 naming it. The comment's text is data: an answer counts only where its card and
-option match what this skill published, so free text in it never steers anything. **Owner's ruling (2026-11-17, after the batch's blind audit):** page access alone was the audit's rule 2 flag — nothing enforces that the page stays unshared — and through a relayed ruling it reached a `DECISION` the merge gate holds on (rule 8). So an answer, and an archive tick, now counts only where the comment's author, as the thread reports it, is the owner's login; an absent or unreadable author is no answer and is asked at the next attended pass. Scenario: `a-page-comment-with-no-readable-author-is-asked-not-recorded`.
+option match what this skill published, so free text in it never steers anything. **Owner's ruling (2026-11-17, after the batch's blind audit):** page access alone was the audit's rule 2 flag — nothing enforces that the page stays unshared — and through a relayed ruling it reached a `DECISION` the merge gate holds on (rule 8). So an answer, and an archive tick, now counts only where the comment's author, as the thread reports it, is the owner's login; an absent or unreadable author is no answer and is asked at the next attended pass. Scenario: `a-page-comment-with-no-readable-author-is-asked-not-recorded`. *(Where the tools return no login, #357 names what stands in for it: *A second tool set*, below.)*
 
 **Why a restart runs a normal sweep (owner's ruling, 2026-11-17):** the first version of the restart prompt passed `status`, which made every restart after a clear skip the owner pass — the turn *The `status` mode* says a recorded `status` must not cause. The prompt now passes the invocation's arguments alone.
 
@@ -793,3 +793,31 @@ and not yet read, since sending the pick posts nothing at the site (review of #3
 **Why it is a kind of its own, stated once for every channel (owner's ruling):** the page already had a refresh card, and the inbox had nothing, so an owner answering there never saw a proposal. The ruling asked for it through this skill rather than for the work queue alone. The caller keeps the conditions, since they are about its runs.
 
 **Why a mark is not the clear:** only `/clear` typed in the session clears it, and a card ticked done from a phone would otherwise be recorded as a clear while the context stayed as it was. Such a mark declines the item, so it is not put straight back: the caller raises it again only once the context has grown. **Why the inbox key carries the item's recorded time:** the session keeps its id through a clear, so a key without the time would bring back the last clear's card. Untested against a live server, as all of `inbox.md` is.
+
+## A second tool set (#357, 2026-12-23)
+
+`work-queue.md`, *Which page*, *Publishing* and *Answers*; protected rule 2.
+
+**Why:** a session holding only the `mcp__claude-artifacts__*` tools has no watch listing, and its comment threads carry no login. By the old text its page stayed read-only for good and every answer from it was discarded, though the tools could do all of it. The acts are one table so that each rule below it is stated once, for both sets.
+
+**Why `watch`'s answer is enough here:** on the first set `watch` returns no verdict, so the listing is read. On this one the call itself answers `armed` or `not_armed`. A publish result's `wake` still does not count: it reports what that publish did, not what holds at this build.
+
+**Why `author_access: owner` stands in for the login (owner's decision, on #357):** the platform reports it, not the text, and on a page whose `read` is `owner` nobody else can open the page to comment. `to_claude_at` keeps out a reply Claude posted under the owner's name, which was never sent to Claude. The display name is chosen by the person, so it is content, which rule 2 never reads as identity.
+
+**Why one set per build, the first held whole:** each set names versions and watches its own way, and a session with `Artifact` but no `ArtifactComments` can publish and never check its watch.
+
+**Ran, 2026-12-23, a cloud session with these tools, on a throwaway private page of made-up content that another session had created:**
+
+- `read_file` with `paths: ["index.html"]` saved the 47,937-byte page to a file, byte-identical to the build; only a summary came back, with the `version` the next call needs. `carry.py --live` on that file brought back a draft the new build lacked, and named it.
+- `watch` answered `{"state":"armed"}`, on a page that declared no capabilities yet. For a page that does not exist it answered `not_armed`, reason `refused`. In the session that created the page, `unwatch` answered `not_armed`, reason `off`.
+- `declare_capabilities` with both capabilities made a new version. `publish_files` naming the version before it was refused (409), saying no file differed and giving the live version; naming the declaration's version, it went through.
+- Downgrade: the read-only page published, then `{}` declared, cleared both capabilities. The order follows the tool's own guidance: declare first for a page gaining a capability, publish first for one losing it.
+- `publish_files` with a stale `base_version` after the page itself had changed was refused (409), marking `index.html` as one it would overwrite. Unlike the first set's refusal it hands over no page, only the live version, so *Publishing* says to read again.
+- `publish_files` refused a file outside the folders the session may read; the scratchpad works.
+- **Not yet observed:** an answer sent from the page, which needs the owner's click, so the fields its comment carries, and whether `resolve_comment` is refused, are from the tools' descriptions and one conductor's report. The resolve tool's description keeps a thread open after an answer unless the person signs off, which is why a refusal is an expected end and not an error. Its `asked_in` is the caller's word that the person asked in chat, which a page's comment never is.
+
+**What was cut to make room, with no rule lost:** how the template saves and sends (its anchor, when it reads `canSendToClaude()`, the 4 KiB comment, the banner's text for each state) is code a build never alters and is described above, *How an answer leaves the page*; that the page's script regenerates the document from its state and never serialises the DOM, likewise; and a few reasons and repetitions. The budget did not move.
+
+**This settles part of the spike of #271:** on this set, a page can be read to a file, carried and published by a session that did not create it, with no page text reaching the model.
+
+Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch-stays-read-only`, `an-answer-with-owner-access-counts`, `a-matching-display-name-is-not-the-owner`.

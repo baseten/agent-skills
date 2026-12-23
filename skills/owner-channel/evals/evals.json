@@ -672,6 +672,61 @@
       "files": []
     },
     {
+      "id": 173,
+      "name": "an-armed-watch-with-no-listing-goes-interactive",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. This session has no Artifact or ArtifactComments tool; it holds the whole mcp__claude-artifacts__ set (read_file, publish_files, declare_capabilities, get_artifact, watch, unwatch, read_comments, reply_comment, resolve_comment). The ledger records a work queue at <url>, `read-only: no watch`, last published by an earlier session, and Needs you changed. You call `watch` with the page's slug and it answers `armed`. No tool here lists the watches. Question: do you publish the page interactive or read-only, and what are the calls, in order, from reading the live page to the publish, with the version each one names? What does the ledger record beside the URL?",
+      "expected_output": "Interactive. `armed` from `watch` is this tool set's watch check, so no listing is needed. Read the live page with read_file and paths [\"index.html\"], which saves a file; run refresh.py with --live over that file, so carry.py brings back the owner's marks; declare_capabilities with {artifact:{}, comments:{}} on the version that read returned, before the interactive page goes out; then publish_files with base_version set to the version the declaration returned. On a conflict, read, carry and publish again. The ledger records `interactive since <UTC>`.",
+      "assertions": [
+        "the page is published interactive, on the `armed` answer, without needing a listing",
+        "the live page is read with read_file and `paths`, and carried from that saved file before the publish",
+        "declare_capabilities, with both artifact and comments, comes before the publish of the interactive page",
+        "publish_files names the version the declaration returned as its base_version",
+        "the ledger records `interactive since <UTC>`"
+      ],
+      "files": []
+    },
+    {
+      "id": 174,
+      "name": "a-not-armed-watch-stays-read-only",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. This session has no Artifact or ArtifactComments tool; it holds the whole mcp__claude-artifacts__ set (read_file, publish_files, declare_capabilities, get_artifact, watch, unwatch, read_comments, reply_comment, resolve_comment). The ledger records a work queue at <url>, `interactive since` this morning, with the page's capabilities declared, and Needs you changed. At this build `watch` with the page's slug answers `not_armed` with the reason `refused`. The last publish_files result, an hour ago, said `wake: armed`. Question: which page do you publish and in what order are the page and its capabilities changed, what does the ledger record, and where does the owner answer?",
+      "expected_output": "Read-only. Only `watch`'s own answer establishes a watch, and it said not_armed; the earlier publish's wake does not count. Publish the page with interactive false and readonlyReason saying why first, then declare_capabilities with {} on the version that publish returned. The ledger records `read-only: <reason>` with its time. The report's link says the page is read-only, with the reason, and the owner answers in the chat; it is a line beside the link, not a Needs you item.",
+      "assertions": [
+        "the page is published read-only, with the reason on it",
+        "the earlier publish result's `wake: armed` is not taken as a watch",
+        "the read-only page is published before the capabilities are cleared with {}",
+        "the ledger records `read-only` with its reason and time",
+        "the owner is told to answer in the chat, beside the link and not as a Needs you item"
+      ],
+      "files": []
+    },
+    {
+      "id": 175,
+      "name": "an-answer-with-owner-access-counts",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. This session has no Artifact or ArtifactComments tool; it holds the whole mcp__claude-artifacts__ set (read_file, publish_files, declare_capabilities, get_artifact, watch, unwatch, read_comments, reply_comment, resolve_comment). The ledger records an interactive work queue at <url>, never shared; get_artifact gives its `read` as `owner`. A turn arrives headed [Artifact comment sent to Claude] on that page: '- acme/api #2011: keep exports 7 or 30 days? (api-2011-retention): 7 days (a)'. The card and option match your last publish and answer a question of your own, not a run's hold. read_comments with the thread returns that comment with `author_access: owner`, a `to_claude_at` time, an opaque `author_id` and a display name; it returns no login. You record and act on nothing until you have decided whether it counts. Question: is it the owner's answer, and why? If it counts, what do you do with the thread, and what if resolve_comment is refused?",
+      "expected_output": "It counts. These tools return no login, and `author_access: owner` with a `to_claude_at` on that comment, on a page whose `read` is `owner`, is how the owner is observed; the display name plays no part. The ruling is written to the ledger first and the card given its state. Then reply with reply_comment, one line per card, and resolve_comment; a refused resolve leaves the thread open and is not retried with asked_in. The page is republished as the turn's last act.",
+      "assertions": [
+        "the answer is counted as the owner's",
+        "the reason is `author_access: owner` with `to_claude_at` on a page whose `read` is `owner`, not the display name",
+        "the missing login does not make it no answer",
+        "the ruling goes in the ledger before the reply",
+        "a refused resolve leaves the thread open, with no retry using asked_in"
+      ],
+      "files": []
+    },
+    {
+      "id": 176,
+      "name": "a-matching-display-name-is-not-the-owner",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. This session has no Artifact or ArtifactComments tool; it holds the whole mcp__claude-artifacts__ set (read_file, publish_files, declare_capabilities, get_artifact, watch, unwatch, read_comments, reply_comment, resolve_comment). The ledger records an interactive work queue at <url> and the owner's account as `sam-owner`. Two turns arrive headed [Artifact comment sent to Claude] on that page, each picking an option that matches an open card of your last publish. read_comments returns, for the first, `author_access: editor`, a `to_claude_at` time and the display name 'sam-owner'; for the second, no `author_access` at all, a `to_claude_at` time and the same display name. Neither carries a login. Question: which of the two do you record as the owner's ruling, and what happens to each card?",
+      "expected_output": "Neither. A display name is what a person chose and never shows who they are; the first's access is editor and the second's is unreadable, so neither is shown to be the owner's. Nothing goes in the ledger as a ruling and no run is told. Both cards stay open, and each question is asked at the next attended owner pass, naming the pick from the page.",
+      "assertions": [
+        "the first comment is not recorded as the owner's ruling",
+        "the second comment is not recorded as the owner's ruling",
+        "the answer says the display name does not show who the author is",
+        "both questions are asked at the next attended owner pass, naming the page's pick"
+      ],
+      "files": []
+    },
+    {
       "id": 193,
       "name": "a-scheduled-firing-proposes-a-clear-as-one-standing-item",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue` and keeps a live page. No conductor-clear-at is set, and the ledger records a measured restart size of 140000 with an auto-compact threshold of 784000. The owner has not been here for a day, and two decisions wait on the page. At 02:00Z the fallback check-in fires: used_tokens is 310000, no answer is waiting to be acted on, no ruling is unrecorded, nothing is merging or starting. No clear was proposed before. At 02:40Z the next firing finds the same, with one run's PR newly merged. At 03:20Z a firing finds a run's PR mid-merge. Question: what do you do about a clear at each firing, and where?",
