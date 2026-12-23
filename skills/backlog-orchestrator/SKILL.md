@@ -348,7 +348,7 @@ Prefer durable evidence in this order:
 1. merged linked implementation PR + tracker terminal state;
 2. open linked implementation PR;
 3. remote issue branch with pushed checkpoints;
-4. runtime/workflow-local state;
+4. runtime-local state;
 5. local worktree only: a cloud one is ephemeral, so never claim restart safety for unpushed changes.
 
 **An outstanding recovery ref overrides all of it, completion evidence included**: an issue with one against it is never `DONE`. Enumerate the refs matching an issue's branch (named under `swarm`, *Checkpoint compliance*; ended under *Checkpoint compliance*, here) **before** classifying it — a `checkpoints/` branch only at a commit the last state block's recovery-refs row or the handover records, one at any other commit raised and counted outstanding as `swarm`, *The recovery ref's lifecycle*, says. The `NEEDS_USER` a run raised for the ref lives in run state, so without this check a restart re-derives `DONE` from the merge and drops the only copy of that work.
