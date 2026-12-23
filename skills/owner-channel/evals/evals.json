@@ -727,6 +727,20 @@
       "files": []
     },
     {
+      "id": 177,
+      "name": "the-ledger-says-interactive-only-once-the-page-is",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This session holds the mcp__claude-artifacts__* tools and no Artifact tool. Two separate mornings, same work queue, its URL in the ledger. (1) The ledger says `read-only: no watch` and the live page is read-only. After a /clear the restart prompt is pasted. `watch` on the page answers `armed`. Nothing in *Needs you* has changed. (2) The ledger says `interactive since 09:12`. A sweep's `watch` answers `not_armed`, and `refresh.py` then stops because one of the listed PRs cannot be read, so no page can be published this turn. For each: what do you write beside the URL, when, what is published, and where does the owner answer?",
+      "expected_output": "(1) The check alone does not make the page interactive: the live page is still read-only, so the ledger is not written as interactive yet. The restart's sweep builds from its snapshot, reading and carrying the live page, declares both capabilities and publishes interactive, though Needs you did not change, because the row did. Then the ledger says interactive since that time, and the owner answers on the page. One publish, in the sweep, not one before it. (2) The lost watch is recorded read-only with its reason and time at once, though nothing was published. The report's link says so and that answers go in the chat.",
+      "assertions": [
+        "(1) the ledger is not written as interactive before the interactive page is published",
+        "(1) the page is published interactive although Needs you did not change, because the row changed",
+        "(1) the publish is the restart's sweep's own, not a separate one before the sweep",
+        "(2) the ledger records read-only with the reason and time although nothing was published",
+        "(2) the owner is told answers go in the chat"
+      ],
+      "files": []
+    },
+    {
       "id": 193,
       "name": "a-scheduled-firing-proposes-a-clear-as-one-standing-item",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue` and keeps a live page. No conductor-clear-at is set, and the ledger records a measured restart size of 140000 with an auto-compact threshold of 784000. The owner has not been here for a day, and two decisions wait on the page. At 02:00Z the fallback check-in fires: used_tokens is 310000, no answer is waiting to be acted on, no ruling is unrecorded, nothing is merging or starting. No clear was proposed before. At 02:40Z the next firing finds the same, with one run's PR newly merged. At 03:20Z a firing finds a run's PR mid-merge. Question: what do you do about a clear at each firing, and where?",

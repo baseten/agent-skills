@@ -42,9 +42,10 @@ turn**: confirmed, republish at once with `interactive: true` and the full
 `{artifact:{}, comments:{}}` — never `composer_only`, under which `canSendToClaude()`
 is off; otherwise record `read-only: no watch`, or the reason given. **A downgrade** —
 a page recorded interactive that the check no longer confirms — republishes read-only
-with `readonlyReason` saying why, in the page's banner. **The ledger's row is the live
-page's**: a check that changes it republishes that turn, before it is recorded. A read-only page's report link
-says so, with the recorded reason, and that answers go in the chat
+with `readonlyReason` saying why, in the page's banner. **The ledger says interactive
+only once the live page is**, and a lost watch is recorded read-only at once, published
+or not. A read-only page's report link
+says so, with the reason, and that answers go in the chat
 — a line beside the link, never a *Needs you* item.
 
 **`prdata.py` reads GitHub by the first route this session has**, with `python3`:
@@ -342,14 +343,14 @@ question naming every such session.
 ## After a clear
 
 **The caller's restart prompt carries one line for the page.** Where the ledger records
-its URL: "Make the work queue's watch check (`work-queue.md`, *Which page*), republish
-where it changes the page's row, and record that row beside its URL." Where it records none: "Where the ledger still
+its URL: "Make the work queue's watch check (`work-queue.md`, *Which page*); the
+sweep publishes where that changes the row." Where it records none: "Where the ledger still
 records no work queue, build it first and record its URL there; otherwise make its watch check."
 
 **A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: `refresh`
 in `state.json`, with the prompt, the reason with the context figure, this session's link,
 and `ready` true, without which nothing shows, in every build while it stands and in none after.
 
-**The restart reads the live page only for a draft's text the ledger does not
+**Beyond a build's read, the restart reads the live page only for a draft's text the ledger does not
 hold** — one a `github-issue` ledger only names — that no run can resupply, a held
 reply's SHA checked again on the pushed head, and nothing else from it.
