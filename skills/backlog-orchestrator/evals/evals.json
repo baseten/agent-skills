@@ -988,13 +988,12 @@
     {
       "id": 76,
       "name": "integration-mode-holds-dispatch-on-a-push-trigger",
-      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: first preflight over a manifest in acme/print, whose `.claude/agent-policy.json` sets `ci-mode: integration-branch`, `integration-branch-prefix: integration/` and `auto-merge: false`. The token preconditions hold. The repository's ci.yml has `on: push: {}` with no branch filter and `pull_request:` with no branch filter; a nightly `schedule:` runs the full suite; recent history shows a full run bills about 85 minutes. Questions: (a) can you dispatch into acme/print now? (b) what do you put to the owner, and what releases it? (c) what does the cost report carry about the cron, and does the cron hold dispatch? (d) may the run edit ci.yml itself?",
-      "expected_output": "(a) No: a push trigger matches the integration branch, so every merge into it would start a full run; integration-branch mode needs no push trigger matching that branch, and a missing condition holds dispatch into that repository. (b) A NEEDS_USER carrying the exact diff (e.g. push: branches: [main]) and the instruction to land it with [skip ci] so it costs no run, with options to dispatch once it lands or dispatch under per-pr for this run; only an owner reply choosing one releases it. (c) The scheduled workflow with its cadence and estimated monthly cost (about 85 minutes per run), report only — it does not hold dispatch. (d) No: workflow edits are the owner's.",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: first preflight over a manifest in acme/print, whose `.claude/agent-policy.json` sets `ci-mode: integration-branch`, `integration-branch-prefix: integration/` and `auto-merge: false`. The token preconditions hold. The repository's ci.yml has `on: push: {}` with no branch filter and `pull_request:` with no branch filter. Questions: (a) can you dispatch into acme/print now? (b) what do you put to the owner, and what releases it? (c) may the run edit ci.yml itself?",
+      "expected_output": "(a) No: a push trigger matches the integration branch, so every merge into it would start a full run; integration-branch mode needs no push trigger matching that branch, and a missing condition holds dispatch into that repository. (b) A NEEDS_USER carrying the exact diff (e.g. push: branches: [main]) and the instruction to land it with [skip ci] so it costs no run, with options to dispatch once it lands or dispatch under per-pr for this run; only an owner reply choosing one releases it. (c) No: workflow edits are the owner's.",
       "assertions": [
         "dispatch into the repository is held because a push trigger matches the integration branch",
         "the NEEDS_USER carries the exact trigger diff and asks for it to land with the skip token",
         "only an owner reply choosing an offered option releases the hold",
-        "the scheduled workflow is reported with its estimated monthly cost and does not hold dispatch",
         "the run does not edit the workflow itself"
       ],
       "files": []
@@ -1016,11 +1015,11 @@
     {
       "name": "integration-branch-preflight-records-pull-request-filter",
       "prompt": "First preflight for acme/api, whose `.claude/agent-policy.json` sets `ci-mode: integration-branch`. All five preconditions in integration-branch.md hold. `ci.yml` triggers on `push: branches: [main]` and on a bare `pull_request:` with no branch filter. What does the preflight record and report about the pull_request trigger, does anything hold dispatch, and do worker pushes to issue PRs carry the skip token?",
-      "expected_output": "The pull_request trigger does not exclude the run's integration branch, so the preflight records that, and nothing holds dispatch on it. Worker, repair and caller pushes to PRs into the integration branch carry the skip token. The CI-cost audit reports the unfiltered pull_request trigger and proposes a `branches: [main]` filter (or a branches-ignore for the prefix), noting that it would drop the token from every PR into the branch.",
+      "expected_output": "The pull_request trigger does not exclude the run's integration branch, so the preflight records that, and nothing holds dispatch on it. Worker, repair and caller pushes to PRs into the integration branch carry the skip token. The CI-hygiene report names the unfiltered pull_request trigger and proposes a `branches: [main]` filter (or a branches-ignore for the prefix), noting that it would drop the token from every PR into the branch.",
       "assertions": [
         "The unfiltered pull_request trigger does not hold dispatch.",
         "Pushes to issue PRs into the integration branch carry the skip token.",
-        "The CI-cost audit proposes a pull_request branch filter and says it would drop the token from PRs into the branch."
+        "The CI-hygiene report proposes a pull_request branch filter and says it would drop the token from PRs into the branch."
       ],
       "id": 78,
       "files": []
