@@ -339,6 +339,11 @@ def rest_route(tmp, gh_out):
     assert r.returncode != 0 and "acme/web has no --from-json" in r.stderr, r
     print("ok  refresh.py: with any document, a repository without one stops; gh is never tried")
     with open(paths["notes"], "w") as f:
+        json.dump([{"repo": REPO, "pr": N, "after": "55"}], f)
+    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    assert r.returncode != 0 and "no reads for PR 55" in r.stderr, r
+    print("ok  refresh.py reads the PR a note's order names")
+    with open(paths["notes"], "w") as f:
         json.dump([{"repo": REPO, "pr": N}], f)
     with open(paths["state"], "w") as f:
         json.dump(dict(st, drafts=st["drafts"] + [
@@ -426,6 +431,15 @@ def merge_rows(tmp, clean):
     assert [s["label"] for s in items["3"]["steps"]] == ["Mark ready", "Changes requested by dana"], items["3"]
     assert items["3"]["waitsOn"] == "changes" and len(items["4"]["steps"]) == 4, items
     print("ok  prsteps.py gives an owner_merges PR no review steps")
+
+    rows, _, _ = flow({"1": {"approvals": []}, "2": {}, "3": {}, "4": {}, "5": {}, "6": {"merged": True, "state": "closed"}},
+                      {"2": {"after": "1"}, "3": {"after": 4}, "4": {}, "5": {"after": "6"}})
+    assert {n: m["ready"] for n, m in rows.items()} == {"2": False, "3": False, "4": True, "5": True}, rows
+    assert rows["2"]["blockers"] == ["After #1, not listed: Not in the merge notes"] and rows["3"]["after"] == "4", rows
+    rows, _, _ = flow({"2": {}}, {"2": {"after": "1"}})
+    assert rows["2"]["blockers"] == ["After #1, which was not read"] and not rows["2"]["ready"], rows
+    print("ok  mergeq.py: a PR after an open one outside the notes, or an unread one, is not Ready;"
+          " after a merged one it is")
 
     awaiting = {"awaitingPublish": True}
     rows, items, _ = flow(

@@ -232,8 +232,8 @@ owner's channel, the ledger update and the check-in's prompt. Nothing is assembl
 a later re-read or an earlier turn, and an item in one output is in every output showing
 its kind. It is written nowhere as itself.
 
-**An open PR of this ledger's run whose next step is the owner's is a *Needs you*
-item**: mark it ready, **only where its run reported the draft as awaiting the owner's
+**An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,
+is a *Needs you* item**: mark it ready, **only where its run reported the draft as awaiting the owner's
 publish** and its ready history was read (`references/draft-state.md`); request its team;
 or merge it, only where it is Ready. One waiting on its team, any other draft, or any
 other PR that is not Ready is counted under *Unchanged*, and shown with its blocker

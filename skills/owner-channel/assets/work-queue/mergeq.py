@@ -17,7 +17,7 @@ waits on a person rather than on CI. The owner's own unsubmitted review, which
 prdata.py reads as owner_pending_review, is always a blocker, never part of a Ready
 row; where prdata.py could not read it (owner_pending_drafts null), the row says it
 is unread, a blocker too. Each row's `ready` is the page's "Ready to merge": no
-blocker, nothing pending, and not after a PR still listed or withheld — the only case
+blocker, nothing pending, and not after a PR still open, or one not read — the only case
 in which merging it is a Needs you item. Nothing here decides a merge: the owner does.
 """
 import argparse
@@ -81,16 +81,22 @@ for n in notes:
     rows.append(dict(repo=d["repo"], pr=d["pr"], url=d["url"], title=d["title"], sha=d["sha"][:8],
                      approvals=d["approvals"], owner_merges=owner_merges, unresolved=d["unresolved"],
                      answered=d.get("answered", 0), needs_reply=d.get("needs_reply", 0), ci=ci,
-                     after=n.get("after"), group=n.get("group"), blockers=blockers,
+                     after=str(n["after"]) if n.get("after") else None, group=n.get("group"), blockers=blockers,
                      auto=auto, note=n.get("note", ""), prdataReadAt=d.get("readAt")))
 held_back = {(w["repo"], w["pr"]): w["reason"] for w in withheld}
+listed = {(r["repo"], r["pr"]) for r in rows}
 for r in rows:  # an unlisted predecessor still holds the order, and only a blocker shows it
-    why = held_back.get((r["repo"], str(r["after"])))
-    if why:
+    first = (r["repo"], r["after"])
+    if not r["after"] or first in listed:
+        continue
+    d = data.get(first)
+    if d is None:
+        r["blockers"].append(f'After #{r["after"]}, which was not read')
+    elif d["state"] == "open" and not d["merged"]:
+        why = held_back.get(first, "Not in the merge notes")
         r["blockers"].append(f'After #{r["after"]}, not listed: {why}')
 for r in rows:  # "Ready" as the page shows it: the only merge that is a Needs you item
-    waiting = r["after"] and any(x["repo"] == r["repo"] and str(x["pr"]) == str(r["after"])
-                                 for x in rows)
+    waiting = (r["repo"], r["after"]) in listed
     r["ready"] = not r["blockers"] and not r["auto"] and not waiting
 st["merge"], st["mergeWithheld"] = rows, withheld
 json.dump(st, open(a.state, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

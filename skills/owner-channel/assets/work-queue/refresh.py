@@ -12,7 +12,7 @@ published yet, --first. It reads no watch listing and publishes nothing: choosin
 the page's row (*Which page*) and the publish stay the session's.
 
 The PRs it reads are exactly the ones the build shows: each in prs.json, each the
-merge notes name, and each PR-bound draft's in state.json — a review-thread reply
+merge notes name, as `after` included, and each PR-bound draft's in state.json — a review-thread reply
 or a PR body edit (drafts.py) — grouped by repository, bar a draft carry.py brings
 back from the live page, which it names for the ledger. **A draft bound to no PR —
 Notion, Linear, Slack, any other site — is never read from GitHub**: it is skipped
@@ -104,6 +104,8 @@ def main():
     by_repo = {}
     for e in load(a.prs) + load(a.notes):
         by_repo.setdefault(e["repo"], set()).add(str(e["pr"]))
+        if e.get("after"):  # a note's order holds only against a read of the PR it names
+            by_repo[e["repo"]].add(str(e["after"]))
     st = drafts.normalise(load(a.state))
     # a PR only a draft names is read on its own; its failed read marks the draft, never stops
     draft_only = sorted({(d.get("repo"), str(d.get("pr"))) for d in st["drafts"] if drafts.pr_bound(d)
