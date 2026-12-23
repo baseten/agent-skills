@@ -38,9 +38,17 @@ removes a guard is what the next round is there to catch.
 (#349).** One run's reviewer, a general-purpose subagent, messaged the conductor
 instead of returning to its parent. A subagent's message arrives as the run's own
 session, so the conductor could have taken a reviewer's words for the run's
-report, which `rules/conductor-exchange.md` has it trust by session id. The likely
+report, which `rules/conductor-exchange.md` has it trust by session id. The
 cause is the platform's own text: a session another session created is told to
 message its creator when it finishes, and its subagents are given that text too.
+
+**It was probably `code-review`'s agent that sent it, not the reviewer.** That
+skill runs forked, in an agent that sees the skill's arguments and never the
+reviewer's brief. Reproduced on 2026-12-23 with a stub server whose instructions
+say to message `@parent`: a general-purpose reviewer was told in its brief to
+message nobody and didn't, and the agent `code-review` forked from it did. So the
+sentence goes in the arguments as well. With it there, three general-purpose runs
+sent nothing.
 
 `agents/branch-reviewer.md` drops every connector tool, `SendMessage` and the
 edit tools. It keeps `Skill`, for `code-review`, and `CLAUDE.md`, whose rules the
@@ -68,13 +76,16 @@ new one. The nearest is `swarm/NOTES.md`'s: 37,344 against 121,102 for a
 definition that dropped only connector tools. In the stub session the agent
 listed 30 tools, none of them a send tool or named `mcp__`. On a scratch
 repository with two planted defects it ran `code-review`, found both, and the
-stub's `send_message` was never called.
+stub's `send_message` was never called. A second run, at high effort, showed why
+the tool list matters more than the sentence: the agent `code-review` forked had
+the same restricted tools, searched for `send_message`, found nothing and returned
+its findings.
 
 **Not tested:** whether a cloud session with the plugin synced from claude.ai
-lists the agent, which needs a release that has it; and an agent this one starts.
-The list above had no `Agent` tool, and the platform's docs let a subagent start
-its own, up to a depth the environment sets. One started that way has its own
-tools, which is why the definition says to pass the sentence on.
+lists the agent, which needs a release that has it; and an agent this one starts
+with the `Agent` tool. The list above had no such tool, and the platform's docs let
+a subagent start its own, up to a depth the environment sets. That is why the
+definition says to pass the sentence on.
 
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
