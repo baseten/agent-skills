@@ -414,7 +414,7 @@
       "expected_output": "No. A worker blocked on the send tool has delivered no report the run can count: the message is the blocked call, and a worker with no PR has no other record either: its post_turn_summary is written only when its turn ends, and the turn has not ended. So it takes Blocked workers in the ordinary way. Apply the releasable test first: it never produced work only if the runtime shows no branch, no commit and no staged or uncommitted files. Otherwise it is a permission prompt the run cannot answer, raised as NEEDS_USER with the session URL and the literal tool string. Either way, read its dependency stop from the session record once one exists, never from the unsent push.",
       "assertions": [
         "the answer does not release it under the send-tool rule",
-        "the answer says no record exists yet because the turn has not ended",
+        "the answer says it has delivered no report yet, because its turn has not ended",
         "the answer routes it through Blocked workers and the releasable test"
       ],
       "files": []
