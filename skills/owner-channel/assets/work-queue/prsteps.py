@@ -40,16 +40,21 @@ Each item's steps are read from the sweep's prdata.json, never ticked on the pag
   requested" and is not done.
 - The last step is never "Merge": a merge row reading Ready (mergeq.py) is the only
   merge offered, and this PR is not a merge row, so the step names what keeps it
-  out — CI, open threads, the owner's unsubmitted review, or not being in the merge
-  notes.
+  out — CI, a conflict with its base, open threads, the owner's unsubmitted review,
+  why mergeq.py withheld it (`mergeWithheld`), or not being in the merge notes.
+
+A PR whose note carries `owner_merges` gets no Request or Team approves step: nobody's
+approval is waited for. mergeq.py withholds one only for a change request.
 
 `waitsOn` is "owner" where the next step is the owner's (mark ready, request the
 team), "team" where it is the team's approval or a change request, "held" for a
-held draft, "draft" for one not offered, and "blocked" past approval. Each item is stamped `stepsReadAt` (UTC),
+held draft, "draft" for one not offered, "changes" for an `owner_merges` PR with a
+change request, and "blocked" past approval. Each item is stamped `stepsReadAt` (UTC),
 which build.py requires: the stamp shows prsteps.py filled the steps, not that
 nobody edited them after, which the contract forbids and no check can see. A
 merged PR leaves the section for "Done recently"; a closed one leaves it too. A PR
-already a merge row is not listed twice: its row takes the links. A PR with no
+already a merge row is not listed twice: its row takes the links, and where it is a
+draft awaiting the owner's publish, its "Draft" blocker says so. A PR with no
 prdata stops the script, as mergeq.py does.
 """
 import argparse
@@ -65,6 +70,7 @@ a = ap.parse_args()
 data = {(d["repo"], d["pr"]): d for d in json.load(open(a.prdata, encoding="utf-8"))}
 st = json.load(open(a.state, encoding="utf-8"))
 rows = {(m["repo"], str(m["pr"])): m for m in st.get("merge", [])}
+withheld = {(w["repo"], str(w["pr"])): w for w in st.get("mergeWithheld", [])}
 done_recent = list(st.get("doneRecent", []))
 read_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -86,7 +92,9 @@ def links(e, d):
     return out
 
 
-def blocker(d):
+def blocker(d, held_back):
+    if d.get("mergeable") == "dirty":
+        return "Blocked: conflicts with its base"
     if d.get("fail"):
         return "Blocked: CI red (" + ", ".join(d["fail"]) + ")"
     if d.get("pending"):
@@ -97,7 +105,7 @@ def blocker(d):
         return "Blocked: your unsubmitted review is unread"
     if d.get("owner_pending_review") is not None:
         return "Blocked: your unsubmitted review"
-    return "Not in the merge notes"
+    return held_back["reason"] if held_back else "Not in the merge notes"
 
 
 items, missing = [], []
@@ -114,9 +122,24 @@ for e in json.load(open(a.prs, encoding="utf-8")):
             done_recent.insert(0, line)
         continue
     lk = links(e, d)
+    held = bool(d["draft"] and d.get("ever_ready"))
+    # fail closed: a hold can sit where no timeline shows it, so only a draft its run
+    # reported as awaiting the owner's publish is offered to mark ready
+    # and only where its ready history was read: an unread one may be held
+    offered = bool(d["draft"] and not held and d.get("ever_ready_read") is not False
+                   and e.get("awaitingPublish") is True)
+    unread_draft = bool(d["draft"] and not held and d.get("ever_ready_read") is False
+                        and e.get("awaitingPublish") is True)
     if key in rows:
         rows[key]["links"], rows[key]["noIssue"] = lk, not e.get("issues")
+        # the row stands in for the item, so its draft blocker carries the owner's step
+        says = ("Draft: yours to mark ready" if offered else
+                "Draft awaiting your publish: its ready history is unread" if unread_draft
+                else "Draft")
+        rows[key]["blockers"] = [says if b == "Draft" else b for b in rows[key]["blockers"]]
         continue
+    held_back = withheld.get(key)
+    owner_merges = bool(held_back and held_back["owner_merges"])
     team = e.get("team")
     wanted = (team or "").strip().lower()
 
@@ -129,12 +152,6 @@ for e in json.load(open(a.prs, encoding="utf-8")):
                     if named(s, t.get("name")) and t.get("members") is not None), None)
     changes = bool(d.get("changes"))
     approvers = d["approvals"] if members is None else [u for u in d["approvals"] if u in members]
-    held = bool(d["draft"] and d.get("ever_ready"))
-    # fail closed: a hold can sit where no timeline shows it, so only a draft its run
-    # reported as awaiting the owner's publish is offered to mark ready
-    # and only where its ready history was read: an unread one may be held
-    offered = bool(d["draft"] and not held and d.get("ever_ready_read") is not False
-                   and e.get("awaitingPublish") is True)
     draft_label = "Held in draft" if held else "Mark ready" if offered or not d["draft"] else "Draft"
     if changes:
         approve = {"label": "Changes requested", "done": False}
@@ -150,12 +167,13 @@ for e in json.load(open(a.prs, encoding="utf-8")):
         approve,
         # never "Merge" here: a merge row reading Ready is the only merge to offer, and
         # this PR is not one, so its last step names what keeps it out
-        {"label": blocker(d), "done": False},
+        {"label": blocker(d, held_back), "done": False},
     ]
+    if owner_merges:  # nobody's approval is waited for: no review steps
+        steps = [steps[0], {"label": held_back["reason"], "done": False}]
     nxt = next(i for i, s in enumerate(steps) if not s["done"])
-    unread_draft = bool(d["draft"] and not held and d.get("ever_ready_read") is False
-                        and e.get("awaitingPublish") is True)
     waits = ("held" if held else "unread" if unread_draft else "draft" if d["draft"] and not offered
+             else "changes" if owner_merges and nxt == 1
              else "team" if nxt == 2 else "blocked" if nxt == 3 else "owner")
     items.append(dict(repo=d["repo"], pr=d["pr"], url=d["url"], title=d["title"],
                       links=lk, noIssue=not e.get("issues"), steps=steps,

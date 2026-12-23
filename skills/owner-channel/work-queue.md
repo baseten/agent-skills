@@ -50,7 +50,10 @@ go in the chat — a line beside the link, never a *Needs you* item.
    cannot read comes out unread, never guessed: a draft's ready history, so no
    "Mark ready" is offered on it; the PR's requested teams; and the draft count
    of the owner's pending review, which is still seen and still blocks. `mergeable`
-   `unknown` stays `unknown`; read the PR once more where it matters. A `--team`
+   `unknown` stays `unknown`, by any route, and blocks a merge row. `refresh.py` names each such row:
+   run the build once more before publishing or reporting, the live page read again first,
+   and that PR too where the reads are a document. Every output of the turn takes the later
+   run's PR facts; still `unknown`, publish it so. A `--team`
    slug comes only from `get_teams`, which lists the user's own teams, so for
    any other team pass none. The default branch's CI on this route is its
    Actions workflow runs (`actions_list`, `list_workflow_runs`, on that branch),
@@ -86,16 +89,19 @@ the workstream, `prs.json` and the merge notes from the ledger, and
 listing (*Which page*) and the live version (*Publishing*); then **run
 `refresh.py`**, the whole pipeline in its order: `prdata.py` as part of the
 sweep's read of every open PR of a run in this ledger, every PR the merge notes
-name and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
+name, `after` included, and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
 run's PR reads its reviews too), each repository by its route above; then `mergeq.py`,
-`prsteps.py` and `prune.py` over that output — never a second read of the forge
+`prsteps.py` and `prune.py` over that output — never a second read of the forge, bar that re-run
 (`conductor`, *The status snapshot*); then `sessions.py`, then `carry.py` over the live version, then `build.py`.
 It prints the page's path, what changed and `decisions open: N`. Running the steps by hand is the same
 build, never a shortcut past one. **Every link is a recorded URL** — a local session, which has none, shown as text — a PR's
 `html_url`, a thread's `html_url` as carried — never one built from a repository
 name. **The merge notes** — the order and blockers the owner gave for PRs waiting on
 their merge — **are kept in the ledger**, and the notes file is written from it each
-build. **On an interactive page every option of an open decision carries its
+build. **A note carries `"owner_merges": true` only where the ledger records the owner's
+own words that they merge that repository's PRs without approval**; then every noted PR
+of that repository carries it, dependency-bot ones included. It waives the approval
+alone, and lets no session merge. **On an interactive page every option of an open decision carries its
 `ruling`**, and **every decision a `status`** (`open`, `answered`, `progress`, `yours`
 or `done`): `build.py` refuses a state where either is missing, rather than publish a
 card whose answer could not be recorded. So an interactive build first writes any
@@ -125,8 +131,9 @@ pointed to:
   a member reviews, and is then checked only where the caller passes `--team`
   with its slug;
 - **never "Merge"**: merging is offered only on a merge row reading Ready, so an
-  item's last step names what keeps it out — CI, open threads, the owner's
-  unsubmitted review, or the merge notes.
+  item's last step names what keeps it out — CI, a conflict, open threads, the owner's
+  unsubmitted review, `mergeq.py`'s reason for withholding it, or the merge notes. An
+  `owner_merges` PR has no Request or Team approves step.
 
 The page offers no tick, and **steps are never written by hand**: `build.py`
 refuses an item without `prsteps.py`'s `stepsReadAt` stamp, which catches steps it
@@ -149,9 +156,14 @@ gather them, returning only compact JSON.
 item's `group` naming one, above "When there's time", which holds only what the
 report puts at low urgency.
 
-**The merge rows list, never decide**: a row exists only for a PR the merge notes
-name, and reads "Ready" (`mergeq.py`'s `ready`) only as `conductor`, *The status
-snapshot*, defines it — never that a merge gate passed. A layer may add
+**The merge rows list, never decide**: a row exists only for an open PR the merge notes
+name, with no change request, and approved by any person or marked `owner_merges`.
+`refresh.py` prints every other open PR they name, with why it is withheld, and the report
+names each that has no item on the page, such as a dependency bot's. A row
+reads "Ready" (`mergeq.py`'s `ready`) only as `conductor`, *The status snapshot*, defines
+it: also not a draft, read as having no conflict with its base, no open thread, checks
+green, no PR it comes after still open, and no blocker — never that a merge gate passed.
+A draft's row says where marking it ready is the owner's step. A layer may add
 `--pending-blocker` patterns. **The owner's own unsubmitted review is always a
 blocker**, "Your unsubmitted review: k drafts", or "unread" where its comments are
 (*Which page*). Threads are read as that section says too, and each shows as a count:
