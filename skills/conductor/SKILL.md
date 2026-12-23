@@ -451,10 +451,31 @@ never by title alone. **What can be read where it lives is linked, never copied.
 
 A clear's dump adds what `context-clear.md` names.
 
+**On a `github-issue` ledger the body holds live state, and prompts and handovers are
+comments on the ledger issue:**
+
+- Each dispatch prompt as sent, under a line naming the run's title and session link, is
+  one comment, posted at once. Each run's latest handover is another, which a newer one
+  edits. The run's row links both. **These comments are part of the ledger**: what goes "in
+  the ledger" is there once its comment is read back, and whatever reads a prompt or
+  handover opens it from the row. One still in the body moves to its comment at the next
+  write.
+- Each comment's id, with the author its read-back showed, joins the own-write ids. **Only
+  a comment whose id and author both match that record is read as ledger**, whatever
+  another one says.
+- **The body is written once a turn, at its end**, bar a ruling, or another entry a rule
+  wants recorded before an act: that is written before the act, with the turn's other
+  changes so far.
+- Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
+  into a file, edit it there and send it from the file (`gh api -X PATCH
+  repos/<repo>/issues/<n> -F body=@<file> --silent`), so an update never prints it. Read it
+  back into a second file and compare the two, a footer the transport adds aside: a body
+  over the limit is answered as a success and not saved.
+
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
 nothing else — on a quiet one, only the settings it moved — and keeps no changelog. Where a
 write leaves the body past about 70% of its platform's established limit (Linear's;
-none is established for a GitHub issue or a Notion page), move closed history out — posted
+262,144 bytes for a GitHub issue; none is established for a Notion page), move closed history out — posted
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
 bar the seed's — leaving one line that points at it.
 

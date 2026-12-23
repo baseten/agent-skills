@@ -789,7 +789,7 @@ created before an id change would read as another session's.
 
 **Why a size budget, at about 70% (same deployment, day 11):** "maintained, not appended to" did not hold. The changelog kept every line since day one, and posted or superseded drafts stayed in the body, until a Linear document save was refused at 250,000 characters (`rules/linear-mechanics.md`, *Documents*). A refused ledger write loses the sweep's record, so the budget acts well before the cap: at about 70% the history that the body does not need — changelog lines older than the last clear, drafts no longer pending — leaves the body for the document's history or a linked archive document, with a one-line pointer. The state never moves, since the body is what a restart reads. It names the platform's limit rather than a number so another tracker's cap applies the same way.
 
-**Why a `document-store-page` is named beside `github-issue` (review of #248, folded into the drafts change, 2026-11-27):** the budget named Linear's cap and said none is established for a `github-issue` ledger, and left the Notion-page fallback unnamed, which a reader could take as covered by Linear's number or as forgotten. No cap on a Notion page's body has been observed here, so it is stated in the same place as not established, and the budget does not reach it yet. **How the budget and the drafts agree:** a pending draft is state and stays in the body in full; it moves out once posted or superseded, and "posted" is the event `work-queue.md`, *Drafts to post* (`owner-channel`), defines — read at its site, or for a Notion or Slack draft the owner's tick read back — so the page and the ledger close a draft on one event. Scenario: `a-notion-page-ledger-has-no-size-budget-yet`.
+**Why a `document-store-page` is named beside `github-issue` (review of #248, folded into the drafts change, 2026-11-27):** the budget named Linear's cap and said none is established for a `github-issue` ledger, and left the Notion-page fallback unnamed, which a reader could take as covered by Linear's number or as forgotten. *(Since #360 an issue body's limit is established, below; the Notion page's is not.)* No cap on a Notion page's body has been observed here, so it is stated in the same place as not established, and the budget does not reach it yet. **How the budget and the drafts agree:** a pending draft is state and stays in the body in full; it moves out once posted or superseded, and "posted" is the event `work-queue.md`, *Drafts to post* (`owner-channel`), defines — read at its site, or for a Notion or Slack draft the owner's tick read back — so the page and the ledger close a draft on one event. Scenario: `a-notion-page-ledger-has-no-size-budget-yet`.
 
 **The ledger shrunk to pointers (#312, owner's words: "we should shrink the ledger as much as possible for sure, pointers to relevant places and settings").** The section was a list of everything a conductor knew, and most of it had a better home a restart reads anyway. The test applied to each field: *what would a restart lose without it?*
 
@@ -802,6 +802,28 @@ created before an id change would read as another session's.
 The size budget stays, with its example changed from changelog lines to retired runs' prompts and handovers and posted drafts, the parts that still grow. A handover whose issues are open is state and stays.
 
 **Why a row records its title and whether it was adopted (#327 review):** the sweep and the work queue read both, and neither can be read where the session lives once it is archived. The clear's additions stay in `context-clear.md`, pointed at rather than listed.
+
+**Why prompts and handovers are comments on a `github-issue` ledger (#360, 2026-12-23):** the ledger is one issue body, and the GitHub MCP tools replace a body whole, so every row edit sent the whole ledger through the model, with each run's prompt and handover in it word for word. They are the long texts, they change least, and only a dispatch, a retirement or a restart reads them. Of #312's fields kept whole, these two moved out of the body and none was shortened. A run has at most one handover comment and one comment per dispatch prompt.
+
+- **Why the comment counts as "in the ledger":** *6. Dispatch*, `retire.md` and `rules/conductor-exchange.md` all say "in the ledger", some of it protected rule 9's text. One definition here keeps each of them true as written, and the handover is as durable before an archive as it was in the body.
+- **Why the prompt's comment opens with the title and session link:** the body is written at the turn's end, so a turn lost before then would leave a prompt with no session beside it. *6. Dispatch* wants the id and the prompt recorded at once.
+- **Why id and author:** anyone who can comment on the issue can write something that looks like a handover, and content is never proof of authorship (`rules/posting-identity.md`). This limits only what is read as ledger. The owner's own comment there is still read as any comment of theirs is.
+- **Why an entry a rule wants before an act is written before it:** the issue named rulings. `retire.md` also records a moved PR before an archive, and a clear records its proposal first. Batching those to the turn's end would have contradicted both. Such a write carries the turn's other changes, so a new handover's link is in the body before the archive that a ruling allows.
+- **Why `gh api` comes first for the body:** `rules/posting-identity.md` puts an MCP tool ahead of the CLI where the skill states no order. The MCP tool takes the body as an argument, which is the cost this change removes. Comments keep the usual order.
+
+**The issue body's limit (#360, run 2026-12-23):** on a scratch issue, closed as not planned (#370), with `gh api -X PATCH repos/<repo>/issues/<n> -F body=@<file>`:
+
+| body sent | bytes | result |
+|---|---|---|
+| 65,537 ASCII characters | 65,537 | saved |
+| 262,144 ASCII characters | 262,144 | saved |
+| 262,145 ASCII characters | 262,145 | **`HTTP/1.1 200 OK`, the sent body echoed, nothing saved**: three reads over 15 seconds showed the old body and the old `updated_at` |
+| 131,072 two-byte characters | 262,144 | saved |
+| 131,073 two-byte characters | 262,146 | answered the same way, nothing saved |
+| 65,536 four-byte characters | 262,144 | saved |
+| 65,536 four-byte characters and one more | 262,145 | answered the same way, nothing saved |
+
+So the limit is 262,144 bytes, 70% of it is about 183,500, and **the refusal is silent for a body**, which is why the read-back compares the text and never trusts the status. A comment has the same limit and is refused aloud: `HTTP 422`, `body is too long (maximum is 65536 characters)`, though 65,595 characters had been saved in one. Bisecting comment edits, the most accepted was 262,086 bytes, to which the transport added a 58-byte footer of its own. The figure in GitHub's message is not the limit observed, and neither is documented, so a later refusal below it is a new fact to record here. Only `gh api` was run, not the MCP tools. Scenarios: `a-handover-on-a-github-issue-ledger-goes-to-a-linked-comment`, `retiring-reads-the-handover-from-its-comment`, `another-authors-comment-on-the-ledger-issue-is-not-ledger`; #148 no longer says a GitHub issue has no limit.
 
 ## The owner's channel
 
