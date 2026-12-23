@@ -172,6 +172,17 @@ required before merge while it was regularly deferred.
   on that clause is what shows it.
 - **One re-check, then stop**, because mechanism 2 has no last round: each fix to a section
   that keeps failing introduces the next finding, and the section is the problem.
+- **An unfinished check is held by draft state, not by the merge gate**, on the owner's ruling
+  of 2026-12-23. The gate is read by every repository, and it already refuses an explicitly
+  held draft, so this repository's own rule is enough. A promotion convention ("mark it ready
+  once the check is done") would not hold: the merge path publishes an ordinary draft itself.
+  So the owner marks it ready.
+- **A ready PR needs the other half**, because no run returns a PR to draft. There the
+  re-read comes before the push, as part of verification. Until the push, the finding's
+  thread or failed check holds the gate. A re-read that could not run leaves `repair-pr`
+  returning `FAILED`, which resolves nothing.
+- **One re-read per later round, never repeated after its own fixes**, on the same ruling.
+  Repeating it would rebuild the loop the single re-check ended.
 
 ## Model choice
 

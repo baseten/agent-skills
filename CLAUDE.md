@@ -341,6 +341,21 @@ change** gets these steps, once each, before its PR is ready:
    after them. A new problem in the same section is not patched again. It means a simpler
    rule, or a question to the owner.
 
+**An unfinished check holds the merge; an owed pinning round does not.**
+
+- **Before the PR is ready.** A PR that changes a rule stays in draft while any of this check
+  is unfinished, and only the owner marks it ready once it is done. Such a draft is an
+  explicitly held one (`rules/draft-state.md`), so no run publishes or merges it, and a run
+  that cannot tell whether the check was finished treats it as held. Judge this when the PR
+  opens, not at run start: a PR whose check is finished by then opens as it otherwise would.
+- **Once the check is done, or the PR is ready.** Each later review round or repair that
+  changes a rule gets **one fresh re-read** in place of the four steps' read, evals and
+  re-check: one reader, briefed as step 2 says and answering both its questions, given the
+  text that round changed, old against new. Fix what it finds once. Those fixes are not read
+  again. The re-read is part of that round's verification, so it runs before the push, and
+  one that cannot be run is a failed check: the round's threads stay open and the merge
+  stays held.
+
 ## Open a draft PR as soon as you push
 
 Before the branch has anything worth reviewing on it, unless a running skill opens the branch's PR
