@@ -68,7 +68,7 @@ says the page is read-only, with the recorded reason, and that answers go in the
    not check runs.
 3. **Otherwise, plain REST reads** — any this session may make other than a barred
    `gh`, as where the MCP server and GraphQL are unavailable too — written into the
-   REST form of that same document and run with `--from-json`: review threads come from `pulls/{n}/ccr/review_threads` with `pulls/{n}/comments`,
+   REST form of that document and run with `--from-json`: review threads come from `pulls/{n}/ccr/review_threads` with `pulls/{n}/comments`,
    and the ready history, the requested teams and the owner's pending review are all
    read.
 4. **Where none is available, no page is built**: the session takes the first
