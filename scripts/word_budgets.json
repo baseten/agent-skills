@@ -187,7 +187,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3896,
+      "budget": 3890,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -219,7 +219,7 @@
       "target": 1500
     },
     "rules/run-start.md": {
-      "budget": 1161,
+      "budget": 1169,
       "target": 1500
     },
     "rules/wake-budget.md": {

@@ -79,7 +79,12 @@ company layers on one account would also stop every run over a skill both extend
   asked for it to count as an unknown repository, since a run can be started from
   an unrelated checkout. That would keep every layer on every run given such a
   URL, so two company layers would stop those runs again. A fork's checkout
-  falls back the same way: a layer that should cover the fork lists it.
+  falls back the same way: a layer that should cover the fork lists it. The cost
+  is an epic run from an unrelated checkout: it skips the layer, and says so.
+- **An existing branch's repository is the one that holds it,** since its issue may
+  live in another.
+- **A malformed line keeps the layer,** as a comma-separated list or an empty value
+  would otherwise match nothing and drop it everywhere.
 - **The general rule reads the file.** A session choosing a skill sees only names
   and descriptions (below). Without the instruction to open the layer's SKILL.md
   it would pick the layer, which would then be the invoker and never dropped.
@@ -91,8 +96,8 @@ company layers on one account would also stop every run over a skill both extend
 - **A conductor is judged by its home repository,** since it covers several
   repositories and its ledger, title and policy come from that one.
 - **The skipped line** is what makes a wrong pattern visible. Without it, a typo
-  in `applies-to` looks the same as no layer installed. A coordinated run's reports
-  carry it too, since its conductor doesn't see the run's own output.
+  in `applies-to` looks the same as no layer installed. It stays in the
+  run's own output: a conductor's reports and ledger carry only the version line.
 
 **Why the layer must invoke the generic skill in its own session.** The loop
 guard is the session's own context. A layer that ran the generic skill through a

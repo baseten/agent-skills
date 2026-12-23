@@ -36,9 +36,9 @@ One name, bare or under any namespace prefix (`<namespace>:<name>`, as a plugin 
 
 **Then drop every layer whose `applies-to` patterns all miss the run's repository, and count what is left.**
 
-- **The run's repository** is the one it is to work on: named as its target by the invocation's URL or `owner/repo` argument — a link a brief only cites is not that — else the working repository's `origin`; for a `conductor`, its home repository. Where the target is several repositories, a pattern covering any one of them keeps the layer.
+- **The run's repository** is the one it is to work on: named as its target by the invocation's URL or `owner/repo` argument — not a link a brief only cites, nor the issue behind an existing branch — else the working repository's `origin`; for a `conductor`, its home repository. Where the target is several repositories, a pattern covering any one of them keeps the layer.
 - **The patterns are the loaded copy's** where a name has several on disk: never a copy in `skills/.trash/` or a folder the synced plugins' `manifest.json` lists as stale, and in the cache the version `plugins/installed_plugins.json` names.
-- **Never dropped, whatever its patterns say: the layer that invoked this skill.** A layer also stays where it has no `applies-to`, where its frontmatter can't be read or the loaded copy can't be told from one that disagrees, and where the run's repository can't be told.
+- **Never dropped, whatever its patterns say: the layer that invoked this skill.** A layer also stays where it has no `applies-to` or one that is not such patterns, where its frontmatter can't be read or the loaded copy can't be told from one that disagrees, and where the run's repository can't be told.
 
 | found | act |
 |---|---|
@@ -73,4 +73,4 @@ skipped <layer>: applies to <patterns>
 
 A layered skill prints its own line before it invokes the skill it extends, which then prints its own, so a layered run names both versions. **Where the line lands in a forge write** — a ledger row on a forge, a checkpoint comment — its commit is written as the *authored write form* shared rule writes any SHA there: bare, never in a code span, and as `owner/repo@sha` taken from `.source`'s `repo` where that names another repository.
 
-**A coordinated run's reports carry the version line, and any `skipped` line, as well** — the *conductor exchange* shared rule, *Reports*, says where.
+**A coordinated run's reports carry the version line as well** — the *conductor exchange* shared rule, *Reports*, says where.
