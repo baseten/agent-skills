@@ -550,7 +550,7 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
     return 0
 
 
-def _served_problem(answer_dir: Path, model: str) -> str | None:
+def _served_problem(served_json: Path, model: str, grade: Path) -> str | None:
     """Why an answer can't be credited to `model`, or None where it can.
 
     served.json is the JSON result `claude -p --output-format json` prints. Its
@@ -559,7 +559,7 @@ def _served_problem(answer_dir: Path, model: str) -> str | None:
     names its model too, over a reply that is the error's text.
     """
     try:
-        result = json.loads((answer_dir / "served.json").read_text(encoding="utf-8"))
+        result = json.loads(served_json.read_text(encoding="utf-8"))
         served = sorted(result["modelUsage"])
         failed = result.get("is_error")
     except FileNotFoundError:
@@ -568,7 +568,12 @@ def _served_problem(answer_dir: Path, model: str) -> str | None:
         return "served.json names no model"
     if failed:
         return "the run ended in an error"
-    return None if served == [model] else f"served by {', '.join(served) or 'no model'}"
+    if served != [model]:
+        return f"served by {', '.join(served) or 'no model'}"
+    # A packet run again leaves the last answer's grade beside the new one.
+    if grade.exists() and grade.stat().st_mtime_ns < served_json.stat().st_mtime_ns:
+        return "graded before its answer was re-run"
+    return None
 
 
 def score(round_dir: Path) -> int:
@@ -588,20 +593,15 @@ def score(round_dir: Path) -> int:
     for arm in meta["arms"]:
         results[arm] = {}
         for sid in meta["scenarios"]:
-            answer_dir = round_dir / arm / answered_in.get(sid, f"eval-{sid:02d}")
+            g = round_dir / arm / f"eval-{sid:02d}" / "grading.json"
             if arm in models:
-                problem = _served_problem(answer_dir, models[arm])
+                answer_dir = round_dir / arm / answered_in.get(sid, f"eval-{sid:02d}")
+                problem = _served_problem(answer_dir / "served.json", models[arm], g)
                 if problem:
                     missing.append(f"{arm}/eval-{sid:02d} ({problem})")
                     continue
-            g = round_dir / arm / f"eval-{sid:02d}" / "grading.json"
             if not g.exists():
                 missing.append(f"{arm}/eval-{sid:02d}")
-                continue
-            # A packet run again leaves the last answer's grade beside the new one.
-            if arm in models and (g.stat().st_mtime_ns
-                                  < (answer_dir / "served.json").stat().st_mtime_ns):
-                missing.append(f"{arm}/eval-{sid:02d} (graded before its answer was re-run)")
                 continue
             gd = json.loads(g.read_text(encoding="utf-8"))
             exps = gd.get("expectations")

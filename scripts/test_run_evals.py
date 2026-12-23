@@ -767,10 +767,10 @@ def guard_a_stale_grade_is_not_counted() -> list[str]:
     the wrong model's grade, now under a served.json that names the right one.
     """
     failures = []
-    check = "if arm in models and (g.stat().st_mtime_ns"
+    check = "if grade.exists() and grade.stat()"
     for label, load, expect in (
         ("intact", _load, True),
-        ("guard neutered", lambda: _load_edited(check, "if False and (g.stat().st_mtime_ns"), False),
+        ("guard neutered", lambda: _load_edited(check, "if False and grade.stat()"), False),
     ):
         for batch, answer_dir in ((1, "eval-00"), (2, "batch-01")):
             with tempfile.TemporaryDirectory() as td:
