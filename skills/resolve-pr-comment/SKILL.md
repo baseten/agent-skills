@@ -449,14 +449,6 @@ reconstruct from a thread URL defeats the whole rule. Every `NEEDS_USER`
 question item: a no-action entry and a deferred-repair item name the same thread
 and are read by the same person. Row 1 is what "thread URL" means here.
 
-**Where the session has a notification channel, notify as well as record.** The
-record is the durable half and the notification is not: **a subscription dies
-with the session that armed it**, so a person may never see the notification, and
-nothing may depend on their having seen it. The item is complete when it is
-recorded; the notification is a courtesy that shortens the wait. Never post the
-notification into the thread — that is the reply this whole section exists to
-withhold.
-
 ### The draft reply
 
 Escalating a question without the work of answering it wastes what this pass
@@ -727,9 +719,3 @@ After completing all steps, summarize:
   it is the person reading this output, who posts what they choose to post as
   themselves — subject to the kind split above, since a decision-only draft is
   one they decide rather than one they post. A count supports none of that.
-
-- **Whether a notification was sent for each `NEEDS_USER` item, and on what
-  channel** — or that no channel was available. The record above is what the
-  caller and the merge gate read; this line only says whether anyone was told
-  sooner. Never report a notification as delivery: the subscription may have
-  died with the session that armed it (*What a question item must contain*)
