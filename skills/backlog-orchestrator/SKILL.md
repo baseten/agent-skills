@@ -257,8 +257,7 @@ The limits and their defaults are the keys under *Policy keys and defaults*; an 
 
 - **a slot is held by** every open PR this run tracks, created or adopted, and by every implementation worker in flight from dispatch until its PR exists, it returns without one, or lost-worker recovery declares it lost. Repair workers hold none;
 - **a slot is released** the moment its PR is merged **or closed unmerged**, never deferred to settle;
-- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other;
-- **where the runtime gives a restart no session list** — subagents, some remote runtimes — it cannot see workers a previous parent left running. It can then open up to `concurrent-workers` over the cap, and may resume an adopted branch beside a worker still on it: report that restart as possibly over the cap by that bound.
+- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other.
 
 **When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop.** Start that many in scheduling order — DAG readiness first, then how much downstream work each unblocks — and name the deferred ones in the checkpoint output, for the next invocation to adopt. A different cap comes from the invocation; a `0` there is treated as `references/agent-policy.md`, *Fail-closed handling*, treats one. Work already adopted is not newly started at a restart.
 
