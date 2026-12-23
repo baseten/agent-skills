@@ -61,8 +61,9 @@ metadata:
 ```
 
 `applies-to` takes space-separated patterns, each `owner/*` or `owner/repo`, in
-any case. On any other repository the generic skill runs as itself and prints a
-line naming the layer it skipped, unless you started the layer yourself. A layer without `applies-to` is used everywhere.
+any case. On any other repository the generic skill runs as itself, unless you
+started the layer yourself. A skill that starts a run also prints a line naming
+the layer it skipped. A layer without `applies-to` is used everywhere.
 
 The general rules are `global-instructions.md`. The plugin's SessionStart hook
 prints them under **General rules (agent-skills plugin)** at every session

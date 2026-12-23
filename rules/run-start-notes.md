@@ -75,6 +75,11 @@ company layers on one account would also stop every run over a skill both extend
   repository's issue would drop the layer for the repository the run works in. It
   also found no answer for an orchestrator whose issues span repositories: there
   one covered repository is enough, since that work needs the company's rules.
+- **A tracker URL that names no repository falls back to `origin`.** The review
+  asked for it to count as an unknown repository, since a run can be started from
+  an unrelated checkout. That would keep every layer on every run given such a
+  URL, so two company layers would stop those runs again. A fork's checkout
+  falls back the same way: a layer that should cover the fork lists it.
 - **The general rule reads the file.** A session choosing a skill sees only names
   and descriptions (below). Without the instruction to open the layer's SKILL.md
   it would pick the layer, which would then be the invoker and never dropped.
@@ -86,7 +91,8 @@ company layers on one account would also stop every run over a skill both extend
 - **A conductor is judged by its home repository,** since it covers several
   repositories and its ledger, title and policy come from that one.
 - **The skipped line** is what makes a wrong pattern visible. Without it, a typo
-  in `applies-to` looks the same as no layer installed.
+  in `applies-to` looks the same as no layer installed. A coordinated run's reports
+  carry it too, since its conductor doesn't see the run's own output.
 
 **Why the layer must invoke the generic skill in its own session.** The loop
 guard is the session's own context. A layer that ran the generic skill through a
@@ -298,3 +304,18 @@ packet and an arm-blind grader, passed every assertion on the new arm (19 of 19)
 and 7 of 19 on the old; every disagreement was a gain, none a loss. The rule is
 pinned there rather than in each consumer's evals because every consumer reads
 the same bundled rule through a one-line pointer.
+
+**`applies-to` (2026-12-23, issue #348).** `conductor` #178–#180 pin it: a layer
+scoped to another owner is dropped, two layers leave the one that matches, and an
+invoking layer whose patterns miss is kept. A two-arm round against `origin/main`
+on Haiku ran them with #69, #70 and #132, which hold for a layer without the
+line. The old arm passed 3 of 12 assertions on the new three and the new arm all
+12: the old text handed off to the wrong company's layer, and stopped to ask
+between two. #69, #70 and #132 reached the same verdict on both arms (11 of 12
+old, 10 of 12 new). The misses there were the grader counting the layer search,
+or this rule's own file, as a read before the hand-off, and an answer that did
+not mention the prefixed copy. After the pre-PR review changed the text, one new-arm reader
+repeated #69 and #178–#180, again with the right verdict on each and 14 of 16
+assertions. One miss was a policy reference the reader opened while answering
+several scenarios at once; the other was arguments #180 did not ask for, and its
+question now does. That wording has not been run.

@@ -73,4 +73,4 @@ skipped <layer>: applies to <patterns>
 
 A layered skill prints its own line before it invokes the skill it extends, which then prints its own, so a layered run names both versions. **Where the line lands in a forge write** — a ledger row on a forge, a checkpoint comment — its commit is written as the *authored write form* shared rule writes any SHA there: bare, never in a code span, and as `owner/repo@sha` taken from `.source`'s `repo` where that names another repository.
 
-**A coordinated run's reports carry the line as well** — the *conductor exchange* shared rule, *Reports*, says where.
+**A coordinated run's reports carry the version line, and any `skipped` line, as well** — the *conductor exchange* shared rule, *Reports*, says where.
