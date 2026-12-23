@@ -34,6 +34,48 @@ dropped finding coming back, which step 2 answers without a second argument,
 unless a fix since has changed the code the first answer rested on: a fix that
 removes a guard is what the next round is there to catch.
 
+**Why the reviewer has its own agent, and its brief says to message nobody
+(#349).** One run's reviewer, a general-purpose subagent, messaged the conductor
+instead of returning to its parent. A subagent's message arrives as the run's own
+session, so the conductor could have taken a reviewer's words for the run's
+report, which `rules/conductor-exchange.md` has it trust by session id. The likely
+cause is the platform's own text: a session another session created is told to
+message its creator when it finishes, and its subagents are given that text too.
+
+`agents/branch-reviewer.md` drops every connector tool, `SendMessage` and the
+edit tools. It keeps `Skill`, for `code-review`, and `CLAUDE.md`, whose rules the
+review applies. It names no model, so it runs on the session's.
+
+**The sentence is needed with the agent too.** `disallowedTools: mcp__*` removes a
+server's tools and leaves its instructions. In the review run below, the agent
+reported that a server's instructions had asked it to message its creator, and
+that it hadn't because its brief said not to. The two research briefs, in
+`plan-feature` and `write-spec`, carry the sentence for the same reason.
+
+**What was measured (2026-12-23, Claude Code 2.1.357, Haiku):** the tree
+`scripts/build_plugin_release.sh` builds, loaded with `claude -p --plugin-dir` in
+a cloud container, listed `agent-skills:branch-reviewer`. Tokens for a one-word
+reply:
+
+| session | `branch-reviewer` | general-purpose |
+| --- | --- | --- |
+| `claude -p`, no connectors | 30,953 | 31,951 |
+| `claude -p`, one stub server with 201 tools | 27,616 | 34,762 |
+| the cloud session itself, with its connectors | not run | 121,599 |
+
+A session finds an agent only at its start, so the last row has no figure for the
+new one. The nearest is `swarm/NOTES.md`'s: 37,344 against 121,102 for a
+definition that dropped only connector tools. In the stub session the agent
+listed 30 tools, none of them a send tool or named `mcp__`. On a scratch
+repository with two planted defects it ran `code-review`, found both, and the
+stub's `send_message` was never called.
+
+**Not tested:** whether a cloud session with the plugin synced from claude.ai
+lists the agent, which needs a release that has it; and an agent this one starts.
+The list above had no `Agent` tool, and the platform's docs let a subagent start
+its own, up to a depth the environment sets. One started that way has its own
+tools, which is why the definition says to pass the sentence on.
+
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
 which is the method `docs/review-fix-workflow.md` argues for.
