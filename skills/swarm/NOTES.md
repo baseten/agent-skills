@@ -55,7 +55,8 @@ the session started, each `model: haiku`, each run through the Agent tool with
 `Reply with the single word: ready`, reading the tokens the result reports. They
 set nothing, `disallowedTools` (`mcp__*`, `Skill`, or both), or `tools: Read`,
 the last with and without `omitClaudeMd: true`; two set `tools: Read,
-mcp__github` or `Read, mcp__Linear` and cost what Read alone did. Everything 121,102 tokens, without MCP tools 37,344,
+mcp__github` or `Read, mcp__Linear` and cost what Read alone did. In tokens:
+everything 121,102, without MCP tools 37,344,
 Read alone without `CLAUDE.md` 3,929 (README, *Running the evals*, has the
 table). The agent definition is the only per-worker switch found that is both
 documented and tried. Documented and not used: `disableClaudeAiConnectors` and
