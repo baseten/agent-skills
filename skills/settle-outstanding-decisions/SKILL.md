@@ -155,7 +155,7 @@ So **show the owner the complete record as it will be posted, and post it once t
 | the re-read finds | do |
 | --- | --- |
 | a person other than the owner in the thread, whenever they commented; an author whose type cannot be read; or the read failed | **post nothing there**, whatever was approved: hand it over as above, with each comment the owner has not seen; a rejected-draft record goes on the PR's conversation |
-| only bots and the owner, with a comment the owner was not shown | post nothing yet: show it and ask again whether to post. A new approval gets its own re-read |
+| only bots and the owner, with a comment the owner was not shown | post nothing yet: show it and ask again whether to post. A new approval gets its own re-read. **Declined or unanswered**, the ruling still stands: hand its record over as above, and write a rejected-draft record only where the owner rejects the text |
 | only bots and the owner, and nothing new | post it |
 
 **The owner-ruling marker says whose *content* this is**, never whether the owner approved the text — that is in this skill's output (NOTES).

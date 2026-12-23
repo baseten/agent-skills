@@ -193,7 +193,7 @@ Where the repository opted in through `auto-merge`, evaluate **invariant 12's ga
 - a re-review that finds something: the PR is not clean, does not merge, and takes the ordinary repair path as a ready PR;
 - an **explicitly held draft** reaches none of this: excluded from the gate outright — neither published nor merged, reported as held.
 
-**Executing the merge** follows `settle-and-merge`, *Merge behavior*, which scopes the gate's `merge-stack` authorization to exactly this PR. A merge ends supervision: reconcile tracker completion where there is an issue, then return the merge with the gate conditions it passed on, and each descendant restacked with its new head and any `Repair-Pass:` ids dropped, as `settle-and-merge` returned them.
+**Executing the merge** follows `settle-and-merge`, *Merge behavior*, which scopes the gate's `merge-stack` authorization to exactly this PR. A merge ends supervision: reconcile tracker completion where there is an issue, then return the merge with the gate conditions it passed on, and each caller push `settle-and-merge` returned, whole: the branch, its new head, and any dropped `Repair-Pass:` ids with their other `Repair-*` trailers.
 
 # Completion
 
