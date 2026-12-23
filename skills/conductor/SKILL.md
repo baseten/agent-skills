@@ -213,7 +213,8 @@ evidence**: the session's record decides what it is.
    version line is unreadable, never guessed. A stale run is a *Decide* item, "running an
    older contract": read `retire.md`, *A stale run*, before reporting or asking it.
 6. **Read the forge as well**, which is the state where sessions are missing: the epics
-   and issues the ledger lists; each run's open PRs and integration branch; its PRs merged
+   and issues the ledger lists; each run's open PRs and integration branch; every other PR the merge notes name,
+   `after` included; each run's PRs merged
    since the last sweep, and by whom; issues opened since; and on each open PR **a review
    in state `PENDING` by the owner's account, with its comment count** — unread unless
    `gh api user` is the owner's login, its count unread through the GitHub MCP tools.
@@ -229,7 +230,8 @@ evidence**: the session's record decides what it is.
 **Every sweep takes one snapshot — all that its steps read and *3. Reconcile* verified,
 with its read time — and every output of its turn renders from it**: the report, the
 owner's channel, the ledger update and the check-in's prompt. Nothing is assembled from
-a later re-read or an earlier turn, and an item in one output is in every output showing
+a later re-read or an earlier turn, bar one: noted PRs whose mergeable state read `unknown`
+are read once more before any output, and that read replaces the first in all of them. An item in one output is in every output showing
 its kind. It is written nowhere as itself.
 
 **An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,

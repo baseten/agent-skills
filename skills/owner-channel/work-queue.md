@@ -51,8 +51,9 @@ go in the chat — a line beside the link, never a *Needs you* item.
    "Mark ready" is offered on it; the PR's requested teams; and the draft count
    of the owner's pending review, which is still seen and still blocks. `mergeable`
    `unknown` stays `unknown`, by any route, and blocks a merge row. `refresh.py` names each such row:
-   run the build once more before publishing, that PR read again first where the reads are
-   a document. The later run is the turn's snapshot; still `unknown`, publish it so. A `--team`
+   run the build once more before publishing or reporting, the live page read again first,
+   and that PR too where the reads are a document. Every output of the turn takes the later
+   run's PR facts; still `unknown`, publish it so. A `--team`
    slug comes only from `get_teams`, which lists the user's own teams, so for
    any other team pass none. The default branch's CI on this route is its
    Actions workflow runs (`actions_list`, `list_workflow_runs`, on that branch),
