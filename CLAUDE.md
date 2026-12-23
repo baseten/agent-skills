@@ -304,8 +304,7 @@ contradiction with its location rather than committing a fix that creates it.
 **Wording that cannot change a decision needs only the sweep and the deterministic checks**
 (*Checks*). A cut, a move or a reorganisation of rule text is never in that class, whatever
 it is meant to preserve, and neither is a rewording you are unsure of. **Every other rule
-change** gets these steps, once each, finished before its PR is opened ready or published.
-That orders the work; it is no rule that holds a PR in draft.
+change** gets these steps, once each, before its PR is ready:
 
 1. **Classify, edit and sweep**, as the sections above say. Before a cut, list every
    condition the section holds, from the old text.
@@ -314,17 +313,17 @@ That orders the work; it is no rule that holds a PR in draft.
    message, PR text, review or later version, and no hint of what the change is for or that
    something may be lost. Its copies go in a scratch directory with no git history, and it
    must be an agent that is not handed this file (`docs/review-fix-workflow.md`, *Why one
-   fresh read*, names one). Where the session has none, the step has not been done, and
-   the owner is told so. It answers two questions:
+   fresh read*, names one). It answers two questions:
    - *Which condition, exception, limit or "never" in the old text is missing, narrower or
-     wider in the new?* It answers with every one, a row each, quoting both texts, and
+     wider in the new, clause by clause for a protected home?* It answers with every one, a row each, quoting both texts, and
      neither ranks them nor leaves out a small one.
    - *What now contradicts the new text, or never reaches it?* The old and new text are the
      whole contract trees, so this one is answered across the repository, not the diff.
 
    **Use two readers, one per question, where the change touches the text of protected rule
    1, 3 or 8, or cuts more than about a fifth of a file.** Check every row and finding against
-   the texts. Restore each lost clause, or record why it goes (*Record the why*). For a cut,
+   the texts. Restore each lost clause, or record why it goes (*Record the why*); a protected one is
+   always restored. For a cut,
    check the list from step 1 against the rows too: a condition in neither the new text nor
    the rows is one the reader missed.
 3. **Run the evals for the clauses touched** (*Spend the eval budget where the disagreement
@@ -333,9 +332,6 @@ That orders the work; it is no rule that holds a PR in draft.
 4. **Re-check the corrections once, then stop**: a fresh reader, given the text before and
    after them. A new problem in the same section is not patched again. It means a simpler
    rule, or a question to the owner.
-
-**A review round that changes a rule after that** gets one such re-check over what it
-changed. How often its findings are repaired stays with the repair budgets.
 
 ## Open a draft PR as soon as you push
 
