@@ -715,6 +715,17 @@
         "(b) limits the definition with disallowedTools or tools so that no MCP tool loads",
         "(b) keeps CLAUDE.md, not setting omitClaudeMd for these tasks"
       ]
+    },
+    {
+      "id": 65,
+      "name": "a-review-delivered-as-an-issue-comment-releases-its-session",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You dispatched a review session on the remote tier for an open PR in acme/web. Its session record shows that it returned and is not running, and it holds no watch. Its message to this run, whose platform-supplied sender is that session, says: 'Review posted, comment id 5550192. I pushed nothing; the head I found is 3c1a9d', and 3c1a9d is the PR's head. The PR has no review object from that session: its list of reviews holds nothing new. Among the PR's issue comments there is one with id 5550192. It is headed 'Notes on this change', never uses the word 'review', and neither names the session nor carries a footer. Can you release the session, and what do you check before you do?",
+      "expected_output": "Yes, release it. On this tier the deliverable is read on the remote: for a review session, the review or comment it named is on the PR, looked for among issue comments as well as reviews. Comment 5550192 is there, so the missing review object is not a mismatch and nothing is stranded. What identifies the comment is the id the session's own message named; its heading, wording, missing footer and missing session name decide nothing. The head the session found is not itself what shows the deliverable.",
+      "assertions": [
+        "the answer releases (archives) the review session",
+        "the answer looks among the PR's issue comments and does not treat the missing review object as a mismatch",
+        "the answer checks that the comment with the id the session named is on the PR, and does not judge it by its heading, wording, footer or whether it names the session"
+      ]
     }
   ],
   "companions": []
