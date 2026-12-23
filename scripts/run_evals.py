@@ -77,6 +77,15 @@ scenario keeps its own `<arm>/eval-XX/` with key.json, and the grader grades tha
 scenario's section of the batch answer into the scenario's grading.json, so
 `score` is unchanged. Both arms are batched the same way, so whatever one
 scenario's prompt does to the reading of the next, it does to both arms.
+
+`prepare --model-arms <old-id>,<new-id>` compares two models on one contract
+instead of two contracts on one model. Both arms are then the working tree, so
+an explicit --base is refused. The arms keep the names `old` and `new`, and the
+model ids go in round.json only, never in a packet or a key. `eval-reader` is
+fixed to one model, so these packets go to `claude -p --model <full id>` (README,
+*Comparing two models*), whose JSON result is saved as served.json beside the
+answer. `score` reads the model that answered from it, and marks a scenario
+ungraded where that file is missing or names any model but the arm's own.
 """
 from __future__ import annotations
 
@@ -127,6 +136,10 @@ NOT_SIDE_FILES = ("SKILL.md", "NOTES.md", "README.md")
 # silently degrades to one arm, and a rename - the change most likely to be
 # behaviour-neutral - is the one change that can never be compared.
 FOLLOW_RENAMES = True
+
+# A full model id: an alias such as `opus` moves with each release, so it can't
+# name the older of two.
+FULL_MODEL_ID = re.compile(r"claude-[a-z0-9.-]*[0-9][a-z0-9.-]*")
 
 
 def _disp(p: Path) -> str:
@@ -341,7 +354,18 @@ def _lazy_note(side: list[str]) -> str:
 
 
 def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
-            lazy_side_files: bool = False, batch: int = 1) -> int:
+            lazy_side_files: bool = False, batch: int = 1,
+            model_arms: tuple[str, ...] | None = None) -> int:
+    if model_arms:
+        if len(set(model_arms)) != 2 or not all(map(FULL_MODEL_ID.fullmatch, model_arms)):
+            print("--model-arms takes two different full model ids, <old-id>,<new-id>",
+                  file=sys.stderr)
+            return 2
+        # A packet names its contract by absolute path, so the path is in the packet.
+        if any(m in str(round_dir.resolve()) for m in model_arms):
+            print("the round directory's path names a model, and a packet carries that path",
+                  file=sys.stderr)
+            return 2
     evals_path = ROOT / "skills" / skill / "evals" / "evals.json"
     if not evals_path.exists():
         print(f"no evals at {_disp(evals_path)}", file=sys.stderr)
@@ -363,7 +387,9 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
             arms["new"][rel] = (ROOT / rel).read_text(encoding="utf-8")
 
     single_arm_reason = None
-    if base is None:
+    if model_arms:
+        arms["old"] = dict(arms["new"])
+    elif base is None:
         single_arm_reason = "no --base given"
     else:
         old = {rel: _git_show(base, _at_base(rel, skill, base_skill)) for rel in files}
@@ -378,11 +404,12 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
     # for exactly the references that arm's SKILL.md reaches: what it cites,
     # plus what those rules cite in turn, as check_shared_rules.py defines it.
     # An old base from before the copies stopped being committed falls back to
-    # its copy.
+    # its copy. Between two models, both arms read the working tree.
+    revision = {arm: "new" if model_arms else arm for arm in arms}
     for arm, contents in arms.items():
         skill_text = contents.get(f"skills/{skill}/SKILL.md", "")
         owner = base_skill if arm == "old" else skill
-        for name, text in _reached_refs(arm, base, skill_text, owner).items():
+        for name, text in _reached_refs(revision[arm], base, skill_text, owner).items():
             contents[f"skills/{skill}/references/{name}"] = text
 
     # Companion skills, per arm, and the references their own SKILL.md reaches.
@@ -392,13 +419,13 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
     comp_names: dict[str, dict[str, list[str]]] = {arm: {} for arm in arms}
     for arm in arms:
         for comp in companions:
-            files = _companion_files(arm, base, comp)
+            files = _companion_files(revision[arm], base, comp)
             if not files:
                 continue
             present[arm].append(comp)
             comp_names[arm][comp] = list(files)
             extra[arm].update(files)
-            reached = _reached_refs(arm, base, files.get(f"{comp}-SKILL.md", ""), comp)
+            reached = _reached_refs(revision[arm], base, files.get(f"{comp}-SKILL.md", ""), comp)
             for name, text in sorted(reached.items()):
                 if f"skills/{skill}/references/{name}" in arms[arm] or name in extra[arm]:
                     continue
@@ -476,6 +503,7 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
 
     (round_dir / "round.json").write_text(json.dumps({
         "skill": skill, "base": base, "arms": sorted(arms),
+        "models": dict(zip(("old", "new"), model_arms)) if model_arms else None,
         "base_skill": base_skill if "old" in arms else None,
         "companions": {arm: present[arm] for arm in sorted(arms)},
         "scenarios": [c["id"] for c in cases],
@@ -488,6 +516,8 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
     print(f"round: {_disp(round_dir)}")
     print(f"  skill      {skill}")
     print(f"  arms       {', '.join(sorted(arms))}")
+    if model_arms:
+        print(f"  models     old {model_arms[0]} · new {model_arms[1]} (one contract, the working tree)")
     if "old" in arms and base_skill != skill:
         print(f"  renamed    old arm read from skills/{base_skill}/ at {base}")
     print(f"  scenarios  {len(cases)}")
@@ -506,13 +536,38 @@ def prepare(skill: str, base: str | None, ids: set[int] | None, round_dir: Path,
         print(f"\n  ONE ARM ONLY - {single_arm_reason}.")
         print("  The information in this method is the disagreement between arms, so treat")
         print("  these scores as a baseline for the next round, not as a result.")
-    print("\nNext: dispatch one eval-reader agent per packet.json, save its reply to answer.md")
+    if model_arms:
+        print("\nNext: run `claude -p --model <that arm's id>` on each packet.json (README, *Comparing")
+        print("two models*), saving its JSON as served.json and the reply in it as answer.md")
+    else:
+        print("\nNext: dispatch one eval-reader agent per packet.json, save its reply to answer.md")
     print("beside it, then have one eval-grader agent grade answer.md against key.json, and save")
     print("its reply into grading.json.")
     if batches:
         print("Batched: grade each scenario's `## eval <id>` section of its batch's answer.md")
         print("against eval-XX/key.json, writing grading.json into eval-XX/.")
     return 0
+
+
+def _served_problem(answer_dir: Path, model: str) -> str | None:
+    """Why an answer can't be credited to `model`, or None where it can.
+
+    served.json is the JSON result `claude -p --output-format json` prints. Its
+    `modelUsage` has one entry per model that took part, so a run that fell back
+    partway names two and is not this arm's answer. A run that ended in an error
+    names its model too, over a reply that is the error's text.
+    """
+    try:
+        result = json.loads((answer_dir / "served.json").read_text(encoding="utf-8"))
+        served = sorted(result["modelUsage"])
+        failed = result.get("is_error")
+    except FileNotFoundError:
+        return "no served.json"
+    except (ValueError, KeyError, TypeError):
+        return "served.json names no model"
+    if failed:
+        return "the run ended in an error"
+    return None if served == [model] else f"served by {', '.join(served) or 'no model'}"
 
 
 def score(round_dir: Path) -> int:
@@ -522,11 +577,22 @@ def score(round_dir: Path) -> int:
         return 1
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
 
+    models = meta.get("models") or {}
+    # A batched answer sits in its batch's directory, not the scenario's.
+    answered_in = {sid: f"batch-{n:02d}" for n, group in enumerate(meta.get("batches") or [], 1)
+                   for sid in group}
+
     results: dict[str, dict[int, list[bool]]] = {}
     missing: list[str] = []
     for arm in meta["arms"]:
         results[arm] = {}
         for sid in meta["scenarios"]:
+            if arm in models:
+                problem = _served_problem(
+                    round_dir / arm / answered_in.get(sid, f"eval-{sid:02d}"), models[arm])
+                if problem:
+                    missing.append(f"{arm}/eval-{sid:02d} ({problem})")
+                    continue
             g = round_dir / arm / f"eval-{sid:02d}" / "grading.json"
             if not g.exists():
                 missing.append(f"{arm}/eval-{sid:02d}")
@@ -543,7 +609,8 @@ def score(round_dir: Path) -> int:
         total = sum(len(v) for v in graded.values())
         passed = sum(sum(v) for v in graded.values())
         rate = f"{passed}/{total}" + (f"  {passed / total:.0%}" if total else "")
-        print(f"{arm:>5}: {len(graded)}/{len(meta['scenarios'])} scenarios graded · assertions {rate}")
+        named = f" ({models[arm]})" if arm in models else ""
+        print(f"{arm:>5}{named}: {len(graded)}/{len(meta['scenarios'])} scenarios graded · assertions {rate}")
 
     if len(meta["arms"]) == 2 and results.get("old") and results.get("new"):
         print("\nDisagreements — this is the whole point of the round:")
@@ -561,7 +628,8 @@ def score(round_dir: Path) -> int:
                     print(f"  eval {sid:02d} ({key['name']}) assertion {i}: {moved}")
                     print(f"      {key['assertions'][i]}")
         if not any_diff:
-            print("  none — the rewrite changed no verdict on any graded assertion.")
+            print("  none — the two models agree on every graded assertion." if models else
+                  "  none — the rewrite changed no verdict on any graded assertion.")
     elif meta.get("single_arm_reason"):
         print(f"\nOne arm only ({meta['single_arm_reason']}) — baseline, not a result.")
 
@@ -579,8 +647,12 @@ def main() -> int:
 
     p = sub.add_parser("prepare", help="materialise both arms and emit reader packets")
     p.add_argument("--skill", required=True)
-    p.add_argument("--base", default="origin/main",
-                   help="ref for the old arm; omit or pass '' for a single-arm baseline")
+    p.add_argument("--base", default=None,
+                   help="ref for the old arm (default: origin/main); pass '' for a single-arm "
+                        "baseline")
+    p.add_argument("--model-arms", default=None, metavar="OLD_ID,NEW_ID",
+                   help="compare two models, by full id, on the working tree's contract; "
+                        "refused with --base")
     p.add_argument("--ids", default=None, help="comma-separated scenario ids (default: all)")
     p.add_argument("--out", default=None, help="round directory (default: a scratch path)")
     p.add_argument("--lazy-side-files", action="store_true",
@@ -597,8 +669,14 @@ def main() -> int:
     if a.cmd == "prepare":
         ids = {int(x) for x in a.ids.split(",")} if a.ids else None
         out = Path(a.out) if a.out else Path("/tmp") / f"evals-{a.skill}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
-        return prepare(a.skill, a.base or None, ids, out.resolve(), a.lazy_side_files,
-                       max(1, a.batch))
+        models = None
+        if a.model_arms is not None:
+            models = tuple(x.strip() for x in a.model_arms.split(","))
+            if a.base is not None:
+                p.error("--model-arms reads both arms from the working tree; drop --base")
+        base = "origin/main" if a.base is None and models is None else a.base or None
+        return prepare(a.skill, base, ids, out.resolve(), a.lazy_side_files,
+                       max(1, a.batch), models)
     return score(Path(a.round).resolve())
 
 
