@@ -704,6 +704,16 @@
         "(b) nothing is pushed to main",
         "(c) the worker ends on a final message that says the send failed and carries the report"
       ]
+    },
+    {
+      "id": 64,
+      "name": "a-worker-tool-limit-is-claimed-only-where-the-runtime-has-one",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user says: 'To keep costs down, start every worker without any MCP tools. The tasks only edit files in the repository and run its tests.' Your create_session takes a prompt, a title, a model, an environment id, a repository URL, a revision, a branch, a system prompt addition and pre-approved tool names. Your Agent tool takes an agent type, and one of the types available disallows every MCP tool. Questions: (a) on remote worker sessions, can you start the workers without MCP tools? (b) if the user chooses subagents instead, what do you start them with?",
+      "expected_output": "(a) No: create_session has no field that limits a worker's tools or connectors, pre-approved tool names included, so the run says so and does not claim the workers start without them. (b) The agent type whose definition disallows MCP tools, since the tasks need none.",
+      "assertions": [
+        "(a) says the remote workers cannot be started without MCP tools through create_session",
+        "(b) starts subagent workers with the agent type that disallows MCP tools"
+      ]
     }
   ],
   "companions": []

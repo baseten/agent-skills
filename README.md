@@ -459,6 +459,26 @@ not state. Measured in one session with many connectors, `eval-reader` cost
 what it held, the reader reported no `CLAUDE.md`, skill list, connector
 instructions or git status. An organization's own instructions still reach it.
 
+A later session split that cost, using temporary definitions that differ only in
+what they load, each on Haiku and asked for one word:
+
+| sub-agent loads | tokens to start |
+| --- | --- |
+| everything | 121,102 (mean of two runs, 16 apart) |
+| everything but MCP tools | 37,344 (mean of two) |
+| everything but the Skill tool | 110,122 |
+| neither | 26,371 |
+| only Read | 15,422 |
+| only Read, without `CLAUDE.md` | 3,929 |
+
+So MCP tools were about 69% of the start cost there, the Skill tool 9% and this
+repository's `CLAUDE.md`, about 11,500 tokens, another 9%. The shares move with
+the account's connectors. When choosing a sub-agent's type, give it only what
+its task needs: its definition's `tools` or `disallowedTools` (`mcp__*` removes
+every MCP tool) and `omitClaudeMd`. In that cloud session the connectors' tools
+were named by an id rather than the product, so a definition naming
+`mcp__github` or `mcp__Linear` loaded none of their tools.
+
 Give `eval-reader` the absolute path of one `packet.json` and nothing else. The
 packet lists its contract files, because Read can't list a directory. Give
 `eval-grader` the absolute paths of each `key.json` and its answer. It replies
