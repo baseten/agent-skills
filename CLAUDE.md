@@ -94,7 +94,7 @@ evals (`<skill>#<id>`).
    `ci-mode: deferred` (alias `minimize-ci-runs`), which only the repository's file turns on, the stale-green
    re-check narrows to file overlap (`settle-and-merge`, *Merge behavior*) and a
    review round carries across mechanical pushes (`rules/ci-and-review-verdicts.md`).
-   settle-and-merge#13 #14 #15 #16 #17, implement-issue#18. Under `ci-mode: integration-branch`, file-only,
+   settle-and-merge#13 #14 #15 #16 #17 #68, implement-issue#18. Under `ci-mode: integration-branch`, file-only,
    the gate opens for a PR into that branch on its local gate record (a worker's own passes
    included) and its merged-tip check, and never for the default branch
    without `auto-merge` (`rules/agent-policy.md`, *Merge permissions*; `rules/ci-and-review-verdicts.md`,
