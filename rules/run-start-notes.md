@@ -93,6 +93,12 @@ company layers on one account would also stop every run over a skill both extend
   run. Dropping it could hand that run to another layer. The carry-on row now
   says "any number" for the same reason: an invoker whose patterns miss can sit
   beside a layer whose patterns match, and the invoker still wins.
+- **Two layers that both cover the repository are caught before either is
+  invoked.** Once a layer has invoked this skill, the table can't tell a layer
+  the user named from one the session picked, so the general rule sends the
+  session to the generic skill, whose last row asks (the bot's first review
+  round on the pull request). Asking there, not in the general rule, keeps one
+  place that says what happens with nobody to answer.
 - **A conductor is judged by its home repository,** since it covers several
   repositories and its ledger, title and policy come from that one.
 - **The skipped line** is what makes a wrong pattern visible. Without it, a typo
