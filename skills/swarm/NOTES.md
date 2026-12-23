@@ -55,15 +55,17 @@ the session started, each `model: haiku`, each run through the Agent tool with
 `Reply with the single word: ready`, reading the tokens the result reports. They
 set nothing, `disallowedTools` (`mcp__*`, `Skill`, or both), or `tools: Read`,
 the last with and without `omitClaudeMd: true`; two set `tools: Read,
-mcp__github` or `Read, mcp__Linear` and cost what Read alone did. In tokens:
+mcp__github` or `Read, mcp__Linear` and cost what Read alone did (the docs give
+`mcp__<server>__*` as the `tools` form, and the connectors there were named by id,
+so these two measured nothing). In tokens:
 everything 121,102, without MCP tools 37,344,
 Read alone without `CLAUDE.md` 3,929 (README, *Running the evals*, has the
 table). The agent definition is the only per-worker switch found that is both
-documented and tried. Documented and not used: `disableClaudeAiConnectors` and
+documented and tried. Documented, not tried: `disableClaudeAiConnectors` and
 `ENABLE_CLAUDEAI_MCP_SERVERS` leave on the connectors a cloud host passes in,
 and `omitClaudeMd` is ignored where a definition runs as the main session
-(`--agent` or the `agent` setting). `create_session`'s schema had no tool or
-connector field. Tier 1 is left unstated: nothing was run on it.
+(`--agent` or the `agent` setting). `create_session`'s schema had no field that limits
+tools or connectors (`extra_allowed_tools` only pre-approves). Tier 1 is left unstated: nothing was run on it.
 
 ## Remote worker session arguments
 

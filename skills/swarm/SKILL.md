@@ -50,7 +50,7 @@ degrades to tier 4. Nothing else is asked (*Authority*).
 **Report the tier that ran**: every guarantee below depends on it, and tier 4 is
 the same work in sequence, not a swarm.
 
-**What a worker loads at start is a large part of its cost.** On tier 3 its agent
+**What a worker loads at start adds to its cost.** On tier 3 its agent
 type decides it: a definition's `tools`, `disallowedTools` (`mcp__*` drops every
 MCP tool) and `omitClaudeMd`. Drop only what the task cannot need. On tier 2,
 `create_session` has no field that limits a worker's tools or connectors.

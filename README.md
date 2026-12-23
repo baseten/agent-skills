@@ -474,9 +474,9 @@ what they load, each on Haiku and asked for one word:
 So MCP tools were about 69% of the start cost there, the Skill tool 9% and this
 repository's `CLAUDE.md`, about 11,500 tokens, another 9%. The shares move with
 the account's connectors. `skills/swarm/SKILL.md`, *Runtime*, says how a
-worker's load is limited. In that cloud session the connectors' tools were named
-by an id rather than the product, so a definition naming `mcp__github` or
-`mcp__Linear` loaded none of their tools.
+worker's load is limited. What one connector costs went unmeasured: that cloud
+session named the connectors' tools by an id rather than the product, so an
+entry naming `mcp__github` or `mcp__Linear` had no tool there to match.
 
 Give `eval-reader` the absolute path of one `packet.json` and nothing else. The
 packet lists its contract files, because Read can't list a directory. Give
