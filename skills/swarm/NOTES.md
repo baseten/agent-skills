@@ -50,7 +50,12 @@ This was not the pinning round a protected rule's change needs.
 **Why subagent workers are chosen, never detected (owner's ruling, 2026-11-02; #214):** a background subagent lives inside its parent session, and a cloud parent that shuts down takes every subagent worker with it, mid-edit — the leak class the recovery-ref chain exists for. Detection used to fall through to tier 3 silently whenever tier 2 was absent, which on a local session was every run. The ruling scopes the change narrowly: only background subagent *workers* need the answer; serialized work and a gate or repair pass a caller runs in this session stay automatic, and research subagents a planner or spec writer runs and waits on are out of scope (they return within the turn). An invocation argument pre-answers, a standing "no subagents unless asked" guidance does not — it is what the question honours — and an unattended run stops with the question rather than choosing for the owner. A tier lost mid-run degrades to tier 4 without that answer so no mid-run question is needed. Scenario: `subagent-workers-are-chosen-never-detected`.
 
 **What a worker loads at start** (#303). Measured 2026-12-23 in one cloud
-session, Haiku sub-agents: everything 121,102 tokens, without MCP tools 37,344,
+session: eight temporary agent definitions, committed to a scratch branch before
+the session started, each `model: haiku`, each run through the Agent tool with
+`Reply with the single word: ready`, reading the tokens the result reports. They
+set nothing, `disallowedTools` (`mcp__*`, `Skill`, or both), or `tools: Read`,
+the last with and without `omitClaudeMd: true`; two set `tools: Read,
+mcp__github` or `Read, mcp__Linear` and cost what Read alone did. Everything 121,102 tokens, without MCP tools 37,344,
 Read alone without `CLAUDE.md` 3,929 (README, *Running the evals*, has the
 table). The agent definition is the only per-worker switch found that is both
 documented and tried. Documented and not used: `disableClaudeAiConnectors` and
