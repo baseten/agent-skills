@@ -191,7 +191,7 @@ Keep "mooted by <ruling>" distinct from the other three reasons: those say the d
 ## Owner action items
 
 - [ ] <action> — <where> — <why only the owner can>
-- [ ] post, then resolve — <thread URL> — <fix SHA, or the ruling it records> — <a person is in the thread, or the thread or an author's type could not be read>:
+- [ ] post, then resolve — <thread URL> — <fix SHA, or the ruling it records> — <a person is in the thread, the thread or an author's type could not be read, or the second ask was declined or unanswered>:
   <the full text to post>
   <each comment posted since the fix, or that the owner has not seen, or none>
 - [x] <action> — <where> — done: <how the hold ended>, recorded at <URL>
