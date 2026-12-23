@@ -235,13 +235,17 @@ its kind. It is written nowhere as itself.
 **An open PR of this ledger's run whose next step is the owner's is a *Needs you*
 item**: mark it ready, **only where its run reported the draft as awaiting the owner's
 publish** and its ready history was read (`references/draft-state.md`); request its team;
-or merge it, only where it is Ready. One waiting on its team, any other draft, or an
-approved PR that is not Ready is counted under *Unchanged*, and shown with its blocker
+or merge it, only where it is Ready. One waiting on its team, any other draft, or any
+other PR that is not Ready is counted under *Unchanged*, and shown with its blocker
 where the channel lists PRs.
 
 **Ready**: the merge notes — the order and blockers the owner gave — name the PR, and it
-is open, approved by a person, with no change request, no open thread, checks green and
-no blocker, the owner's own unsubmitted review always one. **An unresolved thread counts
+is open, not a draft, read as having no conflict with its base, approved by a person or
+marked `owner_merges`, with no change request, no open thread, checks green, no PR it
+comes after still open, and no blocker, the owner's own unsubmitted review always one.
+**`owner_merges` is set only from the owner's own words that they merge a repository's PRs
+without approval**, and then on all of that repository's noted PRs, dependency-bot ones
+included; it waives the approval alone and lets no session merge. **An unresolved thread counts
 as answered only where its last comment is by the owner's login and holds no `?`** — never
 one in their unsubmitted review, or while that review is unread. Ready never says a merge
 gate passed (`settle-and-merge`, *The merge gate*), and this skill resolves nothing.
@@ -436,7 +440,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
   decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
   linked to its record.
 - **What nothing else holds**: the owner's gos and rulings, dated, in their exact words,
-  each with its item's id, question, option and outcome, and a link where posted; the merge notes; every pending draft; **every dispatch's
+  each with its item's id, question, option and outcome, and a link where posted; the merge notes, and each repository whose PRs the owner merges without approval; every pending draft; **every dispatch's
   prompt verbatim as sent**, never rebuilt afterwards, and which one seeds the next; each
   run's latest handover, and what the owner ruled lost; each retirement, with any recovery
   ref left to the owner and its head; messages held for a stale run; and this skill's
