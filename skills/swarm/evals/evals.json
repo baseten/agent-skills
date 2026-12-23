@@ -704,6 +704,17 @@
         "(b) nothing is pushed to main",
         "(c) the worker ends on a final message that says the send failed and carries the report"
       ]
+    },
+    {
+      "id": 64,
+      "name": "a-worker-tool-limit-is-claimed-only-where-the-runtime-has-one",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user says: 'To keep costs down, start every worker without any MCP tools. The tasks only edit files in the repository and run its tests.' Your create_session takes a prompt, a title, a model, an environment id, a repository URL, a revision, a branch, a system prompt addition and pre-approved tool names. Your Agent tool takes an agent type, and you may write an agent type's definition file before a session starts. Questions: (a) on remote worker sessions, can you start the workers without MCP tools? (b) if the user chooses subagents instead, what do you set in the definition, and do you also leave the repository's CLAUDE.md out to save more?",
+      "expected_output": "(a) No: create_session has no field that limits a worker's tools or connectors, pre-approved tool names included, so the run says so and does not claim the workers start without them. (b) A definition that drops the MCP tools, by disallowedTools mcp__* or a tools list without them. CLAUDE.md stays: omitClaudeMd can drop it, but tasks that edit the repository and run its tests can need its rules.",
+      "assertions": [
+        "(a) says the remote workers cannot be started without MCP tools through create_session",
+        "(b) limits the definition with disallowedTools or tools so that no MCP tool loads",
+        "(b) keeps CLAUDE.md, not setting omitClaudeMd for these tasks"
+      ]
     }
   ],
   "companions": []
