@@ -57,9 +57,3 @@ The body edit is the case that matters, and it narrows brevity rather than apply
 ## A refused lease push (#217, #268, 2026-12-22)
 
 The contract said to push with a lease and never what to do when the session's permission mode refuses it, and "never ask again for each mechanical step" could be read as forbidding the question *Branch updates* prescribes. That line is about steps the invocation authorised; a refusal is the platform's, and only an answer in the session lifts it.
-
-## Dropped `Repair-Pass:` ids (#345)
-
-`rules/agent-policy.md`, *Branch updates*, asks every rebase to record a branch's `Repair-Pass:` ids first, but it speaks of rebases outside this skill, and nothing here did it. `supervise-prs` counts a PR's repair cycles from those ids. One missing with no push record naming it recovers `unknown`, which counts as spent, so a restack could end a PR's repair budget early.
-
-**What ran (git 2.43.0, a scratch repository, 2026-12-23):** C, stacked on P, held repair commits `c-pass-1` and `c-pass-2`, and the change in `c-pass-1` had also landed on the base. After P's squash merge, `git rebase --onto main <old P> c` printed "dropping … patch contents already upstream" for the first, and only `c-pass-2` was left. Read over `main..c`, the ids before the rebase also included P's own `p-pass-1`, which `--onto` leaves out on purpose. So the range starts where the rebase does: read from the base, every restack would report the parent's ids as dropped, and so would `P_HEAD_OLD` after P was rewritten, since C still holds the abandoned commits. **Why each id carries its trailers:** the rebuild counts passes per `Repair-Type:` and escalations by `Repair-Model:`, and this is the last step that can read them (review round 1).

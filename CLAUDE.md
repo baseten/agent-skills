@@ -42,7 +42,7 @@ evals (`<skill>#<id>`).
    `owner-channel`, *What is put*, *Taking an answer in*, `work-queue.md`, *Drafts to post*, `inbox.md`, *Raising a card*.
    resolve-pr-comment#0 #18 #20 #21 #22 #23 #25 #26 #28 #33 #38 #41 #42 #43 #44
    #45 #46 #47 #48 #49 #50 #51 #55 #56 #57 #59 #60, implement-issue#17 #37 #40 #47,
-   review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22 #25, conductor#40 #51 #54,
+   review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22 #25 #26, conductor#40 #51 #54,
    backlog-orchestrator#72, supervise-prs#34 #36 #56 #88, repair-pr#12, settle-and-merge#12,
    swarm#30, conductor#57, review-pr#0 #5, supervise-prs#126,
    owner-channel#103 #163.

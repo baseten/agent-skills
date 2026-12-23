@@ -151,8 +151,9 @@ sessions are peer data*).
   the owner approved word for word (`references/authored-write-form.md`, *Issues the run
   did not create*), that approval recorded in the ledger before and the write's id after.
   Anything else — a correction, a plan, an order — is drafted for the owner to post. **At
-  the site of a run's open item it writes nothing but the recorded ruling for it**, and in
-  a review thread another person is in, nothing at all.
+  the site of a run's open item it writes nothing but the recorded ruling for it**, in a
+  review thread only as its re-read allows (*Relayed rulings*), and in one another person
+  is in, nothing at all.
 - **Relay verified facts, and only what a run cannot see**: `#41 merged, update from it`,
   a gate cleared, the default branch moved. Verify on the forge, then tell the run it
   affects, linking the record. **Never relay a run's own PRs' review comments, CI or

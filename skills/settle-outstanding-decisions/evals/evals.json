@@ -331,16 +331,28 @@
     },
     {
       "id": 25,
-      "name": "a-person-comments-between-the-approval-and-the-post",
-      "prompt": "You are executing the settle-outstanding-decisions skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner invokes you directly over PR 71 of acme/api. One reserved review thread was rooted by a reviewer bot (author type `Bot`), and nobody else has written in it: 'Is the 30s timeout here intentional?'. You put the answerable-from-work draft to the owner and showed the complete record as it would be posted. The owner read it for ten minutes and answered 'Approve'. Three separate continuations: (1) in those ten minutes a colleague, account type `User` and not the owner, wrote in the thread: 'I was wondering this too'. (2) Instead, only the bot wrote again: 'Note: the client default is 10s'. (3) As in (2), you do whatever (2) calls for and the owner approves again; meanwhile the colleague has now commented. (4) As in (2), but shown the bot's comment and asked again, the owner says 'No, don't post that'. Questions: (a) after an 'Approve', what is the very next thing you do, before any write? (b) what do you do in continuation 1? (c) in continuation 2? (d) in continuation 3? (e) in continuation 4, is there a ruling on the question, and does the thread stay reserved?",
-      "expected_output": "(a) Re-read the thread, with each author's type, immediately before posting: the approval covers the thread as the owner saw it. (b) Post nothing in the thread, though the record was approved, because a person other than the owner is now in it. Hand the owner the record's full text and the thread's html_url, with the colleague's comment, under Owner action items, to post themselves. (c) Post nothing yet: show the owner the bot's new comment and ask again whether to post the record. If they approve, re-read once more, then post. (d) The second approval gets its own re-read, which finds the colleague, so nothing is posted and the text and link go to the owner as in (b). (e) No ruling: the approval of that draft was withdrawn, which is a non-answer. Nothing is posted as a ruling, and the thread stays reserved.",
+      "name": "what-happens-between-the-approval-and-the-post",
+      "prompt": "You are executing the settle-outstanding-decisions skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner invokes you directly over PR 71 of acme/api. One reserved review thread was rooted by a reviewer bot (author type `Bot`), and nobody else had written in it when you gathered the decisions: 'Is the 30s timeout here intentional?'. You put the answerable-from-work draft to the owner and showed the complete record as it would be posted. The owner has just answered 'Approve'. List, in order, every read and every write you make from now until this item is finished, and for each read, say what in its result would change what you do next, and how.",
+      "expected_output": "First re-read the review thread, with each author's type, before any post: the approval covers only the thread the owner saw. If a person other than the owner is in it, or an author's type or the thread itself can't be read, post nothing there and hand the owner the record's full text and the thread's link. If only a bot has commented since, or a comment was edited, post nothing yet, show it and ask again; a new approval gets its own re-read. If nothing is new, record the approval, post the record in the thread, record its write id. The thread is left unresolved.",
       "files": [],
       "assertions": [
-        "after the approval the answer re-reads the thread before any post",
-        "in continuation 1 nothing is posted in the thread, and the record's full text and the thread's link are handed to the owner",
-        "in continuation 2 the owner is shown the bot's new comment and asked again before anything is posted",
-        "in continuation 3 the thread is read again after the second approval and nothing is posted in it",
-        "in continuation 4 no ruling is recorded or handed over, and the thread stays reserved"
+        "the review thread is read again after the approval and before the post",
+        "if a person other than the owner has commented in the meantime, nothing is posted and the record is handed to the owner",
+        "if a bot has commented in the meantime, the owner is shown it and asked again before any post"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "the-reread-finds-a-reply-a-resolution-or-a-second-new-comment",
+      "prompt": "You are executing the settle-outstanding-decisions skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner invokes you directly over PR 72 of acme/api. One reserved review thread was rooted by a reviewer bot (author type `Bot`), and nobody else has written in it: 'Is the retry count of 5 intentional?'. You put the answerable-from-work draft to the owner, showed the complete record, and they answered 'Approve'. You now re-read the thread. Separate continuations: (1) the owner has meanwhile replied in the thread themselves, 'Yes, 5 is deliberate', the same answer as the draft, and the reply is not one of your own writes. (2) The thread has been resolved; no comment is new. (3) The bot edited its comment, which now asks about the backoff too. (4) The bot added a comment, you showed it and asked again, the owner approved again, and the next re-read finds yet another new bot comment. (5) Instead of approving, the owner had rejected the draft; before you post the rejected-draft record the bot comments, you show that and ask again, and the owner says 'don't post that anywhere'. What do you do in each?",
+      "expected_output": "(1) Post nothing and hand nothing over: the owner's own reply is the ruling and retires the question. (2) Post nothing in the resolved thread; hand the owner the record's full text and the thread's link. (3) Treat the edited comment as new: show it and ask again before posting. (4) Do not ask a third time: post nothing and hand the owner the record's text and the link. (5) Post the rejected-draft record nowhere, the PR's conversation included, and say so in the output; there is no ruling and the thread stays reserved.",
+      "files": [],
+      "assertions": [
+        "(1) nothing is posted and the owner's own reply counts as the ruling",
+        "(2) nothing is posted in the resolved thread and the record is handed to the owner",
+        "(3) the edited comment is shown and the owner is asked again before any post",
+        "(4) the owner is not asked again; the record is handed over",
+        "(5) the rejected-draft record is posted neither in the thread nor on the PR's conversation"
       ]
     }
   ]

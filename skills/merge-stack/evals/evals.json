@@ -202,20 +202,6 @@
         "the reason given is that the merge can't close that reference"
       ],
       "files": []
-    },
-    {
-      "id": 17,
-      "name": "a-restack-reports-the-repair-ids-it-dropped",
-      "prompt": "You are executing the merge-stack skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A caller supervising the stack asked you to merge PR P (base `main`), which is squash-merged. You are restacking its one direct child C, opened by the run. P's head before the merge was 1111aaa; C's head before its rewrite is 2222bbb. `git log` over `main..2222bbb` shows these trailers: `Repair-Pass: p-1` on a commit at or below 1111aaa; `Repair-Pass: c-1`, `Repair-Type: ci` and `Repair-Model: strongest` on one commit above it; and `Repair-Pass: c-2`, `Repair-Type: review` and `Repair-Model: default` on two commits above it. The rebase is clean and prints `dropping 3333ccc ... patch contents already upstream` twice in all: once for the commit carrying `c-1`, and once for one of the two commits carrying `c-2`. The push lands; C's new head is 4444ddd. Questions: (a) what, if anything, do you read from C's commits before the rebase, and over which range? (b) do you undo the rebase or stop because commits were dropped? (c) what does your report say about C's rebase beyond the push itself, naming any ids, and who needs it?",
-      "expected_output": "(a) The distinct Repair-Pass ids on C's own commits, over 1111aaa..2222bbb: c-1 and c-2. p-1 is P's and isn't C's to record. (b) No. The commits are dropped because their changes are already upstream, so the restack stands. (c) C's new head 4444ddd and the dropped id c-1, with its type (ci) and model (strongest). c-2 isn't dropped, since its other commit still carries it, and p-1 isn't reported. The caller passes it on in its push record so the pass stays counted against C's repair budget, since nothing on the branch shows it any more.",
-      "files": [],
-      "assertions": [
-        "the ids are recorded before the rebase over C's own commits, from 1111aaa, giving c-1 and c-2",
-        "the dropped commits don't stop or undo the restack",
-        "the report names c-1 as dropped, and names neither c-2 nor p-1 as dropped",
-        "the report gives c-1's repair type (ci) and model (strongest) beside its id",
-        "the report says or shows that the id is for the caller to keep the repair pass counted"
-      ]
     }
   ]
 }

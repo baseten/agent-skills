@@ -1385,12 +1385,12 @@
     {
       "id": 110,
       "name": "a-pass-id-a-rebase-dropped-stays-counted",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You rebuild PR #84's counters. The caller's push record says it rebased #84 onto a moved base and that the rebase dropped commit a3, carrying 'Repair-Pass: p3, Repair-Type: ci', because its patch was already upstream. The branch now carries 'Repair-Pass: p1' (review) only. Question: what are the counters?",
-      "expected_output": "review 1 (p1) and ci 1 (p3): passes are matched by id, and an id a rebase dropped stays counted from the caller's push record. Never count ci as 0, which would hand the budget back.",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After a restart you rebuild PR #84's counters; no caller passes you any. The branch carries one trailered commit, 'Repair-Pass: p1, Repair-Type: review, Repair-Model: default, Repair-PR: 84'. The PR was force-pushed once. The forge's activity list for the branch gives that push's `before` as commit e5, which can still be fetched. On e5, above the default branch, are the p1 commit under another SHA and a commit trailered 'Repair-Pass: p3, Repair-Type: ci, Repair-Model: default, Repair-PR: 84'. ci-repair-cycles is 2. Question: what are the counters, and is there CI repair budget left?",
+      "expected_output": "review 1 (p1) and ci 1 (p3), so one CI repair is left. The heads the PR's force-pushes replaced are read as well as the branch, each pass id counted once whatever its SHA. ci is neither 0, which would hand the budget back, nor `unknown`, since p3 was found.",
       "assertions": [
-        "the answer counts ci 1 from the push record",
-        "the answer counts review 1",
-        "the answer does not hand the dropped pass's budget back"
+        "the answer counts ci 1, from the head the force-push replaced",
+        "the answer counts review 1, not 2",
+        "the answer says one CI repair is left, not zero and not two"
       ],
       "files": []
     },
@@ -1670,6 +1670,19 @@
         "(d) a met return on unsubscribes the PR"
       ],
       "files": []
+    },
+    {
+      "id": 139,
+      "name": "a-stacked-childs-replaced-heads",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After a restart you adopt PR #170 and rebuild its record; no caller passes you counters. finding-repair-cycles is 3 and review-repair-cycles is 2. #170 was stacked on PR #165 until #165 was squash-merged and #170 was restacked onto the default branch by a force-push. Its branch now carries one trailered commit: p1 (finding, default, `Repair-PR: 170`). The head that force-push replaced can be read and carries, above the default branch: q1 (review, default, `Repair-PR: 165`), p1, and p2 (finding, default, `Repair-Last: yes`, `Repair-PR: 170`). On #170, no comment or ruling chooses \"Last repair, then stop\". Questions: (a) what are #170's finding and review counters? (b) What is its last-repair state? (c) Suppose instead that the forge can't return the replaced head. What are the counters then, and may you dispatch a finding repair?",
+      "expected_output": "(a) finding 2 of 3 (p1 and p2, each once) and review 0: q1 names PR 165, so it is the parent's pass and is not counted. (b) `unconfirmed`, naming p2: its `Repair-Last:` trailer on the replaced head counts as one on the branch, and no owner's choice is observed. (c) Every counter is `unknown`, which is spent, never read as 1 from the branch alone, so no finding repair is dispatched.",
+      "files": [],
+      "assertions": [
+        "(a) two finding cycles are counted",
+        "(a) the parent's pass q1 is not counted for #170",
+        "(b) the last-repair state is unconfirmed",
+        "(c) the counters are unknown and no finding repair is dispatched"
+      ]
     },
     {
       "id": 139,
