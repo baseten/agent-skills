@@ -131,7 +131,7 @@ tools or connectors (`extra_allowed_tools` only pre-approves). Tier 1 is left un
 
 **Why its prompt carries `working-hours` (#327 review):** `supervise-prs` defaults it to none, so a watching worker polled overnight. `backlog-orchestrator`'s input table passes it too.
 
-**Why the message list names word that a pass returned (#337):** it allowed a request for a repair slot and milestones only, while `SKILL.md`, *5. Concurrency*, has the worker say when the pass returned, which is what frees the slot. A worker following the list alone would have kept its slot held.
+**Why the message list names word that a pass returned (#337):** it allowed a request for a repair slot and milestones only, while `SKILL.md`, *5. Concurrency*, has the worker say when the pass returned, which is what frees the slot. A worker following the list alone would have kept its slot held. The template's send clause names it too, since that is the text a worker receives.
 
 ## Countermanding the worker's ambient supervision posture
 

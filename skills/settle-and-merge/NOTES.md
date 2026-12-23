@@ -22,7 +22,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why the gate says it reads hidden comments and reviews (the owner's blind protected-rule audit, 2026-12-11, finding 5, protected rule 8):** a run hides superseded rounds and answered triggers, and the gate's conditions read rounds, requests and the owner's replies. The rule that a hide changes none of them lived only in the *posting identity* rule. Stated here, at the gate's one definition, so a read that filters minimized items is visibly not the gate's read.
 
-**Why "anywhere in the wave" says what the wave is (#337):** *Inputs* already says a one-issue run is a wave of one, but a reader of the gate alone held other PRs that were not in the scope passed, over one PR's ruling. The words repeat *Inputs* at the point that reads it and change no condition.
+**Why "anywhere in the wave" says what the wave is (#337):** *Inputs* already says a one-issue run is a wave of one, but a reader of the gate alone held other PRs that were not in the scope passed, over one PR's ruling. The words repeat *Inputs* at the point that reads it and change no condition. They name issues and work units because the first wording, "the PRs the caller passed", could be read as dropping an item with no PR, such as a held worker's `NEEDS_USER` (pre-PR review, 2026-12-23).
 
 ## The settle sequence
 
