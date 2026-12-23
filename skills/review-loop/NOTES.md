@@ -36,10 +36,9 @@ removes a guard is what the next round is there to catch.
 
 **Why the reviewer has its own agent, and its brief says to message nobody
 (#349).** One run's reviewer, a general-purpose subagent, messaged the conductor
-instead of returning to its parent. A subagent's message arrives as the run's own
-session, so the conductor could have taken a reviewer's words for the run's
-report, which `rules/conductor-exchange.md` has it trust by session id. The
-cause is the platform's own text: a session another session created is told to
+instead of returning to its parent. A subagent's message arrives under the run's
+own session id, so the conductor could have mistaken a reviewer's words for the
+run's report. The cause is the platform's own text: a session another session created is told to
 message its creator when it finishes, and its subagents are given that text too.
 
 **It was probably `code-review`'s agent that sent it, not the reviewer.** That
@@ -61,6 +60,7 @@ server's tools and leaves its instructions. In the review run below, the agent
 reported that a server's instructions had asked it to message its creator, and
 that it hadn't because its brief said not to. The two research briefs, in
 `plan-feature` and `write-spec`, carry the sentence for the same reason.
+`plan-feature`'s self-check reader and `swarm`'s worker prompt don't yet.
 
 **What was measured (2026-12-23, Claude Code 2.1.357, Haiku):** the tree
 `scripts/build_plugin_release.sh` builds, loaded with `claude -p --plugin-dir` in
