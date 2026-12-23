@@ -237,8 +237,8 @@ and needs someone to act on it.
 **Spend the eval budget where the disagreement can be.** A round is three model calls per
 scenario, and sweeping rounds were most of a working day's usage. The defaults:
 
-- **Scope:** run the scenarios a change adds or rewrites, plus any, in whatever
-  skill, whose verdict the clauses it touches could flip. Wording that cannot change a decision needs no round.
+- **Scope:** run the scenarios a change adds or rewrites, plus any whose verdict the
+  clauses it touches could flip. Wording that cannot change a decision needs no round.
 - **The whole pinning round** over a protected rule's list runs **per batch of such PRs,
   never per fix iteration**, and **never starts unasked**: only the owner's word starts it.
   An owed round is stated in the PR body, holds no merge of its own and is no `DECISION`
@@ -247,7 +247,8 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
   word), the review's round 1 runs it (`review-skill`, *Which scenarios to run*). A dispatch
   that is silent on it is not the ask, whoever routed the change: the review names the round
   as not run, with an estimate of its size, and never runs it in round 2. A round no review
-  carried runs outside the review, over the batch, once the owner starts it: propose it to
+  carried runs outside the review, over the batch and against the commit before it, once the
+  owner starts it: propose it to
   them with an estimate of its size.
 - **Readers:** the `eval-reader` agent, and `eval-grader` to grade (README, *Running the
   evals*), never a general-purpose one. Haiku by default — it follows the text literally,
@@ -309,9 +310,9 @@ change** gets these steps, once each, before its PR is ready:
 1. **Classify, edit and sweep**, as the sections above say. Before a cut, list every
    condition the section holds, from the old text.
 2. **One fresh read.** Give a sub-agent on the strongest model the old text, the new text and
-   the protected-rules list as the base has it, and nothing else: no `NOTES.md`, commit
-   message, PR text, review or later version, and no hint of what the change is for or that
-   something may be lost. Its copies go in a scratch directory with no git history, and it
+   the protected-rules list as the base has it, and nothing else: no `NOTES.md` or
+   `rules/*-notes.md`, no `docs/review-fix-workflow.md`, no commit message, PR text, review
+   or later version, and no hint of what the change is for or that something may be lost. Its copies go in a scratch directory with no git history, and it
    must be an agent that is not handed this file (`docs/review-fix-workflow.md`, *Why one
    fresh read*, names one). It answers two questions:
    - *Which condition, exception, limit or "never" in the old text is missing, narrower or
