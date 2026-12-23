@@ -14,7 +14,7 @@ A Claude Code Dynamic Workflow is only used for the bounded implementation fan-o
 Preferred runtime order for the implementation fan-out:
 
 1. Claude Code Dynamic Workflows, when the user opted in for this invocation;
-2. remote Claude Code worker sessions, when the session exposes `create_session` (agent-team primitives may substitute here where that experimental feature is enabled);
+2. remote Claude Code worker sessions, when the session exposes `create_session`;
 3. ordinary isolated subagents with an explicit parent supervision loop — only where the invocation named them (`runtime: subagents`) or the preflight's one question chose them, since a background subagent dies with its parent session;
 4. serialized execution when safe parallel isolation is unavailable.
 

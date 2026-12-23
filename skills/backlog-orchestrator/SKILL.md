@@ -76,7 +76,7 @@ Where the user opted into a workflow (*Invocation*), use it **only for the imple
 
 ## Fallback runtimes
 
-Where no workflow was requested, or it cannot honor the DAG or worker constraints, degrade through the remaining tiers of *Runtime selection*; it is no reason to abandon the orchestration. Agent-team primitives may substitute for tier 2 where that experimental feature is confirmed enabled.
+Where no workflow was requested, or it cannot honor the DAG or worker constraints, degrade through the remaining tiers of *Runtime selection*; it is no reason to abandon the orchestration.
 
 ## Runtime selection
 
