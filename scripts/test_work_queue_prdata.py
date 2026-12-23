@@ -341,8 +341,10 @@ def rest_route(tmp, gh_out):
     with open(paths["notes"], "w") as f:
         json.dump([{"repo": REPO, "pr": N, "after": "55"}], f)
     r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
-    assert r.returncode != 0 and "no reads for PR 55" in r.stderr, r
-    print("ok  refresh.py reads the PR a note's order names")
+    row = json.load(open(paths["state"]))["merge"][0]
+    assert r.returncode == 0 and f"come after: {REPO}#55 (" in r.stderr, r
+    assert "After #55, which was not read" in row["blockers"], row
+    print("ok  refresh.py reads the PR a note's order names; unread, it blocks that row, never the page")
     with open(paths["notes"], "w") as f:
         json.dump([{"repo": REPO, "pr": N}], f)
     with open(paths["state"], "w") as f:
@@ -442,7 +444,7 @@ def merge_rows(tmp, clean):
           " after a merged one it is")
 
     awaiting = {"awaitingPublish": True}
-    rows, items, _ = flow(
+    rows, items, said = flow(
         {"1": {"draft": True, "ever_ready": True}, "2": {"draft": True, "ever_ready": False},
          "3": {"draft": True, "ever_ready": False}, "4": {"mergeable": "dirty"},
          "5": {"mergeable": "unknown"}, "6": {"mergeable": None}, "7": {"mergeable": "dirty"},
@@ -454,6 +456,7 @@ def merge_rows(tmp, clean):
                    "4": ["Conflicts with its base"], "5": ["Mergeability unread"],
                    "6": ["Mergeability unread"],
                    "8": ["Draft awaiting your publish: its ready history is unread"]}, got
+    assert f"build once more before publishing: {REPO}#5, {REPO}#6" in said, said
     print(f"ok  a draft, a conflict and an unread mergeable state are never Ready: {got}")
     assert items["7"]["steps"][-1]["label"] == "Blocked: conflicts with its base", items["7"]
     print("ok  prsteps.py names a conflict on a PR outside the merge notes")

@@ -50,7 +50,9 @@ go in the chat — a line beside the link, never a *Needs you* item.
    cannot read comes out unread, never guessed: a draft's ready history, so no
    "Mark ready" is offered on it; the PR's requested teams; and the draft count
    of the owner's pending review, which is still seen and still blocks. `mergeable`
-   `unknown` stays `unknown`, by any route, and blocks a merge row: read the PR once more. A `--team`
+   `unknown` stays `unknown`, by any route, and blocks a merge row. `refresh.py` names each such row:
+   run the build once more before publishing, that PR read again first where the reads are
+   a document. The later run is the turn's snapshot; still `unknown`, publish it so. A `--team`
    slug comes only from `get_teams`, which lists the user's own teams, so for
    any other team pass none. The default branch's CI on this route is its
    Actions workflow runs (`actions_list`, `list_workflow_runs`, on that branch),
@@ -86,9 +88,9 @@ the workstream, `prs.json` and the merge notes from the ledger, and
 listing (*Which page*) and the live version (*Publishing*); then **run
 `refresh.py`**, the whole pipeline in its order: `prdata.py` as part of the
 sweep's read of every open PR of a run in this ledger, every PR the merge notes
-name and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
+name, `after` included, and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
 run's PR reads its reviews too), each repository by its route above; then `mergeq.py`,
-`prsteps.py` and `prune.py` over that output — never a second read of the forge
+`prsteps.py` and `prune.py` over that output — never a second read of the forge, bar that re-run
 (`conductor`, *The status snapshot*); then `sessions.py`, then `carry.py` over the live version, then `build.py`.
 It prints the page's path, what changed and `decisions open: N`. Running the steps by hand is the same
 build, never a shortcut past one. **Every link is a recorded URL** — a local session, which has none, shown as text — a PR's
@@ -155,7 +157,8 @@ report puts at low urgency.
 
 **The merge rows list, never decide**: a row exists only for an open PR the merge notes
 name, with no change request, and approved by any person or marked `owner_merges`.
-`refresh.py` prints every other open PR they name, with why it is withheld. A row
+`refresh.py` prints every other open PR they name, with why it is withheld, and the report
+names each that has no item on the page, such as a dependency bot's. A row
 reads "Ready" (`mergeq.py`'s `ready`) only as `conductor`, *The status snapshot*, defines
 it: also not a draft, read as having no conflict with its base, no open thread, checks
 green, no PR it comes after still open, and no blocker — never that a merge gate passed.

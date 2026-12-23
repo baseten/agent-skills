@@ -102,5 +102,8 @@ st["merge"], st["mergeWithheld"] = rows, withheld
 json.dump(st, open(a.state, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for w in withheld:
     print(f'withheld from the merge rows: {w["repo"]}#{w["pr"]} ({w["reason"]})')
+unread = [f'{r["repo"]}#{r["pr"]}' for r in rows if "Mergeability unread" in r["blockers"]]
+if unread:
+    print("mergeability unread, build once more before publishing: " + ", ".join(unread))
 if missing:
     raise SystemExit("no prdata for " + ", ".join(missing) + ": read them in the sweep first")

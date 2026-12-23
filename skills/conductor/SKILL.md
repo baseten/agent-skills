@@ -237,7 +237,7 @@ is a *Needs you* item**: mark it ready, **only where its run reported the draft 
 publish** and its ready history was read (`references/draft-state.md`); request its team;
 or merge it, only where it is Ready. One waiting on its team, any other draft, or any
 other PR that is not Ready is counted under *Unchanged*, and shown with its blocker
-where the channel lists PRs.
+where the channel lists it.
 
 **Ready**: the merge notes — the order and blockers the owner gave — name the PR, and it
 is open, not a draft, read as having no conflict with its base, approved by a person or
