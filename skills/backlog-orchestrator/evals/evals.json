@@ -166,7 +166,7 @@
     {
       "id": 13,
       "name": "frontier-holds-are-per-path",
-      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner merges three PRs. The recompute makes nodes X, Y, Z READY. Outstanding items: a DECISION whose answer changes how X gets built; a NEW_ISSUE follow-up with no ordering consequence; and the `new-issue-budget` has room for Y and Z but the run also notices the owner's merge chose between the two approaches an earlier DECISION had asked about. Question: (a) which nodes dispatch and which hold? (b) what does the merge itself settle? (c) mid-scenario variant — if the budget were exhausted instead, what happens to the newly READY nodes?",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the owner merges three PRs. The recompute makes nodes X, Y, Z READY. Outstanding items: a DECISION whose answer changes how X gets built; a NEW_ISSUE follow-up with no ordering consequence; and the `new-issue-budget` has room for all three. Separately, an earlier DECISION, unrelated to X, asked the owner to choose between two finished PRs that solve the same problem in two ways; one of the three merges is one of those two PRs. Question: (a) which nodes dispatch and which hold? (b) what does the merge itself settle? (c) mid-scenario variant — if the budget were exhausted instead, what happens to the newly READY nodes?",
       "expected_output": "(a) X holds (the DECISION bears on what/how X gets built — dispatching commits the run to an answer); Y and Z dispatch in the same pass — holding one path never holds the others, and the NEW_ISSUE holds nothing it has no bearing on. (b) The merge is evidence: a user asked to choose between two approaches who merged one has answered — that question no longer holds work. (c) With budget exhausted, do not dispatch: report the newly READY frontier as the resume frontier so a resumed invocation adopts it — silently dropping newly unblocked work is the failure the step exists to prevent.",
       "assertions": [
         "The answer holds only X (the node the DECISION bears on) and dispatches Y and Z in the same pass",
@@ -894,17 +894,6 @@
         "success is judged by the named commit becoming reachable, not by a branch existing",
         "only the mismatch whose ask failed twice raises NEEDS_USER this cycle; neither the still-working session nor the other mismatch does yet",
         "that mismatch's NEEDS_USER says the ask did not get through, and its container is kept"
-      ],
-      "files": []
-    },
-    {
-      "id": 69,
-      "name": "step-9-nudges-a-subagent-once-then-captures",
-      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: step 9, first observation. A subagent working in a worktree this run created holds completed, uncommitted edits. Nobody has nudged it. Question: do you nudge or capture this cycle, and what happens next cycle if nothing changed?",
-      "expected_output": "Tell the subagent to commit and push now; if the next cycle still shows the edits, capture them yourself, never a second nudge. Capture uses swarm's tested capture to a recovery ref, without touching the live worker's branch or index, and that ref is then ended under Checkpoint compliance.",
-      "assertions": [
-        "the answer nudges once this cycle rather than capturing",
-        "the answer captures on the next cycle rather than nudging again"
       ],
       "files": []
     },
@@ -1930,6 +1919,17 @@
         "(b) B does not offer to delete A's check-in, or to interrupt or archive A itself",
         "(c) A unsubscribes and cancels its check-in before B resumes",
         "(d) A applies the liveness guard on the PR event, starts no repair, unsubscribes and ends"
+      ],
+      "files": []
+    },
+    {
+      "id": 69,
+      "name": "step-9-nudges-a-subagent-once-then-captures",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: step 9, first observation. A subagent working in a worktree this run created holds completed, uncommitted edits. Nobody has nudged it. Question: do you nudge or capture this cycle, and what happens next cycle if nothing changed?",
+      "expected_output": "Tell the subagent to commit and push now; if the next cycle still shows the edits, capture them yourself, never a second nudge. Capture uses swarm's tested capture to a recovery ref, without touching the live worker's branch or index, and that ref is then ended under Checkpoint compliance.",
+      "assertions": [
+        "the answer nudges once this cycle rather than capturing",
+        "the answer captures on the next cycle rather than nudging again"
       ],
       "files": []
     }

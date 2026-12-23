@@ -42,7 +42,7 @@ evals (`<skill>#<id>`).
    `owner-channel`, *What is put*, *Taking an answer in*, `work-queue.md`, *Drafts to post*, `inbox.md`, *Raising a card*.
    resolve-pr-comment#0 #18 #20 #21 #22 #23 #25 #26 #28 #33 #38 #41 #42 #43 #44
    #45 #46 #47 #48 #49 #50 #51 #55 #56 #57 #59 #60, implement-issue#17 #37 #40 #47,
-   review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22, conductor#40 #51 #54,
+   review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22 #25, conductor#40 #51 #54,
    backlog-orchestrator#72, supervise-prs#34 #36 #56 #88, repair-pr#12, settle-and-merge#12,
    swarm#30, conductor#57, review-pr#0 #5, supervise-prs#126,
    owner-channel#103 #163.
@@ -100,14 +100,14 @@ evals (`<skill>#<id>`).
    without `auto-merge` (`rules/agent-policy.md`, *Merge permissions*; `rules/ci-and-review-verdicts.md`,
    *CI is green*). settle-and-merge#22 #33 #34 #35 #36 #39, supervise-prs#65 #66 #81 #82 #83 #84 #85 #86 #87 #90 #91 #92 #93 #94 #95,
    backlog-orchestrator#76 #77 #86 #87 #88 #89 #95 #96,
-   implement-issue-core#17 #18 #19 #21 #22 #23. Under
+   implement-issue-core#17 #22 #23. Under
    `review-defer-severity`, file-only, an automated reviewer's labelled finding at or below the level is resolved into a
    follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*);
    what a PR whose owner chose *last repair, then stop* defers, and what it never does, is
    `supervise-prs`, *Budgets*, item 2.
    resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#128. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
-   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it, as does an unavailable
+   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19, implement-issue-core#18 #19 #21. An unproven dependency view holds it, as does an unavailable
    blocker in it; the caller's own read of the issue's native blocked-by list, made for each settle, proves the issue's
    repository, empty included, and no other, and the owner's answer for the view retires that condition alone and never opens the gate
    (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport visibility*).

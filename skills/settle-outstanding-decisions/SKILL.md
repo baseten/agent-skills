@@ -128,7 +128,7 @@ Where the run declined a finding or picked a default, lead with the evidence and
 An answer given in a chat turn evaporates with the session. Every ruling is written back where the decision lives, **immediately after each answer, never batched to the end** — an interrupted walkthrough must not lose the answers already given:
 
 - a decision documented on a PR → a comment on that PR;
-- an intent question in a review thread → a reply on that thread, where the exchange produced an answer. A discarded draft or a declined option set produced none: record the rejection without recording a ruling, per the bar above. **Where a person other than the owner is in the thread, nothing is posted there, not even the record the owner approved**: hand the owner the complete record's full text and the thread's `html_url`, under *Owner action items*, to post themselves, and record the ruling's approval in the output as for any other. Resolving a reserved thread is the owner's (`references/review-feedback.md`, *Reserved for the owner*): the run leaves it open, and a ruling that requires a code change leaves it open for the fix;
+- an intent question in a review thread → a reply on that thread, where the exchange produced an answer and the re-read below allows it. A discarded draft or a declined option set produced none: record the rejection without recording a ruling, per the bar above. **Where a person other than the owner is in the thread, nothing is posted there, not even the record the owner approved**: hand the owner the complete record's full text and the thread's `html_url`, under *Owner action items*, to post themselves, and record the ruling's approval in the output as for any other. Resolving a reserved thread is the owner's (`references/review-feedback.md`, *Reserved for the owner*): the run leaves it open, and a ruling that requires a code change leaves it open for the fix;
 - a decision living on a tracker issue → a comment on that issue;
 - a decision with no single site (cross-repo architecture) → a comment on the manifest or parent issue, linked from each affected PR.
 
@@ -148,11 +148,19 @@ First, the elements listed above are **required contents**, so brevity trims aro
 
 Second, whether the owner approved the write is asked of **the complete comment, not of the answer inside it**. That distinction is the whole of it, and getting it wrong in the safe-looking direction is easy: the owner supplies the option they chose, any free text they added, and an approved draft's answer text — but this skill composes the rest, the question as asked, the dated owner-ruling marker, and what the ruling confirms or overturns. **A person who chose an option has not thereby read the comment built around it.**
 
-So **show the owner the complete record as it will be posted, and post it once they approve or edit that** — or, in a review thread a person other than the owner is in, hand it to them to post (above) — cheap, because this skill runs only where a person is present (*Attendance is the precondition*) and they are already answering. Then the record was approved, and the output says so. **Where the complete record was not shown and approved, it was not**, whatever the owner approved inside it, and on a tracker issue outside the run's scope (the run whose settle step invoked this skill, or this invocation) it is not posted but drafted for the owner. There, an approved record is posted only under that rule's exception: a ruling on an item a run raised, never an answer to a question a person asked (`references/authored-write-form.md`, *Issues the run did not create*). **Record the approval before posting — approved as shown, as the owner edited it, or not — and the write id after**; the output names each ruling it posted with both.
+So **show the owner the complete record as it will be posted, and post it once they approve or edit that** and, in a review thread, the re-read below allows it — or, in a review thread a person other than the owner is in, hand it to them to post (above) — cheap, because this skill runs only where a person is present (*Attendance is the precondition*) and they are already answering. Then the record was approved, and the output says so. **Where the complete record was not shown and approved, it was not**, whatever the owner approved inside it, and on a tracker issue outside the run's scope (the run whose settle step invoked this skill, or this invocation) it is not posted but drafted for the owner. There, an approved record is posted only under that rule's exception: a ruling on an item a run raised, never an answer to a question a person asked (`references/authored-write-form.md`, *Issues the run did not create*). **Record the approval before posting — approved as shown, as the owner edited it, or not — and the write id after**; the output names each ruling it posted with both.
+
+**Re-read a review thread immediately before every post in it — a ruling or a rejected-draft record, after the approval, never before it** — with each author's type, as `resolve-pr-comment`, step 5, does (*Replies held for the owner* there says who is a person). An approval covers only the thread the owner saw:
+
+| the re-read finds | do |
+| --- | --- |
+| a person other than the owner in the thread, whenever they commented; an author whose type cannot be read; or the read failed | **post nothing there**, whatever was approved: hand it over as above, with each comment the owner has not seen; a rejected-draft record goes on the PR's conversation |
+| only bots and the owner, with a comment the owner was not shown | post nothing yet: show it and ask again whether to post. A new approval gets its own re-read |
+| only bots and the owner, and nothing new | post it |
 
 **The owner-ruling marker says whose *content* this is**, never whether the owner approved the text — that is in this skill's output (NOTES).
 
-**This is the one path on which an answer drafted by `resolve-pr-comment` is ever posted to a review thread by a run** (`resolve-pr-comment`, *Handling queries*, makes every other path an absolute), what licenses it is the owner having read the text and approved or edited it in the walkthrough, and it reaches only a thread no person other than the owner is in. A drafted answer that reached no owner reaches no thread from here either.
+**This is the one path on which an answer drafted by `resolve-pr-comment` is ever posted to a review thread by a run** (`resolve-pr-comment`, *Handling queries*, makes every other path an absolute), what licenses it is the owner having read the text and approved or edited it in the walkthrough, and it reaches only a thread no person other than the owner is in, re-read just before the post. A drafted answer that reached no owner reaches no thread from here either.
 
 ## The zero case
 
@@ -185,7 +193,7 @@ Keep "mooted by <ruling>" distinct from the other three reasons: those say the d
 - [ ] <action> — <where> — <why only the owner can>
 - [ ] post, then resolve — <thread URL> — <fix SHA, or the ruling it records> — a person is in the thread:
   <the full text to post>
-  <each comment posted since the fix, or none>
+  <each comment posted since the fix, or that the owner has not seen, or none>
 - [x] <action> — <where> — done: <how the hold ended>, recorded at <URL>
 
 ## Unanswered

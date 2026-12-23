@@ -78,11 +78,18 @@ derivation that decides what to run belongs where running is decided.
 **Why a derived gate filters as CI does, and carries the per-pr hold (PR #198,
 round-2 contradiction pass):** a directly-invoked `create-pr` derives the gate
 `implement-issue-core` would have, so it applies the same filter test, failing
-closed where that reading is not at hand. Filtering off a required context whose
+closed where the workflow files cannot be read. Filtering off a required context whose
 whole workflow CI skips leaves the forge holding the PR on a status that never
 comes; core reports that hold beside its gate report, and a direct invocation
 said nothing — the round found the duty stated only in core. So this skill
 returns it the same way, never in the body.
+
+**Why the filter reading is named and bundled (#345):** the rule pointed only at
+`implement-issue-core` and ran every check "where that reading is not at hand". A
+reader holding this skill alone could take that to mean the other skill's text
+was missing, and run a check CI would skip. The reading is a shared rule, so this
+skill now carries it, and the fail-closed case is the one it was meant for:
+workflow files that can't be read.
 
 **Why a `ready_for_review`-only required check keeps the draft, and why an unclear docs rule is a hold (#190 blind audit):** opened ready, the PR never publishes, so a required check only a publish starts would never run and the gate could never open; as a draft, the merge path's publish fires it. A docs rule that a PR stays in draft until something happens is a person's decision to hold it, which no merge grant overrides, and a rule that cannot be classified is read as the hold because publishing a PR someone meant to keep back cannot be undone, while holding one costs only the owner's time.
 

@@ -76,7 +76,7 @@ REVIEW_TRIGGER="create-pr backlog-orchestrator conductor
   npm-upgrade-orchestrator settle-and-merge supervise-prs"
 
 # Skills that gate on, or supervise a PR toward, green CI or a clean review.
-CI_AND_REVIEW_VERDICTS="implement-issue-core
+CI_AND_REVIEW_VERDICTS="create-pr implement-issue-core
   npm-upgrade-orchestrator settle-and-merge merge-stack supervise-prs"
 
 # Skills that decide whether a red check - on CI or in a local run - is the
