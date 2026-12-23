@@ -138,7 +138,8 @@ dir>/plugins/cache/baseten/agent-skills/`.
 ### Other routes
 
 `bootstrap.sh` predates the plugin and is no longer the way to install the
-skills. It stays for three things:
+skills. It doesn't install `agents/`, so `review-loop` uses a general-purpose
+reviewer there. It stays for three things:
 
 - a cloud environment's setup script where the plugin isn't available;
 - the managed rules block it writes into `~/.claude/CLAUDE.md`
@@ -307,6 +308,7 @@ skills/                 every directory with a SKILL.md ships
 skills/*/references/    generated from rules/ (gitignored)
 rules/                  shared rules, each with its -notes.md
 global-instructions.md  the general rules the SessionStart hook prints
+agents/                 the plugin's sub-agents: `branch-reviewer`, for `review-loop`
 hooks/                  the plugin's SessionStart hook
 .claude-plugin/         the plugin manifest and the `baseten` marketplace
 schemas/                the agent-policy.json schema
@@ -537,3 +539,56 @@ and `prepare` says so: its scores are a baseline for the next round, not a
 result. **A skill renamed in this branch isn't new**: `prepare` finds the rename
 in git and reads the old arm from the old directory at the base, so it's
 compared rather than scored as new.
+
+### Comparing two models
+
+When a model alias moves to a new release, a drift round asks whether the rules
+still hold: the same contract, read by the old model and the new one.
+`CLAUDE.md`, *Spend the eval budget*, says who starts one.
+
+`scripts/drift_set.json` lists the scenarios, by the role whose model moved and
+then by skill. Prepare one round per skill, with both models' full ids:
+
+```bash
+python3 scripts/run_evals.py prepare --skill <name> --ids <its ids> --batch 8 \
+  --lazy-side-files --model-arms <old-id>,<new-id>
+```
+
+Both arms are the working tree, so `--base` is refused. The arms are still called
+`old` and `new`. Only `round.json` says which model each one is, and it's for you:
+a packet or a key never names a model.
+
+`eval-reader` is fixed to Haiku, and an Agent call can swap it only for an alias,
+which can't name an older release. So run each packet through `claude -p`, with
+that agent's text as the system prompt:
+
+```bash
+dir=<round>/<arm>/batch-01   # an absolute path
+reader="$(sed '1,/^---$/d' .claude/agents/eval-reader.md)"
+(cd "$dir/../contract" && claude -p "$dir/packet.json" --model <that arm's id> \
+  --effort high --safe-mode --tools Read --allowedTools "Read(/$dir/packet.json)" \
+  --setting-sources "" --permission-mode dontAsk --no-session-persistence \
+  --system-prompt "$reader" --output-format json </dev/null >"$dir/served.json")
+python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["result"])' \
+  "$dir/served.json" >"$dir/answer.md"
+```
+
+- **Use the same `--effort` in both arms**, or the round compares two settings.
+- **`--safe-mode` leaves out `CLAUDE.md`, plugins and connectors** and keeps the
+  subscription login. `--bare` needs an API key.
+- **A reader can open its contract and its packet, and nothing else.** It starts
+  in the contract directory and is allowed that one packet. The two settings
+  flags keep your own permissions out: a reader told to open `key.json` was
+  refused with them, and read it once `Read` was allowed everywhere.
+
+Run on 2026-12-23 with Claude Code 2.1.357, a cloud session's `claude -p` signed
+in and answered as each of the four ids it was given, two of them the previous
+release. Try one packet first on another machine, where the login may not carry
+over.
+
+Grade as above. `score` prints the model beside each arm, and reads the model that
+answered from `served.json`. Where that file is missing, names another model as
+well or instead, or holds a run that ended in an error, the scenario is ungraded.
+So is a grade older than `served.json`, so grade again after re-running a packet.
+
+One reader per arm is noisy, so repeat the skills that disagree, and only those.

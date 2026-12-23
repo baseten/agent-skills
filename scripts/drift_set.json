@@ -1,0 +1,13 @@
+{
+  "_about": "The scenarios of a model-drift round, by the role whose model moved and the skill that role runs. Pass a skill's ids to `run_evals.py prepare --model-arms <old-id>,<new-id> --ids`. README, *Comparing two models*.",
+  "sonnet": {
+    "supervise-prs": [25, 26, 73, 74, 104, 126, 129, 138],
+    "resolve-pr-comment": [0, 18, 28, 35, 43, 46, 56, 59],
+    "swarm": [20, 26, 38, 39, 42, 45, 46, 57]
+  },
+  "opus": {
+    "settle-and-merge": [24, 31, 41, 44, 45, 60, 63, 65],
+    "conductor": [5, 21, 41, 57, 84, 88, 90, 176],
+    "backlog-orchestrator": [2, 19, 48, 103, 147, 148, 157, 160]
+  }
+}

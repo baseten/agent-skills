@@ -80,6 +80,11 @@ the code contradicts — is the one a brief writer cannot answer and the one tha
 most often changes a spec. **Why a cheaper model:** the questions are factual and
 answered with paths.
 
+**Why the brief says to message no session (#349):** a subagent is given the
+platform's instruction to message the session that created this one, and a message
+it sends reads as this session's own. `review-loop/NOTES.md`, *Each round*, has the
+incident.
+
 ## 2. Ask
 
 **Why blocking questions are batched and design discussion is not:** see

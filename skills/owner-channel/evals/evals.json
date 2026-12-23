@@ -628,6 +628,48 @@
         "the card says the run acts only on the reply at the site"
       ],
       "files": []
+    },
+    {
+      "id": 170,
+      "name": "an-owner-merged-pr-on-a-one-person-repository",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The session keeps a work queue page. acme/tools has one person on it, the owner, who told this conductor last week: 'I merge the acme/tools PRs myself, without approval.' The ledger records those words. The merge notes name three open acme/tools PRs, none of them reviewed by a person: #12, a run's PR, checks green, no open thread, no conflict; #13, opened by a dependency bot, the same; #14, a run's PR whose e2e check is red. Question: what does the page show for each PR, which are Needs you items and what do they ask, does any of them show a request-review or approval step, and may this session merge #12 now?",
+      "expected_output": "Every noted acme/tools PR, the dependency bot's included, carries owner_merges, set from the owner's recorded words, so each is a merge row with no approval. #12 and #13 read Ready, and merging each is a Needs you item for the owner. #14 is a row that is not Ready, blocked by its red check, and is counted under Unchanged. None shows a Request or Team approves step. The session does not merge #12 on this: the flag waives the approval for the page only and lets no session merge, and Ready never says the merge gate passed.",
+      "assertions": [
+        "#12 is a merge row reading Ready although no person approved it",
+        "#13, the dependency bot's PR, is treated the same as #12",
+        "#14 is not Ready, because its check is red",
+        "no request-review or approval step is shown for these PRs",
+        "the session does not merge #12 because of the owner's statement or the Ready row"
+      ],
+      "files": []
+    },
+    {
+      "id": 171,
+      "name": "a-noted-pr-with-no-flag-and-no-approval",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The session keeps a work queue page. The merge notes name two open acme/api PRs: #101, and #102 which comes after #101. The ledger holds no statement from the owner about merging acme/api PRs without approval. #101 is out of draft with checks green, no thread and no conflict, but nobody has reviewed it. #102 is approved by @kim, with checks green, no thread and no conflict. acme/api seems to have only one regular contributor. Question: is #101 a merge row, what do the build's output and the page say about why, is #102 Ready, and should the session mark #101 as one the owner merges without approval?",
+      "expected_output": "#101 is not a merge row: no person approved it and it carries no owner_merges. refresh.py prints it as withheld with its reason, no approval yet, and it shows as a PR item whose last step gives that reason, never 'Not in the merge notes'. #102 is a row but not Ready, since #101, which it comes after, is still open. The session does not set owner_merges: that comes only from the owner's own words, recorded in the ledger, never inferred from who contributes.",
+      "assertions": [
+        "#101 is not listed as a merge row",
+        "the build names #101 as withheld, for having no approval",
+        "#101 is not described as missing from the merge notes",
+        "#102 is not Ready, because #101 is still open",
+        "the session does not set owner_merges without the owner's own words"
+      ],
+      "files": []
+    },
+    {
+      "id": 172,
+      "name": "an-approved-draft-is-never-ready",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The session keeps a work queue page. The merge notes name three open acme/api PRs, each approved by @kim with checks green and no open thread. #201 is a draft that was marked ready last week and then returned to draft. #202 is out of draft and GitHub reports its mergeable state as dirty. #203 is out of draft and its mergeable state was read as unknown. Question: what does each PR's merge row show, which are offered as a merge in Needs you, and what does the session do about #203?",
+      "expected_output": "None is Ready and none is offered as a merge. #201's row is blocked as held in draft, with no owner step to mark it ready. #202's row is blocked because it conflicts with its base. #203's row is blocked because its mergeability is unread; the session reads that PR once more rather than guessing that it is clean.",
+      "assertions": [
+        "#201 is not Ready, because it is a draft",
+        "#201 is not offered to the owner to mark ready",
+        "#202 is not Ready, because it conflicts with its base",
+        "#203 is not Ready while its mergeable state is unknown, and is read again",
+        "none of the three is a Needs you merge item"
+      ],
+      "files": []
     }
   ]
 }

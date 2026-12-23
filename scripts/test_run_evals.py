@@ -16,6 +16,9 @@ Each case is run twice: it must hold against the module intact, and must fail
 against the same module with that one guard neutered and nothing else. A case
 that holds either way is pinning nothing, and the file says so rather than
 reporting a pass.
+
+The last guard is about the tree instead: scripts/drift_set.json names scenarios
+by id, and an id that no longer exists would silently shrink a drift round.
 """
 from __future__ import annotations
 
@@ -23,9 +26,11 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,6 +56,18 @@ def _load(withheld=None, companion_files=None, follow=None, extra=None, schemas=
         mod.SCHEMA_FILES = schemas
     if renames is not None:
         mod.FOLLOW_RENAMES = renames
+    return mod
+
+
+def _load_edited(old: str, new: str):
+    """Load run_evals with one line of its code replaced: that check, removed."""
+    source = (ROOT / "scripts" / "run_evals.py").read_text(encoding="utf-8")
+    if source.count(old) != 1:
+        raise SystemExit(f"test_run_evals.py: expected one {old!r} in run_evals.py, "
+                         f"found {source.count(old)}; update the fixture")
+    mod = types.ModuleType("run_evals_edited")
+    mod.__file__ = str(ROOT / "scripts" / "run_evals.py")
+    exec(compile(source.replace(old, new), mod.__file__, "exec"), mod.__dict__)
     return mod
 
 
@@ -575,6 +592,234 @@ def guard_a_renamed_skill_keeps_its_old_arm() -> list[str]:
     return failures
 
 
+OLD_ID, NEW_ID = "claude-fixture-1-0", "claude-fixture-1-1"
+
+
+def _model_round(mod, tmp: Path, out: str = "round", batch: int = 1) -> int:
+    """Prepare a model round over a skill whose tree has moved on from its base."""
+    mod.ROOT = tmp
+    if not (tmp / "skills").exists():
+        _companion_fixture(tmp)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return mod.prepare("fixture-skill", None, None, tmp / out, batch=batch,
+                           model_arms=(OLD_ID, NEW_ID))
+
+
+def guard_model_arms_share_one_contract() -> list[str]:
+    """Between two models the contract is the constant: both arms are the working tree."""
+    failures = []
+    shared = 'revision = {arm: "new" if model_arms else arm for arm in arms}'
+    for label, mod, expect in (
+        ("intact", _load(), True),
+        ("guard neutered", _load_edited(shared, "revision = {arm: arm for arm in arms}"), False),
+    ):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            try:
+                rc = _model_round(mod, tmp)
+            except TypeError:
+                rc = None  # the old arm read from git, at a base that was never given
+            arms = {}
+            for arm in ("new", "old"):
+                c = tmp / "round" / arm / "contract"
+                arms[arm] = {str(f.relative_to(c)): f.read_text() for f in c.rglob("*") if f.is_file()}
+            same = rc == 0 and arms["new"] == arms["old"] and "early v2\n" in arms["old"].values()
+            if expect and not same:
+                failures.append(f"{label}: the arms' contracts differ, or are not the working tree's")
+            if not expect and same:
+                failures.append("guard neutered but both arms still read the working tree, "
+                                "so this case pins nothing")
+            if expect and rc == 0:
+                meta = json.loads((tmp / "round" / "round.json").read_text())
+                if meta.get("models") != {"old": OLD_ID, "new": NEW_ID} or meta["single_arm_reason"]:
+                    failures.append(f"{label}: round.json records {meta.get('models')!r}")
+    return failures
+
+
+def guard_no_packet_or_key_names_a_model() -> list[str]:
+    """Neither reader nor grader may learn which model an arm is.
+
+    A packet carries its contract's absolute path, so a round directory named
+    after a model would put the id in every packet: prepare refuses it.
+    """
+    failures = []
+    refusal = "if any(m in str(round_dir.resolve()) for m in model_arms):"
+    for label, mod, expect_leak in (
+        ("intact", _load(), False),
+        ("guard neutered", _load_edited(refusal, "if False:"), True),
+    ):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            for out, batch in (("round", 1), ("round-batched", 2), (f"round-{NEW_ID}", 1)):
+                rc = _model_round(mod, tmp, out, batch)
+                if out.startswith("round-claude") and not expect_leak and rc == 0:
+                    failures.append(f"{label}: accepted a round directory named after a model")
+                if not out.startswith("round-claude") and rc != 0:
+                    failures.append(f"{label}: prepare returned {rc}")
+            leaks = [f for name in ("packet.json", "key.json") for f in tmp.rglob(name)
+                     if OLD_ID in f.read_text() or NEW_ID in f.read_text()]
+            if leaks and not expect_leak:
+                failures.append(f"{label}: {leaks[0].relative_to(tmp)} names a model")
+            if expect_leak and not leaks:
+                failures.append("guard neutered but no packet names a model, so this case pins nothing")
+    return failures
+
+
+def guard_model_arms_refuse_a_base() -> list[str]:
+    """An explicit --base would compare two contracts and two models at once."""
+    failures = []
+    check = "if a.base is not None:"
+    for label, load, expect in (
+        ("intact", _load, True),
+        ("guard neutered", lambda: _load_edited(check, "if False:"), False),
+    ):
+        for base in ("HEAD", ""):
+            with tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                mod = load()
+                mod.ROOT = tmp
+                _companion_fixture(tmp)
+                argv, sys.argv = sys.argv, [
+                    "run_evals.py", "prepare", "--skill", "fixture-skill", "--base", base,
+                    "--model-arms", f"{OLD_ID},{NEW_ID}", "--out", str(tmp / "round")]
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()), \
+                            contextlib.redirect_stderr(io.StringIO()):
+                        rc = mod.main()
+                except SystemExit as e:
+                    rc = e.code
+                finally:
+                    sys.argv = argv
+                if expect and (rc == 0 or (tmp / "round").exists()):
+                    failures.append(f"{label}: --model-arms accepted --base {base!r}")
+                if not expect and rc != 0:
+                    failures.append("guard neutered but --base was still refused, "
+                                    "so this case pins nothing")
+    # An alias names whichever release is newest, so it can't name the older one.
+    for ids in (("opus", NEW_ID), (NEW_ID, NEW_ID), (NEW_ID,)):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            mod = _load()
+            mod.ROOT = tmp
+            _fixture(tmp)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                if mod.prepare("fixture-skill", None, None, tmp / "round", model_arms=ids) == 0:
+                    failures.append(f"accepted {ids} as two full model ids")
+    return failures
+
+
+def guard_an_answer_counts_only_for_the_model_that_gave_it() -> list[str]:
+    """A missing, wrong, mixed or failed served.json leaves the scenario ungraded.
+
+    The CLI can fall back to another model and still answer, and an arm answered
+    by the other arm's model agrees with it by construction.
+    """
+    failures = []
+    good = {"modelUsage": {OLD_ID: {}}, "is_error": False}
+    cases = (
+        ("right", good, None),
+        ("missing", None, "no served.json"),
+        ("wrong", {"modelUsage": {NEW_ID: {}}}, f"served by {NEW_ID}"),
+        ("fell back", {"modelUsage": {OLD_ID: {}, NEW_ID: {}}}, "served by"),
+        ("failed", {**good, "is_error": True}, "ended in an error"),
+        ("unreadable", {"result": "x"}, "names no model"),
+    )
+    call = "                if problem:\n"
+    for label, load, intact in (
+        ("intact", _load, True),
+        ("guard neutered", lambda: _load_edited(call, "                if False:\n"), False),
+    ):
+        for batch, answer_dir in ((1, "eval-00"), (2, "batch-01")):
+            for case, served, reason in cases:
+                with tempfile.TemporaryDirectory() as td:
+                    tmp = Path(td)
+                    mod = load()
+                    if _model_round(mod, tmp, batch=batch) != 0:
+                        failures.append(f"{label}: prepare failed")
+                        continue
+                    rd = tmp / "round"
+                    (rd / "new" / answer_dir / "served.json").write_text(
+                        json.dumps({"modelUsage": {NEW_ID: {}}}))
+                    if served is not None:
+                        (rd / "old" / answer_dir / "served.json").write_text(json.dumps(served))
+                    for arm in ("old", "new"):
+                        (rd / arm / "eval-00" / "grading.json").write_text(
+                            json.dumps({"expectations": [{"passed": True}]}))
+                    buf = io.StringIO()
+                    with contextlib.redirect_stdout(buf):
+                        mod.score(rd)
+                    out = buf.getvalue()
+                    where = f"{label}, batch {batch}, {case}"
+                    counted = f"old ({OLD_ID}): 1/1 scenarios graded" in out
+                    if f"new ({NEW_ID}): 1/1 scenarios graded" not in out:
+                        failures.append(f"{where}: the new arm's model or score is not printed")
+                    if intact and reason and (counted or reason not in out):
+                        failures.append(f"{where}: counted, or not reported as {reason!r}")
+                    if (reason is None or not intact) and not counted:
+                        failures.append(f"{where}: a graded answer was not counted")
+    return failures
+
+
+def guard_a_stale_grade_is_not_counted() -> list[str]:
+    """A packet run again has a new answer, and the grade beside it is the old one's.
+
+    Without this, a scenario re-run because the wrong model answered would keep
+    the wrong model's grade, now under a served.json that names the right one.
+    """
+    failures = []
+    check = "if grade.exists() and grade.stat()"
+    for label, load, expect in (
+        ("intact", _load, True),
+        ("guard neutered", lambda: _load_edited(check, "if False and grade.stat()"), False),
+    ):
+        for batch, answer_dir in ((1, "eval-00"), (2, "batch-01")):
+            with tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                mod = load()
+                _model_round(mod, tmp, batch=batch)
+                rd = tmp / "round"
+                grade, served = (rd / "old" / "eval-00" / "grading.json",
+                                 rd / "old" / answer_dir / "served.json")
+                grade.write_text(json.dumps({"expectations": [{"passed": True}]}))
+                served.write_text(json.dumps({"modelUsage": {OLD_ID: {}}}))
+                os.utime(grade, (1000, 1000))
+                os.utime(served, (2000, 2000))
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    mod.score(rd)
+                stale = "graded before its answer was re-run" in buf.getvalue()
+                if expect and not stale:
+                    failures.append(f"{label}, batch {batch}: a grade older than its answer was counted")
+                if not expect and stale:
+                    failures.append("guard neutered but the stale grade was still refused, "
+                                    "so this case pins nothing")
+    return failures
+
+
+def _absent_from_evals(drift: dict) -> list[str]:
+    """Every scenario a drift set names that no evals.json has."""
+    absent = []
+    for role, skills in drift.items():
+        if role.startswith("_"):
+            continue
+        for skill, ids in skills.items():
+            path = ROOT / "skills" / skill / "evals" / "evals.json"
+            data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+            have = {c["id"] for c in (data if isinstance(data, list) else data["evals"])}
+            absent += [f"{skill}#{i}" for i in ids if i not in have]
+    return absent
+
+
+def guard_the_drift_set_names_real_scenarios() -> list[str]:
+    """prepare drops an id it can't find, so a renumbered scenario leaves unseen."""
+    drift = json.loads((ROOT / "scripts" / "drift_set.json").read_text(encoding="utf-8"))
+    failures = [f"drift_set.json names {a}, which does not exist" for a in _absent_from_evals(drift)]
+    for broken in ({"sonnet": {"swarm": [10 ** 6]}}, {"opus": {"no-such-skill": [0]}}):
+        if len(_absent_from_evals(broken)) != 1:
+            failures.append(f"{broken} was not reported, so this case pins nothing")
+    return failures
+
+
 GUARDS = (
     ("packet withholds the answer", guard_packet_withholds_the_answer),
     ("ungraded is not passing", guard_ungraded_is_not_passing),
@@ -586,6 +831,13 @@ GUARDS = (
     ("schema files join the contract", guard_schema_files_join_the_contract),
     ("a renamed skill keeps its old arm", guard_a_renamed_skill_keeps_its_old_arm),
     ("a batched packet holds one arm, once", guard_batch_packets_hold_one_arm),
+    ("two models share one contract", guard_model_arms_share_one_contract),
+    ("no packet or key names a model", guard_no_packet_or_key_names_a_model),
+    ("model arms refuse a base", guard_model_arms_refuse_a_base),
+    ("an answer counts only for the model that gave it",
+     guard_an_answer_counts_only_for_the_model_that_gave_it),
+    ("a stale grade is not counted", guard_a_stale_grade_is_not_counted),
+    ("the drift set names real scenarios", guard_the_drift_set_names_real_scenarios),
 )
 
 

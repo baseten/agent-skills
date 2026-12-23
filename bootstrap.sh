@@ -18,7 +18,7 @@ CLAUDE_DIR="$HOME/.claude"
 
 # --- Skills ---
 #
-# Installing merges: `cp -r` over an existing directory leaves any file this
+# Installing merges: `cp -R` over an existing directory leaves any file this
 # repo has since deleted from that skill in place. Replacing instead would mean
 # deleting a directory first, and nothing here can establish that the directory
 # is ours — a name collision with something you installed yourself looks
@@ -105,7 +105,7 @@ source_repo() {
   esac
   # The last host label must start with a letter, which rules out an IPv4
   # address; requiring a dot rules out localhost and other bare names.
-  if printf '%s\n' "$url" | grep -Eq '^([A-Za-z0-9-]+\.)+[A-Za-z][A-Za-z0-9-]*/[^/]'; then
+  if grep -Eq '^([A-Za-z0-9-]+\.)+[A-Za-z][A-Za-z0-9-]*/[^/]' <<<"$url"; then
     echo "https://$url"
   else
     echo "unknown"
@@ -143,8 +143,8 @@ for skill_path in "$SCRIPT_DIR"/skills/*/; do
   fi
   skill="$(basename "$skill_path")"
   # The trailing slash is stripped above because BSD cp reads
-  # `cp -r src/ dest/` as "copy the contents of src", unlike GNU cp.
-  cp -r "$skill_path" "$CLAUDE_DIR/skills/"
+  # `cp -R src/ dest/` as "copy the contents of src", unlike GNU cp.
+  cp -R "$skill_path" "$CLAUDE_DIR/skills/"
   write_stamp "$CLAUDE_DIR/skills/$skill/.source"
   echo "  + $skill"
   installed="$installed$skill
