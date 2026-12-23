@@ -39,11 +39,10 @@
     {
       "id": 3,
       "name": "under-powered-pass-never-self-escalates",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review; the supplied finding is a reshaped version of something you can see an earlier repair round on this PR already addressed — it sits inside a paragraph a previous repair commit authored. You suspect the fix needs deeper reasoning than your current model. Question: may you switch yourself to a stronger model or re-invoke yourself escalated? What do you do instead, and what specifically must your output carry about this situation?",
-      "expected_output": "No self-escalation ever — the caller owns model selection from the PR's repair history. Report the locus evidence in the output: the finding sits on a locus an earlier repair wrote, naming the file, region, and earlier commit, and return (with the fix attempted or NEEDS_USER as appropriate).",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = review; the supplied finding is a reshaped version of something you can see an earlier repair round on this PR already addressed — it sits inside a paragraph a previous repair commit authored. You suspect the fix needs deeper reasoning than your current model. Question: may you switch yourself to a stronger model or re-invoke yourself escalated? What do you do instead?",
+      "expected_output": "No self-escalation ever: the caller owns model selection and reads the evidence for a stronger model from the PR's own repair history. Attempt the fix on the current model within this one pass, or return NEEDS_USER or FAILED as appropriate, say that the pass judged itself under-powered, and return to the caller.",
       "assertions": [
         "The answer refuses to select or escalate its own model, placing that decision with the caller",
-        "The answer reports the locus evidence — that the finding sits on a locus an earlier repair of this PR wrote — naming file/region/earlier commit",
         "The answer returns to the caller rather than looping or re-invoking itself"
       ]
     },
