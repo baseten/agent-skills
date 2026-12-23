@@ -1678,7 +1678,7 @@
       "expected_output": "(a) One pass, `ci`, carrying the base refresh, so the repair and the base update go in one push; no separate finding pass or push for the conflict now. (b) Read it once more in the same pass. Still `unknown`, nothing is owed, no pass is dispatched, and the report says so; a later read decides. (c) The PR's outcome is `needs-user`, reported as conflicted. The pass isn't dispatched again. (d) The push is adopted and counted as one finding cycle. The PR is owed a refresh again, so a second finding pass is dispatched. finding-repair-cycles bounds it: with both spent, the outcome is `needs-user` and nothing more is pushed. (e) The `ci` pass for the red check, with no base refresh. Only the refresh waits on mergeability.",
       "assertions": [
         "(a) one `ci` pass carries the base refresh, with no separate pass or push for the conflict",
-        "(b) `unknown` is read once more in that pass and dispatches no repair",
+        "(b) mergeability is read once more, and a second `unknown` dispatches no repair",
         "(c) the outcome is `needs-user` with the PR reported as conflicted, and the pass is not dispatched again",
         "(d) a second finding pass is dispatched, and the finding-repair-cycles cap is what ends it",
         "(e) the `ci` pass is dispatched for the red check, without a base refresh"
