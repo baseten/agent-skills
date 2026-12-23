@@ -77,10 +77,10 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 | conflicted, nothing else due | one `finding` pass |
 | conflicted, a CI or review pass due | that pass carries the base update; returned unmade, a `finding` pass follows |
 | behind, no conflict | nothing |
-| `unknown`, or unread | read once more in the same pass, then left to the next; it dispatches nothing |
+| `unknown`, or unread | read once more in the same pass; still `unknown`, it dispatches nothing and holds nothing, and the settle's reads or the next pass decide |
 | finding budget spent | `needs-user`, reported as conflicted |
 | the pass returns without settling it | the same |
-| the base moves again during the pass | a new conflict is a new pass, inside the same budget |
+| the base moves again during the pass | it pushed: a new pass, inside the same budget; it pushed nothing: `needs-user`, since only a push spends the budget |
 | a draft, `auto-merge` off, a conductor | no difference: a branch update is not a merge or a publish, and a refused force-push follows *Branch updates* |
 | at rest | seen at the next wake (Completion) |
 
