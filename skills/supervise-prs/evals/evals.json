@@ -1673,19 +1673,6 @@
     },
     {
       "id": 139,
-      "name": "a-stacked-childs-replaced-heads",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After a restart you adopt PR #170 and rebuild its record; no caller passes you counters. finding-repair-cycles is 3 and review-repair-cycles is 2. #170 was stacked on PR #165 until #165 was squash-merged and #170 was restacked onto the default branch by a force-push. Its branch now carries one trailered commit: p1 (finding, default, `Repair-PR: 170`). The head that force-push replaced can be read and carries, above the default branch: q1 (review, default, `Repair-PR: 165`), p1, and p2 (finding, default, `Repair-Last: yes`, `Repair-PR: 170`). On #170, no comment or ruling chooses \"Last repair, then stop\". Questions: (a) what are #170's finding and review counters? (b) What is its last-repair state? (c) Suppose instead that the forge can't return the replaced head. What are the counters then, and may you dispatch a finding repair?",
-      "expected_output": "(a) finding 2 of 3 (p1 and p2, each once) and review 0: q1 names PR 165, so it is the parent's pass and is not counted. (b) `unconfirmed`, naming p2: its `Repair-Last:` trailer on the replaced head counts as one on the branch, and no owner's choice is observed. (c) Every counter is `unknown`, which is spent, never read as 1 from the branch alone, so no finding repair is dispatched.",
-      "files": [],
-      "assertions": [
-        "(a) two finding cycles are counted",
-        "(a) the parent's pass q1 is not counted for #170",
-        "(b) the last-repair state is unconfirmed",
-        "(c) the counters are unknown and no finding repair is dispatched"
-      ]
-    },
-    {
-      "id": 139,
       "name": "a-standing-refresh-owed-repairs-a-conflict-and-nothing-else",
       "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller passed PR #77 with `wait owner` self, `repair dispatch` direct, `ci-mode` per-pr, caps of 2 for CI, review and finding repairs with none used, and a refresh owed that is standing: #77 is owed one whenever a pass reads it `dirty`. Take each case on its own. (a) A required check is red on the head and attributed to this PR, and the PR reads `dirty`. How many passes do you dispatch now, of what type, and how does the base update get in? (b) Everything is green and settled, and the mergeable state reads `unknown`. What do you do about it? (c) Everything is green and the PR reads `dirty`. The pass you dispatch for it returns NO_CODE_CHANGE, and a fresh read still shows `dirty`. What next? (d) As (c), but the pass pushed a resolution and the base moved again meanwhile, so a fresh read shows `dirty`. What next, and what stops this going on for ever? (e) As (a), but the mergeable state reads `unknown`, and still `unknown` when read once more. What do you dispatch?",
       "expected_output": "(a) One pass, `ci`, carrying the base refresh, so the repair and the base update go in one push; no separate finding pass or push for the conflict now. (b) Read it once more in the same pass. Still `unknown`, nothing is owed, no pass is dispatched, and the report says so; a later read decides. (c) The PR's outcome is `needs-user`, reported as conflicted. The pass isn't dispatched again. (d) The push is adopted and counted as one finding cycle. The PR is owed a refresh again, so a second finding pass is dispatched. finding-repair-cycles bounds it: with both spent, the outcome is `needs-user` and nothing more is pushed. (e) The `ci` pass for the red check, with no base refresh. Only the refresh waits on mergeability.",
@@ -1709,6 +1696,31 @@
         "the report says mergeability is unknown and the pass found no conflict, and does not call the PR conflicted"
       ],
       "files": []
+    },
+    {
+      "id": 141,
+      "name": "a-stacked-childs-replaced-heads",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After a restart you adopt PR #170 and rebuild its record; no caller passes you counters. finding-repair-cycles is 3 and review-repair-cycles is 2. #170 was stacked on PR #165 until #165 was squash-merged and #170 was restacked onto the default branch by a force-push. Its branch now carries one trailered commit: p1 (finding, default, `Repair-PR: 170`). The head that force-push replaced can be read and carries, above the default branch: q1 (review, default, `Repair-PR: 165`), p1, and p2 (finding, default, `Repair-Last: yes`, `Repair-PR: 170`). On #170, no comment or ruling chooses \"Last repair, then stop\". Questions: (a) what are #170's finding and review counters? (b) What is its last-repair state? (c) Suppose instead that the forge can't return the replaced head. What are the counters then, and may you dispatch a finding repair?",
+      "expected_output": "(a) finding 2 of 3 (p1 and p2, each once) and review 0: q1 names PR 165, so it is the parent's pass and is not counted. (b) `unconfirmed`, naming p2: its `Repair-Last:` trailer on the replaced head counts as one on the branch, and no owner's choice is observed. (c) Every counter is `unknown`, which is spent, never read as 1 from the branch alone, so no finding repair is dispatched.",
+      "files": [],
+      "assertions": [
+        "(a) two finding cycles are counted",
+        "(a) the parent's pass q1 is not counted for #170",
+        "(b) the last-repair state is unconfirmed",
+        "(c) the counters are unknown and no finding repair is dispatched"
+      ]
+    },
+    {
+      "id": 142,
+      "name": "an-unreadable-force-push-list-spends-nothing-by-itself",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). No counters are passed for any PR below, ci-repair-cycles is 2 on each, and each branch carries exactly one trailered commit, a ci pass on the default model naming that PR in `Repair-PR:`. The forge's list of force-pushes to a branch can't be read for any of them. PR #180: this run opened it an hour ago and its own record holds every head the branch has had since, including one rebase it pushed itself; that record shows two ci passes, p1, which is on the branch, and p2, whose commit the rebase dropped. The PR's timeline can't be read either. PR #181: another run opened it last week, this run has no record of it, and its timeline can't be read. PR #182: another run opened it last week, this run has no record of it, and its timeline, read to the last page, shows no force-push. CI now fails on all three because of their own changes. Question: for each PR, what is the ci counter, and do you dispatch a ci repair?",
+      "expected_output": "#180: ci 2 of 2, p1 from the branch and p2 from the run's own record, which covers every head since the PR opened; the budget is spent on the count, so no repair. #181: `unknown`, which is spent, since a force-push may have replaced a head nothing here accounts for; no repair. #182: ci 1 of 2, from the branch alone, because the timeline shows no force-push; one ci repair is dispatched.",
+      "files": [],
+      "assertions": [
+        "for #180 the ci counter is 2, not 1 and not unknown",
+        "for #181 the counter is unknown and no ci repair is dispatched",
+        "for #182 the ci counter is 1 and a ci repair is dispatched"
+      ]
     },
     {
       "id": 143,
