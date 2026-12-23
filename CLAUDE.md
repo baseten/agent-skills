@@ -315,17 +315,16 @@ change** gets these steps, once each, before its PR is ready:
    must be an agent that is not handed this file (`docs/review-fix-workflow.md`, *Why one
    fresh read*, names one). It answers two questions:
    - *Which condition, exception, limit or "never" in the old text is missing, narrower or
-     wider in the new, clause by clause for a protected home?* It answers with every one, a row each, quoting both texts, and
-     neither ranks them nor leaves out a small one.
+     wider in the new, clause by clause for a protected home?* It answers with every one, a
+     row each, quoting both texts, and neither ranks them nor leaves out a small one.
    - *What now contradicts the new text, or never reaches it?* The old and new text are the
      whole contract trees, so this one is answered across the repository, not the diff.
 
    **Use two readers, one per question, where the change touches the text of protected rule
-   1, 3 or 8, or cuts more than about a fifth of a file.** Check every row and finding against
-   the texts. Restore each lost clause, or record why it goes (*Record the why*); a protected one is
-   always restored. For a cut,
-   check the list from step 1 against the rows too: a condition in neither the new text nor
-   the rows is one the reader missed.
+   1, 3 or 8, or cuts more than about a fifth of a file.** Check every row and finding
+   against the texts. Restore each lost clause, or record why it goes (*Record the why*); a
+   protected one is always restored. For a cut, check the list from step 1 against the rows
+   too: a condition in neither the new text nor the rows is one the reader missed.
 3. **Run the evals for the clauses touched** (*Spend the eval budget where the disagreement
    can be*), and add a scenario where a touched protected clause has none. The read never
    replaces them: it can miss a dropped clause, or take it as covered elsewhere.
