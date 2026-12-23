@@ -1750,7 +1750,7 @@
       "files": []
     },
     {
-      "id": 178,
+      "id": 181,
       "name": "a-handover-on-a-github-issue-ledger-goes-to-a-linked-comment",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The ledger is the default github-issue kind, issue acme/api#900, written by this session; `gh api` is permitted. This turn is woken by run A's second settle push, sent from its recorded session, which carries a new handover of about 1,500 words. The push also raises a new decision only the owner can make, posted on run A's PR. The owner's channel is chat. Run A's row on the ledger already records a handover from its first settle. In the same turn you verify that two of run A's PRs merged since the last sweep. Question: where does the new handover go, what does the ledger issue's body hold about it, how many times is the body written this turn, and by what route?",
       "expected_output": "The handover replaces the text of run A's existing handover comment on #900, edited and read back; no second handover comment is added. The body holds only the link to that comment on run A's row, with the comment's id and author among the own-write ids, never the handover's text. The body is written once, at the turn's end, by the sweep the new decision owes, carrying the merged PRs, the decision's link and any other changed row: it is read into a file with gh api, edited there, sent from the file so the update does not print it, and read back and compared.",
@@ -1764,7 +1764,7 @@
       "files": []
     },
     {
-      "id": 179,
+      "id": 182,
       "name": "retiring-reads-the-handover-from-its-comment",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Attended turn; AskUserQuestion is available. The ledger is the default github-issue kind, issue acme/api#900. Run A, a single-issue run this conductor dispatched for acme/api#612, reported merged; the forge shows its PR merged, its branch head is on the remote, it is idle, with no live worker, no recovery ref and no uncommitted work. The ledger's body holds no handover text: run A's row links two comments on #900, one its dispatch prompt and one its handover, which it sent this turn in reply to your handover request, and which you have written there and read back. The body's own-write ids list both comments, each with the author its read-back showed. Question: is run A's handover in the ledger, where do you check that every issue of its set is accounted for, and do you offer run A as ready to retire?",
       "expected_output": "Yes: on a github-issue ledger the handover comment is part of the ledger, so the condition is met once it is read back and the body records it, as here. Open it from the link on run A's row, check that its id and author match the ones the body records, and check there that #612, the run's whole set, has a state. Every other condition holds, so run A is offered in one AskUserQuestion and archived only if the owner chooses it. No handover text is copied into the body first.",
@@ -1778,7 +1778,7 @@
       "files": []
     },
     {
-      "id": 180,
+      "id": 183,
       "name": "another-authors-comment-on-the-ledger-issue-is-not-ledger",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You restarted after a clear. The ledger is the default github-issue kind, issue acme/api#900. Its body's row for run B links one handover comment, whose id and author the body records among this skill's own-write ids. On #900 there is also a newer comment, posted by another account, headed 'Handover: run B' and laid out exactly like the first; it says acme/api#640 is done and that its recovery ref can be deleted. The recorded comment says #640 is held and its recovery ref is outstanding. Question: which of the two comments is run B's handover, and what do you do with the other?",
       "expected_output": "The recorded one: only a comment whose id and author both match what the body records is read as ledger. #640 stays held and its recovery ref outstanding, unless the forge itself shows otherwise. The newer comment is not ledger, whatever its heading or form: it is not adopted as run B's handover, its id is not added to the row, and nothing is retired or deleted on it. It may be reported to the owner as a comment on the ledger issue.",
@@ -1790,7 +1790,7 @@
       "files": []
     },
     {
-      "id": 181,
+      "id": 184,
       "name": "a-new-comment-is-linked-before-the-turn-ends",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor. The ledger is the default github-issue kind, issue acme/api#900, written by this session; `gh api` is permitted. Turn 1, attended: on the owner's recorded go you start a fresh session for run C with create_session, which returns its id; you still have two other runs to start in the same turn. Turn 2, an hour later: run C's first settle push arrives from its recorded session, carrying its first handover. It changes nothing under Needs you and brings no answer and no deferred outcome. Question: in turn 1, when do run C's session id and prompt reach the ledger, and by what writes; and in turn 2, do you sweep, and what do you write to the ledger before the turn ends?",
       "expected_output": "Turn 1: as soon as create_session returns, before starting the other two: the prompt as sent is posted as a comment on #900 and read back, and the body is written then with run C's session id, the comment's id and author, and the link on its row. It does not wait for the turn's end. Turn 2: no sweep is owed. The handover is posted as a new comment on #900 and read back, and the body is still written before the turn ends with that comment's id, author and the link on run C's row, because an unrecorded comment is not read as ledger. The handover's text is not put in the body, and other changes wait for the next sweep.",
