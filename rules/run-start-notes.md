@@ -65,9 +65,19 @@ company layers on one account would also stop every run over a skill both extend
   without the company's rules. So a layer without the line, unreadable
   frontmatter and an unknown repository all leave it in place, and existing
   layers keep working until they add the line.
-- **Copies that disagree.** The plugin directories keep old copies, so just after
-  a layer adds the line, one copy has it and another doesn't. The loaded copy
-  decides. Where nothing shows which that is, the layer stays.
+- **Which copy's patterns count.** The plugin directories keep old copies, so
+  after a layer adds the line one copy has it and another doesn't. The review
+  before the PR found that keeping the layer on any disagreement would switch
+  the scoping off for as long as the old copy stays on disk, with no message. So
+  the rule names what tells the loaded copy apart, and only a disagreement those
+  can't settle keeps the layer.
+- **The target, not any link.** The same review found that a brief citing another
+  repository's issue would drop the layer for the repository the run works in. It
+  also found no answer for an orchestrator whose issues span repositories: there
+  one covered repository is enough, since that work needs the company's rules.
+- **The general rule reads the file.** A session choosing a skill sees only names
+  and descriptions (below). Without the instruction to open the layer's SKILL.md
+  it would pick the layer, which would then be the invoker and never dropped.
 - **The invoker is never dropped.** Someone who invokes a layer by name on a
   repository outside its patterns chose it, and its text is already driving the
   run. Dropping it could hand that run to another layer. The carry-on row now

@@ -34,7 +34,11 @@ says so by name in its description, holds only settings, and invokes the generic
 
 One name, bare or under any namespace prefix (`<namespace>:<name>`, as a plugin lists its skills), is one skill — here and wherever a skill checks that another is available.
 
-**Then drop every layer whose `applies-to` patterns all miss the run's repository**: the one the invocation's URL or `owner/repo` argument names, else the working repository's `origin`; for a `conductor`, its home repository. Never dropped, whatever its patterns say: **the layer that invoked this skill**. A layer also stays where it has no `applies-to`, where its frontmatter can't be read (copies that disagree, none known to be the loaded one, included), or where the run's repository can't be told. Count what is left:
+**Then drop every layer whose `applies-to` patterns all miss the run's repository, and count what is left.**
+
+- **The run's repository** is the one it is to work on: named as its target by the invocation's URL or `owner/repo` argument — a link a brief only cites is not that — else the working repository's `origin`; for a `conductor`, its home repository. Where the target is several repositories, a pattern covering any one of them keeps the layer.
+- **The patterns are the loaded copy's** where a name has several on disk: never a copy in `skills/.trash/` or a folder the synced plugins' `manifest.json` lists as stale, and in the cache the version `plugins/installed_plugins.json` names.
+- **Never dropped, whatever its patterns say: the layer that invoked this skill.** A layer also stays where it has no `applies-to`, where its frontmatter can't be read or the loaded copy can't be told from one that disagrees, and where the run's repository can't be told.
 
 | found | act |
 |---|---|
