@@ -104,7 +104,7 @@ Where it was refused, the message is a gate session's report.
 ## The message
 
 The template's send clause has a worker send **one message per completed deliverable or
-dependency stop**, and a watching worker one per milestone.
+dependency stop**, and a watching worker those `watching-worker.md` lists.
 
 **It is the report**, for every worker but a gate session whose note landed: there it is
 a trigger, and the note is the report. Count it only from a message whose
