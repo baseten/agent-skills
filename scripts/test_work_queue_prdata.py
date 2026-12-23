@@ -116,6 +116,11 @@ def run_prdata(tmp, fx):
                           capture_output=True, text=True, env=env)
 
 
+def without_tmp(text, tmp):
+    """`text` less the temporary directory's path, whose random name can hold a short id."""
+    return text.replace(tmp, "")
+
+
 def expect_counts(name, r):
     assert r.returncode == 0, f"{name}: prdata.py failed: {r.stderr}"
     d = json.loads(r.stdout)[0]
@@ -595,9 +600,9 @@ def main():
         r = build_s({"title": "Work queue"})
         assert r.returncode != 0 and all(i in r.stderr for i in want), r.stderr
         for i in ("s-running", "s-open", "s-gone", "s-peer", "s-self", "s-rev-live"):
-            assert i not in r.stderr, (i, r.stderr)
+            assert i not in without_tmp(r.stderr, tmp), (i, r.stderr)
         r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want[:2]]})
-        assert r.returncode != 0 and "s-rev" in r.stderr and "s-adopt" not in r.stderr, r.stderr
+        assert r.returncode != 0 and "s-rev" in r.stderr and "s-adopt" not in without_tmp(r.stderr, tmp), r.stderr
         r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want]})
         assert r.returncode == 0, r.stderr
         r = build_s({"title": "Work queue", "closed": ["s-rev"],
@@ -626,7 +631,7 @@ def main():
             r = build_s({"title": "Work queue", "sessions": [{"id": "u3", "title": "u3"}]}, ledger=ul)
             assert r.returncode != 0 and "u1" in r.stderr and "unmet" in r.stderr, r.stderr
             for i in ("u2", "u3", "u4"):
-                assert i not in r.stderr, (i, r.stderr)
+                assert i not in without_tmp(r.stderr, tmp), (i, r.stderr)
             r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", ul,
                                 "--state", os.path.join(tmp, "unread-state.json")], capture_output=True,
                                text=True)
