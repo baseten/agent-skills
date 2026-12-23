@@ -77,7 +77,7 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 | conflicted, nothing else due | one `finding` pass |
 | conflicted, a CI or review pass due | that pass carries the base update; returned unmade, a `finding` pass follows |
 | behind, no conflict | nothing |
-| `unknown`, or unread | read once more in the same pass; still `unknown`, it dispatches nothing and holds nothing, and the settle's reads or the next pass decide |
+| `unknown`, or unread | read once more in the same pass; still `unknown`, no refresh is owed and nothing is held, a CI, review or finding pass that's due goes ahead without one, and the settle's reads or the next pass decide |
 | finding budget spent | `needs-user`, reported as conflicted |
 | the pass returns without settling it | the same; where the PR's head moved under it, the next pass decides |
 | the settle's own read shows it | one *Pass* at once, before the run rests |

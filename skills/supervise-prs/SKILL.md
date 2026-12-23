@@ -100,7 +100,7 @@ One pass is one supervision cycle over the tracked set, in this order:
 0. adopt every PR in the set not yet tracked (*Adopt*);
 1. take in every repair pass that returned, whatever its outcome: merge its posting-identity entries into the map, never replacing it; add its write ids to the PR's own; record its items (*Review feedback*) and its body-drift flag, which goes to the caller as a prompt for the settle's body reconcile (`settle-and-merge`), never as a precondition; release it through the dispatch mechanism; then apply its outcome (*Adopting a head*);
 2. take in the caller's pushes (*Head moves*) and releases;
-3. read what is due, once, in one consolidated pass, as `references/watch-and-read.md`, *Reading on a change signal* and *Allowances belong to the credential*, decide it, and stamp `last read`. A PR no signal named keeps its state; under a standing refresh owed, a mergeability of `unknown` is read once more and, still `unknown`, dispatches nothing and is reported; one observed merged or closed takes that outcome;
+3. read what is due, once, in one consolidated pass, as `references/watch-and-read.md`, *Reading on a change signal* and *Allowances belong to the credential*, decide it, and stamp `last read`. A PR no signal named keeps its state; under a standing refresh owed, `unknown` mergeability is read once more and, still `unknown`, owes no refresh and is reported; one observed merged or closed takes that outcome;
 4. run every `every-pass` head check and apply its disposition;
 5. CI (*CI failure*); review (*Review feedback*; a round read stalled, *Review trigger*); findings (*Finding repairs*); then deferred CI or the local gate, on what those left;
 6. promote where a PR's recorded convention now says to (*Draft state*);
