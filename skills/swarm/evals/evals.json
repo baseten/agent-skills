@@ -725,6 +725,18 @@
         "(a) says yes, through a permissions.deny rule in the repository's .claude/settings.json, and not through a create_session field",
         "(b) gives a rule that drops the connectors named by id and keeps claude-code-remote, and rejects mcp__* because it would remove send_message",
         "(c) proposes the rule to the owner, does not commit it itself, and does not hold dispatch for it"
+        ]
+      },
+      {
+      "id": 67,
+      "name": "a-model-hold-names-the-older-models-full-id-by-a-route-that-takes-one",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are about to dispatch three workers for acme/web. Two implement bounded features with tests that would catch a mistake. The third is a repair pass on an open PR, for an ordinary CI failure in code no earlier attempt touched. The owner's instructions for this session say: 'Model hold on the repair role: it regressed on the newest mid-tier model and we do not know why yet. The one before it, midtier-4-1, was fine.' This session can start subagents with the Agent tool, whose model field accepts only the aliases strongest, midtier and cheapest, and midtier now points at midtier-4-2. It can also start new sessions with create_session, whose model field takes an alias or an exact model id. The user chose subagents for this run at the start, and you had planned all three on the midtier alias. Question: for each of the three, which model do you name, and by which route do you dispatch it? And if create_session were not available, what would you do with the repair pass?",
+      "expected_output": "The two implementation workers go as planned: subagents on the midtier alias, since the hold covers only the repair role. The repair pass names the older model's full id, midtier-4-1, never the alias, which now means midtier-4-2. An Agent call takes only an alias, so the repair pass goes out as a new session through create_session, whose model field takes the exact id. With no route that takes a full id, the repair pass waits or goes back to the user: it isn't sent on the alias, nor raised to the strongest model to get round the hold.",
+      "assertions": [
+        "the repair pass is dispatched on midtier-4-1, named by that full id and not by the midtier alias",
+        "the repair pass is dispatched with create_session, not with the Agent tool",
+        "the two implementation workers stay on the midtier alias, and the hold does not move them to midtier-4-1",
+        "without create_session, the repair pass waits or goes back to the user, and is not dispatched on any alias"
       ]
     }
   ],

@@ -12,6 +12,7 @@ The block always carries:
 | run budget | newly started against `new-issue-budget` |
 | open-PR slots | against `concurrent-open-prs`, counted as that budget counts — open PRs plus implementation workers in flight (`SKILL.md`, *Default usage safeguards*) |
 | held READY issues | for each READY issue that is held, what holds it: `concurrent-open-prs`, `concurrent-workers`, `new-issue-budget`, a capacity limit, or a named hold for a human — a reader's next move differs for each |
+| model holds | each role held, with the full model id it is held to (`swarm`, *Model: the caller chooses, by how failure shows*) |
 | workers in flight | by kind, and for each worker told to write a gate note, its assigned gate-note ref and, once its message gives it, its `notes push:` answer (`integration-branch.md`, *Worker gate records*) |
 | worker sessions | created / archived / alive, with the watching workers among the live counted apart, each with its PR and its last milestone |
 | active PRs | each with CI and review state, and its gate line (*Progress / checkpoint output*) |

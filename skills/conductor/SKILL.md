@@ -236,17 +236,18 @@ its kind. It is written nowhere as itself.
 
 **An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,
 is a *Needs you* item**: mark it ready, **only where its run reported the draft as awaiting the owner's
-publish** and its ready history was read (`references/draft-state.md`); request its team;
+publish** and its ready history was read (`references/draft-state.md`); request its team,
+never on a PR marked `owner_merges`;
 or merge it, only where it is Ready. One waiting on its team, any other draft, or any
 other PR that is not Ready is counted under *Unchanged*, and shown with its blocker
 where the channel lists it.
 
 **Ready**: the merge notes — the order and blockers the owner gave — name the PR, and it
-is open, not a draft, read as having no conflict with its base, approved by a person or
+is open, not a draft, read as having no conflict with its base and no unmet branch protection, approved by a person or
 marked `owner_merges`, with no change request, no open thread, checks green, no PR it
 comes after still open, and no blocker, the owner's own unsubmitted review always one.
 **`owner_merges` is set only from the owner's own words that they merge a repository's PRs
-without approval**, and then on all of that repository's noted PRs, dependency-bot ones
+without approval**, and then on all of that repository's PRs, noted yet or not, dependency-bot ones
 included; it waives the approval alone and lets no session merge. **An unresolved thread counts
 as answered only where its last comment is by the owner's login and holds no `?`** — never
 one in their unsubmitted review, or while that review is unread. Ready never says a merge

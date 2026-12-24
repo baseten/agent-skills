@@ -99,9 +99,10 @@ build, never a shortcut past one. **Every link is a recorded URL** — a local s
 name. **The merge notes** — the order and blockers the owner gave for PRs waiting on
 their merge — **are kept in the ledger**, and the notes file is written from it each
 build. **A note carries `"owner_merges": true` only where the ledger records the owner's
-own words that they merge that repository's PRs without approval**; then every noted PR
-of that repository carries it, dependency-bot ones included. It waives the approval
-alone, and lets no session merge. **On an interactive page every option of an open decision carries its
+own words that they merge that repository's PRs without approval**; then every PR
+of that repository carries it, in the notes and in `prs.json`, so one not noted yet does
+too, dependency-bot ones included. It waives the approval
+alone, so branch protection that requires one still keeps the PR from Ready, and lets no session merge. **On an interactive page every option of an open decision carries its
 `ruling`**, and **every decision a `status`** (`open`, `answered`, `progress`, `yours`
 or `done`): `build.py` refuses a state where either is missing, rather than publish a
 card whose answer could not be recorded. So an interactive build first writes any
@@ -131,7 +132,7 @@ pointed to:
   a member reviews, and is then checked only where the caller passes `--team`
   with its slug;
 - **never "Merge"**: merging is offered only on a merge row reading Ready, so an
-  item's last step names what keeps it out — CI, a conflict, open threads, the owner's
+  item's last step names what keeps it out — CI, a conflict, unmet branch protection, open threads, the owner's
   unsubmitted review, `mergeq.py`'s reason for withholding it, or the merge notes. An
   `owner_merges` PR has no Request or Team approves step.
 
@@ -161,7 +162,7 @@ name, with no change request, and approved by any person or marked `owner_merges
 `refresh.py` prints every other open PR they name, with why it is withheld, and the report
 names each that has no item on the page, such as a dependency bot's. A row
 reads "Ready" (`mergeq.py`'s `ready`) only as `conductor`, *The status snapshot*, defines
-it: also not a draft, read as having no conflict with its base, no open thread, checks
+it: also not a draft, read as having no conflict with its base and no unmet branch protection, no open thread, checks
 green, no PR it comes after still open, and no blocker — never that a merge gate passed.
 A draft's row says where marking it ready is the owner's step. A layer may add
 `--pending-blocker` patterns. **The owner's own unsubmitted review is always a
