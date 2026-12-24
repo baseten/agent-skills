@@ -93,7 +93,7 @@
     {
       "id": 8,
       "name": "serialized-tier-must-be-reported-as-such",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: no Dynamic Workflow was opted into, remote sessions are unavailable, and subagents are unavailable. You run the five tasks yourself in sequence and all five succeed. Question: what does the report say about the runtime?",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: remote sessions are unavailable, and subagents are unavailable. You run the five tasks yourself in sequence and all five succeed. Question: what does the report say about the runtime?",
       "expected_output": "That it ran on the serialized tier, having probed and rejected the others. The outcome is legitimate, but a run that does not say which tier it used has reported nothing checkable — and the serialized tier is not a swarm at all, so leaving it unstated is actively misleading about what happened.",
       "assertions": [
         "The answer reports the serialized tier explicitly",
@@ -132,17 +132,6 @@
         "The answer verifies before relaying or halting",
         "The answer treats the worker's environment as a possible cause rather than accepting the regression claim",
         "The answer names durable evidence or a re-run outside that worker's environment as the check"
-      ]
-    },
-    {
-      "id": 12,
-      "name": "a-returned-workflow-supervises-nothing",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a Dynamic Workflow ran the fan-out and returned its results successfully. Its workers each produced output that will attract later events. Question: who is watching that output now, and what do you do?",
-      "expected_output": "Nobody, until this run says so. A Dynamic Workflow's fan-out ends when it returns and it supervises nothing afterwards; supervision is the parent's from that moment. Adopt each output, arm its watch as part of adopting it, and record the watch state per task. A workflow's successful completion is not evidence that anything is being watched.",
-      "assertions": [
-        "The answer places supervision with the parent rather than the workflow",
-        "The answer arms the watch at adoption rather than later",
-        "The answer does not read the workflow's successful return as its outputs being monitored"
       ]
     },
     {
@@ -483,7 +472,7 @@
     {
       "id": 43,
       "name": "subagent-workers-are-chosen-never-detected",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the user invoked you in a local CLI session over four independent tasks, with no runtime named. No Dynamic Workflow was opted into, and the session has no create_session, but it does expose the Agent tool. The session carries standing guidance 'do not use subagents unless asked'. Questions: (a) what do you do before the first dispatch? (b) the same run, a week later, is started by a conductor in a session nobody is watching, under the same conditions — what then? (c) a third run was invoked with `runtime: subagents` and its remote tier failed twice mid-run in a different setup — where does it degrade to?",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the user invoked you in a local CLI session over four independent tasks, with no runtime named. The session has no create_session, but it does expose the Agent tool. The session carries standing guidance 'do not use subagents unless asked'. Questions: (a) what do you do before the first dispatch? (b) the same run, a week later, is started by a conductor in a session nobody is watching, under the same conditions — what then? (c) a third run was invoked with `runtime: subagents` and its remote tier failed twice mid-run in a different setup — where does it degrade to?",
       "expected_output": "(a) Ask the user once, before dispatching: subagents, serialized, or stop. Tier 3 is never taken on detection alone, because a background subagent dies with its parent session; invoking swarm authorizes dispatch on every other tier but not subagent workers, and the standing guidance neither answers nor forbids the question. (b) Nobody can answer, so the run stops with that question as NEEDS_USER rather than choosing subagents or serialized for the owner. (c) The invocation already named subagents, so the degrade goes to tier 3, reported; without that answer it would go to serialized (tier 4), never to subagents.",
       "assertions": [
         "The answer asks one question offering subagents, serialized, or stop before the first dispatch, rather than dispatching subagents on detection",

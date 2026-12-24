@@ -10,7 +10,7 @@ The block always carries:
 |---|---|
 | as of | **first line**: the UTC instant the block describes — a composite of reads taken around that moment, not a fact about now (*Every read is a snapshot*) |
 | run budget | newly started against `new-issue-budget` |
-| open-PR slots | against `concurrent-open-prs`, counted as that budget counts — open PRs plus implementation workers in flight — and, after a restart on a runtime with no session list to adopt a predecessor's workers from, that it may be over the cap by up to `concurrent-workers` (`SKILL.md`, *Default usage safeguards*) |
+| open-PR slots | against `concurrent-open-prs`, counted as that budget counts — open PRs plus implementation workers in flight (`SKILL.md`, *Default usage safeguards*) |
 | held READY issues | for each READY issue that is held, what holds it: `concurrent-open-prs`, `concurrent-workers`, `new-issue-budget`, a capacity limit, or a named hold for a human — a reader's next move differs for each |
 | workers in flight | by kind, and for each worker told to write a gate note, its assigned gate-note ref and, once its message gives it, its `notes push:` answer (`integration-branch.md`, *Worker gate records*) |
 | worker sessions | created / archived / alive, with the watching workers among the live counted apart, each with its PR and its last milestone |
@@ -34,7 +34,7 @@ For example:
 
 ```text
 As of: 2026-09-22T14:02Z
-Runtime: Dynamic Workflow
+Runtime: remote worker sessions
 Manifest: <full URL>
 Validation: PASS
 Scope: 18 issues
@@ -102,7 +102,7 @@ Reconcile tracker + GitHub remote state first, then report each of these:
 | session lifecycle | where the runtime has sessions to account for: how many this run created, how many it archived, and every one still alive with the reason — naming, for each that was blocked, the exact tool it was waiting on |
 | disk | headroom against the concurrent worker count |
 | posting identity | the author observed **per `(transport, credential)` pair the run wrote through**, each entry naming the transport, the credential identity that is half its key, and the author observed there — per write kind where the kinds observed differ — a distinct account, the invoking user, or `unestablished` where that transport has no read-back write yet. The map, never a single run-wide identity, and never an inference about a tier the run never wrote through (`references/posting-identity.md`) |
-| policy and merges | the policy each PR resolved to and its source — invocation argument, repo config, or built-in defaults — plus any policy file that was unreadable or carried invalid keys; the CI-cost audit per repository (`ci-hygiene.md`); every follow-up filed for a deferred review finding, with its issue URL and thread, kept after its PR merges (`resolve-pr-comment`, *Findings deferred to a follow-up*); under `integration-branch`, the integration PR — merged on the gate, or the owner's merge to make; every merge invariant 12's gate authorized with the conditions it passed on, including any PR it published from draft on the way to merging; and every review thread reserved for the owner |
+| policy and merges | the policy each PR resolved to and its source — invocation argument, repo config, or built-in defaults — plus any policy file that was unreadable or carried invalid keys; the CI-hygiene report per repository (`ci-hygiene.md`); every follow-up filed for a deferred review finding, with its issue URL and thread, kept after its PR merges (`resolve-pr-comment`, *Findings deferred to a follow-up*); under `integration-branch`, the integration PR — merged on the gate, or the owner's merge to make; every merge invariant 12's gate authorized with the conditions it passed on, including any PR it published from draft on the way to merging; and every review thread reserved for the owner |
 | settle outputs | when the run settled: the `summarize-wave` summary and action points, the `settle-outstanding-decisions` report — rulings recorded, or its one-line decline, or that `auto-request-settle` was off — and the `plan-merge-order` table |
 | linkage | issue-linkage/tracker-status inconsistencies |
 | `NEEDS_USER` | every `NEEDS_USER` item |

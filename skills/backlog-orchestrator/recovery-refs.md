@@ -1,6 +1,6 @@
 # backlog-orchestrator — ending a recovery ref
 
-Part of `backlog-orchestrator`'s contract, read once a recovery ref exists for one of this run's issue branches: before reconciling, ending or deleting it, before a restart classifies its issue, and before its PR reaches the merge gate. `SKILL.md` points here from *Checkpoint compliance*, which *Durable remote state and restart*, *Lost worker / workflow recovery* and *Settled wave* cite. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Checkpoint compliance*.
+Part of `backlog-orchestrator`'s contract, read once a recovery ref exists for one of this run's issue branches: before reconciling, ending or deleting it, before a restart classifies its issue, and before its PR reaches the merge gate. `SKILL.md` points here from *Checkpoint compliance*, which *Durable remote state and restart*, *Lost worker recovery* and *Settled wave* cite. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Checkpoint compliance*.
 
 ## The four-state rule
 

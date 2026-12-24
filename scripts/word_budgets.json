@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18708,
+      "budget": 18239,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -11,15 +11,11 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/ci-hygiene.md": {
-      "budget": 366,
+      "budget": 296,
       "target": 1500
     },
     "skills/backlog-orchestrator/deep-validation.md": {
       "budget": 453,
-      "target": 1500
-    },
-    "skills/backlog-orchestrator/dynamic-workflow.md": {
-      "budget": 351,
       "target": 1500
     },
     "skills/backlog-orchestrator/graph-evidence.md": {
@@ -27,19 +23,19 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
-      "budget": 3659,
+      "budget": 3654,
       "target": 1500
     },
     "skills/backlog-orchestrator/recovery-refs.md": {
-      "budget": 531,
+      "budget": 529,
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1517,
+      "budget": 1473,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2754,
+      "budget": 2726,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
@@ -83,11 +79,11 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4058,
+      "budget": 3934,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8263,
+      "budget": 8114,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -123,7 +119,7 @@
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 5892,
+      "budget": 5836,
       "target": 8000
     },
     "skills/swarm/capture.md": {
@@ -207,7 +203,7 @@
       "target": 1500
     },
     "rules/repair-rounds.md": {
-      "budget": 721,
+      "budget": 708,
       "target": 1500
     },
     "rules/review-feedback.md": {
@@ -227,7 +223,7 @@
       "target": 1500
     },
     "rules/watch-and-read.md": {
-      "budget": 1552,
+      "budget": 1513,
       "target": 1500
     },
     "rules/operator-output.md": {

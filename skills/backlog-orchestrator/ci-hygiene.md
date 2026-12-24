@@ -12,13 +12,9 @@ Read the workflow files on the base:
 
 **Any missing → hold dispatch into that repository**, with a `NEEDS_USER` proposing a one-PR fix to the owner — what is missing, in which workflow, and the change — and the options to dispatch once the fix lands or without it. Only a choice `SKILL.md`, *Arming the wait when nothing is in flight*, accepts releases the hold. The run never makes the fix itself (`implement-issue-core`, *Hard constraints*, on workflow edits).
 
-## What CI costs
+## What to report
 
-Report this from the workflow files and, where readable, recent run history. It is never a hold by itself:
+Report these from the workflow files. Neither is a hold by itself:
 
-- jobs per run, and estimated billed minutes per run: each job's minutes rounded up, summed;
-- each scheduled workflow, with its cadence and estimated monthly cost;
 - each `pull_request` trigger not limited to the branches the mode needs. Under `integration-branch`, a filter excluding the run's branch drops the token from every PR into it, so propose one;
-- the minutes billed by runs `cancel-in-progress` cancelled;
-- `workflow_dispatch` runs, by actor and branch, with their minutes: a dispatch satisfies no required check on a PR, so each was spent for nothing a merge needed;
 - each workflow that deploys on a push to the default branch.

@@ -1,6 +1,6 @@
 ---
 name: backlog-orchestrator
-description: Autonomously executes a bounded dependency-linked implementation wave from GitHub Issues, Linear, or another supported tracker. Can fan the implementation phase out onto a Claude Code Dynamic Workflow when the user opts into one, while preserving a validated issue DAG, per-issue model selection, isolated worktrees, durable remote checkpoints, stacked PR topology, centralized PR supervision, bounded repairs, and restart-safe tracker/GitHub state.
+description: Autonomously executes a bounded dependency-linked implementation wave from GitHub Issues, Linear, or another supported tracker. Preserves a validated issue DAG, per-issue model selection, isolated worktrees, durable remote checkpoints, stacked PR topology, centralized PR supervision, bounded repairs, and restart-safe tracker/GitHub state.
 ---
 
 # Backlog Orchestrator
@@ -15,17 +15,9 @@ This file is the contract. `NOTES.md` beside it holds the reasoning, keyed by se
 
 This skill takes a bounded issue set (*Invocation and bounded scope*) and owns its scope, DAG and scheduling, worker models, concurrency and budgets, each issue's repository, branch and base, the PR stack, PR supervision through `supervise-prs`, and recovery. **It implements no application code itself.** The skills it needs are in *Model and skill policy*. One ordinary ticket is `implement-issue`'s, never this skill's.
 
-**A Dynamic Workflow starts only from the invoking user's own prompt**: `ultracode` or "use a workflow" wording, or a session already running at `/effort ultracode`. For example:
-
-```text
-use a workflow to run backlog-orchestrator on <root/manifest URL>
-```
-
-Without it, treat Dynamic Workflows as unavailable for this invocation and use the fallback tiers; never detect one, or silently opt into it. With it, the platform still asks its own launch approval once, at fan-out start, and everything after that runs unattended.
-
 # Core invariants
 
-1. **Tracker and GitHub remote state are durable truth, and truth moves while you read it.** Conversation, workflow and worktree state are caches. Other sessions and the owner write to the same remote: see *Every read is a snapshot*.
+1. **Tracker and GitHub remote state are durable truth, and truth moves while you read it.** Conversation and worktree state are caches. Other sessions and the owner write to the same remote: see *Every read is a snapshot*.
 2. **Canonical issue identity is the full issue URL.** Short keys/numbers are display helpers only.
 3. **A run is bounded.** Never turn one build-order ticket into an open-ended project crawl.
 4. **One implementation worker = one issue = one isolated checkout/worktree.**
@@ -47,7 +39,7 @@ Never ask the user to choose an execution runtime (bar the one subagents questio
 
 Only these may interrupt the user mid-run:
 
-- a platform-owned approval prompt this skill does not control: a workflow launch, the permission mode, a tool the session must approve;
+- a platform-owned approval prompt this skill does not control: the permission mode, a tool the session must approve;
 - a `NEEDS_USER` **outcome** on a node whose governing budget is exhausted — a CI or finding repair out of cycles, an implementation out of attempts — or one that leaves no dispatchable work at all. Every other `NEEDS_USER`, a dependency measure the run cannot observe included, goes in the closing output;
 - a `FAIL` validation result leaving no safe independent path;
 - a genuine conflict with no documented default, where every available option loses work that cannot be recreated.
@@ -68,21 +60,10 @@ That authority covers worker dispatch only: never a merge, work beyond the bound
 
 **`swarm` owns the generic rules for dispatching, isolating, supervising and releasing workers**; this file holds their PR- and DAG-specific form. Read the general rule there; where the two appear to disagree, the general rule is the one that was written to be reused. The policy here does not depend on which runtime runs the workers.
 
-## Preferred runtime: Claude Code Dynamic Workflows
-
-Where the user opted into a workflow (*Invocation*), use it **only for the implementation fan-out**. **Before writing its script, read `dynamic-workflow.md` (beside this file).** **Size the fan-out to the `concurrent-open-prs` headroom at launch, never to the whole authorized set**: a running workflow cannot be reached or paused once the cap fills.
-
-**Never use a Dynamic Workflow for PR, CI or review supervision**, after a workflow fan-out included (*Parent supervision loop*).
-
-## Fallback runtimes
-
-Where no workflow was requested, or it cannot honor the DAG or worker constraints, degrade through the remaining tiers of *Runtime selection*; it is no reason to abandon the orchestration. Agent-team primitives may substitute for tier 2 where that experimental feature is confirmed enabled.
-
 ## Runtime selection
 
 Choose the runtime at startup by detection, from what is callable in this session, asking only `swarm`'s one subagents question (*1. Runtime: take what is there, and say which*) and never offering a runtime whose tools are absent. In preference order:
 
-1. **Dynamic Workflow** — only where this invocation opted in (see Invocation). It is not autodetectable, and without the opt-in it is unavailable, which is not a question for the user.
 2. **Remote worker sessions** — the session exposes a Claude Code Remote `create_session` tool, as a cloud session does whichever surface launched it; neither `origin` nor `environment_kind` gates worker creation. Confirm with one cheap read (`list_environments` or `get_session`), never a speculative create.
 3. **Subagents** — the session exposes the Agent tool, and the invocation named them or the preflight question chose them. Unattended, that question stops the run as `NEEDS_USER`; a tier lost mid-run without that answer goes to tier 4.
 4. **Serialized execution in this session** — always available, and correct where safe isolation cannot be provided.
@@ -262,7 +243,7 @@ Shallow mode can establish that an edge is *satisfied*, and nothing about whethe
 
 # Default usage safeguards
 
-The limits and their defaults are the keys under *Policy keys and defaults*; an invocation argument and the repository's policy file override them as `references/agent-policy.md`, *Precedence*, states, including the keys an invocation can switch off but never on. Dynamic Workflows override none of them. What each bounds, where its name does not say:
+The limits and their defaults are the keys under *Policy keys and defaults*; an invocation argument and the repository's policy file override them as `references/agent-policy.md`, *Precedence*, states, including the keys an invocation can switch off but never on. What each bounds, where its name does not say:
 
 - `concurrent-workers` — implementation workers at once, in place of `swarm`'s default cap (*Concurrency: a ceiling, and the caller sets it*, which says how many of them run);
 - `concurrent-open-prs` — this run's PRs open at once; `new-issue-budget` — issues newly started per invocation;
@@ -276,8 +257,7 @@ The limits and their defaults are the keys under *Policy keys and defaults*; an 
 
 - **a slot is held by** every open PR this run tracks, created or adopted, and by every implementation worker in flight from dispatch until its PR exists, it returns without one, or lost-worker recovery declares it lost. Repair workers hold none;
 - **a slot is released** the moment its PR is merged **or closed unmerged**, never deferred to settle;
-- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other;
-- **where the runtime gives a restart no session list** — subagents, a workflow fan-out, some remote runtimes — it cannot see workers a previous parent left running. It can then open up to `concurrent-workers` over the cap, and may resume an adopted branch beside a worker still on it: report that restart as possibly over the cap by that bound.
+- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other.
 
 **When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop.** Start that many in scheduling order — DAG readiness first, then how much downstream work each unblocks — and name the deferred ones in the checkpoint output, for the next invocation to adopt. A different cap comes from the invocation; a `0` there is treated as `references/agent-policy.md`, *Fail-closed handling*, treats one. Work already adopted is not newly started at a restart.
 
@@ -368,7 +348,7 @@ Prefer durable evidence in this order:
 1. merged linked implementation PR + tracker terminal state;
 2. open linked implementation PR;
 3. remote issue branch with pushed checkpoints;
-4. runtime/workflow-local state;
+4. runtime-local state;
 5. local worktree only: a cloud one is ephemeral, so never claim restart safety for unpushed changes.
 
 **An outstanding recovery ref overrides all of it, completion evidence included**: an issue with one against it is never `DONE`. Enumerate the refs matching an issue's branch (named under `swarm`, *Checkpoint compliance*; ended under *Checkpoint compliance*, here) **before** classifying it — a `checkpoints/` branch only at a commit the last state block's recovery-refs row or the handover records, one at any other commit raised and counted outstanding as `swarm`, *The recovery ref's lifecycle*, says. The `NEEDS_USER` a run raised for the ref lives in run state, so without this check a restart re-derives `DONE` from the merge and drops the only copy of that work.
@@ -436,7 +416,7 @@ Before dispatch:
 9. include **the dependency context used to judge this issue READY**, marked as **your complete READY dependency set** — unmarked, it is read as a targeted answer whose omissions mean nothing. It carries the blockers considered and how each resolved; the transport and credential behind the view; **the provenance of each edge**, your own native read or a blocker established from a previous worker's evidence and recorded outside native metadata, which the worker's native read is supposed to lack; and whether that read had **proven visibility** for the boundaries this issue's blockers could cross. Where you dispatch without that proof, say so, so the worker can stop instead of building against it;
 10. include **authorization membership**: the bounded authorized set, or a per-blocker flag for whether each is inside it. Only you know it, and without it an authorized prerequisite comes back as an out-of-scope wait. **Wherever more than one open branch targeting the base may generate a migration, read `artifact-collisions.md` before this dispatch**, and say the worker's migration number is provisional (*Cross-branch artifact collisions*);
 11. say where its report goes, by carrier (`swarm`, *How a worker's report actually reaches you*). **A remote worker's prompt carries `swarm`'s send clause with this session's id**, and the message is the report, which this run writes to its state block before release. **Never enumerate what the report contains; state it as a subtraction**: `implement-issue-core`'s entire *Output* contract *minus* what this run can read for itself — the branch, the PR, and the session record's `status_bucket`, `pending_action`, `task_summary` and `post_turn_summary` — and minus the gate report, which no forge write carries but a gate note (`references/authored-write-form.md`). It adds back one fact: the head commit the worker pushed, or that it pushed nothing and the head it found;
-12. dispatch the worker with `implement-issue-core`, named in the prompt with the issue branch and exact base steps 1–2 fixed — the inputs it knows a caller by (its *Invoked as a primitive, or not at all*) — on the model selected for this issue (see Model and skill policy), and with `review-loop: off` where this run's invocation gives it. **Where the fan-out runs as a Dynamic Workflow, read `dynamic-workflow.md` before writing its script**, state all of this to every workflow worker explicitly, and size it to the `concurrent-open-prs` headroom at launch (*Preferred runtime: Claude Code Dynamic Workflows*).
+12. dispatch the worker with `implement-issue-core`, named in the prompt with the issue branch and exact base steps 1–2 fixed — the inputs it knows a caller by (its *Invoked as a primitive, or not at all*) — on the model selected for this issue (see Model and skill policy), and with `review-loop: off` where this run's invocation gives it.
 
 **A dispatch prompt is followed literally**: a default left out of it is a default skipped, and the fault is the prompt's, not the worker's. So every dispatched prompt carries each of these, and none lets a worker select another ticket when it finishes:
 
@@ -476,7 +456,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | **a worker** | it runs `supervise-prs`, reports milestones, and is released when the watch ends; an opener that does not keep the watch is released at `PR_OPEN` (`swarm`'s `watching-worker.md`, *Who holds it*). The PR **stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**; its per-PR record is the one the last milestone carried, checked against the forge. Send the worker the messages `swarm`'s `watching-worker.md` lists, and stand it down before anything else touches the PR (*Standing down* there), a renumber (`artifact-collisions.md`) and a merge-gate branch update included |
 | **this run** | release the implementation worker at `PR_OPEN` (`swarm`, *Releasing a worker*), adopt the PR, arm its subscription and run `supervise-prs` in this loop |
 
-**Only a `repair-pr` pass that `supervise-prs` dispatches repairs a PR** (`references/platform-pr-posture.md`, *The override*). A worker given no watch never supervises its PR and is never resumed to repair it, and a Dynamic Workflow never supervises anything.
+**Only a `repair-pr` pass that `supervise-prs` dispatches repairs a PR** (`references/platform-pr-posture.md`, *The override*). A worker given no watch never supervises its PR and is never resumed to repair it.
 
 **What this run passes `supervise-prs`** — in its own loop, or in a watching worker's prompt, where the wait, dispatch and return inputs are `swarm`'s. *Inputs* there describes each; these are this run's values:
 
@@ -558,19 +538,19 @@ This run tags each restack and renumber it pushes by `references/mechanical-push
 
 # Parent supervision loop
 
-PR, CI and review supervision runs in this loop, or in a watching worker's session for the one PR it was given, **never inside a Dynamic Workflow**, which returns results, accepts no input once started, does not outlive the session and cannot be woken by a later event (`swarm`, *1. Runtime*). A fan-out that ran in one hands its PRs to this loop when it returns.
+PR, CI and review supervision runs in this loop, or in a watching worker's session for the one PR it was given.
 
 The main parent thread must remain active while mutating workers run or active PR events can lead to more in-scope work.
 
 Each cycle:
 
-1. **consume** worker completions, a workflow's returned results and watching workers' milestones. From each, whatever its outcome, extract its dependency evidence — unmet blockers, source disagreements, **and the resolutions that confirmed your view** — and **merge every posting-identity entry it returned into the run's map** (`references/posting-identity.md`), before releasing the worker, which cannot be asked again;
+1. **consume** worker completions and watching workers' milestones. From each, whatever its outcome, extract its dependency evidence — unmet blockers, source disagreements, **and the resolutions that confirmed your view** — and **merge every posting-identity entry it returned into the run's map** (`references/posting-identity.md`), before releasing the worker, which cannot be asked again;
 2. **run `supervise-prs`, *Pass*, over the PRs this run watches itself**, on the delivered PR events, the repair completions step 1 consumed, this cycle's caller pushes and any findings to repair, with the inputs *PR promotion and central supervision* lists. This run makes no supervision read beside it, bar the one check of a milestone against the forge. Its own reads — the tracker reconciliation, the refresh PR, and those `validate-backlog` and the settle skills make, which stay mandatory where mandated, budget or no — follow `references/watch-and-read.md`: only where this cycle has a reason to, in one consolidated pass, a deliberate descent to a lower transport tier recorded as *Transport precedence* requires;
 3. **fold the outcomes** into the per-PR blocks and act on them: `merged` or `closed` is a frontier event (*Frontier advance on merge*); `finished` feeds the settled predicate; `held: check` by the chartered-scope check is a `DECISION` item, and so is a round reported stalled after its re-trigger, at the site `supervise-prs` posted it (`references/review-trigger.md`, *A stalled round*); `needs-user` goes to step 15, whose item is what makes it surfaced (*Settled wave*);
 4. merge the map `supervise-prs` returned into the run's map, and update this run's budgets;
 5. treat repair workers as this run's workers under `swarm`: their completions arrive at step 1 and go to the next *Pass*;
 6. recompute the READY frontier;
-7. fill available worker slots, up to the `concurrent-open-prs` headroom (a fresh Dynamic Workflow fan-out only if the user re-opts in for the batch — read `dynamic-workflow.md` before writing it);
+7. fill available worker slots, up to the `concurrent-open-prs` headroom;
 8. inspect stack ancestry changes;
 9. **inspect every in-flight worktree for uncommitted work and enforce checkpoints** (`swarm`, *Checkpoint compliance*), capturing on the worker's behalf as its *Enforce, do not re-ask* decides, by its *Capturing without racing the worker*; the ref then ends under *Checkpoint compliance* here. **Mandatory wherever worktrees are reachable.** Where the run established they are not, this step is the remote-head reading and the report saying so, never a skipped step recorded as a passed one;
 10. read every worker's runtime state, not only its work state: release the finished (`swarm`, *Releasing a worker*) and act on the blocked (`swarm`, *Blocked workers*);
@@ -727,7 +707,6 @@ Whether the parent can **see** a worker's checkout and **send it an instruction*
 |---|---|---|---|
 | subagents in parent-created worktrees | yes | yes | the escalation (`swarm`, *Checkpoint compliance*, *Enforce, do not re-ask*) |
 | remote worker sessions | normally no | yes | only the worker's own pushes, asked for in its dispatch prompt or a message, plus `NEEDS_USER` |
-| Dynamic Workflow fan-out | no | no — workflow agents accept no input mid-run | the script's structure, and only at its stage boundaries |
 
 The checkpoint output says which lever holds, as invariant 5 requires.
 
@@ -743,9 +722,9 @@ The branches are siblings, so dependency edges and stack ancestry detect none of
 
 **On finding a collision of any of the three kinds, read `artifact-collisions.md` (beside this file) before acting on it**: which kinds this skill resolves itself, which it surfaces to the owner, and how a renumber is performed. **Read it before dispatch as well, wherever more than one open branch targeting a base may generate a migration** — an issue this wave dispatches that names a table, column, index or migration, or another track's branch that already carries an added migration: such a collision is expected, and that file says what each worker is told and what is recorded.
 
-# Lost worker / workflow recovery
+# Lost worker recovery
 
-`swarm`, *Lost workers*, applies here as written, with the issue as the task, `lost-worker-redispatches` as its budget, and tracker state among what a resume reads when the whole container or workflow disappears.
+`swarm`, *Lost workers*, applies here as written, with the issue as the task, `lost-worker-redispatches` as its budget, and tracker state among what a resume reads when the whole container disappears.
 
 Its step 4 ends the recovery ref by **the four-state rule (`recovery-refs.md`)**, all of whose states reach here: a worker can disappear before opening a PR, after its PR was closed unmerged, while it is open, or after it merged. Unconsumed, the ref blocks invariant 12's gate over work that has already landed.
 

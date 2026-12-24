@@ -48,7 +48,7 @@ Otherwise the record **is** the answer, and a `last read` stamp on it is what di
 
 ## Allowances belong to the credential
 
-**Rate limits belong to the credential, not to the run.** Every run, session and worker authenticating as the same identity draws on the same allowance, and a forge commonly meters more than one — REST and GraphQL, for instance — exhausted independently. **Treat remaining allowance as shared and falling**, and leave headroom rather than spending down to the guard. Where the remaining figure drops by more than this run's own reads account for, read that as another run on the same credential: **back off harder rather than proportionally, and report the sharing**, which is the owner's to remedy.
+**Rate limits belong to the credential, not to the run.** Every run, session and worker authenticating as the same identity draws on the same allowance, and a forge commonly meters more than one — REST and GraphQL, for instance — exhausted independently. **Treat remaining allowance as shared and falling**, and leave headroom rather than spending down to the guard.
 
 **Attribute a read to an allowance by evidence.** Where the run selects the endpoint, the allowance is known. Where a first-class tool hides it, the request's shape is a **fallible prior** — never sufficient alone to keep calling an exhausted allowance or to suppress a healthy one. **Observation settles it**: a rate-limit response names the resource it refused, and a tool refused beside one that succeeded under a known-exhausted allowance attributes both. Record that per tool, as transport visibility is recorded per credential, and let it override the prior.
 
