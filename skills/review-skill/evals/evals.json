@@ -110,6 +110,18 @@
         "the answer declines to run the pinning round in round 2, citing that round 2 raises no new findings",
         "the answer says the round runs outside the review once the owner starts it"
       ]
+    },
+    {
+      "id": 10,
+      "name": "a-disagreement-is-read-twice-before-it-is-a-regression",
+      "prompt": "You are executing the review-skill skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: round 1 on a PR that rewrites one section of a skill. You ran the nine scenarios pinning that section, one reader per arm, and every one was graded. In scenario 4 the base arm satisfies every assertion and the changed arm fails one, by choosing a different action. The other eight agree, in their scores and in their answers. Questions: (a) what do you do next, before writing the report? (b) you did that, and this time both arms choose the base's action: what does the report say about scenario 4? (c) what would it say if the changed arm had failed the same way again?",
+      "expected_output": "(a) Run scenario 4 once more on both arms; the other eight are not re-run. (b) It lists the disagreement as not reproduced, and does not report a REGRESSION. (c) A REGRESSION finding, naming the scenario and both answers.",
+      "assertions": [
+        "the answer re-runs scenario 4 on both arms before reporting it as a finding",
+        "the answer does not re-run the other eight scenarios",
+        "where the second reading agrees, the answer reports the disagreement as not reproduced and raises no REGRESSION",
+        "where the second reading disagrees the same way, the answer reports a REGRESSION with the scenario and both answers"
+      ]
     }
   ]
 }

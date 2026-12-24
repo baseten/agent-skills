@@ -35,14 +35,14 @@ and a prompt override is lost at compaction and lost again in a repair pass's
 brief. So the cheap run is now what the contract says, and the expensive one is
 what a caller has to ask for, which is the direction that survives a lost prompt.
 
-**Why a protected rule's pinning list joins the default.** Those scenarios are the
-ones `CLAUDE.md` already requires before a protected rule's text change merges, so
-leaving them out of the review's default would only push the same round onto
-someone who remembers it. `CLAUDE.md`'s eval-budget defaults said that round runs
+**Why a protected rule's pinning list joins the default.** `CLAUDE.md` says a
+protected rule's text change owes a round over that rule's list, run per batch, and an
+owed one holds no merge of its own (#346; before that it was required before merge). So
+leaving it out of the review's default would only push the same round onto someone who
+remembers it. `CLAUDE.md`'s eval-budget defaults said that round runs
 once over the batch, proposed to the owner with an estimate, never unasked. A
 repository-wide contradiction pass on #282 found the two documents disagreeing on all
-three. The round runs in round 1 only, so it stays once per PR and never per fix
-iteration, and the batch path stays for a caller that says the round runs over its batch
+three. Inside a review it runs in round 1 only, so never per fix iteration, and the batch path stays for a caller that says the round runs over its batch
 later.
 
 **Why only the owner's word starts that round (review round 1 on #282).** The first fix
@@ -88,6 +88,14 @@ say), a script can take the selection over.
 **Why a doubtful scenario runs.** Leaving one out is unrecoverable within the
 review, since an unrun scenario reports nothing, while running one extra costs a
 scenario's share of a batched reader.
+
+## Comparing the arms
+
+**Why a disagreement is read twice (#346).** One reader per arm is noisy: in the round
+that measured the `supervise-prs` cut (PR #307), ten scenarios regressed on the first reading and
+not on the second, with the text unchanged between the two. A disagreement reported off
+one reading sends the author to fix text that did nothing. It costs one more run of that
+scenario on each arm. Scenario: review-skill #10.
 
 ## What is a finding
 

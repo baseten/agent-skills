@@ -120,17 +120,18 @@ consumer is an unknown, never a pass.
 ## Comparing the arms
 
 `score` reports each scenario's assertion results per arm and flags where those
-**differ**. That is the cheap half and it is not sufficient: the scorer keeps a
+**differ**. That is not sufficient: the scorer keeps a
 boolean per assertion, so two answers that choose **different actions** while
 satisfying the same broadly-worded assertions come back as agreement. That is
-precisely the changed reader decision this skill exists to catch.
+the changed decision this skill exists to catch.
 
 So for every scenario whose arms are claimed to agree on a section the change
-touched, **compare the two answers themselves, not their scores.** Read them
-side by side and ask whether a reader following each would do the same thing.
-Where `skill-creator` is available its blind comparator is the instrument for
-this — two answers, neither labelled, judged on which better accomplishes the
-task (*When to reach for a real task run*).
+touched, **compare the two answers themselves, not their scores**: would a
+reader following each do the same thing? Where `skill-creator` is available its
+blind comparator is the instrument for this (*When to reach for a real task run*).
+
+**Read a disagreement twice**: re-run its scenario on both arms before reporting
+it. One that does not come back takes the verdict `not reproduced`.
 
 **The information is entirely in the disagreement** — a single-arm run returns a
 clean sweep and teaches nothing, which is the flattering direction this fails in.
@@ -169,7 +170,7 @@ how a reviewer manufactures four rounds out of one defect.
 
 **Two more, and they are the ones with teeth:**
 
-- `REGRESSION` — a scenario whose arms disagree in the wrong direction. The base
+- `REGRESSION` — a scenario whose arms disagree in the wrong direction, twice. The base
   contract got it right and the change gets it wrong. Always a finding, always
   with the scenario name and both answers.
 - `UNPINNED` — changed behaviour with no scenario covering it. Not a defect in

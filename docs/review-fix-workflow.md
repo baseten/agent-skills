@@ -146,14 +146,45 @@ must not decide whether a run may merge." Budgets live in
 `.claude/agent-policy.json` and their values are stated there only. `CLAUDE.md`
 naming a budget number would be mechanism 2 applied to this very workflow.
 
-## Why the pre-flight round pays for itself
+## Why one fresh read, and what it does not replace
 
-`CLAUDE.md`, *Spend a free round before pushing*, carries the rule. The argument for it is
-mechanisms 1 and 3: both are invisible to a reviewer scoped to the diff, because the
-contradicting text is not in the diff. A repository-scoped pass sees them for nothing, and
-every one it catches is a round not spent — on this PR, the pre-commit sweep caught a
-misattributed cross-reference and two values that would have drifted, all three of which
-would otherwise have been round-one findings.
+`CLAUDE.md`, *How a rule change is checked*, carries the steps. A rule change here once went
+through an author's sweep, a contradiction pass, a blind audit that could repeat, a
+two-reader comparison and a pinning round. They overlapped, and the last was stated as
+required before merge while it was regularly deferred.
+
+- **Two questions, because there are two ways to miss.** The first compares old with new and
+  finds a clause that was lost. The second reads the rest of the repository against the new
+  text and finds mechanisms 1 and 3, which a reviewer scoped to the diff cannot see because
+  the contradicting text is not in it.
+- **The reader is told nothing about the change** because one told what to look for returns
+  it confirmed. `NOTES.md`, commit messages and reviews describe past losses, and
+  `CLAUDE.md` as it is loaded today can state the very rule an old text lacked. Observed
+  2026-12-23: a sub-agent of the built-in `Plan` type reported being given no `CLAUDE.md`,
+  git status or session hook text; a general-purpose one is given `CLAUDE.md`
+  (`README.md`, *Running the evals*).
+- **The first question asks for every row, unranked.** The loss a reader is weakest at is a
+  small clause that looks covered elsewhere: asked for a ranking, it files that one under
+  minor, where the author passes over it. For a cut, the author's own list of conditions,
+  made before editing, catches what the reader never listed.
+- **The evals stay.** The same weakness is why the read can't replace them: a clause judged
+  covered elsewhere can still make a run following the text act differently, and a scenario
+  on that clause is what shows it.
+- **One re-check, then stop**, because mechanism 2 has no last round: each fix to a section
+  that keeps failing introduces the next finding, and the section is the problem.
+- **An unfinished check is held by draft state, not by the merge gate**, on the owner's ruling
+  of 2026-12-23. The gate is read by every repository, and it already refuses an explicitly
+  held draft, so this repository's own rule is enough. A promotion convention ("mark it ready
+  once the check is done") would not hold: the merge path publishes an ordinary draft itself.
+  So the owner marks it ready.
+- **A ready PR needs the other half**, because no run returns a PR to draft. There the
+  re-read comes before the push, as part of verification. Until the push, the finding's
+  thread or failed check holds the gate. A re-read that could not run leaves `repair-pr`
+  returning `FAILED`, which resolves nothing. It stays owed because the next pass would
+  otherwise find the change already on the head and resolve the thread without it.
+- **One re-read per later push, never repeated after its own fixes**, on the same ruling.
+  Repeating it would rebuild the loop the single re-check ended. It stands in for the evals
+  too: the owner chose one re-read over running all the steps again.
 
 ## Model choice
 

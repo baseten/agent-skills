@@ -458,6 +458,7 @@ python3 scripts/run_evals.py prepare --skill <name> --base origin/main
 # dispatch one eval-reader agent per packet.json; save its reply to answer.md beside it
 # dispatch one eval-grader agent over the answers; save its reply into each grading.json
 python3 scripts/run_evals.py score --round <dir>
+# run a scenario whose arms disagree once more on both arms before acting on it
 ```
 
 `prepare` materialises both arms from git into a scratch directory outside the
