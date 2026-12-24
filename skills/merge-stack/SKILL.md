@@ -311,7 +311,7 @@ Report:
 - requested merge mode;
 - PRs merged, in order;
 - merge method used;
-- descendant branches pushed, rebased or merged into, each with its head before and after, and whether it applied without conflict or how each conflict was resolved (a review carries across it only on that record: `references/ci-and-review-verdicts.md`, *A review is clean*);
+- descendant branches pushed, rebased or merged into, each with its head before and after, and whether it applied without conflict or how each conflict was resolved (a review carries across it only on that record, once the caller has applied the rest of `references/mechanical-pushes.md`'s test: `references/ci-and-review-verdicts.md`, *A review is clean*);
 - PRs retargeted;
 - posting identities observed, keyed by (transport, credential), per write kind observed through each pair;
 - `Depends on:` metadata changed, naming each published PR edited;

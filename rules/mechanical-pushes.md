@@ -18,6 +18,8 @@ Re-trigger review after a **substantive** push; never after a **mechanical** one
 - formatter-only output;
 - the one empty commit `ci-mode: deferred`'s trigger pushes, alone on a branch level with its base or on top of a clean rebase (`supervise-prs`, *Deferred CI*): it changes no file, and the CI run it starts is what validates it.
 
+A head a repair pass pushed is reviewed again whichever the push was (the *review trigger* shared rule, *Re-triggers*).
+
 Everything else is substantive — including a conflict resolution that chose between behaviors, and a regeneration whose output differs beyond identity/ordering. **Cannot tell → substantive.**
 
 Qualifying as mechanical also requires the repository's deterministic checks to validate the push — those, not another review round, are what stand behind it:

@@ -55,7 +55,7 @@
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
-      "budget": 2673,
+      "budget": 2683,
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
@@ -63,7 +63,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5493,
+      "budget": 5521,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -99,7 +99,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6955,
+      "budget": 6981,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3067,
+      "budget": 3090,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
-      "budget": 2270,
+      "budget": 2296,
       "target": 1500
     },
     "rules/ci-attribution.md": {
@@ -183,11 +183,11 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3890,
+      "budget": 3907,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
-      "budget": 459,
+      "budget": 478,
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
@@ -211,7 +211,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3310,
+      "budget": 3332,
       "target": 1500
     },
     "rules/run-start.md": {

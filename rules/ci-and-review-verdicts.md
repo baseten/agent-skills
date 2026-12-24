@@ -90,7 +90,8 @@ read.
    enough while another review request on any head the round spans is
    unanswered and shows its provider's mark, running or queued, or is a trigger
    still inside its confirmation window — a push a reviewer reviews on its own
-   (*Re-triggers*) counting as one, a mechanical push included**, whatever mark remains after an
+   (*Re-triggers*), or may where that cannot be told, counting as one, a
+   mechanical push included**, whatever mark remains after an
    answer: it can still root findings on the code the round reviewed, so the
    review is not clean until that request answers or an owner reply chooses,
    from its stalled round's `DECISION`, to merge without it and that item is
@@ -118,7 +119,7 @@ the opposite direction once already.
 **A round carries forward across mechanical pushes, in every `ci-mode`**, for an integration PR as for any other. A round on head H counts for a later head where every push since H is mechanical by `references/mechanical-pushes.md`, conditions included — a clean rebase onto a moved base, a stacked child's clean restack after its parent merges, the deferred-CI trigger's base update and the merge gate's overlap update among them. Item 1's head match then reads H, and no new round is owed or requested. The edges:
 
 - **The run that made the push decides, from what the push did**: whether the update applied without conflict, and how each conflict was resolved. A round is read across a push only on a record of it holding the heads before and after and that run's tag: the reading run's own, or one passed to it as an input by its caller, a skill it invoked or the worker watching the PR (`swarm`). Without that record, a message, a PR comment or a commit message calling a push a rebase establishes nothing.
-- **A repair pass's push carries nothing**, whatever it changed: it is re-triggered (the *review trigger* shared rule, *Re-triggers*).
+- **A head a repair pass pushed gets its own round, whatever the test says of the push**: every pass that pushed is re-triggered (the *review trigger* shared rule, *Re-triggers*), so no earlier round is read across it.
 - **A head move with no such record is substantive**, however its commits look: one anybody else made, and a force-push first seen after a restart.
 - **A conflicted update that chose between behaviours is substantive.** The round stops at the head before it, and the new head needs a review.
 - **Only the review carries.** CI is still read on the current head (*CI is green*), and item 2 still reads the threads as they stand there.
