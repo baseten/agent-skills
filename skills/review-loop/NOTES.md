@@ -97,13 +97,13 @@ definition says to pass the sentence on.
 
 **Why the reviewer asks for nits, then leaves most of them out (#392).**
 `code-review` can spot a broken repository rule and label it a nit, and it leaves
-nits out on most current models unless `--include-nits` is passed. So the reviewer never saw the finding
-and neither did the run. A rule somebody wrote down is not a matter of taste, so
-the label doesn't decide. `code-review`'s other nits are still noise for a loop meant
-to be invisible, and the reviewer drops them. Only that skill's: "every other nit",
-the first wording, also silenced a small real defect the reviewer had found itself,
-which it reports in a repository with no written rules today (this change's fresh
-read). It checks the rules itself too, because
+nits out on most current models unless `--include-nits` is passed. So the reviewer
+never saw the finding and neither did the run. A rule somebody wrote down is not a
+matter of taste, so the label doesn't decide. `code-review`'s other nits are still
+noise for a loop meant to be invisible, and the reviewer drops them. Only that
+skill's: "every other nit", the first wording, also silenced a small real defect the
+reviewer had found itself, which it reports in a repository with no written rules
+today (this change's fresh read). It checks the rules itself too, because
 `code-review` can miss one.
 
 **What ran (2026-12-24, Claude Code 2.1.358, a cloud session).** A scratch
@@ -128,10 +128,12 @@ broken rules, each with the rule and its file, and left the misspelling out. On 
 same branch without the guide or `CLAUDE.md`, the new text reported the loop bug and
 an unchecked refund amount, and left out the two nits `code-review` returned. The old
 text reported the same two, and the `console.log` as a minor defect of its own. One
-run each can't tell that difference from chance.
+run each can't tell that difference from chance. After the wording about nits was
+narrowed (above), the agent's text ran once more on both, with the same results.
 
 **Why step 2 reads the rule as well as the code.** A finding that says a rule is
 broken is a claim about both, and a rule that doesn't say that disproves it.
+
 **Which kind it is in step 4** follows from what is wrong: code that breaks a sound
 rule is *Local* or *Shape*, and only a wrong rule is *Rule*.
 
