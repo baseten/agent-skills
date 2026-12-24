@@ -17,6 +17,12 @@ already printed its version line and done its layer hand-off.
 
 ## When it runs
 
+**Why it has two callers (#382).** `implement-issue`, *Phase 1, from an existing
+branch*, never runs `implement-issue-core`, so a branch taken over by
+`ship-branch` skipped the loop. The reasons, and why its commits are reported
+before a merge there, are in `implement-issue/NOTES.md`, under that heading. That
+path may have no issue, only a brief, so the scope in step 3 is either.
+
 **Why a branch with an open PR is skipped.** From there `supervise-prs` owns the
 review rounds and their budget. A second loop pushing fixes to the same head
 would spend rounds that budget never sees.
@@ -95,12 +101,16 @@ which is the method `docs/review-fix-workflow.md` argues for.
 
 **Why a decision doesn't stop the loop.** It would be a hold by another name. The
 caller already has a route for a `DECISION`, and the finding travels it: core's
-Output, then `implement-issue`'s findings or `backlog-orchestrator`'s record, then
+Output (from an existing branch, the loop's own report), then `implement-issue`'s findings or `backlog-orchestrator`'s record, then
 `summarize-wave` and the merge gate. The first draft named the finding in core's
 Output alone, and this skill's own first round on its own branch found that
 neither caller passed it on.
 
 ## When it ends
+
+**Why a refused push is an end of its own (#382, round 2).** The loop never holds
+the run, but a branch whose fixes didn't reach the remote isn't one it can call
+clean. What to do about it differs by caller, so the caller says.
 
 **Why the last round's fixes go unreviewed.** The alternative is to find defects
 in the last round and leave them in, which is worse for the people reading next.
