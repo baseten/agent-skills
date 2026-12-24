@@ -37,7 +37,7 @@ in the same words as a real one.
 **Why the reviewer gets no earlier findings.** Given the last list, a reviewer
 checks that list. Given only the diff, it reads the new head. The cost is a
 dropped finding coming back, which step 2 answers without a second argument,
-unless a fix since has changed the code the first answer rested on: a fix that
+unless a fix since has changed what the first answer rested on, code or rule: a fix that
 removes a guard is what the next round is there to catch.
 
 **Why the reviewer has its own agent, and its brief says to message nobody
@@ -94,6 +94,64 @@ lists the agent, which needs a release that has it; and an agent this one starts
 with the `Agent` tool. The list above had no such tool, and the platform's docs let
 a subagent start its own, up to a depth the environment sets. That is why the
 definition says to pass the sentence on.
+
+**Why the reviewer asks for nits, then leaves most of them out (#392).**
+`code-review` can spot a broken repository rule and label it a nit, and it leaves
+nits out on the newest models unless `--include-nits` is passed. So the reviewer
+never saw the finding and neither did the run. A rule somebody wrote down is not a
+matter of taste, so the label doesn't decide. `code-review`'s other nits are still
+noise for a loop meant to be invisible, and the reviewer drops them. Only that
+skill's: "every other nit", the first wording, also silenced a small real defect the
+reviewer had found itself, which it reports in a repository with no written rules
+today (this change's fresh read). The two can find the same one, so its own finding
+stands whatever that skill calls it (review round 1). It checks the rules itself
+too, because `code-review` can miss one. The brief names where the
+rules are, but a rule in a file it didn't name, such as a package's own `CLAUDE.md`,
+counts the same (round 2).
+
+**What ran (2026-12-24, Claude Code 2.1.358, a cloud session).** A scratch
+repository whose `CLAUDE.md` points to a review guide, and a branch adding one
+function with a loop that ran one step too far, a `console.log` where the guide
+says to use the logger, and no doc comment where it requires one. `code-review`,
+called through the Skill tool on the same range each time:
+
+| arguments | the loop bug | the two broken rules |
+| --- | --- | --- |
+| none | reported | neither reported |
+| `--include-nits` | reported | both, each quoting the rule and its file, `severity: nit` |
+| `--include-frobs`, which doesn't exist | reported | neither; it said it didn't recognise the option and ignored it |
+
+So a version that doesn't know the flag should still review, and the reviewer's own
+check is what finds a broken rule there.
+
+Then the reviewer itself, once each through `claude -p`, with a misspelled comment
+added to the branch as the taste-only nit. This agent's new text and a
+general-purpose agent given the new brief both reported the loop bug and the two
+broken rules, each with the rule and its file, and left the misspelling out. On the
+same branch without the guide or `CLAUDE.md`, the new text reported the loop bug and
+an unchecked refund amount, and left out the two nits `code-review` returned. The old
+text reported the same two, and the `console.log` as a minor defect of its own. One
+run each can't tell that difference from chance. After the wording about nits was
+narrowed to that skill's, the agent's text ran once more on both, with the same
+results, and again once a defect the reviewer finds itself was kept: with the guide,
+nothing changed about the rules or the misspelling, and without it the `console.log`
+came back as a minor defect of its own, as from the old text.
+
+**What the scenarios showed.** On Haiku, one reader per arm over evals 0, 6, 7 and 8,
+the arms differed only on passing `--include-nits`. The old text fixed the broken rule
+marked a nit in eval 8 too, so that scenario guards step 2 and doesn't show the change.
+The loss was before step 2, in what the reviewer was given.
+
+**Why step 2 reads the rule as well as the code.** A finding that says a rule is
+broken is a claim about both, and a rule that doesn't say that disproves it.
+
+**Why a repeat is dropped on "what it turns on".** A finding dropped because its rule
+doesn't say that is right again once the rule is edited, even with the code unchanged.
+"The code or rule it turns on" could be read as either one being unchanged (review
+round 1, and the re-check before it).
+
+**Which kind it is in step 4** follows from what is wrong: code that breaks a sound
+rule is *Local* or *Shape*, and only a wrong rule is *Rule*.
 
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
