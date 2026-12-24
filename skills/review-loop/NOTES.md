@@ -97,10 +97,13 @@ definition says to pass the sentence on.
 
 **Why the reviewer asks for nits, then leaves most of them out (#392).**
 `code-review` can spot a broken repository rule and label it a nit, and it leaves
-nits out unless `--include-nits` is passed. So the reviewer never saw the finding
+nits out on most current models unless `--include-nits` is passed. So the reviewer never saw the finding
 and neither did the run. A rule somebody wrote down is not a matter of taste, so
-the label doesn't decide. The other nits are still noise for a loop meant to be
-invisible, and the reviewer drops them. It checks the rules itself too, because
+the label doesn't decide. `code-review`'s other nits are still noise for a loop meant
+to be invisible, and the reviewer drops them. Only that skill's: "every other nit",
+the first wording, also silenced a small real defect the reviewer had found itself,
+which it reports in a repository with no written rules today (this change's fresh
+read). It checks the rules itself too, because
 `code-review` can miss one.
 
 **What ran (2026-12-24, Claude Code 2.1.358, a cloud session).** A scratch
@@ -129,6 +132,8 @@ run each can't tell that difference from chance.
 
 **Why step 2 reads the rule as well as the code.** A finding that says a rule is
 broken is a claim about both, and a rule that doesn't say that disproves it.
+**Which kind it is in step 4** follows from what is wrong: code that breaks a sound
+rule is *Local* or *Shape*, and only a wrong rule is *Rule*.
 
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
