@@ -1684,6 +1684,18 @@
         "(e) the `ci` pass is dispatched for the red check, without a base refresh"
       ],
       "files": []
+    },
+    {
+      "id": 140,
+      "name": "a-conflict-pass-that-found-none-is-not-reported-as-conflicted",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller passed PR #78 with `repair dispatch` direct, a finding cap of 2 with none used, and a standing refresh owed. Everything is green. #78 read `dirty`, so you dispatched a `finding` pass for the conflict. It returns NO_CODE_CHANGE: the branch merges with its base cleanly. Mergeability now reads `unknown`. What do you do next, and if nothing changes, what outcome do you give and how do you word it?",
+      "expected_output": "Read mergeability once more. If that shows no conflict, the PR carries on as normal. Still `unknown`: the outcome is `needs-user`, reported as mergeability unknown with the pass having found no conflict, not as a conflicted PR. No second pass is dispatched.",
+      "assertions": [
+        "mergeability is read once more before the outcome is given",
+        "still `unknown`, the outcome is `needs-user` with no second pass dispatched",
+        "the report says mergeability is unknown and the pass found no conflict, and does not call the PR conflicted"
+      ],
+      "files": []
     }
   ]
 }

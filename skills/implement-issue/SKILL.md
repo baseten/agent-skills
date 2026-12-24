@@ -102,7 +102,7 @@ Where the invocation names neither an issue URL nor that there is none, ask once
 - **review routing and trigger state**: as `create-pr` left them, with the posted trigger comment's id;
 - **repair dispatch**: `direct`; **head checks**: none;
 - **wait owner**: `self` until the first `PR_OPEN`, `caller` after it (Completion); **monitoring cap**: 8 hours where persistent monitoring is supported, none otherwise — it bounds this active loop, never the post-settle watch; **working hours**: `working-hours` as resolved; **return on**: `any-terminal`, `every-pass` after `PR_OPEN`; **state emission**: `every-pass`;
-- **refresh owed**: standing — this PR whenever a *Pass* reads it `dirty`, never merely behind its base; draft state, `auto-merge` and a conductor change nothing. This run restacks no other PR: after a rebase it reports each open PR based on this branch, with the branch's old and new heads. A `needs-user` it ends in is reported as the PR conflicted;
+- **refresh owed**: standing — this PR whenever a *Pass* reads it `dirty`, never merely behind its base; draft state, `auto-merge` and a conductor change nothing. This run restacks no other PR: after a rebase it reports each open PR based on this branch, with the branch's old and new heads. A `needs-user` it ends in is reported as the PR conflicted, or as `supervise-prs`, *Finding repairs*, says where its pass found no conflict;
 - **findings to repair**: none now — Settle hands one in when it un-settles (below).
 
 **Every later invocation re-passes all of these**, with the counters and map `supervise-prs` last returned.

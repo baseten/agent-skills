@@ -79,7 +79,7 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 | behind, no conflict | nothing |
 | `unknown`, or unread | read once more in the same pass; still `unknown`, no refresh is owed and nothing is held, a CI, review or finding pass that's due goes ahead without one, and the settle's reads or the next pass decide |
 | finding budget spent | `needs-user`, reported as conflicted |
-| the pass returns without settling it | the same; where the PR's head moved under it, the next pass decides |
+| the pass returns without settling it | the same; where the PR's head moved under it, the next pass decides; where it found no conflict and mergeability still reads `unknown`, `needs-user`, reported as that |
 | the settle's own read shows it | one *Pass* at once, before the run rests |
 | the base moves again during the pass | it pushed: a new pass, inside the same budget; it pushed nothing: `needs-user`, since only a push spends the budget |
 | a draft, `auto-merge` off, a conductor | no difference: a branch update is not a merge or a publish, and a refused force-push follows *Branch updates* |
