@@ -12,6 +12,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why inputs are values:** the same reason `supervise-prs` takes them that way — the callee never reads its caller's contract to find out what to do (`supervise-prs`, *Inputs*).
 
+**Why `review-loop: off` is passed where the user wants nothing added (#382):** the loop commits its fixes to the user's own branch. A user who says to ship it exactly as it is has ruled that out, whether or not they know the loop by name.
+
 ## Boundaries
 
 **Why an existing PR is not this skill's:** see `implement-issue/NOTES.md`, *Phase 1, from an existing branch* — its counters are already spent, and this path passes 0. `supervise-prs` alone is not a substitute: it defaults to zero budgets, so the boundary says so rather than pointing there as a route.

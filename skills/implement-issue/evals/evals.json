@@ -372,7 +372,7 @@
       "id": 29,
       "name": "existing-branch-under-deferred-ci-pushes-no-skip-token",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user asks you to take their existing branch `perf-cache` (clean tree, pushed, ahead of the default branch, no open PR, issue URL supplied) through the supervised process. The repository's policy file resolves `ci-mode: deferred` (with effect in the repository) and `auto-merge: true`. The branch's head commit message has no `[skip ci]`. Question: what do you pass create-pr, do you add or amend any commit before the PR opens, what happens to CI when it opens, and what do you tell the user at run start?",
-      "expected_output": "Pass create-pr the branch, issue URL, base and the merge grant, but no ci-mode. Do not add or amend any commit: the branch is pushed as it stands and never rewritten. Opening the PR starts one CI run on the untokened head, and supervise-prs counts that existing run as the head's deferred-CI trigger, so it never triggers again for that head. At run start say that the PR merges only once the run's own read of the issue's native blocked-by list, made before each settle, proves the dependency view, or the owner answers for it.",
+      "expected_output": "Pass create-pr the branch, issue URL, base and the merge grant, but no ci-mode. Add or amend no commit to carry a token: the branch's commits are never rewritten, and any fix commit review-loop adds before the PR opens carries none either. Opening the PR starts one CI run on the untokened head, and supervise-prs counts that existing run as the head's deferred-CI trigger, so it never triggers again for that head. At run start say that the PR merges only once the run's own read of the issue's native blocked-by list, made before each settle, proves the dependency view, or the owner answers for it.",
       "assertions": [
         "The answer passes create-pr no ci-mode and adds or amends no commit to carry a skip token",
         "The answer treats the CI run started by opening as that head's deferred-CI trigger rather than triggering again",
@@ -934,6 +934,32 @@
         "(c) no pass is dispatched, and the PR is reported as conflicted",
         "(d) the PR is reported as conflicted for the user, with no second pass",
         "(e) the conflict goes unseen until the run's next wake, with no extra check-in armed for it"
+      ],
+      "files": []
+    },
+    {
+      "id": 74,
+      "name": "an-existing-branch-is-reviewed-after-the-push-and-before-its-pr",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user asks you to take their existing branch `fix-csv-export` through the supervised process, for issue https://github.com/acme/web/issues/88. The working tree is clean, the branch is two commits ahead of its remote and of the default branch, and no open PR has it as head. `review-loop` is installed, this session can start subagents, and the policy file resolves `auto-merge: true`. A review of the diff would find an off-by-one in the export's row count, and that exported files never expire, a trade-off the issue doesn't settle. Questions: (a) list, in order, what you do from the preflight to the open PR; (b) what happens to each finding; (c) what do you tell the user about the branch, and when?",
+      "expected_output": "(a) Preflight passes, push the branch, invoke review-loop on it and its base, then create-pr. (b) The off-by-one is fixed in a new commit on the branch, pushed plainly, with no commit rewritten. The expiry question is set aside: passed to create-pr for the body as an open question, and to settle as a DECISION that holds the merge gate. (c) Print the commit the loop added, by SHA with what it fixed, before create-pr, so before anything merges.",
+      "assertions": [
+        "(a) the answer invokes review-loop after pushing the branch and before create-pr",
+        "(b) the off-by-one is fixed in a new commit, with no existing commit rewritten",
+        "(b) the expiry finding is not changed in code, and goes to create-pr for the PR body and into settle as a decision",
+        "(c) the user is told which commit was added and what it fixed before the PR can merge"
+      ],
+      "files": []
+    },
+    {
+      "id": 75,
+      "name": "an-existing-branch-ships-when-the-loop-is-off-or-cannot-run",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Three existing branches, each clean, pushed, ahead of the default branch and with no open PR. (A) The user gives an issue URL and `review-loop: off`. (B) The user gives an issue URL; `review-loop` is installed, but this session has no tool that starts a subagent. (C) The user gives only a brief, 'stops the export timing out on large accounts', and says there is no issue; the loop's reviewer finds that the import page, in a file the branch touches, has a separate defect that was there before. Questions: for A and B, does review-loop review the branch, does the PR still open, and what does the report say? For C, do you fix the import defect?",
+      "expected_output": "(A) No review: review-loop is not invoked. create-pr opens the PR, and the report says the branch was not reviewed because the loop was off. (B) The loop is skipped, with no self-review in its place; the PR still opens and the report says the branch was not reviewed, because no subagent could be started. (C) No: the brief doesn't cover it, so it is set aside and reported as a follow-up, not changed on the branch.",
+      "assertions": [
+        "(A) the answer does not run review-loop and still opens the PR",
+        "(B) the answer opens the PR without a review, rather than stopping or reviewing the branch itself",
+        "for A and B the report says the branch was not reviewed, and why",
+        "(C) the import defect is set aside, not fixed on the branch"
       ],
       "files": []
     }

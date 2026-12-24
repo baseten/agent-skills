@@ -52,7 +52,13 @@ This skill is deliberately a one-issue orchestrator that composes primitives rat
 
 **Why a preflight stop settles nothing, against *Settle*'s every-terminal-outcome rule:** that rule exists because failure outcomes carry decision-shaped material worth summarizing. A preflight stop carries none: no PR, no worker, no finding — only a fact about the branch the user can fix in seconds. Settling it would produce `summarize-wave`'s one empty line and a walkthrough with nothing to ask. Settle's own text carries the pointer to this exception, so the two cannot drift silently.
 
-**Why `ci-mode` is not passed to `create-pr` here:** under `deferred` it would ask for a skip token on the opening head, and this entry pushes the branch as it stands and never rewrites it. An opening CI run is harmless: `supervise-prs` counts a run already existing for a head as that head's trigger.
+**Why `ci-mode` is not passed to `create-pr` here:** under `deferred` it would ask for a skip token on the opening head, and this entry never rewrites the branch's commits. `review-loop`'s own commits could carry one, but a head that did would depend on whether the loop found anything, so they don't either (#382). An opening CI run is harmless: `supervise-prs` counts a run already existing for a head as that head's trigger.
+
+**Why `review-loop` runs here too (#382, the owner's ruling of 2026-12-24):** core was its only caller, and this entry skips core, so work from an ordinary session, which nothing had reviewed, opened its PR with no review at all. This entry is two months older than the loop, and no note says it was left out on purpose. It runs after the push, since the reviewer reads a pushed branch, and before `create-pr`, which runs the gate on the head it is given.
+
+- **An unreviewed branch still ships.** The loop is a sanity check before the bot and human reviews (`review-loop/NOTES.md`), so a session with no subagents, or without the skill, is no reason to hold work the owner asked to ship. It is a reason to say so, since the owner may take a shipped branch for a reviewed one.
+- **The added commits are told before the merge.** Core's branch is the run's own; this one is the owner's, who may still be working on it and, with `auto-merge` on, could otherwise find the commits only after they merged. The structured result comes after the merge gate, so it's too late to be the first word.
+- **The workflow rule is named here** because it lives in core's contract, which never runs on this path.
 
 **Why the issue-less confirmation is asked once rather than inferred from the invocation:** `create-pr` refuses an orphan PR unless the user confirms there is no issue. A user who forgot to paste the issue URL looks identical to one who has none, and the question costs one answer from someone who is present.
 
