@@ -78,7 +78,7 @@ the count in the session's `init` event. The rule was one entry added to
 | rule | tokens | tools |
 | --- | --- | --- |
 | none (`main`) | 140,831 | 1,083 |
-| `mcp__*` | 60,528 | 53 |
+| `mcp__*` | 60,528 | 54 |
 | `mcp__claude-artifacts`, one named server | 118,794 | 534 |
 | `mcp__*-*-*-*-*__*`, every server named by id | 98,896 | 135 |
 
@@ -91,7 +91,7 @@ the count in the session's `init` event. The rule was one entry added to
   41,935 tokens, about 30%. Where connectors carry other names it matches nothing.
 - **The one-server row shows only that the rule matched.** That server was connected
   and listed no tools. Its token figure can't be compared, because six connectors
-  were still pending when the session took its first turn, against one on `main`. So
+  were still pending in its `init` event, against one on `main`. So
   a start with no rule varies too, by how many connectors answered in time, and the
   `main` figure is one reading.
 - **Why the owner commits it:** the rule reaches every session started on that
@@ -105,6 +105,13 @@ server, `claude-artifacts`. It had no `sources`, so no checkout, no
 `parent_session_id`, none of the account's synced plugins, and no
 `claude-code-remote` server to report with. It ran on the same model as the four
 above, though the task named none, and `create_trigger` has no field for a source or a model.
+
+**A definition added mid-session isn't found (#350).** Same day and version, in a cloud
+session: a file written to `.claude/agents/`, with the same frontmatter fields as
+`eval-reader`, then called by name through the Agent tool seconds later, on the next
+turn, and just over ten minutes after it was written. Each call failed with "Agent type
+not found", and the types it listed were those present at the start. Whether a
+command-line session on a person's own machine does the same wasn't tried.
 
 ## Remote worker session arguments
 
