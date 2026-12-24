@@ -5,7 +5,7 @@ description: Internal — invoked by implement-issue-core before its final check
 
 # Review Loop
 
-A reviewer that knows nothing of how the change was made reads it; this session fixes what is real; the caller carries on. **It never holds the run**: no question, no go, no approval, and nothing here stops the PR being opened.
+A reviewer that knows nothing of how the change was made reads it; this session fixes what is real; the caller carries on. **It never holds the run**: no question, no go, no approval, and nothing it finds stops the PR being opened.
 
 `NOTES.md` holds the reasoning. It explains; it never overrides.
 
@@ -21,10 +21,11 @@ The caller gives the branch, pushed, the base it will merge into, and the issue 
 2. **Drop what isn't real.** A finding is a claim: read the code it names before accepting it (`references/establish-do-not-assume.md`). Drop one the code disproves, one that is only wording or taste, and one an earlier round dropped where the code it turns on hasn't changed since, each with its reason.
 3. **Set aside what isn't yours to fix**: a product or security trade-off, a change outside the scope of the issue or brief, or one your caller's contract forbids. Leave the code alone and report it. The loop goes on with the rest; whether the caller must stop for it is the caller's rule.
 4. **Sort the rest into one fix list before editing anything.** *Local*: one place is wrong, so fix it there. *Rule*: a rule is wrong, so fix it and everything that now contradicts it. *Shape*: one assumption fails in several places, so find every place and fix them together, never only the ones reported.
-5. **Fix the whole list in one commit**, and push it as your caller's contract says to push.
+5. **Fix the whole list in one commit**, and push it as your caller's contract says to push. A push that is refused ends the loop.
 
 ## When it ends
 
+- **Push refused**: say what refused it, and which commit was not pushed. What follows is the caller's rule.
 - **Clean**: step 4's list is empty. Nothing is left to fix, whatever steps 2 and 3 took out.
 - **Out of rounds**: round 3's fixes are pushed, and not reviewed again. Never start another round because findings kept coming.
 
@@ -36,7 +37,7 @@ These rounds are their own count. They spend no implementation attempt and no re
 
 Return this to the caller, and post none of it. **Where the caller's own result is posted on a PR, only the findings set aside go in it**:
 
-- one line: the rounds run and how it ended (`clean`, `out of rounds`, `not reviewed`, or `skipped` and why);
+- one line: the rounds run and how it ended (`clean`, `out of rounds`, `push refused`, `not reviewed`, or `skipped` and why);
 - each commit the loop added, by SHA, with what it fixed;
 - each finding set aside in step 3, with its file and line: a trade-off, or a fix your caller's contract forbids, as a decision with the question and a recommendation; an out-of-scope change as a follow-up. The run raises each as it raises any other;
 - each finding dropped, with its reason, in a line.

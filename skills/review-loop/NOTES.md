@@ -108,6 +108,10 @@ neither caller passed it on.
 
 ## When it ends
 
+**Why a refused push is an end of its own (#382, round 2).** The loop never holds
+the run, but a branch whose fixes didn't reach the remote isn't one it can call
+clean. What to do about it differs by caller, so the caller says.
+
 **Why the last round's fixes go unreviewed.** The alternative is to find defects
 in the last round and leave them in, which is worse for the people reading next.
 The caller's checks and the bot review still run on the fixed head, and the

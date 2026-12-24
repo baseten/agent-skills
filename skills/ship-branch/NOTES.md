@@ -12,7 +12,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why inputs are values:** the same reason `supervise-prs` takes them that way — the callee never reads its caller's contract to find out what to do (`supervise-prs`, *Inputs*).
 
-**Why `review-loop: off` is passed where the user wants nothing added (#382):** the loop commits its fixes to the user's own branch. A user who says to ship it exactly as it is has ruled that out, whether or not they know the loop by name.
+**Why `review-loop: off` is passed where the user wants nothing added (#382):** the loop commits its fixes to the user's own branch. A user who says to ship it exactly as it is has ruled that out, whether or not they know the loop by name. It covers only the time before the PR opens: repairs after that are what the supervised path is for, and `implement-issue` says so to them.
 
 ## Boundaries
 
