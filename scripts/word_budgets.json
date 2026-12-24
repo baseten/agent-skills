@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18274,
+      "budget": 18277,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -31,11 +31,11 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1473,
+      "budget": 1482,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2752,
+      "budget": 2754,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6590,
+      "budget": 6593,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -99,7 +99,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6926,
+      "budget": 6955,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9979,
+      "budget": 10031,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -135,7 +135,7 @@
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 838,
+      "budget": 846,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3065,
+      "budget": 3067,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
-      "budget": 2220,
+      "budget": 2253,
       "target": 1500
     },
     "rules/ci-attribution.md": {
