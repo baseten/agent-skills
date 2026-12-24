@@ -58,7 +58,10 @@ This skill is deliberately a one-issue orchestrator that composes primitives rat
 
 - **An unreviewed branch still ships.** The loop is a sanity check before the bot and human reviews (`review-loop/NOTES.md`), so a session with no subagents, or without the skill, is no reason to hold work the owner asked to ship. It is a reason to say so, since the owner may take a shipped branch for a reviewed one.
 - **The added commits are told before the merge.** Core's branch is the run's own; this one is the owner's, who may still be working on it and, with `auto-merge` on, could otherwise find the commits only after they merged. The structured result comes after the merge gate, so it's too late to be the first word.
-- **The workflow rule is named here** because it lives in core's contract, which never runs on this path.
+- **Core's rules are pointed at here** — workflow edits, commit messages, tests — because they live in core's contract, which never runs on this path. A loop commit with a stray closing keyword would otherwise reach the PR (review-loop round 1).
+- **Commits are printed as they are pushed, not only when the loop ends** (review-loop round 1): the loop keeps no record between sessions, so a restarted one that came back clean would have said it added nothing.
+- **The loop needs the branch checked out** (review-loop round 1): this entry made no commits before, and `ship-branch` accepts a branch that isn't the current one. Switching the owner's own checkout under them is what the separate worktree avoids.
+- **A refused push is a stop, though the loop itself never holds the run**: the owner has pushed to the branch meanwhile, and a PR opened now would carry work this run never saw. It settles, unlike a preflight stop, since the loop may already have findings to raise.
 
 **Why the issue-less confirmation is asked once rather than inferred from the invocation:** `create-pr` refuses an orphan PR unless the user confirms there is no issue. A user who forgot to paste the issue URL looks identical to one who has none, and the question costs one answer from someone who is present.
 
