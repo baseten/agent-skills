@@ -67,6 +67,45 @@ and `omitClaudeMd` is ignored where a definition runs as the main session
 (`--agent` or the `agent` setting). `create_session`'s schema had no field that limits
 tools or connectors (`extra_allowed_tools` only pre-approves). Tier 1 is left unstated: nothing was run on it.
 
+**A deny rule limits a created session (#350).** Run 2026-12-24 on Claude Code
+2.1.357, one session per row, each from `create_session` with this repository as its
+source and a prompt asking for one word. All four ran on the same model. Tokens
+are `external_metadata.context_usage.used_tokens` after that one turn, and tools are
+the count in the session's `init` event. The rule was one entry added to
+`permissions.deny` in `.claude/settings.json` on a scratch branch, given as
+`source_revision`:
+
+| rule | tokens | tools |
+| --- | --- | --- |
+| none (`main`) | 140,831 | 1,083 |
+| `mcp__*` | 60,528 | 53 |
+| `mcp__claude-artifacts`, one named server | 118,794 | 534 |
+| `mcp__*-*-*-*-*__*`, every server named by id | 98,896 | 135 |
+
+- **How servers are named there:** 19 of them, 17 by a UUID and two by name,
+  `claude-artifacts` (46 tools) and `claude-code-remote` (35). A rule naming a
+  connector's product matches nothing.
+- **`mcp__*` is no use to a worker.** It removes `claude-code-remote`, and
+  `send_message` with it. The fourth rule's four dashes match a UUID and neither
+  name: the 135 tools are the 54 built-ins and those two servers' 81. It saved
+  41,935 tokens, about 30%. Where connectors carry other names it matches nothing.
+- **The one-server row shows only that the rule matched.** That server was connected
+  and listed no tools. Its token figure can't be compared, because six connectors
+  were still pending when the session took its first turn, against one on `main`. So
+  a start with no rule varies too, by how many connectors answered in time, and the
+  `main` figure is one reading.
+- **Why the owner commits it:** the rule reaches every session started on that
+  revision, a conductor or the owner's own included, and by the docs no allow rule
+  overrides a deny.
+
+**A scheduled task can't stand in for a worker (#350).** Same day and version:
+`create_trigger` with `create_new_session_on_fire`, `connectors: []` and no schedule,
+fired once by hand. Its session started at 37,133 tokens with 89 tools and one MCP
+server, `claude-artifacts`. It had no `sources`, so no checkout, no
+`parent_session_id`, none of the account's synced plugins, and no
+`claude-code-remote` server to report with. It ran on the same model as the four
+above, though the task named none, and `create_trigger` has no field for a source or a model.
+
 ## Remote worker session arguments
 
 **Since #157 these rules live in `runtime-remote.md`** (*Session arguments and the checkout check*, *Ending a failed start*, *Reaching the checkout, and the worker*); this section of `SKILL.md` keeps the question every other section branches on, and the pointer.
