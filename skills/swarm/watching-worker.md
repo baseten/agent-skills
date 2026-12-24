@@ -35,7 +35,8 @@ turn going in one:
   subscription, so it stops, and the parent takes the PR back at once.
 
 Each carries the PR's `supervise-prs` record: counters, own write ids, held replies in
-full, `last repair`, review carry. The parent checks it against the forge once before acting on it.
+full, `last repair`, review carry. The parent checks it against the forge once before acting on it;
+for the review carry the forge shows only the heads, and the worker's tag stands.
 
 **Between milestones the parent reads only whether the PR is merged or closed, and whether
 the worker's session died or ended on a failed send**, on its own check-ins. With it alive, everything else

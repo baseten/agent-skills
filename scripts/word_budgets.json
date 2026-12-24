@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18283,
+      "budget": 18288,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7063,
+      "budget": 7102,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -87,7 +87,7 @@
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
-      "budget": 3154,
+      "budget": 3170,
       "target": 3000
     },
     "skills/review-loop/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10041,
+      "budget": 10075,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -135,7 +135,7 @@
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 846,
+      "budget": 861,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
-      "budget": 2296,
+      "budget": 2373,
       "target": 1500
     },
     "rules/ci-attribution.md": {
@@ -183,11 +183,11 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3907,
+      "budget": 3890,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
-      "budget": 478,
+      "budget": 488,
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
@@ -211,7 +211,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3332,
+      "budget": 3344,
       "target": 1500
     },
     "rules/run-start.md": {

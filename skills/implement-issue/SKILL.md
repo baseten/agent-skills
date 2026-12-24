@@ -185,7 +185,7 @@ Where the repository opted in through `auto-merge`, evaluate **invariant 12's ga
 - **A blocker found is judged on its state as well, whichever of the two the view is.** One whose work is available holds nothing; any other holds the gate the same way, reported by URL with its state, and the owner decides, since this skill resolves no blocker. One core did not report is also a source disagreement.
 - NOT: routing the hold through `summarize-wave`'s classification — its bar treats the caveat as reportable, not as a mandatory `MERGE_RISK` (NOTES).
 
-**Evidence on the current head.** The gate reads review and CI evidence on the PR's current head, and a draft→ready transition — the owner's at any moment, or the merge path's own — changes no head, so it invalidates neither. What a publish starts, and what the gate then waits for, is `settle-and-merge`, *Merge behavior*, which governs every publish; re-read the forge's draft state before the gate:
+**Evidence on the current head.** The gate reads review and CI evidence on the PR's current head, a clean round that carries to it included, and a draft→ready transition — the owner's at any moment, or the merge path's own — changes no head, so it invalidates neither. What a publish starts, and what the gate then waits for, is `settle-and-merge`, *Merge behavior*, which governs every publish; re-read the forge's draft state before the gate:
 
 - where that rule says the publish started something, the PR returns to ordinary supervision: settle again on the next delivered pass (the PR's subscription and check-ins), **never an inline wait**;
 - a push after the review still needs re-review, bar a mechanical one its round carries across (the *review trigger* shared rule), whatever happened to draft state;
@@ -193,7 +193,7 @@ Where the repository opted in through `auto-merge`, evaluate **invariant 12's ga
 - a re-review that finds something: the PR is not clean, does not merge, and takes the ordinary repair path as a ready PR;
 - an **explicitly held draft** reaches none of this: excluded from the gate outright — neither published nor merged, reported as held.
 
-**Executing the merge** follows `settle-and-merge`, *Merge behavior*, which scopes the gate's `merge-stack` authorization to exactly this PR. A merge ends supervision: reconcile tracker completion where there is an issue, then return the merge with the gate conditions it passed on.
+**Executing the merge** follows `settle-and-merge`, *Merge behavior*, which scopes the gate's `merge-stack` authorization to exactly this PR. Report each child PR `merge-stack` restacked with its old and new heads: a child another run supervises needs a new review there, since that run holds no record of the push. A merge ends supervision: reconcile tracker completion where there is an issue, then return the merge with the gate conditions it passed on.
 
 # Completion
 

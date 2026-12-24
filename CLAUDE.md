@@ -83,7 +83,7 @@ evals (`<skill>#<id>`).
    head: a publish changes no head and is inert unless the repository's own configuration (policy file,
    `CLAUDE.md`/`AGENTS.md`, a `ready_for_review` workflow) says it starts a review or a check, never a
    bot's comment; a push after review still needs re-review, bar a mechanical one, across which the round carries in every `ci-mode` on
-   the run's own record of the push (`rules/ci-and-review-verdicts.md`, *A review is clean*; settle-and-merge#69 #70); a review request on a head the round spans, unanswered under its provider's mark or still inside its confirmation window, keeps it unclean, and a
+   a record of the push, as that section says (`rules/ci-and-review-verdicts.md`, *A review is clean*; settle-and-merge#69 #70 #71, supervise-prs#143); a review request on a head the round spans, unanswered under its provider's mark or still inside its confirmation window, keeps it unclean, and a
    stalled round's `DECISION` holds only its own PR, whose owner's choice to merge without the unanswered request stands in
    for that round's completion and for nothing else (`rules/review-trigger.md`, *A stalled round*; settle-and-merge#41 #44
    #45, supervise-prs#104); under a merge grant `create-pr` opens the PR

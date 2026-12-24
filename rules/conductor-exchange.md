@@ -64,7 +64,7 @@ declined: <each request this run declined, with its sender> | none
 
 1. **its first prompt, verbatim**, read from its own transcript, or a line saying it cannot be read verbatim. Never rebuilt from memory. Left out where the request says the conductor holds it verbatim;
 2. **every issue in its set, with its state and why**: its PR, linked; on the frontier, with its dispatch order; held, and what holds it — an item by its link, never a check's outcome; deferred, with the budget or gate that defers it; excluded, and why; or done. Each drift note goes with its issue, such as a ticket naming a file that no longer exists;
-3. **every budget and cap, with its usage**: `new-issue-budget`, `concurrent-open-prs`, and each PR's repair cycles and review rounds, with its review carry (the head each round reviewed and the pushes it carried across: `supervise-prs`, *Inputs*);
+3. **every budget and cap, with its usage**: `new-issue-budget`, `concurrent-open-prs`, and each PR's repair cycles and review rounds;
 4. **every open item, linked to its site**: owner decisions, held replies, review notes asking a person to check something, follow-ups proposed but not filed, and owner steps; and the follow-ups it filed, each by its URL;
 5. **every ref it created that is not a PR head**, with its head and its PR where it has one: checkpoint branches, recovery refs — each by name as outstanding, as left for the owner to delete, or as a `checkpoints/` branch held for the owner to identify (`swarm`, *The recovery ref's lifecycle*), which says what the owner does and names no check —, gate-note refs, an integration branch; and the ids of its own writes outside its PRs' records, its checkpoint comment's among them.
 

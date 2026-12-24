@@ -88,7 +88,7 @@ Where dispatched sessions, rather than a trigger comment, perform a repository's
 
 | session | dispatched by, with | what it may push |
 |---|---|---|
-| **review** | this run, one per PR head: `source_revision` the PR branch, **no `outcome_branch`** | nothing |
+| **review** | this run, one per PR head a round is owed on: `source_revision` the PR branch, **no `outcome_branch`** | nothing |
 | **repair** | `supervise-prs`, through `swarm`, or by a watching worker, `direct`: `outcome_branch` the PR branch | new commits, and updates from the base as *Branch updates* says (`references/agent-policy.md`), never another rewrite of history |
 | **gate** | `supervise-prs` for a PR head (*Integration-branch CI*, step 3), this run for the full tier (`integration-branch.md`): `source_revision` the head it gates, **no `outcome_branch`** | its probe and its gate note only, to the notes refs its dispatcher assigned it alone; its probe refused, nothing, the check lines going in its message. It edits nothing |
 

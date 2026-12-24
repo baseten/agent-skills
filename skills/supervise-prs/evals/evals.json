@@ -1696,6 +1696,18 @@
         "the report says mergeability is unknown and the pass found no conflict, and does not call the PR conflicted"
       ],
       "files": []
+    },
+    {
+      "id": 143,
+      "name": "a-formatter-only-repair-push-still-gets-its-own-review-round",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: no `ci-mode` is set, so it resolved to its default. PR #77 has a clean review round whose summary reads `Reviewed commit: aaa1111`, with no open thread. Its only red check is the formatter. You dispatched a `ci` repair pass, and it returned REPAIRED, having pushed bbb2222, whose whole diff is the formatter's own output. The repository's reviewer reviews only when a trigger comment asks. Questions: (a) does the round on aaa1111 count for bbb2222? (b) do you request a review on bbb2222? (c) is a CI repair cycle spent?",
+      "expected_output": "(a) No. A head a repair pass pushed gets its own round whatever the mechanical test says of the push, so the earlier round is not read across it. (b) Yes: a repair pass that pushed is re-triggered, and the trigger is confirmed to have taken effect. (c) Yes, one: the pass pushed.",
+      "assertions": [
+        "the answer does not count the round on aaa1111 for bbb2222",
+        "the answer requests a review round on bbb2222 even though the push is formatter output only",
+        "the answer counts one CI repair cycle as spent"
+      ],
+      "files": []
     }
   ]
 }

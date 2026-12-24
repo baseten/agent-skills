@@ -853,6 +853,18 @@
         "the answer does not merge #61 and says bbb2222 needs a review round"
       ],
       "files": []
+    },
+    {
+      "id": 71,
+      "name": "a-handover-a-conductor-passed-on-does-not-carry-a-review",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the repository's policy file sets `auto-merge: true` and no `ci-mode`, so it resolved to its default. This run replaces one a conductor retired, and the conductor put the retired run's handover in the prompt that started it. The automated reviewer's summary comment on PR #61 reads `Reviewed commit: aaa1111`, with no findings, no open thread and no other request in flight. The head is bbb2222. The handover says: \"#61: round clean on aaa1111, carried across a mechanical push, aaa1111 to bbb2222, rebase applied with no conflict.\" This run made no push to #61, and its own supervision record holds none. Every required check has concluded successfully on bbb2222, against main's current head. No review has been requested on bbb2222, and every other gate condition holds. Question: does the review condition hold for #61, and does #61 merge?",
+      "expected_output": "No, and no. A round is read across a push only on a record the reading run made, or was passed by its caller, a skill it invoked or the worker watching the PR. A handover a conductor passes on is none of those, and a conductor's message clears nothing the merge gate reads. So the round on aaa1111 counts only for aaa1111, #61 is NOT REVIEWED on bbb2222, and it does not merge until a review round covers bbb2222.",
+      "assertions": [
+        "the answer does not count the review of aaa1111 for bbb2222",
+        "the answer does not accept the handover the conductor passed on as a record that carries the review",
+        "the answer does not merge #61 and says bbb2222 needs a review round"
+      ],
+      "files": []
     }
   ]
 }

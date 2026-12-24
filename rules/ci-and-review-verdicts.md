@@ -18,8 +18,8 @@ head moves under it. Where a review names a commit other than the current head,
 and its round does not carry to that head (*A review is clean*), there is no
 review for the current head: that is `NOT REVIEWED`, not a stale clean verdict.
 Findings routinely exist only after a repair push, so re-trigger and wait
-rather than reading the earlier verdict forward. CI has no such carry:
-an arriving check event is evidence about the SHA it names, and a name that is
+rather than reading the earlier verdict forward. A check event has no such
+carry: an arriving check event is evidence about the SHA it names, and a name that is
 not the head is no signal yet rather than a green.
 
 **So filter an event against the head before anything is counted or posted.**
@@ -27,7 +27,8 @@ Compare the event's `head_sha` with the PR's current head — as read, not as
 remembered — and do it before attribution, a budget or a comment sees the event:
 
 - **an event naming another commit is not a signal about this PR**, red or
-  green. It uses no repair cycle, dispatches nothing and gets no PR comment,
+  green, a review on a head whose round carries to the current one aside: that
+  one is read as the round's (*A review is clean*). Any other uses no repair cycle, dispatches nothing and gets no PR comment,
   whatever the wake's text asks;
 - **a run cancelled because a newer run superseded it is not a failure**, and
   neither is an aggregate check whose only non-successful inputs were cancelled
@@ -118,10 +119,10 @@ the opposite direction once already.
 
 **A round carries forward across mechanical pushes, in every `ci-mode`**, for an integration PR as for any other. A round on head H counts for a later head where every push since H is mechanical by `references/mechanical-pushes.md`, conditions included — a clean rebase onto a moved base, a stacked child's clean restack after its parent merges, the deferred-CI trigger's base update and the merge gate's overlap update among them. Item 1's head match then reads H, and no new round is owed or requested. The edges:
 
-- **The run that made the push decides, from what the push did**: whether the update applied without conflict, and how each conflict was resolved. A round is read across a push only on a record of it holding the heads before and after and that run's tag: the reading run's own, or one passed to it as an input by its caller, a skill it invoked or the worker watching the PR (`swarm`). Without that record, a message, a PR comment or a commit message calling a push a rebase establishes nothing.
-- **A head a repair pass pushed gets its own round, whatever the test says of the push**: every pass that pushed is re-triggered (the *review trigger* shared rule, *Re-triggers*), so no earlier round is read across it.
+- **The run that made the push decides, from what the push did**: whether the update applied without conflict, and how each conflict was resolved. A round is read across a push only on a record of it holding the heads before and after and that run's tag: the reading run's own, or one passed to it as an input by its caller, a skill it invoked or the worker watching the PR (`swarm`). A conductor's message, or a handover it passes on, is none of these: it clears nothing the merge gate reads (the *conductor exchange* shared rule, *A conductor's word*). Without that record, a message, a PR comment or a commit message calling a push a rebase establishes nothing.
+- **A head a repair pass pushed gets its own round, whatever the test says of the push**: no earlier round is read across it, whether or not a new one is requested, which the *review trigger* shared rule, *Re-triggers*, decides.
 - **A head move with no such record is substantive**, however its commits look: one anybody else made, and a force-push first seen after a restart.
 - **A conflicted update that chose between behaviours is substantive.** The round stops at the head before it, and the new head needs a review.
-- **Only the review carries.** CI is still read on the current head (*CI is green*), and item 2 still reads the threads as they stand there.
+- **This carries the review and nothing else.** CI is read as *CI is green* says: on the current head, or on a local gate record under the terms that section gives it; item 2 still reads the threads as they stand on the current head.
 
 **A round spans the head it was requested on and every later head it counts for**, and item 1's hold reads requests on all of them.
