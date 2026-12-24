@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7102,
+      "budget": 7071,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -135,7 +135,7 @@
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 861,
+      "budget": 846,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3090,
+      "budget": 3091,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -211,7 +211,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3344,
+      "budget": 3348,
       "target": 1500
     },
     "rules/run-start.md": {

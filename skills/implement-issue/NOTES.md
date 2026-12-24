@@ -140,8 +140,6 @@ The notes on draft state moved to `supervise-prs/NOTES.md` with the rule's appli
 
 **Why `auto-merge: true` opens the PR ready (#190):** a PR the gate may merge is published by the merge path anyway, so opening it as a draft only adds a publish step at the end. A docs rule mandating drafts is reported at run start, because the policy file is what can authorize a merge and prose is not (`rules/agent-policy.md`), and the owner aligns the two; following one without saying so would hide the disagreement.
 
-**Why a restacked child of another run is only reported (#351, the fresh read, 2026-12-24):** this run supervises one PR, so a push record its merge returns for a child has no supervisor here to take it, and a message to the other run would establish nothing. The child's own run sees a move it cannot place and asks for a round. That costs a review, never a wrong merge; a stack one run supervises, as `backlog-orchestrator` does, carries its rounds.
-
 ## Posting identity (recurring rule)
 
 Every "merge the returned identity entries into the map" step exists because a repair, walkthrough, or merge can run on transports core never used, and an observation is the only evidence the run will ever have about them — there is no orchestrator here to hold it instead. Entries stay keyed by `(transport, credential)` and are merged, never replaced, and never collapsed to one pair: `create-pr` deliberately routes the PR and the review trigger through different paths, and re-triggering review from a pre-repair map is what makes a trigger silently fail (the trigger must be authored by the invoking user or the convention does not fire). The full rule is `rules/posting-identity.md`.
