@@ -53,7 +53,13 @@ the same work in sequence, not a swarm.
 **What a worker loads at start adds to its cost.** On tier 3 its agent
 type decides it: a definition's `tools`, `disallowedTools` (`mcp__*` drops every
 MCP tool) and `omitClaudeMd`. Drop only what the task cannot need. On tier 2,
-`create_session` has no field that limits a worker's tools or connectors.
+`create_session` has no field that limits a worker's tools or connectors, but a
+`permissions.deny` rule in `.claude/settings.json` does, read from the revision the
+worker starts on. It limits every session started there, so it is the owner's to
+commit: propose it in the run's report, never add it or hold dispatch for it. Never
+propose `mcp__*`, which also drops the `send_message` a worker reports with; where
+connectors are named by id, `mcp__*-*-*-*-*__*` keeps it and drops every connector,
+GitHub and the tracker included, so propose it only where no session there needs one.
 
 **A Dynamic Workflow supervises nothing once it returns**: everything under
 *4. Supervision* is then the parent's.

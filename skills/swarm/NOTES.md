@@ -61,11 +61,61 @@ so these two measured nothing). In tokens:
 everything 121,102, without MCP tools 37,344,
 Read alone without `CLAUDE.md` 3,929 (README, *Running the evals*, has the
 table). The agent definition is the only per-worker switch found that is both
-documented and tried. Documented, not tried: `disableClaudeAiConnectors` and
+documented and tried; a deny rule (#350, below) works per revision, not per worker.
+Documented, not tried: `disableClaudeAiConnectors` and
 `ENABLE_CLAUDEAI_MCP_SERVERS` leave on the connectors a cloud host passes in,
 and `omitClaudeMd` is ignored where a definition runs as the main session
 (`--agent` or the `agent` setting). `create_session`'s schema had no field that limits
 tools or connectors (`extra_allowed_tools` only pre-approves). Tier 1 is left unstated: nothing was run on it.
+
+**A deny rule limits a created session (#350).** Run 2026-12-24 on Claude Code
+2.1.357, one session per row, each from `create_session` with this repository as its
+source and a prompt asking for one word. All four ran on the same model. Tokens
+are `external_metadata.context_usage.used_tokens` after that one turn, and tools are
+the count in the session's `init` event. The rule was one entry added to
+`permissions.deny` in `.claude/settings.json` on a scratch branch, given as
+`source_revision`:
+
+| rule | tokens | tools |
+| --- | --- | --- |
+| none (`main`) | 140,831 | 1,083 |
+| `mcp__*` | 60,528 | 54 |
+| `mcp__claude-artifacts`, one named server | 118,794 | 534 |
+| `mcp__*-*-*-*-*__*`, every server named by id | 98,896 | 135 |
+
+- **How servers are named there:** 19 of them, 17 by a UUID and two by name,
+  `claude-artifacts` (46 tools) and `claude-code-remote` (35). A rule naming a
+  connector's product matches nothing.
+- **`mcp__*` is no use to a worker.** It removes `claude-code-remote`, and
+  `send_message` with it. The fourth rule's four dashes match a UUID and neither
+  name: the 135 tools are the 54 built-ins and those two servers' 81. It saved
+  41,935 tokens, about 30%. Where connectors carry other names it matches nothing.
+  It drops a GitHub or tracker connector too, which `create-pr`,
+  `resolve-pr-comment` and a tracker read may rely on, so it suits only a repository
+  whose sessions reach both another way, such as `gh`.
+- **The one-server row shows only that the rule matched.** That server was connected
+  and listed no tools. Its token figure can't be compared, because six connectors
+  were still pending in its `init` event, against one on `main`. So
+  a start with no rule varies too, by how many connectors answered in time, and the
+  `main` figure is one reading.
+- **Why the owner commits it:** the rule reaches every session started on that
+  revision, a conductor or the owner's own included, and by the docs no allow rule
+  overrides a deny.
+
+**A scheduled task can't stand in for a worker (#350).** Same day and version:
+`create_trigger` with `create_new_session_on_fire`, `connectors: []` and no schedule,
+fired once by hand. Its session started at 37,133 tokens with 89 tools and one MCP
+server, `claude-artifacts`. It had no `sources`, so no checkout, no
+`parent_session_id`, none of the account's synced plugins, and no
+`claude-code-remote` server to report with. It ran on the same model as the four
+above, though the task named none, and `create_trigger` has no field for a source or a model.
+
+**A definition added mid-session isn't found (#350).** Same day and version, in a cloud
+session: a file written to `.claude/agents/`, with the same frontmatter fields as
+`eval-reader`, then called by name through the Agent tool seconds later, on the next
+turn, and just over ten minutes after it was written. Each call failed with "Agent type
+not found", and the types it listed were those present at the start. Whether a
+command-line session on a person's own machine does the same wasn't tried.
 
 ## Remote worker session arguments
 
@@ -227,7 +277,7 @@ remote-state requirement still binds the archive.
 
 **Why the remedy is the owner allowing the tool, not an allowlist entry here (owner's ruling, 2026-11-25):** this repository shipped `permissions.json`, merged into each session's settings by `bootstrap.sh`, so that a worker would not stop on a prompt for a tool the skills call. It was removed: auto mode is the starting mode of interactive CLI sessions (v2.1.283 and later) and of cloud routine runs, and an allow rule there only spares a classifier check ([permission-modes](https://code.claude.com/docs/en/permission-modes.md); [routines](https://code.claude.com/docs/en/routines.md)); the CLI names claude.ai connector tools `mcp__claude_ai_<Name>__<tool>`, so the file's `mcp__GitHub_MCP__`, `mcp__github__` and `mcp__linear__` entries never matched there; and a connector the organization sets to "ask" prompts whatever an allow rule says, so its permission is the connector's own setting on claude.ai ([mcp](https://code.claude.com/docs/en/mcp.md)). Rule 9 is unchanged by it: a permission hold still names the literal tool string and still holds the slot. What moved is the remedy a redispatch waits on — the owner allowing the tool, in the session, in their own settings, or in the connector's setting — since there is no file here to add it to. **The send tool is the exposure**: the permission-modes page lists the cross-session messaging safeguards among actions no mode auto-approves.
 
-**The way back, if a worker stalls on one of the runtime's own tools.** The symptom is a worker stopping on a permission prompt, or an auto-mode block, for a Claude Code Remote tool (`create_session`, `send_message`, the trigger tools) or for `CronCreate`. The removed file is `git show 0a9b63b:permissions.json`, and the merge that installed it is the *Permissions* section of `bootstrap.sh` at the same commit. Re-add only the tools that stalled, starting with Claude Code Remote under both registrations — `mcp__Claude_Code_Remote__*` in cloud sessions, `mcp__claude-code-remote__*` in the CLI, since a rule allows a glob only in the tool position. `CronCreate` is the likeliest second: on v2.1.252 in a cloud container it declined to approve itself under auto mode and prompted without an allow rule (the README's verification probe at that commit), so `CronCreate`, `CronList` and `CronDelete` go back together if a scheduled wake is what stalls.
+**The way back, if a worker stalls on one of the runtime's own tools.** The symptom is a worker stopping on a permission prompt, or an auto-mode block, for a Claude Code Remote tool (`create_session`, `send_message`, the trigger tools) or for `CronCreate`. The removed file is `git show 0a9b63b:permissions.json`, and the merge that installed it is the *Permissions* section of `bootstrap.sh` at the same commit. Re-add only the tools that stalled, starting with Claude Code Remote under both registrations — `mcp__Claude_Code_Remote__*` and `mcp__claude-code-remote__*`, since which one a session has is not fixed by where it runs (the second was once the CLI's alone, and is what created cloud sessions had on 2026-12-24) and an allow rule takes a glob only in the tool position (a deny rule took one in the server position on 2026-12-24, *What a worker loads at start*). `CronCreate` is the likeliest second: on v2.1.252 in a cloud container it declined to approve itself under auto mode and prompted without an allow rule (the README's verification probe at that commit), so `CronCreate`, `CronList` and `CronDelete` go back together if a scheduled wake is what stalls.
 
 **Reasoning moved from the contract in #157:** archive-and-redispatch on the reachable path of step 3 is the only recovery observed to work, and a redispatch costs one worker where a session left blocked costs a slot for the rest of the run. Step 4's literal tool string matters because normalizing the name to the one you expected is how an allowlist entry reads as existing and does not work. The observation about `SendMessage` on Claude Code Remote sits in `runtime-remote.md`, *Reaching the checkout, and the worker*.
 

@@ -489,8 +489,8 @@ neutral path first.
 
 Both are found by a session whose checkout has them when it starts, so start a
 new session after adding or changing one. A definition added to
-`.claude/agents/` during a session wasn't found seconds later, or on a second try
-later in that session.
+`.claude/agents/` during a cloud session wasn't found at once, on the next turn or
+ten minutes later (2026-12-24, Claude Code 2.1.357).
 
 **A skill that cites another's rules as its own names it in `"companions"`** at
 the top of its `evals.json`. `backlog-orchestrator` and
