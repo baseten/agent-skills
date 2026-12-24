@@ -35,7 +35,9 @@ wrong one. The approval rule is unchanged and stays stated there; this rule only
 points at it. **Why the rest of the change still goes ahead:** the version files
 are the run's to change, and naming the exact edit gives the owner something they
 can approve. **Why Corepack is named too:** §3 bans it, which would otherwise read
-as leave to take it out of a workflow.
+as leave to take it out of a workflow. **Why the PR waits (pre-PR review of
+#377):** merged without the edit, the pinned job stays green on the old Node, so
+CI never tests the new one, and a job still running Corepack can break outright.
 
 ## 3. Never Corepack
 

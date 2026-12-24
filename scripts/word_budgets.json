@@ -283,7 +283,7 @@
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {
-      "budget": 811,
+      "budget": 829,
       "target": 1500
     }
   }
