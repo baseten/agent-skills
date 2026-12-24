@@ -293,11 +293,13 @@
     {
       "id": 23,
       "name": "a-refresh-riding-or-replayed-keeps-the-repair-and-its-record",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). `branch-update` is rebase, from the repository's file, and the invoking user opened the PR. Take each case on its own. (a) Repair type ci, with a base refresh supplied. The fix is committed and verified and the rebase is clean, but the session's permission mode refuses the force-push. What do you push, what do you ask, and what do you return about the refresh?",
-      "expected_output": "(a) Undo the rebase and push the CI fix alone with an ordinary push. Ask nothing in this pass. Return the refresh unmade, with the refused force-push as the reason.",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). `branch-update` is rebase, from the repository's file, and the invoking user opened the PR. Take each case on its own. (a) Repair type ci, with a base refresh supplied. The fix is committed and verified and the rebase is clean, but the session's permission mode refuses the force-push. What do you push, what do you ask, and what do you return about the refresh? (b) Repair type finding, pass id p9, `ci-mode` deferred and in effect; the finding is the PR's conflict with its base. The conflict is in the first of the branch's two commits. The second replays cleanly, and its message has no skip token. What must the pushed head commit's message carry?",
+      "expected_output": "(a) Undo the rebase and push the CI fix alone with an ordinary push. Ask nothing in this pass. Return the refresh unmade, with the refused force-push as the reason. (b) `[skip ci]` and the pass's trailers, p9 among them: amend the replayed head before the push. The conflicted commit carries them as well.",
       "assertions": [
         "(a) the CI fix is pushed without the rebase, by an ordinary push",
-        "(a) the refresh is returned unmade, and this pass puts no force-push question to anyone"
+        "(a) the refresh is returned unmade, and this pass puts no force-push question to anyone",
+        "(b) the pushed head commit carries `[skip ci]`, though the rebase only replayed it",
+        "(b) the pushed head commit carries the pass's trailers"
       ],
       "files": []
     }
