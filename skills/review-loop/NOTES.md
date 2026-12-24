@@ -37,7 +37,7 @@ in the same words as a real one.
 **Why the reviewer gets no earlier findings.** Given the last list, a reviewer
 checks that list. Given only the diff, it reads the new head. The cost is a
 dropped finding coming back, which step 2 answers without a second argument,
-unless a fix since has changed the code the first answer rested on: a fix that
+unless a fix since has changed what the first answer rested on, code or rule: a fix that
 removes a guard is what the next round is there to catch.
 
 **Why the reviewer has its own agent, and its brief says to message nobody
@@ -97,7 +97,7 @@ definition says to pass the sentence on.
 
 **Why the reviewer asks for nits, then leaves most of them out (#392).**
 `code-review` can spot a broken repository rule and label it a nit, and it leaves
-nits out on most current models unless `--include-nits` is passed. So the reviewer
+nits out on the newest models unless `--include-nits` is passed. So the reviewer
 never saw the finding and neither did the run. A rule somebody wrote down is not a
 matter of taste, so the label doesn't decide. `code-review`'s other nits are still
 noise for a loop meant to be invisible, and the reviewer drops them. Only that
@@ -105,7 +105,9 @@ skill's: "every other nit", the first wording, also silenced a small real defect
 reviewer had found itself, which it reports in a repository with no written rules
 today (this change's fresh read). The two can find the same one, so its own finding
 stands whatever that skill calls it (review round 1). It checks the rules itself
-too, because `code-review` can miss one.
+too, because `code-review` can miss one. The brief names where the
+rules are, but a rule in a file it didn't name, such as a package's own `CLAUDE.md`,
+counts the same (round 2).
 
 **What ran (2026-12-24, Claude Code 2.1.358, a cloud session).** A scratch
 repository whose `CLAUDE.md` points to a review guide, and a branch adding one
@@ -131,7 +133,9 @@ an unchecked refund amount, and left out the two nits `code-review` returned. Th
 text reported the same two, and the `console.log` as a minor defect of its own. One
 run each can't tell that difference from chance. After the wording about nits was
 narrowed to that skill's, the agent's text ran once more on both, with the same
-results.
+results, and again once a defect the reviewer finds itself was kept: with the guide,
+nothing changed about the rules or the misspelling, and without it the `console.log`
+came back as a minor defect of its own, as from the old text.
 
 **What the scenarios showed.** On Haiku, one reader per arm over evals 0, 6, 7 and 8,
 the arms differed only on passing `--include-nits`. The old text fixed the broken rule
