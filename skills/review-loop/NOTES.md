@@ -95,6 +95,41 @@ with the `Agent` tool. The list above had no such tool, and the platform's docs 
 a subagent start its own, up to a depth the environment sets. That is why the
 definition says to pass the sentence on.
 
+**Why the reviewer asks for nits, then leaves most of them out (#392).**
+`code-review` can spot a broken repository rule and label it a nit, and it leaves
+nits out unless `--include-nits` is passed. So the reviewer never saw the finding
+and neither did the run. A rule somebody wrote down is not a matter of taste, so
+the label doesn't decide. The other nits are still noise for a loop meant to be
+invisible, and the reviewer drops them. It checks the rules itself too, because
+`code-review` can miss one.
+
+**What ran (2026-12-24, Claude Code 2.1.358, a cloud session).** A scratch
+repository whose `CLAUDE.md` points to a review guide, and a branch adding one
+function with a loop that ran one step too far, a `console.log` where the guide
+says to use the logger, and no doc comment where it requires one. `code-review`,
+called through the Skill tool on the same range each time:
+
+| arguments | the loop bug | the two broken rules |
+| --- | --- | --- |
+| none | reported | neither reported |
+| `--include-nits` | reported | both, each quoting the rule and its file, `severity: nit` |
+| `--include-frobs`, which doesn't exist | reported | neither; it said it didn't recognise the option and ignored it |
+
+So a version that doesn't know the flag should still review, and the reviewer's own
+check is what finds a broken rule there.
+
+Then the reviewer itself, once each through `claude -p`, with a misspelled comment
+added to the branch as the taste-only nit. This agent's new text and a
+general-purpose agent given the new brief both reported the loop bug and the two
+broken rules, each with the rule and its file, and left the misspelling out. On the
+same branch without the guide or `CLAUDE.md`, the new text reported the loop bug and
+an unchecked refund amount, and left out the two nits `code-review` returned. The old
+text reported the same two, and the `console.log` as a minor defect of its own. One
+run each can't tell that difference from chance.
+
+**Why step 2 reads the rule as well as the code.** A finding that says a rule is
+broken is a claim about both, and a rule that doesn't say that disproves it.
+
 **Why one list and one commit per round.** One list and one commit lets a
 shape finding be seen as one finding before any of its instances is patched,
 which is the method `docs/review-fix-workflow.md` argues for.
