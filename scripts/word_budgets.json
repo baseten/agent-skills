@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18277,
+      "budget": 18283,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -55,7 +55,7 @@
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
-      "budget": 2671,
+      "budget": 2673,
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10031,
+      "budget": 10041,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
-      "budget": 2253,
+      "budget": 2270,
       "target": 1500
     },
     "rules/ci-attribution.md": {
@@ -211,7 +211,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3276,
+      "budget": 3310,
       "target": 1500
     },
     "rules/run-start.md": {

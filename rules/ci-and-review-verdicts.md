@@ -89,7 +89,8 @@ read.
    (*A refused round*, *Re-triggers*, *A stalled round*). **A match is not
    enough while another review request on any head the round spans is
    unanswered and shows its provider's mark, running or queued, or is a trigger
-   still inside its confirmation window**, whatever mark remains after an
+   still inside its confirmation window — a push a reviewer reviews on its own
+   (*Re-triggers*) counting as one, a mechanical push included**, whatever mark remains after an
    answer: it can still root findings on the code the round reviewed, so the
    review is not clean until that request answers or an owner reply chooses,
    from its stalled round's `DECISION`, to merge without it and that item is
