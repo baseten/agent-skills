@@ -37,8 +37,9 @@ So the skills come in three layers, each shipped as its own plugin:
 2. **A company layer.** Thin skills that each extend a generic one and carry
    only the company's facts, plus any company-only tools. A layer skill declares
    `metadata.extends: <generic skill>` in its frontmatter and invokes the
-   generic skill with its settings as arguments. Its plugin declares a
-   dependency on `agent-skills@baseten`.
+   generic skill with its settings as arguments. It can also declare which
+   repositories it is for (below). Its plugin declares a dependency on
+   `agent-skills@baseten`.
 3. **A personal layer.** Voice, style guides and identity values such as
    accounts and a branch prefix, printed into the session's context by a
    plugin's SessionStart hook. It's data, not a third wrapper skill: a company
@@ -49,6 +50,20 @@ Two things keep a session on the layer you meant. The general rules tell it to
 prefer a skill that extends another over the one it extends. And a generic skill
 that starts a run hands the run to an installed layer over it, unless that layer
 is what invoked it (`rules/run-start.md`).
+
+A plugin enabled on an account reaches every repository that account works in, so
+a company layer should say which ones it is for:
+
+```yaml
+metadata:
+  extends: conductor
+  applies-to: acme/* acme-labs/site
+```
+
+`applies-to` takes space-separated patterns, each `owner/*` or `owner/repo`, in
+any case. On any other repository the generic skill runs as itself, unless you
+started the layer yourself. A skill that starts a run also prints a line naming
+the layer it skipped. A layer without `applies-to` is used everywhere.
 
 The general rules are `global-instructions.md`. The plugin's SessionStart hook
 prints them under **General rules (agent-skills plugin)** at every session

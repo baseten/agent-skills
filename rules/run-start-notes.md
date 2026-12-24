@@ -47,6 +47,64 @@ account sync of one skill show up as `<name>` and `<namespace>:<name>` (observed
 below), and treating them as two would stop every run on a machine that has
 both.
 
+**Why a layer declares its repositories (2026-12-23, issue #348).** A layer
+shipped as a plugin is enabled on an account, so it reaches every repository that
+account works in. A company layer was therefore taken up on the same person's
+other repositories, with the wrong tracker, review trigger and PR rules. Two
+company layers on one account would also stop every run over a skill both extend.
+
+- **Declared, not judged from the description.** A description is written for
+  choosing a skill, is cut short or missing in some listings (below), and leaves
+  each reader to decide whether "for one company's work" covers this repository.
+  Two readers can differ, and the wrong answer runs the wrong settings. A pattern
+  gives one answer.
+- **Under `metadata`,** because claude.ai accepts only a fixed set of top-level
+  frontmatter keys (*The version line*, below).
+- **Every doubt keeps the layer.** A layer that wrongly stays behaves as all
+  layers did before this line existed. One wrongly dropped runs the generic skill
+  without the company's rules. So a layer without the line, unreadable
+  frontmatter and an unknown repository all leave it in place, and existing
+  layers keep working until they add the line.
+- **Which copy's patterns count.** The plugin directories keep old copies, so
+  after a layer adds the line one copy has it and another doesn't. The review
+  before the PR found that keeping the layer on any disagreement would switch
+  the scoping off for as long as the old copy stays on disk, with no message. So
+  the rule names what tells the loaded copy apart, and only a disagreement those
+  can't settle keeps the layer.
+- **The target, not any link.** The same review found that a brief citing another
+  repository's issue would drop the layer for the repository the run works in. It
+  also found no answer for an orchestrator whose issues span repositories: there
+  one covered repository is enough, since that work needs the company's rules.
+- **A tracker URL that names no repository falls back to `origin`.** The review
+  asked for it to count as an unknown repository, since a run can be started from
+  an unrelated checkout. That would keep every layer on every run given such a
+  URL, so two company layers would stop those runs again. A fork's checkout
+  falls back the same way: a layer that should cover the fork lists it. The cost
+  is an epic run from an unrelated checkout: it skips the layer, and says so.
+- **An existing branch's repository is the one that holds it,** since its issue may
+  live in another.
+- **A malformed line keeps the layer,** as a comma-separated list or an empty value
+  would otherwise match nothing and drop it everywhere.
+- **The general rule reads the file.** A session choosing a skill sees only names
+  and descriptions (below). Without the instruction to open the layer's SKILL.md
+  it would pick the layer, which would then be the invoker and never dropped.
+- **The invoker is never dropped.** Someone who invokes a layer by name on a
+  repository outside its patterns chose it, and its text is already driving the
+  run. Dropping it could hand that run to another layer. The carry-on row now
+  says "any number" for the same reason: an invoker whose patterns miss can sit
+  beside a layer whose patterns match, and the invoker still wins.
+- **Two layers that both cover the repository are caught before either is
+  invoked.** Once a layer has invoked this skill, the table can't tell a layer
+  the user named from one the session picked, so the general rule sends the
+  session to the generic skill, whose last row asks (the bot's first review
+  round on the pull request). Asking there, not in the general rule, keeps one
+  place that says what happens with nobody to answer.
+- **A conductor is judged by its home repository,** since it covers several
+  repositories and its ledger, title and policy come from that one.
+- **The skipped line** is what makes a wrong pattern visible. Without it, a typo
+  in `applies-to` looks the same as no layer installed. It stays in the
+  run's own output: a conductor's reports and ledger carry only the version line.
+
 **Why the layer must invoke the generic skill in its own session.** The loop
 guard is the session's own context. A layer that ran the generic skill through a
 subagent or a dispatched session would leave nothing there to read, and the
@@ -133,6 +191,15 @@ listing test as one found only in the cache. Run on a work machine: the grep for
 `conductor` returned `synced/…/close/`, the stale `synced/…/close~g2/` and a
 deleted upload under `skills/.trash/` — three files, one name, so one layer under
 the one-name rule above.
+
+**An unknown frontmatter key loads and validates (run 2026-12-23, Claude Code
+2.1.357).** Two throwaway plugins, each with one skill, carried `applies-to:
+acme/* other/site`: one under `metadata` beside `extends`, one at the top level.
+`claude plugin validate` passed both, with and without `--strict`, and never
+mentioned the key. `claude -p --plugin-dir <plugin>` then ran each skill by name,
+and each gave its reply. `scripts/check_skills.py --strict`, on a scratch copy of
+this repository's skills with both added, passed with no warning. What claude.ai's
+own plugin sync makes of the key was not run.
 
 ## The version line
 
@@ -248,3 +315,18 @@ packet and an arm-blind grader, passed every assertion on the new arm (19 of 19)
 and 7 of 19 on the old; every disagreement was a gain, none a loss. The rule is
 pinned there rather than in each consumer's evals because every consumer reads
 the same bundled rule through a one-line pointer.
+
+**`applies-to` (2026-12-23, issue #348).** `conductor` #178–#180 pin it: a layer
+scoped to another owner is dropped, two layers leave the one that matches, and an
+invoking layer whose patterns miss is kept. A two-arm round against `origin/main`
+on Haiku ran them with #69, #70 and #132, which hold for a layer without the
+line. The old arm passed 3 of 12 assertions on the new three and the new arm all
+12: the old text handed off to the wrong company's layer, and stopped to ask
+between two. #69, #70 and #132 reached the same verdict on both arms (11 of 12
+old, 10 of 12 new). The misses there were the grader counting the layer search,
+or this rule's own file, as a read before the hand-off, and an answer that did
+not mention the prefixed copy. After the pre-PR review changed the text, one new-arm reader
+repeated #69 and #178–#180, again with the right verdict on each and 14 of 16
+assertions. One miss was a policy reference the reader opened while answering
+several scenarios at once; the other was arguments #180 did not ask for, and its
+question now does. That wording has not been run.
