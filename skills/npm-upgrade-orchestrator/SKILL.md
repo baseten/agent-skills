@@ -147,7 +147,7 @@ Where it is `true`, a PR merges once all of these hold on its current head:
 - **green** — every required check concluded successfully (`references/ci-and-review-verdicts.md`, *CI is green*);
 - **current** — its lockfile is resolved against the current base, and **no candidate has moved past the target triage assessed** — neither its version on the current head, which an adopted bot PR the run carries can advance in place, nor, for a batched candidate, the head of the superseded bot PR that Supervise's target re-check reads;
 - **no open review thread**;
-- **no workflow edit on it still waiting for the owner** (`references/node-and-pnpm-upgrades.md`, §2);
+- **no workflow edit named as left for the owner and missing from its head** (`references/node-and-pnpm-upgrades.md`, §2): until the edit is there, the merge is the owner's, whatever a reply says;
 - **no recovery ref outstanding for its branch** (`swarm`, *The recovery ref's lifecycle*);
 - **and it passes the gate for its kind — one kind per route** (see Dispatch):
   - **the routine batch PR** — every candidate on it triage cleared. It merges on the checks above **only while its diff is those candidates' version specifiers in the manifests plus the lockfile**, and the lockfile moves no other package across a major and adds none. Anything else in the diff — `scripts`, `overrides` or `resolutions`, patches, `packageManager`, `.npmrc` or `.yarnrc.yml`, any source file — or a lockfile change beyond that, makes it the reviewed kind. No review round is spent on a bump that changes nothing a reviewer would read;
