@@ -9,7 +9,8 @@ carries `"owner_merges": true`: the owner said they merge that repository's PRs
 without approval (work-queue.md, Building it). The flag waives the approval and
 nothing else. Every other open PR a note names is withheld: printed with its reason,
 and written to the state's `mergeWithheld` for prsteps.py. A draft, a conflict with
-the base and a mergeable state GitHub has not computed are blockers. `after` and
+the base, branch protection GitHub reports as unmet (`blocked`, or `behind` where the
+branch must be up to date) and a mergeable state it has not computed are blockers. `after` and
 the other blockers come from the owner's merge notes; only open threads block, and
 threads prdata.py read as answered, or as fixed and needing a reply, show as counts; `--pending-blocker` turns a
 pending check whose name matches REGEX into a named blocker, for a check that
@@ -74,6 +75,10 @@ for n in notes:
         auto.append("ci")
     if d.get("mergeable") == "dirty":
         blockers.insert(0, "Conflicts with its base")
+    elif d.get("mergeable") == "blocked":
+        blockers.append("Branch protection not met")
+    elif d.get("mergeable") == "behind":
+        blockers.append("Behind its base, which its branch protection doesn't allow")
     elif d.get("mergeable") in (None, "unknown"):
         blockers.insert(0, "Mergeability unread")
     if d["draft"]:

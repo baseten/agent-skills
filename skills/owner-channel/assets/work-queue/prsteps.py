@@ -7,6 +7,7 @@ from the ledger each build:
 
     [{"repo": "acme/api", "pr": "101", "team": "payments",
       "session": "https://claude.ai/code/session_...", "awaitingPublish": false,
+      "owner_merges": false,
       "review": {"href": "https://...", "label": "Tracker review", "drafts": 2},
       "issues": [{"label": "#2011", "href": "https://github.com/acme/api/issues/2011"}]}]
 
@@ -41,16 +42,19 @@ Each item's steps are read from the sweep's prdata.json, never ticked on the pag
 - The last step is never "Merge": a merge row reading Ready (mergeq.py) is the only
   merge offered, and this PR is not a merge row, so the step names what keeps it
   out — CI, a conflict with its base, open threads, the owner's unsubmitted review,
-  why mergeq.py withheld it (`mergeWithheld`), or not being in the merge notes.
+  why mergeq.py withheld it (`mergeWithheld`), unmet branch protection, or not being
+  in the merge notes.
 
-A PR whose note carries `owner_merges` gets no Request or Team approves step: nobody's
-approval is waited for. mergeq.py withholds one only for a change request.
+A PR whose entry or note carries `"owner_merges": true` gets no Request or Team approves
+step: nobody's approval is waited for. The entry carries it for every PR of a repository
+the owner merges without approval, so one not in the merge notes yet asks for no review
+either. mergeq.py withholds a PR whose note carries it only for a change request.
 
 `waitsOn` is "owner" where the next step is the owner's (mark ready, request the
 team), "team" where it is the team's approval or a change request, "held" for a
 held draft, "draft" for one not offered, "changes" for an `owner_merges` PR with a
-change request, and "blocked" past approval. Each item is stamped `stepsReadAt` (UTC),
-which build.py requires: the stamp shows prsteps.py filled the steps, not that
+change request, and "blocked" past approval, or where none is waited for. Each item
+is stamped `stepsReadAt` (UTC), which build.py requires: the stamp shows prsteps.py filled the steps, not that
 nobody edited them after, which the contract forbids and no check can see. A
 merged PR leaves the section for "Done recently"; a closed one leaves it too. A PR
 already a merge row is not listed twice: its row takes the links, and where it is a
@@ -105,7 +109,13 @@ def blocker(d, held_back):
         return "Blocked: your unsubmitted review is unread"
     if d.get("owner_pending_review") is not None:
         return "Blocked: your unsubmitted review"
-    return held_back["reason"] if held_back else "Not in the merge notes"
+    if held_back:
+        return held_back["reason"]
+    if d.get("mergeable") == "blocked":
+        return "Blocked: branch protection not met"
+    if d.get("mergeable") == "behind":
+        return "Blocked: behind its base, which its branch protection doesn't allow"
+    return "Not in the merge notes"
 
 
 items, missing = [], []
@@ -139,7 +149,8 @@ for e in json.load(open(a.prs, encoding="utf-8")):
         rows[key]["blockers"] = [says if b == "Draft" else b for b in rows[key]["blockers"]]
         continue
     held_back = withheld.get(key)
-    owner_merges = bool(held_back and held_back["owner_merges"])
+    # the repository's setting: on the entry whether or not the PR is noted yet
+    owner_merges = e.get("owner_merges") is True or bool(held_back and held_back["owner_merges"])
     team = e.get("team")
     wanted = (team or "").strip().lower()
 
@@ -170,10 +181,11 @@ for e in json.load(open(a.prs, encoding="utf-8")):
         {"label": blocker(d, held_back), "done": False},
     ]
     if owner_merges:  # nobody's approval is waited for: no review steps
-        steps = [steps[0], {"label": held_back["reason"], "done": False}]
+        why = "Changes requested by " + ", ".join(d["changes"]) if changes else blocker(d, held_back)
+        steps = [steps[0], {"label": why, "done": False}]
     nxt = next(i for i, s in enumerate(steps) if not s["done"])
     waits = ("held" if held else "unread" if unread_draft else "draft" if d["draft"] and not offered
-             else "changes" if owner_merges and nxt == 1
+             else ("changes" if changes else "blocked") if owner_merges and nxt == 1
              else "team" if nxt == 2 else "blocked" if nxt == 3 else "owner")
     items.append(dict(repo=d["repo"], pr=d["pr"], url=d["url"], title=d["title"],
                       links=lk, noIssue=not e.get("issues"), steps=steps,

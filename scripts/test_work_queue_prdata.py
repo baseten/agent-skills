@@ -51,6 +51,14 @@ print(json.dumps([fx[key]] if slurp else fx[key]))
 '''
 
 
+def run(tmp, args, **kw):
+    """Run a script and return what it printed less the temporary directory's path, whose
+    random name can hold a short id a check looks for, present or absent."""
+    r = subprocess.run(args, capture_output=True, text=True, **kw)
+    r.stdout, r.stderr = r.stdout.replace(tmp, ""), r.stderr.replace(tmp, "")
+    return r
+
+
 def comment(cid, login, body):
     return {"id": cid, "user": {"login": login}, "body": body}
 
@@ -111,14 +119,8 @@ def run_prdata(tmp, fx):
     with open(fxp, "w") as f:
         json.dump(fx, f)
     env = dict(os.environ, FAKE_GH_FIXTURE=fxp, PATH=tmp + os.pathsep + os.environ["PATH"])
-    return subprocess.run([sys.executable, "-I", os.path.join(WQ, "prdata.py"),
-                           "--repo", REPO, "--owner", OWNER, N],
-                          capture_output=True, text=True, env=env)
-
-
-def without_tmp(text, tmp):
-    """`text` less the temporary directory's path, whose random name can hold a short id."""
-    return text.replace(tmp, "")
+    return run(tmp, [sys.executable, "-I", os.path.join(WQ, "prdata.py"),
+                     "--repo", REPO, "--owner", OWNER, N], env=env)
 
 
 def expect_counts(name, r):
@@ -166,12 +168,11 @@ def run_json(tmp, doc, stdin=False, team=()):
         args += ["--team", t]
     env = {"PATH": "/nonexistent"}  # no gh: the JSON route must read nothing
     if stdin:
-        return subprocess.run(args + ["--from-json", "-"], input=json.dumps(doc),
-                              capture_output=True, text=True, env=env)
+        return run(tmp, args + ["--from-json", "-"], input=json.dumps(doc), env=env)
     dp = os.path.join(tmp, "reads.json")
     with open(dp, "w") as f:
         json.dump(doc, f)
-    return subprocess.run(args + ["--from-json", dp], capture_output=True, text=True, env=env)
+    return run(tmp, args + ["--from-json", dp], env=env)
 
 
 def without_read_at(stdout):
@@ -292,7 +293,7 @@ def rest_route(tmp, gh_out):
             "--prs", paths["prs"], "--notes", paths["notes"], "--owner", OWNER,
             "--from-json", f"{REPO}={paths['reads']}", "--sessions", paths["sessions"], "--out", out]
     env = {"PATH": "/nonexistent"}  # no gh: a repository with a document reads nothing else
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0, r.stderr
     built = json.load(open(paths["state"]))
     assert [m["pr"] for m in built["merge"]] == [N] and built["merge"][0]["ready"] is False, built["merge"]
@@ -302,7 +303,7 @@ def rest_route(tmp, gh_out):
     assert f"decisions open: {opened}" in r.stdout and opened >= 1, r.stdout
     with open(paths["sessions"], "w") as f:
         json.dump([{"id": "s-new", "as": "dispatched", "state": "merged", "title": "Ledger run", "unmet": []}], f)
-    r2 = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r2 = run(tmp, args + ["--first"], env=env)
     assert r2.returncode == 0 and "s-new" in [x["id"] for x in json.load(open(paths["state"]))["sessions"]], r2.stderr
     with open(paths["sessions"], "w") as f:
         json.dump([], f)
@@ -311,17 +312,17 @@ def rest_route(tmp, gh_out):
     print("ok  refresh.py: the REST document through mergeq, prsteps, prune and build;"
           " the owner's unsubmitted review keeps the row from Ready; drafts that name no PR are"
           " carried and never read from GitHub")
-    r = subprocess.run(args + ["--live", out], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--live", out], env=env)
     assert r.returncode == 0 and "merge:" not in r.stdout, (r.stdout, r.stderr)
     unapproved = rest_doc(fx)
     unapproved["prs"][N]["reviews"] = [x for x in unapproved["prs"][N]["reviews"] if x["state"] != "APPROVED"]
     with open(paths["reads"], "w") as f:
         json.dump(unapproved, f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0 and f"withheld from the merge rows: {REPO}#{N} (No approval yet)" in r.stdout, r
     with open(paths["reads"], "w") as f:
         json.dump(rest_doc(fx), f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0, r.stderr
     print("ok  refresh.py passes through each PR the merge rows withhold, with its reason")
     print("ok  refresh.py --live: carry.py over the published page; nothing reported changed")
@@ -332,20 +333,20 @@ def rest_route(tmp, gh_out):
     live["merge"] = []  # the live page as it stood before #101's row
     with open(out, "w") as f:
         f.write(head + json.dumps(live).replace("<", "\\u003c") + page[b:])
-    r = subprocess.run(args + ["--live", out], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--live", out], env=env)
     assert r.returncode == 0 and "merge: +['acme/api#101']" in r.stdout, (r.stdout, r.stderr)
     print("ok  refresh.py --live onto --out: the change is read against the live page, not the new build")
-    r = subprocess.run(args[:-6] + ["--sessions", paths["sessions"], "--out", out, "--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args[:-6] + ["--sessions", paths["sessions"], "--out", out, "--first"], env=env)
     assert r.returncode != 0 and "refresh stopped at prdata.py" in r.stderr, r
     print("ok  refresh.py: a repository with no document and no gh stops the refresh")
     with open(paths["notes"], "w") as f:
         json.dump([{"repo": REPO, "pr": N}, {"repo": "acme/web", "pr": "7"}], f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode != 0 and "acme/web has no --from-json" in r.stderr, r
     print("ok  refresh.py: with any document, a repository without one stops; gh is never tried")
     with open(paths["notes"], "w") as f:
         json.dump([{"repo": REPO, "pr": N, "after": "55"}], f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     row = json.load(open(paths["state"]))["merge"][0]
     assert r.returncode == 0 and f"come after: {REPO}#55 (" in r.stderr, r
     assert "After #55, which was not read" in row["blockers"], row
@@ -356,7 +357,7 @@ def rest_route(tmp, gh_out):
         json.dump(dict(st, drafts=st["drafts"] + [
             {"id": "w7", "kind": "pr-thread", "label": "#7", "repo": "acme/web", "pr": "7", "gist": "g",
              "text": "t", "url": "https://github.com/acme/web/pull/7#discussion_r7"}]), f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0, (r.stdout, r.stderr)
     w7 = [d for d in json.load(open(paths["state"]))["drafts"] if d["id"] == "w7"]
     assert w7 and "no --from-json document for acme/web" in w7[0]["prUnread"], w7
@@ -367,7 +368,7 @@ def rest_route(tmp, gh_out):
         json.dump(dict(st, drafts=st["drafts"] + [
             {"id": "u9", "kind": "pr-body", "label": "#999 body", "repo": REPO, "pr": "999", "gist": "g",
              "old": "o", "text": "t", "url": f"https://github.com/{REPO}/pull/999", "done": True}]), f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0, (r.stdout, r.stderr)
     built = json.load(open(paths["state"]))
     u9 = [d for d in built["drafts"] if d["id"] == "u9"]
@@ -379,7 +380,7 @@ def rest_route(tmp, gh_out):
           " its warning, and the merge rows still build")
     with open(paths["state"], "w") as f:
         json.dump(dict(st, drafts=st["drafts"] + [dict(u9[0], pr=N, id="u10")]), f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0 and not [d for d in json.load(open(paths["state"]))["drafts"]
                                       if d.get("prUnread")], (r.stdout, r.stderr)
     print("ok  refresh.py: a draft whose PR was read carries no warning, a stale one cleared")
@@ -388,7 +389,7 @@ def rest_route(tmp, gh_out):
                        "url": f"https://github.com/{REPO}/pull/{N}#discussion_r1"}]
     with open(paths["state"], "w") as f:
         json.dump(old, f)
-    r = subprocess.run(args + ["--first"], capture_output=True, text=True, env=env)
+    r = run(tmp, args + ["--first"], env=env)
     assert r.returncode == 0 and "read: 1 PRs" in r.stdout, (r.stdout, r.stderr)
     assert [d["id"] for d in json.load(open(paths["state"]))["drafts"]] == ["r1"]
     print("ok  refresh.py: an old state carrying only replies reads their PR and builds them as drafts")
@@ -408,8 +409,8 @@ def merge_rows(tmp, clean):
                 json.dump(v, f)
         said = ""
         for step, extra in (("mergeq.py", ["--notes", paths["notes"]]), ("prsteps.py", ["--prs", paths["prs"]])):
-            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, step), "--state", paths["state"],
-                                "--prdata", paths["prdata"], *extra], capture_output=True, text=True)
+            r = run(tmp, [sys.executable, "-I", os.path.join(WQ, step), "--state", paths["state"],
+                          "--prdata", paths["prdata"], *extra])
             assert r.returncode == 0, r.stderr
             said += r.stdout
         st = json.load(open(paths["state"]))
@@ -465,6 +466,38 @@ def merge_rows(tmp, clean):
     print(f"ok  a draft, a conflict and an unread mergeable state are never Ready: {got}")
     assert items["7"]["steps"][-1]["label"] == "Blocked: conflicts with its base", items["7"]
     print("ok  prsteps.py names a conflict on a PR outside the merge notes")
+
+    unmet = {"5": "Branch protection not met",
+             "6": "Behind its base, which its branch protection doesn't allow"}
+    rows, items, _ = flow(
+        {"1": {"mergeable": "blocked"}, "2": {"mergeable": "behind"}, "3": {"mergeable": "unstable"},
+         "4": {"mergeable": "has_hooks"}, "5": {"mergeable": "blocked", "approvals": []},
+         "6": {"mergeable": "behind", "approvals": []}, "7": {"mergeable": "blocked"},
+         "8": {"mergeable": "behind"}, "9": {"mergeable": "blocked", "approvals": []}},
+        {"1": {}, "2": {}, "3": {}, "4": {}, "5": mine, "6": mine, "9": {}})
+    got = {n: (m["ready"], m["blockers"]) for n, m in rows.items()}
+    assert got == {"1": (False, [unmet["5"]]), "2": (False, [unmet["6"]]), "3": (True, []), "4": (True, []),
+                   "5": (False, [unmet["5"]]), "6": (False, [unmet["6"]])}, got
+    last = {n: items[n]["steps"][-1]["label"] for n in ("7", "8", "9")}
+    assert last == {"7": "Blocked: branch protection not met",
+                    "8": "Blocked: behind its base, which its branch protection doesn't allow",
+                    "9": "No approval yet"}, last
+    print(f"ok  unmet branch protection is never Ready, owner_merges or not; a state that lets it merge is: {got}")
+
+    # the repository's setting, on the entry of a PR the merge notes don't name yet
+    _, items, _ = flow(
+        {"1": {"approvals": [], "reviewed_by": []}, "2": {"approvals": [], "reviewed_by": []},
+         "3": {"approvals": [], "changes": ["dana"]}, "4": {"approvals": [], "reviewed_by": [], "fail": ["e2e"]},
+         "5": {"approvals": [], "reviewed_by": []},
+         "6": {"approvals": [], "reviewed_by": [], "draft": True, "ever_ready": False}},
+        {}, {"1": mine, "3": mine, "4": mine, "5": {"owner_merges": "false"}, "6": dict(mine, **awaiting)})
+    got = {n: ([s["label"] for s in i["steps"]], i["waitsOn"]) for n, i in items.items()}
+    asks = (["Mark ready", "Request review", "Team approves", "Not in the merge notes"], "owner")
+    assert got == {"1": (["Mark ready", "Not in the merge notes"], "blocked"), "2": asks,
+                   "3": (["Mark ready", "Changes requested by dana"], "changes"),
+                   "4": (["Mark ready", "Blocked: CI red (e2e)"], "blocked"), "5": asks,
+                   "6": (["Mark ready", "Not in the merge notes"], "owner")}, got
+    print("ok  prsteps.py asks for no review on an owner_merges repository's PR before the merge notes name it")
 
 
 def main():
@@ -551,8 +584,8 @@ def main():
         state = os.path.join(tmp, "state.json")
         with open(state, "w") as f:
             json.dump({}, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "mergeq.py"), "--state", state,
-                            "--notes", notes, "--prdata", prp], capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "mergeq.py"), "--state", state,
+                      "--notes", notes, "--prdata", prp])
         assert r.returncode == 0, r.stderr
         row = json.load(open(state))["merge"][0]
         assert row["blockers"] == ["Your unsubmitted review: 2 drafts"], row["blockers"]
@@ -562,8 +595,8 @@ def main():
             f.write(unread_out)
         with open(state, "w") as f:
             json.dump({}, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "mergeq.py"), "--state", state,
-                            "--notes", notes, "--prdata", prp], capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "mergeq.py"), "--state", state,
+                      "--notes", notes, "--prdata", prp])
         assert r.returncode == 0, r.stderr
         row = json.load(open(state))["merge"][0]
         assert any("unread" in b for b in row["blockers"]), row["blockers"]
@@ -577,8 +610,8 @@ def main():
             json.dump([{"repo": REPO, "pr": N}, {"repo": REPO, "pr": "102", "after": N}], f)
         with open(state, "w") as f:
             json.dump({}, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "mergeq.py"), "--state", state,
-                            "--notes", notes, "--prdata", prp], capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "mergeq.py"), "--state", state,
+                      "--notes", notes, "--prdata", prp])
         assert r.returncode == 0, r.stderr
         ready = {m["pr"]: m["ready"] for m in json.load(open(state))["merge"]}
         assert ready == {N: True, "102": False}, ready
@@ -591,10 +624,9 @@ def main():
             sp, out = os.path.join(tmp, "build-state.json"), os.path.join(tmp, "index.html")
             with open(sp, "w") as f:
                 json.dump(st, f)
-            return subprocess.run([sys.executable, "-I", os.path.join(WQ, "build.py"),
-                                   "--state", sp, "--template",
-                                   os.path.join(WQ, "template.html"), "--out", out],
-                                  capture_output=True, text=True)
+            return run(tmp, [sys.executable, "-I", os.path.join(WQ, "build.py"),
+                             "--state", sp, "--template",
+                             os.path.join(WQ, "template.html"), "--out", out])
         unruled = {"title": "Work queue", "decisions": [{"id": "d1", "status": "open",
                    "options": [{"id": "a", "label": "7 days", "ruling": "Owner ruling: 7 days."},
                                {"id": "b", "label": "30 days"}]}]}
@@ -687,15 +719,15 @@ def main():
             sp, out = os.path.join(tmp, "bs-state.json"), os.path.join(tmp, "bs.html")
             with open(sp, "w") as f:
                 json.dump(st, f)
-            return subprocess.run([sys.executable, "-I", os.path.join(WQ, "build.py"), "--state", sp,
-                                   "--template", os.path.join(WQ, "template.html"), "--out", out,
-                                   "--sessions", ledger], capture_output=True, text=True)
+            return run(tmp, [sys.executable, "-I", os.path.join(WQ, "build.py"), "--state", sp,
+                             "--template", os.path.join(WQ, "template.html"), "--out", out,
+                             "--sessions", ledger])
         r = build_s({"title": "Work queue"})
         assert r.returncode != 0 and all(i in r.stderr for i in want), r.stderr
         for i in ("s-running", "s-open", "s-gone", "s-peer", "s-self", "s-rev-live"):
-            assert i not in without_tmp(r.stderr, tmp), (i, r.stderr)
+            assert i not in r.stderr, (i, r.stderr)
         r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want[:2]]})
-        assert r.returncode != 0 and "s-rev" in r.stderr and "s-adopt" not in without_tmp(r.stderr, tmp), r.stderr
+        assert r.returncode != 0 and "s-rev" in r.stderr and "s-adopt" not in r.stderr, r.stderr
         r = build_s({"title": "Work queue", "sessions": [{"id": i, "title": i} for i in want]})
         assert r.returncode == 0, r.stderr
         r = build_s({"title": "Work queue", "closed": ["s-rev"],
@@ -724,10 +756,9 @@ def main():
             r = build_s({"title": "Work queue", "sessions": [{"id": "u3", "title": "u3"}]}, ledger=ul)
             assert r.returncode != 0 and "u1" in r.stderr and "unmet" in r.stderr, r.stderr
             for i in ("u2", "u3", "u4"):
-                assert i not in without_tmp(r.stderr, tmp), (i, r.stderr)
-            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", ul,
-                                "--state", os.path.join(tmp, "unread-state.json")], capture_output=True,
-                               text=True)
+                assert i not in r.stderr, (i, r.stderr)
+            r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", ul,
+                          "--state", os.path.join(tmp, "unread-state.json")])
             assert r.returncode != 0 and "u1" in r.stderr, r.stderr
         bad_ledgers = (
             ([{"id": "v1", "as": "reviewer", "state": "drafted"}], "v1", "unmet"),
@@ -741,6 +772,13 @@ def main():
             assert r.returncode != 0 and rid in r.stderr and word in r.stderr, (recs, r.stderr)
         assert sessions_mod.derive([{"id": "w", "as": "reviewer", "state": "drafted",
                                      "unmet": ["RUNNING"]}]) == []
+        with open(ul, "w") as f:
+            json.dump([{}], f)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", ul,
+                      "--state", os.path.join(tmp, "unread-state.json")])  # its refusal names the path
+        assert r.returncode != 0 and "bad-ledger.json" in r.stderr, r.stderr
+        assert os.path.basename(tmp) not in r.stderr, r.stderr
+        print("ok  what a script prints is checked without the temporary directory's random name")
         print("ok  sessions.py lists a run at the table's merged, closed or failed, and refuses a finished"
               " run's or reviewer's record with no unmet list, naming it, and a record whose as it does"
               " not know; a running run and an archived session need none, and a drafted reviewer"
@@ -749,8 +787,8 @@ def main():
         sp = os.path.join(tmp, "derive-state.json")
         with open(sp, "w") as f:
             json.dump({"sessions": [{"id": "s-run", "title": "kept", "done": True}]}, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", spl,
-                            "--state", sp], capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "sessions.py"), "--ledger", spl,
+                      "--state", sp])
         got = json.load(open(sp))["sessions"]
         assert r.returncode == 0 and [x["id"] for x in got] == ["s-run", "s-adopt", "s-rev"], (r.stderr, got)
         assert got[0]["title"] == "kept" and got[0]["done"] is True
@@ -763,8 +801,8 @@ def main():
             f.write('<script id="state" type="application/json">' + json.dumps(live_s) + "</script>")
         with open(sp, "w") as f:
             json.dump({"closed": ["s-old"]}, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp, "--state", sp,
-                            "--sessions", spl], capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp, "--state", sp,
+                      "--sessions", spl])
         got = {x["id"]: x for x in json.load(open(sp))["sessions"]}
         assert r.returncode == 0 and list(got) == ["s-adopt"] and got["s-adopt"]["done"] is True, (r.stderr, got)
         assert "session s-adopt" in r.stderr
@@ -799,8 +837,8 @@ def main():
                 f.write('<script id="state" type="application/json">' + json.dumps(live_state) + "</script>")
             with open(sp, "w") as f:
                 json.dump(new_state, f)
-            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp,
-                                "--state", sp], capture_output=True, text=True)
+            r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp,
+                          "--state", sp])
             assert r.returncode == 0, r.stderr
             return json.load(open(sp)), r.stderr
         live = {"decisions": [
@@ -887,8 +925,8 @@ def main():
             for path, v in ((sp, state_in), (pp, prdata_in)):
                 with open(path, "w") as f:
                     json.dump(v, f)
-            r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "prune.py"), "--state", sp,
-                                "--prdata", pp], capture_output=True, text=True)
+            r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "prune.py"), "--state", sp,
+                          "--prdata", pp])
             assert r.returncode == 0, r.stderr
             return json.load(open(sp))
         merged = [{"repo": REPO, "pr": "7", "merged": True, "state": "closed"}]
@@ -906,8 +944,8 @@ def main():
             f.write('<script id="state" type="application/json">' + json.dumps(
                 {"drafts": [{"id": "t1", "kind": "pr-thread", "repo": REPO, "pr": "7", "done": True}]})
                     + "</script>")
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp, "--state",
-                            os.path.join(tmp, "prune-state.json")], capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "carry.py"), "--live", lp, "--state",
+                      os.path.join(tmp, "prune-state.json")])
         assert r.returncode == 0 and "t1" not in [x["id"] for x in json.load(
             open(os.path.join(tmp, "prune-state.json")))["drafts"]], (r.stderr,)
         print("ok  prune.py lists what it pruned under closed, so carry.py does not bring it back from the live page")
@@ -999,9 +1037,8 @@ def main():
                                           "doneRecent": []})):
             with open(os.path.join(tmp, name), "w") as f:
                 json.dump(val, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(WQ, "prsteps.py"), "--state", state,
-                            "--prs", os.path.join(tmp, "prs.json"), "--prdata", os.path.join(tmp, "prdata.json")],
-                           capture_output=True, text=True)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "prsteps.py"), "--state", state,
+                      "--prs", os.path.join(tmp, "prs.json"), "--prdata", os.path.join(tmp, "prdata.json")])
         assert r.returncode == 0, r.stderr
         st = json.load(open(state))
         steps = {p["pr"]: [s["done"] for s in p["steps"]] for p in st["prs"]}

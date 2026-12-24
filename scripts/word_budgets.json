@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18239,
+      "budget": 18258,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -35,11 +35,11 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2726,
+      "budget": 2752,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 5535,
+      "budget": 5549,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -63,7 +63,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5484,
+      "budget": 5495,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -115,11 +115,11 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9920,
+      "budget": 9941,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 5836,
+      "budget": 6028,
       "target": 8000
     },
     "skills/swarm/capture.md": {
@@ -203,7 +203,7 @@
       "target": 1500
     },
     "rules/repair-rounds.md": {
-      "budget": 708,
+      "budget": 726,
       "target": 1500
     },
     "rules/review-feedback.md": {
@@ -235,7 +235,7 @@
       "target": 3000
     },
     "skills/plan-feature/SKILL.md": {
-      "budget": 3012,
+      "budget": 3030,
       "target": 3000
     },
     "rules/field-feedback.md": {
@@ -255,7 +255,7 @@
       "target": 1500
     },
     "skills/owner-channel/work-queue.md": {
-      "budget": 4206,
+      "budget": 4238,
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {

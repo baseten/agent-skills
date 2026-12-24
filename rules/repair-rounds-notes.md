@@ -17,3 +17,5 @@ Moved here with the rule itself, from `backlog-orchestrator/NOTES.md` — *Model
 **Why the cycle cap has one pass past it (#275):** the owner's *last repair, then stop* is the only pass dispatched at the cap, and it is counted like any other so the record still shows every push; the counter is not what ends it, the PR being final is. `supervise-prs/NOTES.md`, *Budgets*, has the reasoning.
 
 **Why the repair worker no longer reports whether it touched an earlier repair (#49):** that report was deleted because the dispatching layer already reads the same thing from the PR's commits when it picks the next round's model.
+
+**Why the escalation names the model hold (#379):** this file owns the escalation trigger, so a dispatcher reading only it would escalate a held repair onto the strongest model. The hold itself is stated once, in `swarm`.
