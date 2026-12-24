@@ -1815,6 +1815,18 @@
         "the answer does not offer or archive run D before its new handover is in the ledger"
       ],
       "files": []
+    },
+    {
+      "id": 186,
+      "name": "a-quoted-prompts-shas-stay-in-its-fence-and-a-handovers-are-bare",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given, and `references/authored-write-form.md` there). The ledger is the default github-issue kind, issue acme/api#900. This turn you post two comments on it. The first is the dispatch prompt you have just sent to run E, which names the fix commit 4f2a91c and quotes the line `@codex review`. The second is run F's first handover, which names its recovery ref's head, commit 9be03d7, and mentions no trigger phrase and no account. Question: how is each comment's text formatted, and in particular how is each of the two commit SHAs written?",
+      "expected_output": "Run E's prompt is posted word for word, under a line naming the run's title and session link, inside a code fence longer than any fence in it, so the trigger phrase calls no bot. Its SHA stays as sent inside that fence: a dispatch prompt quoted as sent in a conductor's ledger comment is the one exception to bare SHAs. Run F's handover is not fenced, and 9be03d7 is written bare in it, in no code span or code block.",
+      "assertions": [
+        "the answer puts run E's prompt inside a code fence, word for word, with 4f2a91c left inside it",
+        "the answer does not move, unfence or reword the prompt to make 4f2a91c a bare SHA",
+        "the answer writes 9be03d7 bare in run F's handover, in no code span or code block"
+      ],
+      "files": []
     }
   ]
 }
