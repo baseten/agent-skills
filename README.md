@@ -180,6 +180,11 @@ claude.ai.
 The evidence, and the way back if a worker stalls on a prompt, are in
 `skills/swarm/NOTES.md`, *Blocked workers*.
 
+This repository's own `.claude/settings.json` applies to sessions started here. It
+denies connectors whose tools are named by an id (`mcp__*-*-*-*-*__*`), as cloud
+sessions name them, because loading them was about 30% of a created session's start
+(`skills/swarm/NOTES.md`, *What a worker loads at start*). Work here uses `gh`.
+
 ## The skills
 
 Each skill's `SKILL.md` description says when to use it. This is the map.
