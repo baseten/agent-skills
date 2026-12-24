@@ -42,7 +42,7 @@ Order production dependencies before development ones.
 ## Model selection
 
 `swarm` owns the general rule and the tiers, including the cheapest
-tier this skill does not use. What follows is the same rule stated over this
+tier this skill does not use, and a model hold on a role, which overrides what follows. What follows is the same rule stated over this
 domain, which is where the judgement actually is: the failure modes below are
 specific to dependency work and are not derivable from the general form.
 

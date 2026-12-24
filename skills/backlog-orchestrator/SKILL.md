@@ -319,7 +319,7 @@ Each resolves from the repository that owns its object (`references/agent-policy
 
 # Model and skill policy
 
-**Select each worker's model per issue, before dispatch**, by `swarm`, *Model: the caller chooses, by how failure shows*: on failure visibility, never task size. **Sonnet is this skill's default**, where that skill's mid tier lands for implementation and repair work. Never accidentally inherit the lead's model; a runtime with no per-worker selection runs every worker on what it gives. The orchestration context may use the strongest available model: it acts on the owner's rulings, evaluates merges and dispatches escalated repairs. A PR's watch runs mid-tier, in a worker where `swarm` allows it (*A worker that watches its PR*).
+**Select each worker's model per issue, before dispatch**, by `swarm`, *Model: the caller chooses, by how failure shows*: on failure visibility, never task size. **Sonnet is this skill's default**, where that skill's mid tier lands for implementation and repair work. **A model hold on a role overrides both** (that section). Never accidentally inherit the lead's model; a runtime with no per-worker selection runs every worker on what it gives, bar a held role. The orchestration context may use the strongest available model: it acts on the owner's rulings, evaluates merges and dispatches escalated repairs. A PR's watch runs mid-tier, in a worker where `swarm` allows it (*A worker that watches its PR*).
 
 An implementation retry escalates by that skill's evidence rule, never on exhaustion, at most `model-escalations` times per issue. **That ladder is a floor under the selection, not the mechanism**: it never sees the confidently wrong worker, whose green PR fixes the one site its ticket named of three, or does exactly what the ticket got wrong.
 
@@ -470,7 +470,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | counters | 0 for a PR this run created; otherwise those in `supervise-prs`'s last returned record for it, with its `last repair` (*Budgets* there), from the last printed state block |
 | posting-identity map | the run's whole map; merge back the one it returns (`references/posting-identity.md`) |
 | review routing and trigger state | as each worker's `create-pr` left it, with the trigger comment's id its report carried; `deferred` where this run deferred review (*Implementation worker contract*); a convention dispatched review sessions perform as performed by the `caller`, with the ids *Review and repair sessions* records |
-| repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, and this session's id |
+| repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, this session's id and any model hold on repair |
 | head checks | the chartered-scope check below |
 | caller pushes | since the last pass: every restack (*Stack mutation while PRs are open*) and renumber (`artifact-collisions.md`, *Performing the renumber*) this run pushed, every restack `merge-stack` performed with a gate-authorized merge, and every branch update `settle-and-merge` returned, tagged as *Mechanical pushes do not consume review* says; and each branch this run is about to mutate, held locked |
 | findings to repair | settle findings (*A settle finding is the third repair shape*) |

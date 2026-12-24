@@ -261,9 +261,9 @@ scenario, and sweeping rounds were most of a working day's usage. The defaults:
   into one reader per arm (`prepare --batch`), and pass `--lazy-side-files` where the skill
   has side files, so a reader opens one only where the text sends it there.
 - **A model-drift round** (README, *Comparing two models*) starts only on the owner's word. Its
-  readers run on the two models it compares, not Haiku. Until a confirmed regression on a
-  protected rule is understood, dispatches for that role name the older model's full id, by a
-  route that takes one: a new session does, and an Agent call takes only an alias.
+  readers run on the two models it compares, not Haiku. A confirmed regression on a
+  protected rule puts a model hold on that role until it is understood (`swarm`, *Model: the
+  caller chooses, by how failure shows*).
 
 **Record the why.** Add the reasoning to the skill's `NOTES.md`, keyed by section, naming
 the review round it came from. The existing entries do this; it is what stops the next

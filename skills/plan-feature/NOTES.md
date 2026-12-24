@@ -264,6 +264,8 @@ planner re-measure it, and at least seven re-cuts came from the two disagreeing.
 **Why fresh, holding only that child:** a reader who has seen the whole plan fills
 gaps the implementer will not have.
 
+**Why the brief says to message no session (#379):** as for the research brief (*3. Research*). #371 gave that one the sentence and missed this reader.
+
 ## 7. Show and amend
 
 **Why the draft lives in the tracker (owner's ruling, 2026-11-04):** a plan in chat

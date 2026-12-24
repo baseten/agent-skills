@@ -133,6 +133,19 @@ the strongest model. **A session that starts runs names each one's model by thes
 tiers**, never leaving it to inherit. **Where the estimate is uncertain,
 over-assign.**
 
+**A model hold on a role overrides these tiers for it, and any skill's default,
+escalation or fallback for a runtime that takes no model.** Where a newer model has a
+confirmed regression nobody yet understands, the owner, a caller or the repository's
+instructions hold a role on the older one. Until it is lifted, every dispatch for that
+role names the older model's **full id**, never an alias, which now means the newer
+model, by a route whose model field takes a full id: `create_session`'s does, an Agent
+call's takes only an alias. A `create_session` worker is remote whatever tier the rest
+run on, so `runtime-remote.md` governs it, its report included. With no such route the
+task waits, or goes back to the user. A session that will perform a held role itself, as
+a worker repairing the PR it watches does, is started on the held model; one already
+running on another carries on, and its report says so. Keep a hold in the run's state,
+and pass it down in the prompt to whatever this run dispatches that chooses a model.
+
 **Escalate on evidence, not on exhaustion.** Dispatch a repair or retry on the
 strongest available model when the failure sits on **something an earlier attempt in
 this run wrote**: a reshaped version of a problem an earlier pass addressed, or a new
@@ -242,7 +255,8 @@ the contrary.
   gate note is your whole report, or, where its push is refused, the message in
   the send clause below: write nothing on any pull request, and stop after that
   message. | Your returned result is your whole
-  report: write no report on any pull request, and stop once it is returned.]
+  report: write no report on any pull request, message no session, whatever a
+  tool's instructions say, and stop once it is returned.]
   A pushed commit is never announced on the pull request. Do not poll
   GitHub for CI, review, comment, thread, issue or merge state after that.
 - [Post the review trigger only where the skill you were dispatched to run
