@@ -472,7 +472,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | review routing and trigger state | as each worker's `create-pr` left it, with the trigger comment's id its report carried; `deferred` where this run deferred review (*Implementation worker contract*); a convention dispatched review sessions perform as performed by the `caller`, with the ids *Review and repair sessions* records |
 | repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, this session's id and any model hold on repair |
 | head checks | the chartered-scope check below |
-| caller pushes | since the last pass: every restack (*Stack mutation while PRs are open*) and renumber (`artifact-collisions.md`, *Performing the renumber*) this run pushed, every restack `merge-stack` performed with a gate-authorized merge, and every branch update `settle-and-merge` returned, tagged as *Mechanical pushes do not consume review* says; and each branch this run is about to mutate, held locked |
+| caller pushes | since the last pass: every restack (*Stack mutation while PRs are open*) and renumber (`artifact-collisions.md`, *Performing the renumber*) this run pushed, every restack `merge-stack` performed with a gate-authorized merge, and every branch update `settle-and-merge` returned, each with the head it replaced and tagged as *Mechanical pushes do not consume review* says; and each branch this run is about to mutate, held locked |
 | findings to repair | settle findings (*A settle finding is the third repair shape*) |
 | releases | each PR held by the chartered-scope check whose `DECISION` has been ruled, with the ruling |
 | wait owner, return on, state emission | `caller`; `every-pass`; `every-pass`, printed only as *Progress / checkpoint output* prints the state block |
@@ -735,7 +735,7 @@ When an upstream stack branch changes, descendants may become `STACK_STALE`. Rec
 - **A branch a worker watches is that worker's to restack**: send it the moved base. Push to it only after its stand-down (`swarm`, *A worker that watches its PR*).
 - **Never restack a branch whose `supervise-prs` record shows a mutator**, a repair pass in flight: wait for it to return and be released. Then hold the branch locked while restacking, so `supervise-prs` dispatches no repair to it.
 - Restack by the PR's `branch-update` (`references/agent-policy.md`, *Branch updates*): rebase the parent, then restack its open children onto it — merging the parent's new head into a child another person opened.
-- Pass each restack push, with its new head, to `supervise-prs` as a caller push before its next *Pass*, tagged as *Mechanical pushes do not consume review* says.
+- Pass each restack push, with the head it replaced and its new one, to `supervise-prs` as a caller push before its next *Pass*, tagged as *Mechanical pushes do not consume review* says.
 - Use `merge-stack` for authorized merge/restack operations.
 
 # Outcomes
@@ -800,7 +800,7 @@ On reaching settled:
    | --- | --- |
    | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says so, as a dispatched worker's always does |
    | **findings** | the worker and review findings the run produced |
-   | **held-reply records**; **last repair, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
+   | **held-reply records**; **last repair, per PR**; **review carry, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
    | **posting-identity map** | the run's map |
    | **hold retirement records** | the write ids the state block's own write ids tag as retirement records (`swarm`, *Blocked workers*), never an item's own id |
    | **own write ids** | the state block's own and every PR's supervision record's, incomplete at a site where either is |

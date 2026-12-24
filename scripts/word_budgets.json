@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18258,
+      "budget": 18274,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6572,
+      "budget": 6590,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -55,7 +55,7 @@
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
-      "budget": 2625,
+      "budget": 2671,
       "target": 3000
     },
     "skills/normalize-github-dependencies/SKILL.md": {
@@ -63,7 +63,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5495,
+      "budget": 5493,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -99,7 +99,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 6862,
+      "budget": 6926,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 9941,
+      "budget": 9979,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -155,7 +155,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 3090,
+      "budget": 3065,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -163,7 +163,7 @@
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
-      "budget": 2077,
+      "budget": 2220,
       "target": 1500
     },
     "rules/ci-attribution.md": {
@@ -211,7 +211,7 @@
       "target": 1500
     },
     "rules/review-trigger.md": {
-      "budget": 3250,
+      "budget": 3276,
       "target": 1500
     },
     "rules/run-start.md": {

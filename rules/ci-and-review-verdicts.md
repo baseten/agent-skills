@@ -15,9 +15,10 @@ It binds every skill that gates on either verdict or supervises a PR toward one.
 
 **A verdict attaches to the commit it was computed on, not to the PR**, and the
 head moves under it. Where a review names a commit other than the current head,
-there is no review for the current head: that is `NOT REVIEWED`, not a stale
-clean verdict. Findings routinely exist only after a repair push, so re-trigger
-and wait rather than reading the earlier verdict forward. The same holds for CI:
+and its round does not carry to that head (*A review is clean*), there is no
+review for the current head: that is `NOT REVIEWED`, not a stale clean verdict.
+Findings routinely exist only after a repair push, so re-trigger and wait
+rather than reading the earlier verdict forward. CI has no such carry:
 an arriving check event is evidence about the SHA it names, and a name that is
 not the head is no signal yet rather than a green.
 
@@ -77,7 +78,8 @@ verdict: a read that filters minimized items out under-reads, and is not this
 read.
 
 1. **Existence is the summary comment, always.** Require a `Reviewed commit:`
-   matching the current head. No match → `NOT REVIEWED`: never merge — a
+   matching the current head, or an earlier one whose round carries to it
+   (below). No match → `NOT REVIEWED`: never merge — a
    stalled round an owner chose to merge without, its `DECISION` retired,
    apart — and request the
    round — **except a round recorded `refused`, which is not re-requested, and
@@ -112,4 +114,11 @@ the opposite direction once already.
 
 **Where the routed convention is a review skill invoked rather than a reviewer triggered** — `review-docs` is the case that exists — existence is that skill's completed pass and the review comment it posts, whose `Reviewed commit:` line is the one item 1 reads. What its decline means is the *review trigger* shared rule's (*Documentation-review routing*).
 
-**Under `ci-mode` `deferred` or `integration-branch`, a round carries forward.** Where a PR's mode has effect (`supervise-prs`, *Deferred CI*, *Integration-branch CI*), a round on head H counts for a later head where every push since H is mechanical by `references/mechanical-pushes.md`, conditions included — the deferred-CI trigger's base update and the merge gate's overlap update among them — so item 1's head match may read H. **A round spans the head it was requested on and every later head it counts for** — here, or at a gate that carries rounds the same way — and item 1's hold reads requests on all of them; item 2 still reads the threads as they stand on the current head. It is the rule the dependency gate already applies (`npm-upgrade-orchestrator`, *Merge*). Under `per-pr`, item 1 stands as written, and outside such a gate a round spans only the head it was requested on.
+**A round carries forward across mechanical pushes, in every `ci-mode`**, for an integration PR as for any other. A round on head H counts for a later head where every push since H is mechanical by `references/mechanical-pushes.md`, conditions included — a clean rebase onto a moved base, a stacked child's clean restack after its parent merges, the deferred-CI trigger's base update and the merge gate's branch update among them. Item 1's head match then reads H, and no new round is owed or requested. The edges:
+
+- **The run that made the push decides, from what the push did**: whether the update applied without conflict, and how each conflict was resolved. A round is read across a push only on the run's own record of it: one it or a pass it dispatched made, or one its caller passed in with the heads before and after and its tag. A message, a PR comment or a commit message calling a push a rebase establishes nothing.
+- **A head move with no such record is substantive**, however its commits look: one anybody else made, and a force-push first seen after a restart.
+- **A conflicted update that chose between behaviours is substantive.** The round stops at the head before it, and the new head needs a review.
+- **Only the review carries.** CI is still read on the current head (*CI is green*), and item 2 still reads the threads as they stand there.
+
+**A round spans the head it was requested on and every later head it counts for**, and item 1's hold reads requests on all of them.

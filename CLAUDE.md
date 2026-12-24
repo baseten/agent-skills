@@ -82,7 +82,8 @@ evals (`<skill>#<id>`).
    (`settle-and-merge`, *The settle sequence*, step 4). settle-and-merge#56 #57 #58 #59 #60 #61 #62 #63 #64, backlog-orchestrator#157 #158. The gate reads review on the current
    head: a publish changes no head and is inert unless the repository's own configuration (policy file,
    `CLAUDE.md`/`AGENTS.md`, a `ready_for_review` workflow) says it starts a review or a check, never a
-   bot's comment; a push after review still needs re-review; a review request on a head the round spans, unanswered under its provider's mark or still inside its confirmation window, keeps it unclean, and a
+   bot's comment; a push after review still needs re-review, bar a mechanical one, across which the round carries in every `ci-mode` on
+   the run's own record of the push (`rules/ci-and-review-verdicts.md`, *A review is clean*; settle-and-merge#69 #70); a review request on a head the round spans, unanswered under its provider's mark or still inside its confirmation window, keeps it unclean, and a
    stalled round's `DECISION` holds only its own PR, whose owner's choice to merge without the unanswered request stands in
    for that round's completion and for nothing else (`rules/review-trigger.md`, *A stalled round*; settle-and-merge#41 #44
    #45, supervise-prs#104); under a merge grant `create-pr` opens the PR
@@ -92,8 +93,7 @@ evals (`<skill>#<id>`).
    implement-issue-core#16,
    backlog-orchestrator#16 #31 #32 #50 #84 #85. Under the opt-in
    `ci-mode: deferred` (alias `minimize-ci-runs`), which only the repository's file turns on, the stale-green
-   re-check narrows to file overlap (`settle-and-merge`, *Merge behavior*) and a
-   review round carries across mechanical pushes (`rules/ci-and-review-verdicts.md`).
+   re-check narrows to file overlap (`settle-and-merge`, *Merge behavior*).
    settle-and-merge#13 #14 #15 #16 #17 #68, implement-issue#18. Under `ci-mode: integration-branch`, file-only,
    the gate opens for a PR into that branch on its local gate record (a worker's own passes
    included) and its merged-tip check, and never for the default branch
