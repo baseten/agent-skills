@@ -163,7 +163,7 @@ Implement only the issue scope; run required local checks.
 
 ## 5. Final local verification
 
-**First invoke `review-loop`** on the pushed branch and its base, unless passed `review-loop: off` or the skill is not installed, which is never a block. Its fixes land before the gate, so the gate still runs once, on the final head.
+**First invoke `review-loop`** on the pushed branch and its base, unless passed `review-loop: off` or the skill is not installed, which is never a block. Its fixes land before the gate, so the gate still runs once, on the final head. Where it ends `push refused`, no gate runs and no PR opens until that commit is on the remote; if it can't be, return `NEEDS_USER` with what refused it.
 
 **The gate is not the list in `AGENTS.md` or `CLAUDE.md`.** Those describe it and
 drift from it: a repository's workflow carried an OpenAPI drift check that
