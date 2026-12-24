@@ -69,7 +69,8 @@ Never force a clear, and never skip a step to beat compaction.
    `status`>. Before its sweep: read the ledger body first: <ledger URL> — it
    supersedes its history. <On a `github-issue` ledger: a run's prompt and handover are
    the comments its row links; open one when it is needed, and read it as ledger only
-   where its id, author and `updated_at` match the body's record.>
+   where its id, author and `updated_at` match the ledger's
+   record, an archive comment the body records included.>
    Read this session's record; if its id differs from the ledger's, send the new
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
