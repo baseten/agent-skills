@@ -103,8 +103,9 @@ matter of taste, so the label doesn't decide. `code-review`'s other nits are sti
 noise for a loop meant to be invisible, and the reviewer drops them. Only that
 skill's: "every other nit", the first wording, also silenced a small real defect the
 reviewer had found itself, which it reports in a repository with no written rules
-today (this change's fresh read). It checks the rules itself too, because
-`code-review` can miss one.
+today (this change's fresh read). The two can find the same one, so its own finding
+stands whatever that skill calls it (review round 1). It checks the rules itself
+too, because `code-review` can miss one.
 
 **What ran (2026-12-24, Claude Code 2.1.358, a cloud session).** A scratch
 repository whose `CLAUDE.md` points to a review guide, and a branch adding one
@@ -129,10 +130,21 @@ same branch without the guide or `CLAUDE.md`, the new text reported the loop bug
 an unchecked refund amount, and left out the two nits `code-review` returned. The old
 text reported the same two, and the `console.log` as a minor defect of its own. One
 run each can't tell that difference from chance. After the wording about nits was
-narrowed (above), the agent's text ran once more on both, with the same results.
+narrowed to that skill's, the agent's text ran once more on both, with the same
+results.
+
+**What the scenarios showed.** On Haiku, one reader per arm over evals 0, 6, 7 and 8,
+the arms differed only on passing `--include-nits`. The old text fixed the broken rule
+marked a nit in eval 8 too, so that scenario guards step 2 and doesn't show the change.
+The loss was before step 2, in what the reviewer was given.
 
 **Why step 2 reads the rule as well as the code.** A finding that says a rule is
 broken is a claim about both, and a rule that doesn't say that disproves it.
+
+**Why a repeat is dropped on "what it turns on".** A finding dropped because its rule
+doesn't say that is right again once the rule is edited, even with the code unchanged.
+"The code or rule it turns on" could be read as either one being unchanged (review
+round 1, and the re-check before it).
 
 **Which kind it is in step 4** follows from what is wrong: code that breaks a sound
 rule is *Local* or *Shape*, and only a wrong rule is *Rule*.
