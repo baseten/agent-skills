@@ -30,8 +30,14 @@ in `rules/node-and-pnpm-upgrades-notes.md`.
 - **pnpm**: `package.json`'s `packageManager`; regenerate `pnpm-lock.yaml` with the
   new pnpm; adapt each setting the release notes rename or remove.
 - **CI usually reads those files** (`setup-node` with `node-version-file`;
-  `pnpm/action-setup` reading `packageManager`). Edit a workflow only where it pins
-  a version itself.
+  `pnpm/action-setup` reading `packageManager`). Where a file under
+  `.github/workflows` or `.github/actions/`, or the forge's equivalent, pins a
+  version itself, or installs pnpm through Corepack (§3), edit it only within the
+  owner's explicit approval; `implement-issue-core`, *Hard constraints*, says what
+  counts. Without that approval, leave the file as it is, open the PR with the rest
+  of the change, and name the exact edit in its body and in your report, as a
+  `NEEDS_USER` item on that PR. The PR doesn't merge until the edit is approved and
+  made, or the owner accepts merging without it.
 - **A pnpm major rewrites the lockfile**, and pnpm refuses a newer-major lockfile
   in CI. Land it only when no other run has an open PR touching the lockfile, or
   each such PR is accepted to conflict.

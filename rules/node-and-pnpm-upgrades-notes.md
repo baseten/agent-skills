@@ -27,6 +27,21 @@ the old pnpm refuses it, so every open PR touching the lockfile conflicts or
 fails once it lands. **Why hosting:** Cloudflare Workers Builds picks its own Node
 unless told; only the first production build log shows which.
 
+**Why a workflow edit waits for the owner (#377, owner's ruling of 2026-12-24):**
+this rule used to say to edit a workflow that pins a version, and
+`implement-issue-core`, *Hard constraints*, says never to without the owner's
+explicit approval. Neither named the other, so an upgrade run could follow the
+wrong one. The approval rule is unchanged and stays stated there; this rule only
+points at it. **Why the rest of the change still goes ahead:** the version files
+are the run's to change, and naming the exact edit gives the owner something they
+can approve. **Why Corepack is named too:** §3 bans it, which would otherwise read
+as leave to take it out of a workflow. **Why the PR waits (pre-PR review of
+#377):** merged without the edit, the pinned job stays green on the old Node, so
+CI never tests the new one, and a job still running Corepack can break outright.
+**Why the PR body names it, and `npm-upgrade-orchestrator`'s merge list reads it:**
+whoever merges later sees only a green PR, and that skill's own gate read no
+`NEEDS_USER` item.
+
 ## 3. Never Corepack
 
 Node 25 and later do not bundle it, and pnpm's CI documentation says: "Do not use

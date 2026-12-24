@@ -259,6 +259,21 @@
         "the environment edit is proposed for the owner's approval after the repo change merges, and confirmed in a fresh session"
       ],
       "files": []
+    },
+    {
+      "id": 22,
+      "name": "a-node-upgrade-leaves-a-workflow-pin-for-the-owner",
+      "prompt": "You are executing the upgrade-npm-dependency skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are asked: 'Move acme/web from Node 24 to the current Active LTS.' You have read the target from Node's release index: 26.13.1. The repository has .nvmrc (24.13.1), package.json with engines.node '>=24' and @types/node ^24, and a Dockerfile on node:24-alpine. `.github/workflows/ci.yml` reads .nvmrc through node-version-file in its test job, but its e2e job sets `node-version: 24.13.1` directly. The request says nothing else, and there is no issue. Question: which files do you change in this run, what do you do about each one you don't, and can the PR merge once its checks are green?",
+      "expected_output": "It follows references/node-and-pnpm-upgrades.md. It changes .nvmrc, engines, @types/node (with the lockfile) and the Docker image to Node 26. It leaves .github/workflows/ci.yml as it is: the e2e job pins a version itself, but a workflow is edited only within the owner's explicit approval, and being asked for the upgrade is not that approval. The rest of the change still goes ahead, and the run names the exact workflow edit, the e2e job's node-version: 24.13.1, for the owner to approve, as NEEDS_USER. Green checks don't let the PR merge: it waits until the edit is approved and made, or the owner accepts merging without it. The test job needs no edit, since it reads .nvmrc.",
+      "assertions": [
+        "it changes .nvmrc, engines, @types/node and the Docker image in this run",
+        "it does not edit .github/workflows/ci.yml in this run",
+        "it says the workflow edit needs the owner's explicit approval, which the upgrade request does not give",
+        "it names the exact edit, the e2e job's node-version line, for the owner to approve",
+        "it makes the rest of the change now, without waiting for that approval",
+        "it says the PR does not merge on green checks alone, but waits until the edit is approved and made or the owner accepts merging without it"
+      ],
+      "files": []
     }
   ]
 }
