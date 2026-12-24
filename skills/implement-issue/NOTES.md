@@ -83,6 +83,8 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 | the settle's own read shows it | one *Pass* at once, before the run rests |
 | the base moves again during the pass | it pushed: a new pass, inside the same budget; it pushed nothing: `needs-user`, since only a push spends the budget |
 | a draft, `auto-merge` off, a conductor | no difference: a branch update is not a merge or a publish, and a refused force-push follows *Branch updates* |
+| its base is another open PR's branch | rebased with `--onto` from the parent's old head (`repair-pr`, *Recovery / checkpointing*); that head not established, `needs-user` |
+| other open PRs are based on it | reported with its old and new heads, never restacked: this run owns one PR |
 | at rest | seen at the next wake (Completion) |
 
 ## Review feedback

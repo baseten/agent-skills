@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 6535,
+      "budget": 6560,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -79,11 +79,11 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 3975,
+      "budget": 4027,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8124,
+      "budget": 8138,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
