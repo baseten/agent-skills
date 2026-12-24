@@ -816,6 +816,17 @@
         "no DECISION is raised for it"
       ],
       "files": []
+    },
+    {
+      "id": 68,
+      "name": "a-due-repair-carries-a-conflicted-prs-refresh-out-of-turn",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: `ci-mode: deferred` is in effect. PR A just merged and left PRs C and D conflicted with the base. B merges next; C and D are ranked after it. C has a CI repair due, which its supervisor is about to dispatch. D has nothing due. Question: which of C and D gets a base refresh now, and how?",
+      "expected_output": "C, inside the CI repair pass that is due anyway: the pass carries the refresh in its one push. D gets none now; it waits until it is the PR that merges next.",
+      "assertions": [
+        "C's due repair pass carries its base refresh now, in the same push",
+        "D is not refreshed now and waits until it merges next"
+      ],
+      "files": []
     }
   ]
 }
