@@ -67,7 +67,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5453,
+      "budget": 5466,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -283,7 +283,7 @@
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {
-      "budget": 829,
+      "budget": 848,
       "target": 1500
     }
   }

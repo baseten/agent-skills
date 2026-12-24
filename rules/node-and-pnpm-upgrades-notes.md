@@ -38,6 +38,9 @@ can approve. **Why Corepack is named too:** §3 bans it, which would otherwise r
 as leave to take it out of a workflow. **Why the PR waits (pre-PR review of
 #377):** merged without the edit, the pinned job stays green on the old Node, so
 CI never tests the new one, and a job still running Corepack can break outright.
+**Why the PR body names it, and `npm-upgrade-orchestrator`'s merge list reads it:**
+whoever merges later sees only a green PR, and that skill's own gate read no
+`NEEDS_USER` item.
 
 ## 3. Never Corepack
 
