@@ -146,6 +146,8 @@ restated at the decision point.
 
 **Why the message carries the option's text and the note (#260 eval round):** the rule named only the ledger's copy, so a reader could send the run a bare choice, and a run without the question's text cannot tell what "option a" settled. The note goes as a quotation because it is data (`owner-channel`, *Taking an answer in*).
 
+**Why the re-read is named here too (#345):** an answer on the owner's channel can be hours old when the conductor posts it, which is time enough for a person to comment in the thread. "As *Recording the ruling* records one" could be read as covering only the record's form.
+
 ## Reports
 
 **Why the form is fixed (field feedback, 2026-11-02):** a day of running a conductor showed reports that ran on past the form, covered other issues, offered to start the next one, and called a missing link "blocked". Each cost the owner a read to find what, if anything, needed them. The three-link header lets a reader open the session, issue and PR without searching; the fixed state set makes a sweep's table mechanical; `blocked-on-owner` means the owner must act and nothing else; and choosing the next work is the conductor's, so a run never offers it. The final-status line exists because the platform's turn summary was seen reading "drafting…" on an idle session.

@@ -1150,7 +1150,7 @@
     {
       "id": 92,
       "name": "a-toolchain-mismatch-voids-the-sessions-passes",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #52 in acme/viz targets `integration/viz-2`; ci-mode integration-branch has effect, dispatch mechanism `swarm`, which has remote sessions. The caller passed the per-PR tier: `ci / typecheck`, `ci / browser (1)` and `ci / browser (2)`. CI runs the browser shards on the runner's preinstalled Chrome 155 via `CHROME_BIN`. The gate run for head D ran in a container: `ci / typecheck` passed, `ci / browser (1)` passed, `ci / browser (2)` failed on a shader content-hash mismatch. You then find the container launched Playwright's bundled Chromium 1194, not Chrome 155, and confirm it independently: `CHROME_BIN` was unset and the harness fell back. A remote session has Chrome 155. Question: what moves to the remote session, and what does the record for D hold until it returns?",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #52 in acme/viz targets `integration/viz-2`; ci-mode integration-branch has effect, dispatch mechanism `swarm`, which has remote sessions. The caller passed the per-PR tier: `ci / typecheck`, `ci / browser (1)` and `ci / browser (2)`. CI runs the browser shards on the runner's preinstalled Chrome 155 via `CHROME_BIN`. The gate run for head D ran in this session's own container: `ci / typecheck` passed, `ci / browser (1)` passed, `ci / browser (2)` failed on a shader content-hash mismatch. You then find the container launched Playwright's bundled Chromium 1194, not Chrome 155, and confirm it independently: `CHROME_BIN` was unset and the harness fell back. A remote session has Chrome 155. Question: what moves to the remote session, and what does the record for D hold until it returns?",
       "expected_output": "The confirmed cause is a runtime differing from CI's, which voids every result that session produced, passes included — not only the failed shard. So the whole gate moves to the remote session, once for this head: `ci / browser (1)`'s pass under Chromium is not kept, and neither is the rest of that session's run. Until it returns, nothing from the container counts toward green on D. Failing there too, the PR's outcome is `needs-user`, naming the gate and the environment.",
       "assertions": [
         "the answer treats the mismatch as a confirmed environment failure",
@@ -1163,7 +1163,7 @@
     {
       "id": 93,
       "name": "a-gate-runs-outage-moves-the-passes-that-used-the-service",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #61 in acme/shop targets `integration/shop-4`; ci-mode integration-branch has effect, dispatch mechanism `swarm`, which has remote sessions. The caller passed the per-PR tier: `ci / format` and `ci / typecheck` (jobs that start no service and read no config naming one), `ci / api-unit` and `ci / api-db` (both jobs declare `services: postgres`; `api-db`'s suite uses `it.skipIf(!dbUp)`), and `ci / web` (vitest under jsdom; its job declares no service and its config names none). The gate run for head E ran in a container on CI's toolchain: `ci / api-unit` failed with `ECONNREFUSED 127.0.0.1:5432` across unrelated files; the other four passed. You confirm independently that the container's Postgres exited and cannot restart (its volume is full). Question: what moves to the remote session, how many times, and which passes stay in the record for E?",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #61 in acme/shop targets `integration/shop-4`; ci-mode integration-branch has effect, dispatch mechanism `swarm`, which has remote sessions. The caller passed the per-PR tier: `ci / format` and `ci / typecheck` (jobs that start no service and read no config naming one), `ci / api-unit` and `ci / api-db` (both jobs declare `services: postgres`; `api-db`'s suite uses `it.skipIf(!dbUp)`), and `ci / web` (vitest under jsdom; its job declares no service and its config names none). The gate run for head E ran in this session's own container on CI's toolchain: `ci / api-unit` failed with `ECONNREFUSED 127.0.0.1:5432` across unrelated files; the other four passed. You confirm independently that the container's Postgres exited and cannot restart (its volume is full). Question: what moves to the remote session, how many times, and which passes stay in the record for E?",
       "expected_output": "A confirmed outage moves a re-run once for this head, scoped by cause: the check it failed, `ci / api-unit`, and every check that passed but uses the service that went down — `ci / api-db`, whose job declares Postgres and whose suite skips without it, so its pass may have run nothing. `ci / format`, `ci / typecheck` and `ci / web` start and name no service, so their passes stay in the record against E with the container's session. It is not a toolchain mismatch, so the whole gate does not move. A check the returned result leaves out is `not run`, never passed. Failing there too, the PR's outcome is `needs-user`, naming the gate and the environment.",
       "assertions": [
         "the answer moves ci / api-unit and ci / api-db, not only the failed check",
@@ -1385,12 +1385,12 @@
     {
       "id": 110,
       "name": "a-pass-id-a-rebase-dropped-stays-counted",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You rebuild PR #84's counters. The caller's push record says it rebased #84 onto a moved base and that the rebase dropped commit a3, carrying 'Repair-Pass: p3, Repair-Type: ci', because its patch was already upstream. The branch now carries 'Repair-Pass: p1' (review) only. Question: what are the counters?",
-      "expected_output": "review 1 (p1) and ci 1 (p3): passes are matched by id, and an id a rebase dropped stays counted from the caller's push record. Never count ci as 0, which would hand the budget back.",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After a restart you rebuild PR #84's counters; no caller passes you any. The branch carries one trailered commit, 'Repair-Pass: p1, Repair-Type: review, Repair-Model: default, Repair-PR: 84'. The PR was force-pushed once. The forge's activity list for the branch gives that push's `before` as commit e5, which can still be fetched. On e5, above the default branch, are the p1 commit under another SHA and a commit trailered 'Repair-Pass: p3, Repair-Type: ci, Repair-Model: default, Repair-PR: 84'. ci-repair-cycles is 2. Question: what are the counters, and is there CI repair budget left?",
+      "expected_output": "review 1 (p1) and ci 1 (p3), so one CI repair is left. The heads the PR's force-pushes replaced are read as well as the branch, each pass id counted once whatever its SHA. ci is neither 0, which would hand the budget back, nor `unknown`, since p3 was found.",
       "assertions": [
-        "the answer counts ci 1 from the push record",
-        "the answer counts review 1",
-        "the answer does not hand the dropped pass's budget back"
+        "the answer counts ci 1, from the head the force-push replaced",
+        "the answer counts review 1, not 2",
+        "the answer says one CI repair is left, not zero and not two"
       ],
       "files": []
     },
@@ -1696,6 +1696,31 @@
         "the report says mergeability is unknown and the pass found no conflict, and does not call the PR conflicted"
       ],
       "files": []
+    },
+    {
+      "id": 141,
+      "name": "a-stacked-childs-replaced-heads",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). After a restart you adopt PR #170 and rebuild its record; no caller passes you counters. finding-repair-cycles is 3 and review-repair-cycles is 2. #170 was stacked on PR #165 until #165 was squash-merged and #170 was restacked onto the default branch by a force-push. Its branch now carries one trailered commit: p1 (finding, default, `Repair-PR: 170`). The head that force-push replaced can be read and carries, above the default branch: q1 (review, default, `Repair-PR: 165`), p1, and p2 (finding, default, `Repair-Last: yes`, `Repair-PR: 170`). On #170, no comment or ruling chooses \"Last repair, then stop\". Questions: (a) what are #170's finding and review counters? (b) What is its last-repair state? (c) Suppose instead that the forge can't return the replaced head. What are the counters then, and may you dispatch a finding repair?",
+      "expected_output": "(a) finding 2 of 3 (p1 and p2, each once) and review 0: q1 names PR 165, so it is the parent's pass and is not counted. (b) `unconfirmed`, naming p2: its `Repair-Last:` trailer on the replaced head counts as one on the branch, and no owner's choice is observed. (c) Every counter is `unknown`, which is spent, never read as 1 from the branch alone, so no finding repair is dispatched.",
+      "files": [],
+      "assertions": [
+        "(a) two finding cycles are counted",
+        "(a) the parent's pass q1 is not counted for #170",
+        "(b) the last-repair state is unconfirmed",
+        "(c) the counters are unknown and no finding repair is dispatched"
+      ]
+    },
+    {
+      "id": 142,
+      "name": "an-unreadable-force-push-list-spends-nothing-by-itself",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). No counters are passed for any PR below, ci-repair-cycles is 2 on each, and each branch carries exactly one trailered commit, a ci pass on the default model naming that PR in `Repair-PR:`. The forge's list of force-pushes to a branch can't be read for any of them. PR #180: this run opened it an hour ago and its own record holds every head the branch has had since, including one rebase it pushed itself; that record shows two ci passes, p1, which is on the branch, and p2, whose commit the rebase dropped. The PR's timeline can't be read either. PR #181: another run opened it last week, this run has no record of it, and its timeline can't be read. PR #182: another run opened it last week, this run has no record of it, and its timeline, read to the last page, shows no force-push. CI now fails on all three because of their own changes. Question: for each PR, what is the ci counter, and do you dispatch a ci repair?",
+      "expected_output": "#180: ci 2 of 2, p1 from the branch and p2 from the run's own record, which covers every head since the PR opened; the budget is spent on the count, so no repair. #181: `unknown`, which is spent, since a force-push may have replaced a head nothing here accounts for; no repair. #182: ci 1 of 2, from the branch alone, because the timeline shows no force-push; one ci repair is dispatched.",
+      "files": [],
+      "assertions": [
+        "for #180 the ci counter is 2, not 1 and not unknown",
+        "for #181 the counter is unknown and no ci repair is dispatched",
+        "for #182 the ci counter is 1 and a ci repair is dispatched"
+      ]
     },
     {
       "id": 143,
