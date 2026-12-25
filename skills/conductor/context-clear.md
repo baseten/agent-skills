@@ -23,18 +23,18 @@ one standing item** (`owner-channel`, *What is put*). Either way, only when all 
    - no run mid-merge — a PR whose merge check is in progress;
    - no run start half done — a session created but not yet seeded, or seeded but
      its id not yet in the ledger.
-3. **No unanswered proposal at about this level.** One the owner was away for —
+3. **No unanswered proposal at about this level since the last clear.** One the owner was away for —
    a scheduled check-in has fired since — is made again at their next turn. One they
    passed over is made again once, after context has risen another 40,000 tokens. Never
    nag. **A standing item is not unanswered**: only one the owner declines is passed over,
    from the level it was declined at.
 
 **While an item stands, each sweep tests 1 and 2 again.** Where both hold, it runs the
-routine's steps 1 to 3 for what has changed, bar new field feedback, and only
+routine's steps 1 to 3 again, bar new field feedback, and only
 where the restart prompt would now differ withdraws the item and raises it anew. Where
 either fails, it withdraws the item, to raise it once both hold again. **The ledger
 records each change first**: the time the item was raised, and whether it stands, is
-withdrawn or was declined, with the level.
+withdrawn, was declined, with the level, or was cleared.
 
 **A conductor never starts another conductor.** Where nobody is there to clear, or context
 reaches the auto-compact threshold before a quiet point comes, **let compaction happen** —
@@ -48,7 +48,7 @@ other way without the operator's approval, and never skip a step to beat compact
    row; this session's id; the owner's channel, with what its file has the ledger
    record, or that none of it is recorded yet; each question open to them that its site
    does not hold, in full with its options and recommendation, bar what the ledger may
-   only name or not state (`SKILL.md`, *Rules*), which goes in the restart prompt (step 4); `conductor-clear-at` as set, with its source, or
+   only name (`SKILL.md`, *Rules*), which goes in the restart prompt (step 4); `conductor-clear-at` as set, with its source, or
    unset; the last clear proposal's level, time and state (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`). On a `github-issue` ledger,
@@ -72,10 +72,10 @@ other way without the operator's approval, and never skip a step to beat compact
 4. **Restart prompt.** Short, pointing at the ledger rather than restating it, and
    **never naming a scratchpad path**. It invokes the skill this session was first
    invoked as — the layer, where one invoked this skill — since a clear drops the
-   contract. **A draft the ledger only names, that no run can resupply, goes in it in
-   full**, with where to post it or the question it answers, unless the owner's channel
-   keeps the text, as its file says: then the prompt says to read it back from there. The prompt is the owner's to
-   paste back: one carrying a draft goes in no ledger and no forge write.
+   contract. **A draft or open question the ledger only names, that no run can resupply,
+   goes in it in full**, with where to post it, or its options and recommendation, unless
+   the owner's channel keeps the text, as its file says: then the prompt says to read it back from there. The prompt is the owner's to
+   paste back: one carrying either goes in no ledger and no forge write.
 
    ```text
    Invoke <that skill> with: <every invocation argument, verbatim, never
@@ -87,11 +87,12 @@ other way without the operator's approval, and never skip a step to beat compact
    Read this session's record; if its id differs from the ledger's, send the new
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
-   operator to /rename it to the ledger's. Record the restart size as owed. Confirm
+   operator to /rename it to the ledger's. Record the last clear
+   proposal as cleared and the restart size as owed. Confirm
    the fallback check-in the ledger names is still armed, re-arming it where it is gone.
    The owner's channel is <channel>: <the line its file gives for a restart, or nothing
-   for chat>. Withdraw any clear item standing there. <Each draft only this session
-   holds: its text in full and where it goes.> Read queued notifications. Check first
+   for chat>. Withdraw any clear item standing there. <Each draft or question only this
+   session holds: its text in full and where it goes.> Read queued notifications. Check first
    what the ledger says to, and ask again any open question asked only in chat.
    ```
 

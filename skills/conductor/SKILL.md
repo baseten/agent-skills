@@ -503,9 +503,9 @@ moves is its link and that record.
 **The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
 measured restart size**, or 300,000 while none is measured. Compare it each sweep with
 `external_metadata.context_usage.used_tokens`. **The restart size is that figure at the
-first sweep after the turn that began this session or followed a `/clear`**; that turn's
-own sweep marks it owed in the ledger and compares nothing. Neither a compaction nor
-invoking this skill again changes it.
+first sweep after a turn that started this skill in an empty session**, a new one or one just
+cleared; that turn's own sweep marks it owed in the ledger and compares nothing. Nothing
+else measures it: not a compaction, nor this skill started or invoked again later in a session.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number is replaced by 60% of the threshold, and reported.
@@ -513,9 +513,9 @@ Otherwise no clear is proposed unasked, compaction is left to happen, and the re
 so once. **Where the record carries no context use, the report says once that it is
 unread**, and the routine runs when the operator asks.
 
-**Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
-the routine, and the field feedback it drafts (`references/field-feedback.md`). Only
-the operator can type `/clear`.
+**Over the clear point, asked for a clear, or with a clear item standing, read
+`context-clear.md`**: when to propose, the routine, and the field feedback it drafts
+(`references/field-feedback.md`). Only the operator can type `/clear`.
 
 **After a restart** where this session's id is not the ledger's, first send
 the new id to every run the ledger records, holding only a stale one's (*Rules*) and

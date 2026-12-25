@@ -39,7 +39,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 6102,
+      "budget": 6122,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -67,7 +67,7 @@
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
-      "budget": 1332,
+      "budget": 1342,
       "target": 3000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -183,7 +183,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3902,
+      "budget": 3910,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -259,7 +259,7 @@
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {
-      "budget": 1070,
+      "budget": 1075,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
@@ -275,7 +275,7 @@
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
-      "budget": 1274,
+      "budget": 1285,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

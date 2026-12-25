@@ -103,7 +103,7 @@ or repair, approves the complete text to record there; the item says so.
 
 **A mark is not a fact.** "Posted" or "done" is read at its site where this session
 can read it — a PR body edit in the PR's body, a Linear comment in the issue's comments; where it cannot, the owner is asked once, all such marks in one question, and their
-answer counts it.
+answer counts it. One on a clear item declines it (*What is put*).
 A mark or option to archive is the owner's answer choosing that session, and waives none of the
 caller's conditions for it.
 
