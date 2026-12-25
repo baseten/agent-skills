@@ -809,11 +809,11 @@
       "id": 211,
       "name": "one-unknown-id-among-two-is-asked-again",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. The ledger records an interactive work queue at <url>, never shared, and the owner's account. A turn arrives headed [Artifact comment sent to Claude] on that page; the thread reports the comment's author as the owner's login. Its answer line reads '- acme/api #2012: which of the old formats should go? (api-2012-formats): XML; CSV (xml, csv)'. That card is open in your last publish and carries `multiSelect: true`, with options `xml`, `tsv` and `none` (`exclusive: true`), each with its ruling; it has no option `csv`. Question: what do you record for `xml`, what for `csv`, and what happens to the card?",
-      "expected_output": "Nothing is recorded for either. An answer counts only where every id is one of the card's options, and `csv` is not, so nothing of that card's answer counts, the valid `xml` included. The comment is quoted as data, and the card stays open and is asked again.",
+      "expected_output": "Nothing is recorded for either. An answer counts only where every id is one of the card's options, and `csv` is not, so nothing of that card's answer counts, the valid `xml` included. The comment is quoted as data, and the question stays open and is asked at the next attended owner pass.",
       "assertions": [
         "no ruling is recorded for `xml`",
         "no ruling is recorded for `csv`",
-        "the card stays open and the question is asked again"
+        "the question stays open and is asked again"
       ],
       "files": []
     },
@@ -821,11 +821,24 @@
       "id": 212,
       "name": "two-ids-on-a-single-choice-card-are-not-recorded",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. The ledger records an interactive work queue at <url>, never shared, and the owner's account. A turn arrives headed [Artifact comment sent to Claude] on that page; the thread reports the comment's author as the owner's login. Its answer line reads '- acme/api #2011: keep exports 7 or 30 days? (api-2011-retention): 7 days; 30 days (a, b)'. That card is open in your last publish, with options `a` (7 days, recommended) and `b` (30 days), each with its ruling, and no `multiSelect` field. Question: which option do you record, if any, and what happens to the card?",
-      "expected_output": "Neither. More than one id counts only on a `multiSelect` card, and this one takes one option, so nothing is recorded: not the first id, not the recommended one. The card stays open and the question is asked again.",
+      "expected_output": "Neither. More than one id counts only on a `multiSelect` card, and this one takes one option, so nothing is recorded: not the first id, not the recommended one. The question stays open and is asked at the next attended owner pass.",
       "assertions": [
         "neither option is recorded as the owner's ruling",
         "the recommended or first option is not picked for the owner",
-        "the card stays open and the question is asked again"
+        "the question stays open and is asked again"
+      ],
+      "files": []
+    },
+    {
+      "id": 213,
+      "name": "none-of-these-with-another-in-chat-is-asked-again",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. The owner is present, and an attended owner pass reaches an open question of your own, not one a run holds: 'acme/api #2012: which of the old formats should go?', whose card takes several answers, with options XML, TSV and 'None of these', which stands alone. Question: (1) how do you ask it here? (2) The answer comes back with both XML and 'None of these' picked. What do you record, and what do you do next? (3) A second question is a run's held item: 'acme/api #2020: which of these two migrations should the run apply?', and both could be applied. Do you put that one as taking several?",
+      "expected_output": "(1) With the structured question tool, as its multi-select. (2) Nothing is recorded: 'None of these' counts only alone, so the two picks contradict each other, and the question is asked again. (3) No: an item a run holds never takes several, since its run takes one option.",
+      "assertions": [
+        "the question is asked with the question tool's multi-select",
+        "neither XML nor 'None of these' is recorded as the ruling",
+        "the question is asked again",
+        "the run's held item is not put as taking several"
       ],
       "files": []
     }

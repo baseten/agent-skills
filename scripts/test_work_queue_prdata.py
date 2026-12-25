@@ -942,6 +942,9 @@ def main():
                 ("a list as a single choice", multi({"choice": ["a", "b"]}, **one), "takes one option")):
             r = build(bad)
             assert r.returncode != 0 and "m1" in r.stderr and said in r.stderr, (label, r.stderr)
+        for ids in ([1, 2], ["a", "a"], ["a", ""], ["a", "b,c"]):
+            r = build(multi(status="open", options=[{"id": i, "label": "L", "ruling": "R"} for i in ids]))
+            assert r.returncode != 0 and "wrong on m1" in r.stderr, (ids, r.stderr)
         unruled = multi(status="open")
         del unruled["decisions"][0]["options"][1]["ruling"]
         r = build(unruled)

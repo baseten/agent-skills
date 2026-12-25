@@ -50,7 +50,11 @@ and one of these kinds:
 
 - **a decision** — one question, what makes it answerable, its options, each with one
   determinate meaning, and a recommendation (`references/operator-output.md`,
-  *Questions*). **An item offering *last repair, then stop* carries that option only
+  *Questions*). **One whose options can hold together** ("which of these should go?")
+  **takes several, and says so**: every option worth taking is marked recommended, not one
+  alone, and an option no other can join, such as "None of these", says that and counts
+  only alone. One where only one can hold never takes several, nor does an item a run holds,
+  since its run takes one option. **An item offering *last repair, then stop* carries that option only
   as "answer at <site>"**: no channel's answer chooses it;
 - **a draft the owner posts themselves**, from any surface — a held review-thread
   reply, a ruling or go left to them, a comment, a message, a PR body change the caller may not apply — in
@@ -69,7 +73,8 @@ and one of these kinds:
   clear happened**: while the session is uncleared, one declines it, as saying so in chat does.
 
 **In chat**, decisions are asked one at a time with the structured question tool where
-the owner is present, and the rest are the report's *Needs you*, a draft's text in
+the owner is present, one that takes several as its multi-select, and asked again where an
+option that stands alone comes back with another, and the rest are the report's *Needs you*, a draft's text in
 full where the caller lists it. With nobody present chat asks nothing; the items wait.
 
 ## Taking an answer in

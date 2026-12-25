@@ -184,8 +184,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
   Object.keys(picks).forEach(function (id) {
     var d = find(state.decisions, id);
     if (!d || d.status !== 'open') { delete picks[id]; return; }
-    // a rebuild can change a card's options under ticks not sent yet: ones that no longer fit are dropped, the note kept
-    if (many(d) && !fits(d, picks[id].choices)) delete picks[id].choices;
+    // a rebuild can change a card's options under ticks not sent yet: where any no longer fits, all go, the card says so and the note stays
+    if (many(d) && picks[id].choices && !fits(d, picks[id].choices)) { delete picks[id].choices; picks[id].dropped = true; }
   });
   function persist() { try { sessionStorage.setItem(KEY, JSON.stringify({ picks: picks, ticks: ticks })); } catch (e) {} }
 
@@ -278,7 +278,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       kids.push(h('div', { class: 'status', text: 'Answer this in the conductor session.' }));
     } else if (d.status === 'open') {
       var editable = mode === 'ready' && !sending;
-      if (multi) kids.push(h('div', { class: 'why', text: 'Tick every one that applies.' }));
+      if (multi) kids.push(h('div', { class: 'why', text: (pick && pick.dropped && !picked.length ? 'The options changed, so your ticks were cleared. ' : '') + 'Tick every one that applies.' }));
       kids.push(h('div', { class: 'opts', role: multi ? 'group' : 'radiogroup', 'aria-label': d.question }, (d.options || []).map(function (o) {
         return h('button', { type: 'button', class: 'opt', id: multi ? 'opt-' + d.id + '-' + o.id : null, role: multi ? 'checkbox' : 'radio', 'aria-checked': picked.indexOf(o.id) >= 0 ? 'true' : 'false', disabled: !editable,
           onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], multi ? { choices: tickOption(d, chosenIds(d, picks[d.id]), o) } : { choice: o.id }); persist(); render(); } },
@@ -567,10 +567,10 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
 
   function clean(s) { return String(s || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ''); }
 
-  // Plain text under 4 KiB that always carries every answer whole: card id, option id
-  // and label. When it would be too long, prose is shortened level by level — never an
+  // Plain text under 4 KiB that always carries every answer's card id and option ids whole,
+  // and its label where there is room. When it would be too long, prose is shortened level by level — never an
   // answer line cut off, which the conductor could not match to its card. A card that takes
-  // several names every option id, together at the line's end; `m` is what each of its labels gets.
+  // several names every option id, together at the line's end; `m` is what each of its labels gets, nothing at the last level.
   var LEVELS = [{ q: 160, l: 160, m: 80, n: 600, t: 80 }, { q: 80, l: 80, m: 40, n: 200, t: 40 }, { q: 40, l: 60, m: 20, n: 0, t: 0 }, { q: 0, l: 40, m: 0, n: 0, t: 0 }];
   function commentText(next, ids, at, aids) {
     aids = aids || [];

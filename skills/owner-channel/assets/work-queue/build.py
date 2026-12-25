@@ -15,11 +15,13 @@ cannot show that nobody edited them after.
 
 **A decision with `multiSelect` true takes a list.** Its answer holds `choices`, where any
 other card's holds `choice`. One in the other card's form is refused, and so is a list
-that is empty, names an option the card lacks, names one twice, or joins an `exclusive`
+that
+is empty, names an option the card lacks, names one twice, or joins an `exclusive`
 option with another. An answer holding neither, as one the owner gave in their own words,
 builds, unless the card is still `answered`, a state only the page's own pick sets. A
 single choice is not checked against its options: it never was, and a page in use has to
-build with the answers already saved on it.
+build with the answers already saved on it. Such a card's option ids are checked before
+anyone answers: each a string of its own with no comma, since the comment joins them with one.
 
 **A state built from an earlier turn is refused.** Every merge row and "Your PRs"
 item carries `prdataReadAt`, the time prdata.py read that PR, copied by mergeq.py
@@ -122,6 +124,19 @@ if st.get("interactive") is True:
         raise SystemExit("refused: on an interactive page every option of an open decision "
                          "carries its ruling (work-queue.md, Building it); missing on "
                          + ", ".join(unruled))
+
+
+def misnamed(d):
+    """Whether a card that takes several has option ids an answer could not name."""
+    ids = [o.get("id") for o in d.get("options") or []]
+    return d.get("multiSelect") is True and (
+        any(not isinstance(i, str) or not i.strip() or "," in i for i in ids) or len(set(ids)) != len(ids))
+
+
+named = [str(d.get("id")) for d in st.get("decisions") or [] if misnamed(d)]
+if named:
+    raise SystemExit("refused: a multiSelect decision's option ids are strings, each its own, with no "
+                     "comma (work-queue.md, Answers); wrong on " + ", ".join(named))
 
 
 def misanswered(d):

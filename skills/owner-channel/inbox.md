@@ -18,7 +18,7 @@ not the owner is present:
 
 | item | card |
 |---|---|
-| a decision | `decision`, its options as put |
+| a decision | `decision`, its options as put; one that takes several is asked in chat instead, unless the server's card takes several |
 | a session to archive | `decision`, its options *archive it* and *leave it open* |
 | an owner step, a tidy-up, a failure to clear | `owner_step` |
 | a draft the owner posts themselves | `post`, with the exact text and the link to post at |
