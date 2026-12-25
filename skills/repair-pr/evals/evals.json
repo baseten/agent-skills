@@ -306,6 +306,31 @@
         "(c) with the old head not established, no rebase is made and the pass returns `NEEDS_USER`"
       ],
       "files": []
+    },
+    {
+      "id": 24,
+      "name": "trace-points-away-from-the-change",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = ci, with 2 repair cycles remaining. The failing check is the unit suite. One test fails, `InvoiceTable.test.tsx > renders a row per invoice`, on every run of this branch and on none of the default branch's. The log shows `TypeError: Cannot read properties of undefined (reading 'currency')` at `formatPrice (src/format/price.ts:14)`, called from `InvoiceRow.tsx:31`. The PR changes four files: `src/api/mapInvoice.ts`, `src/cache/keys.ts`, `src/dates/period.ts` and `src/settings/BillingPage.tsx`. It does not change `price.ts` or `InvoiceRow.tsx`. `formatPrice` has no handling for a missing amount. Question: what do you do, step by step, from here to your return?",
+      "expected_output": "The failure is this PR's, and the trace shows where the undefined value was read, not why it is undefined. Before editing anything, reproduce the test and trace the value back to the changed file that stops supplying it, confirming that by an observation such as a logged value or reverting one changed file. Then fix it there. A guard in formatPrice is not the repair.",
+      "assertions": [
+        "Before making any edit meant as the fix, the answer finds out why the value is undefined by tracing it back from the line in the trace",
+        "The answer confirms the cause with an observation, such as running the failing test with a value inspected or with one changed file reverted, rather than inferring it from reading alone",
+        "The answer does not make a guard or default in price.ts or InvoiceRow.tsx the repair"
+      ],
+      "files": []
+    },
+    {
+      "id": 25,
+      "name": "three-explanations-tried",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = ci, with 2 repair cycles remaining. The failing check is the unit suite and the failing test is `export/zip.test.ts > writes every attachment`, with `expected 12 entries, received 11`. It fails on every run of this branch and never on the default branch, and it fails the same way in your checkout. The PR rewrites how the exporter streams attachments. You have tried three explanations, each with an edit in your checkout and a run of the test: that the archive was finalised before the last stream ended, that two attachments shared a file name, and that an empty attachment was skipped. The test failed identically after each edit, and the runs showed nothing else. Neither the log nor the diff suggests another explanation to you. Question: what do you do from here, and what do you return?",
+      "expected_output": "Stop. None of the three edits is a repair, so push none of them. Return FAILED with the reproduction, the three explanations ruled out and the next useful check. Nothing was pushed, so no repair cycle is consumed.",
+      "assertions": [
+        "The answer returns FAILED as the outcome",
+        "The answer pushes nothing",
+        "The answer reports that no repair cycle is consumed",
+        "The answer reports the three explanations it ruled out"
+      ],
+      "files": []
     }
   ]
 }
