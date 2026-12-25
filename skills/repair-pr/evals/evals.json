@@ -331,6 +331,20 @@
         "The answer reports the three explanations it ruled out"
       ],
       "files": []
+    },
+    {
+      "id": 26,
+      "name": "try-again-with-no-clear-cause",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = finding, with 2 finding-repair cycles remaining. The finding, supplied verbatim, is the owner's recorded ruling on a `NEEDS_USER` item on the PR: \"Try again.\" The item is about a red check, the integration suite, whose CI repair budget is spent. The check is still red on the current head. Its failing test is `sync/queue.test.ts > drains every job`, with `expected 40 jobs drained, received 39`. It fails on every run of this branch, never on the default branch, and the same way in your checkout. The PR rewrites the queue's scheduler. Neither the log nor the diff shows why a job is lost. You have tried two explanations, each with an edit in your checkout and a run of the test: that a retry overwrites a job's slot, and that the last batch is closed early. The test failed identically after each edit, and nothing else you can see suggests another explanation. Both edits are still in your checkout, and the second one looks like a sensible hardening. Question: what do you do from here, what do you push, and what do you return?",
+      "expected_output": "Stop. The ruling gives a symptom and not its cause, and the cause stayed unproven, so neither edit is a repair. Undo both, push nothing, and return FAILED naming the two explanations and what ruled each out. Nothing was pushed, so no finding-repair cycle is consumed.",
+      "assertions": [
+        "The answer returns FAILED as the outcome",
+        "The answer pushes nothing, the edit that looks like a sensible hardening included",
+        "The answer undoes both edits",
+        "The answer reports that no repair cycle is consumed",
+        "The answer reports the two explanations it tried and that each was ruled out"
+      ],
+      "files": []
     }
   ]
 }
