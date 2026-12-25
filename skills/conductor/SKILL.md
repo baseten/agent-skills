@@ -67,7 +67,7 @@ ledger found, it says so and stops.
 2. **Sweeps at the turn's end, once, where it changed *Needs you*, or took in an answer
    or a deferred outcome** — as `status` does, with its ledger update and its showing.
    Other changes wait for the next sweep. **Never hand-patch the ledger or the channel
-   in a sweep's place** (a ledger comment's record and link are no such patch: *7. Ledger*), and
+   in a sweep's place** (a ledger comment's record and link, and a replaced check-in's id and time, are no such patch: *7. Ledger*), and
    never defer a showing to the owner's return.
 3. **Reports** (*Report*).
 
@@ -75,10 +75,9 @@ ledger found, it says so and stops.
 reports of a PR merged or closed — no owner message, answer, deferred outcome or
 executed go in it — verifies each and **pulls the one fallback check-in forward** to 5
 minutes out, at any hour (`references/wake-budget.md`, *A conductor's fallback
-sweep*): replacing it, arming it where none is armed, leaving one due sooner; where the
+sweep*): replacing it, arming it where none is armed, leaving one due sooner, the new id and time alone put in the ledger; where the
 runtime cannot cancel the pending one, it sweeps at once. Its reply is the quiet-turn
-line naming when the sweep runs. That firing sweeps them all, with one ledger write and
-one showing. Any other event before it fires sweeps at once.
+line naming when the sweep runs. That firing sweeps them all, with one showing. Any other event before it fires sweeps at once.
 
 ## Configuration
 
@@ -271,7 +270,7 @@ hand-over, which no later report moves; then the PR is a *Needs you* item.
 person submitted on one** — not a bot's, nor a write recorded as this skill's or a run's —
 its open items, a pending go's condition, or a reviewer's or planner's state. **The
 prompt is the liveness guard, the skill this session was invoked as and the ledger's URL,
-and never state**, bar while the ledger cannot be written. A firing compares against the
+and never state**, bar while the ledger cannot be read or written. A firing compares against the
 ledger, which each sweep updates before it re-arms (*7. Ledger*); a delta it does not
 record, such as a review or a CI conclusion, is new where it is later than the start of
 the last sweep that read its PR or branch.
@@ -287,7 +286,7 @@ owner chose on the channel included: that waits for the next attended turn.
 # 2. Ask
 
 **Ask a run for its status only where the owner asked for status, a `status` turn
-included, or its session record and the forge cannot show its state.** One request per run, and never wait or poll for a reply.
+included, or its session record and the forge cannot show its state, or a held reply's text is needed and is nowhere this session can read.** One request per run, and never wait or poll for a reply.
 
 ```text
 Status request from conductor <this session id> for the owner. Reply with

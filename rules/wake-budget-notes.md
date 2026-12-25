@@ -52,7 +52,7 @@ One consequence is worth stating: a wake that could not read never clears the co
 
 ## A watch kept past a settled result
 
-**Why this watch takes the same budget, and ends at the merge (#301):** its schedule, 40 minutes then every 4 hours, already stopped at its second cold wake; it now says so through the one budget rather than a count of its own, so a longer idle window, which makes the first step cold too, stops it a wake sooner. The audited worker also kept waking after its PR merged, to check what the merge had started. That check belongs to whoever owns the next step — the orchestrator holding an integration branch, the owner, a deploy's own alerting — and a settled run's watch arms nothing for it.
+**Why this watch takes the same budget, and ends at the merge (#301):** its schedule, 40 minutes then every 4 hours, already stopped at its second cold wake; it now says so through the one budget rather than a count of its own, so a longer idle window, which made the first step cold too until #394 capped it at 50 minutes, stopped it a wake sooner. The audited worker also kept waking after its PR merged, to check what the merge had started. That check belongs to whoever owns the next step — the orchestrator holding an integration branch, the owner, a deploy's own alerting — and a settled run's watch arms nothing for it.
 
 **Why a separate, shorter schedule (#183, owner's ruling):** after settle the run waits on a human reviewer, not on CI. Twenty minutes is too eager for that, and eight wakes is longer than anyone waits for a review to be noticed. About 50 minutes, then every 4 hours, three times, covers a working afternoon and stops. It is still a bounded budget with the same unproductive-wake rules, so protected rule 9 holds.
 
