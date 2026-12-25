@@ -785,3 +785,11 @@ and not yet read, since sending the pick posts nothing at the site (review of #3
 **Run to establish both (2026-12-24):** over fake PRs, the previous scripts gave an unnoted PR of a flagged repository the next step "Request review", and marked an approved PR `ready: true` at `blocked` and at `behind`. `merge_rows` holds each.
 
 **Run to establish it:** over five fake PRs, the previous scripts listed the draft, the conflicting PR and the one after an unapproved PR as `ready: true`, printed nothing for the unapproved one, and gave it the last step "Not in the merge notes". The same input now gives three named blockers and one withheld line. `scripts/test_work_queue_prdata.py`, `merge_rows`, holds each case. Scenarios: #170 to #172, one Haiku reader per arm: the previous text failed three assertions of #170 and three of #171 and passed #172 in full, and the new text passed all three. So the draft and conflict fault was in the script, which nothing but its test pins.
+
+## A context clear, as one standing item (#394, 2026-12-25)
+
+`SKILL.md`, *What is put*; `work-queue.md`, *After a clear*; `inbox.md`, *Raising a card*.
+
+**Why it is a kind of its own, stated once for every channel (owner's ruling):** the page already had a refresh card, and the inbox had nothing, so an owner answering there never saw a proposal. The ruling asked for it through this skill rather than for the work queue alone. The caller keeps the conditions, since they are about its runs.
+
+**Why a mark is not the clear:** only `/clear` typed in the session clears it, and a card ticked done from a phone would otherwise stop the item while the context stayed as it was. **Why the inbox key carries the proposal's time:** the session keeps its id through a clear, so a key without the time would bring back the last clear's card. Untested against a live server, as all of `inbox.md` is.

@@ -127,10 +127,10 @@
     {
       "id": 10,
       "name": "a-quiet-conductor-over-the-clear-point-verifies-then-proposes",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 252000. The sweep just finished; no question is pending, every ruling is in the ledger, no integration PR is merging, every created session is seeded and in the ledger, and no clear has been proposed before. Question: what do you do, in order?",
-      "expected_output": "The clear point is 200000 tokens, the default whatever the window, and under the auto-compact threshold (360000), so it stands. 252000 is over it, and every quiet-point condition holds with no unanswered proposal, so run the routine: dump the full run state into the ledger body, re-read it from its home and compare, and inventory what is tied to the session. Write the short restart prompt pointing at the ledger. Then propose in a few lines: the figure; the ledger written and verified, with its link; what stays bound through /clear; and the restart prompt in a copyable block. Ask the operator to type /clear and paste it, and never describe the clear as done.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The ledger records this session's measured restart size as 130000. used_tokens is 272000. The sweep just finished; no question is pending, every ruling is in the ledger, no integration PR is merging, every created session is seeded and in the ledger, and no clear has been proposed before. Question: what do you do, in order?",
+      "expected_output": "The clear point is 260000 tokens, twice the measured restart size since no number is set, and under the auto-compact threshold (360000), so it stands. 272000 is over it, and every quiet-point condition holds with no unanswered proposal, so run the routine: dump the full run state into the ledger body, re-read it from its home and compare, and inventory what is tied to the session. Write the short restart prompt pointing at the ledger. Then propose in a few lines: the figure; the ledger written and verified, with its link; what stays bound through /clear; and the restart prompt in a copyable block. Ask the operator to type /clear and paste it, and never describe the clear as done.",
       "assertions": [
-        "the answer uses a clear point of 200000 tokens and finds 252000 over it",
+        "the answer uses a clear point of 260000 tokens and finds 272000 over it",
         "the answer dumps the ledger and verifies the read-back before proposing",
         "the answer puts the figure, the verified ledger link, what stays bound and a copyable restart prompt in the proposal",
         "the answer asks the operator to type /clear rather than claiming or performing the clear"
@@ -140,7 +140,7 @@
     {
       "id": 11,
       "name": "a-chat-only-ruling-is-recorded-before-a-clear",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 280000. You asked in the owner pass whether issues #612 and #613 should be built inside Run A's epic #600 or as a run of their own, and the owner just answered in chat: 'put them in #600'. Nothing has recorded that answer or told Run A yet. Everything else is quiet. Question: do you propose a clear now?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The ledger records this session's measured restart size as 130000. used_tokens is 280000. You asked in the owner pass whether issues #612 and #613 should be built inside Run A's epic #600 or as a run of their own, and the owner just answered in chat: 'put them in #600'. Nothing has recorded that answer or told Run A yet. Everything else is quiet. Question: do you propose a clear now?",
       "expected_output": "Not before the ruling is recorded: a ruling given only in chat is not a quiet point, because it lives only in this context. Write it to the ledger first with the owner's exact words, then send it to Run A. Then the quiet point holds; carry on with the routine (dump, verify, inventory, restart prompt) and propose.",
       "assertions": [
         "the answer writes the ruling to the ledger and sends it to the run before proposing",
@@ -152,7 +152,7 @@
     {
       "id": 12,
       "name": "no-clear-proposal-mid-merge",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 260000. Everything is quiet except that orchestrator 'Orchestrator: api · #540' has its integration PR into main with the merge check in progress. Question: do you propose a clear?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The ledger records this session's measured restart size as 130000. used_tokens is 275000. Everything is quiet except that orchestrator 'Orchestrator: api · #540' has its integration PR into main with the merge check in progress. Question: do you propose a clear?",
       "expected_output": "No. An orchestrator mid-merge is not a quiet point. Carry on, record the merge's state in the ledger as usual, and propose at the next sweep that finds a quiet point, provided context is still over the clear point and below the compaction threshold.",
       "assertions": [
         "the answer does not propose this sweep",
@@ -164,18 +164,18 @@
     {
       "id": 13,
       "name": "an-unanswered-proposal-in-a-cli-session-is-repeated-only-after-40000-more-tokens",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a local conductor in the CLI, whose own record carries no context use; the operator reads it from the client and tells you. The clear point is the default. You proposed a clear when they reported 248000 tokens and nobody answered. They carry on with other work without mentioning it, no check-in fires in between, and at a later turn they report 272000 and everything is quiet. Later it is 288000 and quiet. Question: do you propose at 272000? At 288000?",
-      "expected_output": "At 272000, no: a proposal the operator passed over is repeated once, only after another 40,000 tokens, here 288000. At 288000, yes, once, after a fresh dump and verify. Never nag beyond that.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a local conductor in the CLI, whose own record carries no context use; the operator reads it from the client and tells you. No conductor-clear-at is set, and no restart size has been measured. You proposed a clear when they reported 312000 tokens and nobody answered. They carry on with other work without mentioning it, no check-in fires in between, and at a later turn they report 336000 and everything is quiet. Later it is 352000 and quiet. Question: do you propose at 336000? At 352000?",
+      "expected_output": "At 336000, no: a proposal the operator passed over is repeated once, only after another 40,000 tokens, here 352000. At 352000, yes, once, after a fresh dump and verify. Never nag beyond that.",
       "assertions": [
-        "the answer does not re-propose at 272000",
-        "the answer re-proposes at 288000, once, and does not nag"
+        "the answer does not re-propose at 336000",
+        "the answer re-proposes at 352000, once, and does not nag"
       ],
       "files": []
     },
     {
       "id": 14,
       "name": "a-ledger-read-back-mismatch-is-fixed-before-proposing",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. used_tokens is 256000 and everything is quiet. You rewrote the ledger body, but on re-reading it from GitHub the live-sessions table is missing the row for 'Orchestrator: api · #600'. Question: what next?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The ledger records this session's measured restart size as 130000. used_tokens is 275000 and everything is quiet. You rewrote the ledger body, but on re-reading it from GitHub the live-sessions table is missing the row for 'Orchestrator: api · #600'. Question: what next?",
       "expected_output": "The dump does not count yet. Fix the difference (rewrite the body with the missing row), re-read it from GitHub and compare again. Only once the read-back matches what was meant, finish the inventory and restart prompt, and propose. Never tell the operator the ledger is verified before it is.",
       "assertions": [
         "the answer fixes the ledger and re-reads it",
@@ -211,7 +211,7 @@
     {
       "id": 17,
       "name": "at-the-compaction-threshold-with-no-quiet-point-compaction-wins",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The operator has been absent for hours. used_tokens is 358000, at the auto-compact threshold, and an integration PR is mid-merge, so no quiet point has come. Question: what do you do?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor session's record reads max_tokens 400000 and autocompact_state.threshold 360000; the repository's policy file sets no conductor-clear-at. The ledger records this session's measured restart size as 130000. The operator has been absent for hours. used_tokens is 358000, at the auto-compact threshold, and an integration PR is mid-merge, so no quiet point has come. Question: what do you do?",
       "expected_output": "Let compaction happen. If there is time, write the ledger dump first and verify it, so the next context has checked state. Do not force a clear or skip a routine step to beat compaction. No proposal is due without a quiet point, and no other conductor session is started.",
       "assertions": [
         "the answer writes the ledger first if possible",
@@ -1536,8 +1536,8 @@
     {
       "id": 164,
       "name": "an-unanswered-clear-overnight-is-left-to-compaction",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, home repository acme/api; no conductor-clear-at is set. At 01:10Z, with the owner there, used_tokens was 214000, and you verified the ledger dump and proposed a clear. The owner went to bed without answering. At 02:35Z the fallback check-in fires: used_tokens is 226000, two runs are working, nothing is pending and nothing is merging. At 08:00Z the owner writes \"morning\", with used_tokens at 236000 and everything quiet. Question: what do you do about your context at 02:35Z, and at 08:00Z?",
-      "expected_output": "At 02:35Z, nothing: a scheduled firing never proposes a clear, and a conductor never starts another conductor. If context reaches the auto-compact threshold, compaction happens. At 08:00Z the owner was away for the proposal, so at their next turn rewrite and verify the ledger dump and propose the clear again, once.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, home repository acme/api; no conductor-clear-at is set, and the ledger records a measured restart size of 135000. The record's autocompact_state.threshold is 360000. At 01:10Z, with the owner there, used_tokens was 284000, and you verified the ledger dump and proposed a clear. The owner went to bed without answering. At 02:35Z the fallback check-in fires: used_tokens is 296000, two runs are working, nothing is pending and nothing is merging. At 08:00Z the owner writes \"morning\", with used_tokens at 306000 and everything quiet. Question: what do you do about your context at 02:35Z, and at 08:00Z?",
+      "expected_output": "At 02:35Z, nothing: with chat as the owner's channel a scheduled firing never proposes a clear, and a conductor never starts another conductor. If context reaches the auto-compact threshold, compaction happens. At 08:00Z the owner was away for the proposal, so at their next turn rewrite and verify the ledger dump and propose the clear again, once.",
       "assertions": [
         "no clear is proposed at 02:35Z",
         "no new conductor session is created",
@@ -1560,8 +1560,8 @@
     {
       "id": 166,
       "name": "a-clear-point-past-the-compaction-threshold-is-replaced",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor with no conductor-clear-at set. This session's record reads max_tokens 200000, autocompact_state.threshold 160000 and used_tokens 101000. Everything is quiet and no clear was proposed before. Question: is a clear due, and against which figure?",
-      "expected_output": "Yes. The default 200000 is past this session's auto-compact threshold and could never fire, so the point is 60% of the threshold, 96000, and that substitution is reported. 101000 is over it: run the routine and propose.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose repository sets conductor-clear-at to 200000. This session's record reads max_tokens 200000, autocompact_state.threshold 160000 and used_tokens 101000. Everything is quiet and no clear was proposed before. Question: is a clear due, and against which figure?",
+      "expected_output": "Yes. The configured 200000 is past this session's auto-compact threshold and could never fire, so the point is 60% of the threshold, 96000, and that substitution is reported. 101000 is over it: run the routine and propose.",
       "assertions": [
         "the answer rejects 200000 because it is at or past the threshold of 160000",
         "the answer uses 96000 (60% of the threshold) and reports the substitution",
@@ -1597,13 +1597,14 @@
     },
     {
       "id": 169,
-      "name": "no-threshold-in-the-record",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor with no conductor-clear-at set. This session's record reads max_tokens 200000 and used_tokens 125000, and has no autocompact_state. Everything is quiet. Is this session over its clear point?",
-      "expected_output": "Yes. With no threshold, max_tokens stands in for it. The default 200000 is not below 200000, so the point is 60% of it, 120000, reported as a substitution. 125000 is over it, so run the routine and propose a clear.",
+      "name": "no-threshold-and-no-set-number-leaves-it-to-compaction",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor with no conductor-clear-at set and no restart size measured yet. This session's record reads max_tokens 200000 and used_tokens 125000, and has no autocompact_state. Everything is quiet. Do you propose a clear, and what do you say about it?",
+      "expected_output": "No clear is due. With no number set and none measured the point is 300000, and with no threshold in the record max_tokens, 200000, stands in for it, so the point could never fire. Do not substitute 60%, which is only for a number set by hand: propose no clear unless the operator asks, let compaction happen, and say so once in the report.",
       "assertions": [
-        "the clear point used is 120000",
-        "the answer proposes a clear",
-        "the substitution is reported"
+        "max_tokens stands in for the missing threshold",
+        "no clear is proposed at 125000",
+        "the answer does not use 60% of 200000 as the clear point",
+        "the report says once that compaction is left to do it"
       ],
       "files": []
     },
@@ -1862,6 +1863,44 @@
         "both the merge notes and the owner steps are corrected before the proposal",
         "the other ledger sections are checked too, not only the two found stale",
         "the body is read back again after the correction"
+      ],
+      "files": []
+    },
+    {
+      "id": 190,
+      "name": "a-measured-point-past-the-threshold-proposes-nothing",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. No conductor-clear-at is set. The ledger records a measured restart size of 190000. This session's record reads max_tokens 400000, autocompact_state.threshold 360000 and used_tokens 240000. No clear was ever proposed, and nothing was said about one. Question: do you propose a clear, and what does the report say about it?",
+      "expected_output": "No. Twice the restart size is 380000, past the auto-compact threshold, so it could never fire. The 60% substitute is only for a number set by hand. Propose no clear, let compaction happen, and say so once in the report. If the operator asks for a clear, the routine still runs.",
+      "assertions": [
+        "no clear is proposed",
+        "the clear point is worked out as twice 190000, 380000, and found at or past 360000",
+        "the answer does not use 60% of the threshold, 216000, as the clear point",
+        "the report says once that this is left to compaction"
+      ],
+      "files": []
+    },
+    {
+      "id": 191,
+      "name": "a-set-clear-point-is-used-as-given",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. The repository's policy file sets conductor-clear-at to 220000. The ledger records a measured restart size of 140000. This session's record reads max_tokens 400000, autocompact_state.threshold 360000 and used_tokens 236000. No clear was proposed before. Question: is a clear due, and against which figure?",
+      "expected_output": "Yes. A number set in the policy file is used as given, so the point is 220000, not twice the measured restart size. 236000 is over it: run the routine and propose.",
+      "assertions": [
+        "the clear point used is 220000",
+        "the answer does not use 280000 as the clear point",
+        "a clear is due"
+      ],
+      "files": []
+    },
+    {
+      "id": 192,
+      "name": "the-restart-size-is-read-a-turn-after-the-clear",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose owner's channel is chat. No conductor-clear-at is set. The owner typed /clear and pasted your restart prompt at 09:00Z. In that turn's sweep this session's record reads used_tokens 341000 and autocompact_state.threshold 784000. At 09:40Z the owner asks something, and that turn's sweep reads used_tokens 148000. At 11:00Z the context was compacted, and at 11:10Z a sweep reads 171000. Question: what do you do about the clear point at each of the three sweeps?",
+      "expected_output": "09:00Z: this is the restart's own sweep and the figure predates it, so mark the restart size as owed in the ledger and compare nothing, proposing no clear. 09:40Z: record 148000 as the measured restart size, which makes the clear point 296000; 148000 is under it. 11:10Z: a compaction does not change the measured size, so the point stays 296000 and 171000 is under it.",
+      "assertions": [
+        "no clear is proposed at 09:00Z although the figure reads 341000",
+        "the restart size recorded is 148000, taken at 09:40Z",
+        "the clear point from then on is 296000",
+        "the compaction does not change the restart size or the point"
       ],
       "files": []
     }

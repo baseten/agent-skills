@@ -215,8 +215,8 @@ thread.
 
 ## Publishing
 
-- **What publishes**: a report whose *Needs you* changed, emptied included, or a PR
-  item's links, draft count or steps; every `status` turn and every scheduled firing,
+- **What publishes**: a report whose *Needs you* changed, emptied included, a clear item
+  raised, changed or withdrawn, or a PR item's links, draft count or steps; every `status` turn and every scheduled firing,
   changed or not; and every turn that takes in a submission or a deferred outcome
   (*Answers*). It goes to the URL the ledger records. **Any sweep that finds no
   work-queue URL in the ledger builds and publishes the first page that turn**,
@@ -353,8 +353,11 @@ question naming every such session.
 **The caller's restart prompt carries one line for the page.** Where the ledger records
 its URL: "Re-read the work queue's watch (ArtifactComments, watch, no url) and record
 interactive or read-only beside its URL." Where it records none: "Build the work queue
-first and record its URL in the ledger." A clear's proposal also goes on the page's
-refresh card: the prompt, the reason and this session's link, until the next build.
+first and record its URL in the ledger."
+
+**A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: the
+prompt, the reason with the context figure, and this session's link, in every build while
+it stands and in none after.
 
 **The restart reads the live page only for a draft's text the ledger does not
 hold** — one a `github-issue` ledger only names — that no run can resupply, a held

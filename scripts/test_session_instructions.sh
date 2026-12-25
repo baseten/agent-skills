@@ -59,6 +59,24 @@ PY
 then ok=0; fi
 report "hooks.json runs the hook script" $ok
 
+# The reminder runs after a compaction and at no other start.
+ok=1
+if python3 - "$ROOT/hooks/hooks.json" <<'PY'
+import json, sys
+h = json.load(open(sys.argv[1]))["hooks"]["SessionStart"]
+hits = [e.get("matcher") for e in h for x in e["hooks"]
+        if "hooks/after-compaction.sh" in x["command"]]
+assert hits == ["compact"], hits
+PY
+then ok=0; fi
+report "hooks.json runs the compaction reminder on compact alone" $ok
+
+# It prints even where CLAUDE.md carries the rules, which do not say this.
+ok=1
+if HOME="$TMP/home" CLAUDE_CONFIG_DIR="$TMP/block" bash "$ROOT/hooks/after-compaction.sh" > "$TMP/out6" \
+   && [ "$(wc -l < "$TMP/out6")" -eq 1 ] && grep -q 'SKILL\.md' "$TMP/out6"; then ok=0; fi
+report "the compaction reminder prints one line" $ok
+
 echo
 if [ $FAILED -eq 0 ]; then echo "ALL PASS ($PASS)"; exit 0; fi
 echo "$FAILED FAILED, $PASS passed"; exit 1

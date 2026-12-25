@@ -1,16 +1,15 @@
 # conductor — context clear
 
-Part of `conductor`'s contract, read once this session's context is over its
-clear point, or the operator asks for a clear (`SKILL.md`, *8. Context clear*),
-before a clear is proposed. `SKILL.md` points here from
-*8. Context clear*, and `runtime-local.md` for the restart prompt; its rules assume
-`SKILL.md` has been read. The reasoning is in `NOTES.md`, under *8. Context
-clear*.
+Part of `conductor`'s contract, read before a clear is proposed (`SKILL.md`,
+*8. Context clear*); `runtime-local.md` points here for the restart prompt. Its
+rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under
+*8. Context clear*.
 
 ## When to propose
 
-**Propose only in an attended turn, never a scheduled firing or a `status` one, and only
-when all three hold:**
+**Where the owner's channel is chat, propose only in an attended turn, never a scheduled
+firing or a `status` one. On any other channel, any turn may, those two included, as its
+one standing item** (`owner-channel`, *What is put*). Either way, only when all three hold:
 
 1. **Context is over the clear point** (`SKILL.md`, *8. Context clear*), or the operator
    asked.
@@ -27,12 +26,18 @@ when all three hold:**
 3. **No unanswered proposal at about this level.** One the owner was away for —
    a scheduled check-in has fired since — is made again at their next turn. One they
    passed over is made again once, after context has risen another 40,000 tokens. Never
-   nag.
+   nag. **On a channel outside the chat the standing item is the proposal**: it waits
+   there, never repeated in chat, and only the owner declining it is passing it over.
+
+**While an item stands, each sweep tests 1 and 2 again.** Where both hold, it runs the
+routine's steps 1 to 4 for what has changed and refreshes the item; where either fails, it
+withdraws the item until both hold again.
 
 **A conductor never starts another conductor.** Where nobody is there to clear, or context
 reaches the auto-compact threshold before a quiet point comes, **let compaction happen** —
 writing and verifying the ledger first if there is time.
-Never force a clear, and never skip a step to beat compaction.
+Otherwise never clear or compact without the operator's approval, and never skip a step to
+beat compaction.
 
 ## The routine
 
@@ -40,7 +45,8 @@ Never force a clear, and never skip a step to beat compaction.
    and next step; each run's session id, last known PR or head, and whether it answered this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
    record, or that none of it is recorded yet; each question still open to them, in full with its options and
-   recommendation, unless its site or the owner's channel holds that, or the ledger may only name it (step 4 carries it); the resolved `conductor-clear-at` and its source; the
+   recommendation, unless its site or a channel outside the chat holds that, or the ledger
+   may only name it (step 4 carries it); the resolved `conductor-clear-at` and its source; the
    last clear proposal's level and time, if unanswered (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`). On a `github-issue` ledger,
@@ -91,13 +97,6 @@ Never force a clear, and never skip a step to beat compaction.
    a clear — its id, its check-ins and PR subscriptions, and runs' `send_message`
    or `SendMessage` target, with messages arriving meanwhile queued — and that the restart prompt
    checks the id rather than assuming it; and the restart prompt in a copyable
-   block, on the owner's channel too where its file says so. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
+   block, and on the owner's channel where that is outside the chat. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
    is the approval.** Never describe the clear as done before it happens.
 6. **Declined or unanswered** — carry on. The dump is still the latest verified state.
-
-## Never
-
-- clear or compact without the operator's approval — the auto-compact fallback
-  above aside;
-- start another conductor;
-- count an unverified dump as written.

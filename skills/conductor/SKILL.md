@@ -6,18 +6,14 @@ description: The owner's daily view and portfolio scheduler over a configured se
 # Conductor
 
 **After every compaction, before anything else, read this file whole from disk, then the
-ledger from its home**, then each file beside it, and the owner's channel's, that the turn's
-next step needs. A compaction brings back only a skill's first part, and its summary is
-nobody's checked state.
+ledger from its home**, then each file beside it, and the owner's channel's, that the next
+step needs: only a skill's first part comes back, and the summary is not checked state.
 
-A configured set of repositories, several runs, one owner. A **run** is a
+A **run** is a
 `backlog-orchestrator` run over an epic, or a single-issue `implement-issue` run —
 `ship-branch` is that skill's entry for a branch without a PR. A **reviewer** is a
 `review-pr` session drafting the owner's review of someone else's PR, and a **planner**
 a `write-spec` or `plan-feature` session; neither is a run.
-This skill **schedules** the portfolio, **takes in** planned epics,
-**dispatches** and **retires** runs on the owner's go, **collects** status and pending
-decisions into one place, and **relays** verified facts between runs.
 
 **It never plans a feature, implements, supervises or repairs a PR, merges, approves,
 changes a permission, or requests, re-requests or removes a human reviewer on the
@@ -283,7 +279,8 @@ snapshot; one that differs replaces it at its time. Its id and next time go in t
 defines one — and shows the owner's channel even where nothing changed. It executes a
 pending dispatch go once verified, takes in an answer found on the channel, archives a
 drafted reviewer whose review the owner submitted (`reviewers.md`), and lists runs ready
-to retire. It asks and rules nothing, proposes no clear, starts no reviewer, and archives no run**, one the
+to retire. It asks and rules nothing, proposes a clear only on a channel outside the chat
+(`context-clear.md`), starts no reviewer, and archives no run**, one the
 owner chose on the channel included: that waits for the next attended turn.
 
 # 2. Ask
@@ -440,7 +437,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count; the last sweep's time and each default branch's head; the last clear proposal's
+  count; the last sweep's time and each default branch's head; the restart size, or that it is owed; the last clear proposal's
   level and time.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, and its reported version
@@ -503,20 +500,22 @@ moves is its link and that record.
 
 # 8. Context clear
 
-Every wake re-reads this session's whole context, and compaction keeps a summary nobody
-checked, so past a point this skill hands its state to the ledger and starts clean.
+**The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
+measured restart size**, or 300,000 while none is measured. Compare it each sweep with
+`external_metadata.context_usage.used_tokens`. **The restart size is that figure at the
+first sweep of a later turn than the start's or the `/clear`'s**, since a turn's growth
+shows only once it ends: the start's own sweep marks it owed in the ledger and compares
+nothing. A compaction never changes it.
 
-**The clear point is `conductor-clear-at` tokens, 200,000 by default, whatever the
-window.** Compare it each sweep with `external_metadata.context_usage.used_tokens`. It
-stands wherever it is below `autocompact_state.threshold`, as 200,000 is below 360,000.
-Only a point at or above that threshold, which could never fire, is replaced, by 60% of
-the threshold, and reported. A record with no threshold is read with `max_tokens` in its
-place. **Where the record carries no context use, the report says once that it is
+**A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
+none) could never fire. A set number is replaced by 60% of the threshold, and reported.
+Otherwise no clear is proposed unasked, compaction is left to happen, and the report says
+so once. **Where the record carries no context use, the report says once that it is
 unread**, and the routine runs when the operator asks.
 
 **Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
 the routine, and the field feedback it drafts (`references/field-feedback.md`). Only
-the operator can type `/clear`; no tool runs it.
+the operator can type `/clear`.
 
 **After a restart** where this session's id is not the ledger's, first send
 the new id to every run the ledger records, holding only a stale one's (*Rules*) and
@@ -544,8 +543,7 @@ as edits to a run's comments or as a reviewer's draft.
 
 *Changed since* is each run whose reported state changed, a default branch's result that
 moved, and every dispatch, executed conditional go, retirement and archived reviewer, each
-linked. **Everything else stays out of the chat** — the ledger's table, corrections,
-renames, facts relayed, plans, the check-in's state — bar **a clear proposed, which is
+linked. **Everything else stays out of the chat**, bar **a clear proposed, which is
 always said here**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that

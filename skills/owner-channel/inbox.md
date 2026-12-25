@@ -22,13 +22,16 @@ not the owner is present:
 | a session to archive | `decision`, its options *archive it* and *leave it open* |
 | an owner step, a tidy-up, a failure to clear | `owner_step` |
 | a draft the owner posts themselves | `post`, with the exact text and the link to post at |
+| a context clear proposed | `owner_step`, with the session's link and the prompt to paste |
 | a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, for them to post themselves once they have decided; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
 
 - **Its idempotency key is the ledger's scope and the item's id**, so raising an item
   twice is one card, after a restart too. **The id is derived from the item's site, never
   made up**: the site's recorded URL, the item's kind, and, where the site has held
   several of that kind, its place in their order there, settled ones counted. A session's
-  is its session id; an item with no site takes the name the ledger gives it.
+  is its session id; an item with no site takes the name the ledger gives it. A clear's is
+  this session's id, `clear` and the proposal's recorded time, and a refresh that changes
+  its text withdraws the card and raises the new one.
   An open item's id is not written to the ledger, which already links the site.
 - **Only *archive it* chooses the archive.** A session the owner archived themselves is
   read in its own record, and its card withdrawn.

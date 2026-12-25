@@ -61,7 +61,11 @@ and one of these kinds:
   bold is `*single asterisks*`, and its link opens the exact comment it answers. It is handed over,
   never asked as an approval, and nothing on a channel posts it or resolves a thread;
 - **an owner step, a failure only the owner can clear, or a session to archive**, each
-  with the exact act.
+  with the exact act;
+- **a context clear the caller proposes**, on every channel outside the chat **one
+  standing item**, raised, refreshed and withdrawn as the caller says, in any turn: the
+  context figure, the session's link, and the restart prompt in full to paste there after
+  typing `/clear`. It goes once cleared or declined. **No mark on it is the clear.**
 
 **In chat**, decisions are asked one at a time with the structured question tool where
 the owner is present, and the rest are the report's *Needs you*, a draft's text in

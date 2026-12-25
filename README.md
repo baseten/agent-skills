@@ -67,7 +67,9 @@ the layer it skipped. A layer without `applies-to` is used everywhere.
 
 The general rules are `global-instructions.md`. The plugin's SessionStart hook
 prints them under **General rules (agent-skills plugin)** at every session
-start, including resume, `/clear` and compaction. It prints nothing when the
+start, including resume, `/clear` and compaction. A second hook runs only after a
+compaction and tells the session to read its running skills again in full, since
+only the first part of each comes back. The first prints nothing when the
 user's `CLAUDE.md` (`$CLAUDE_CONFIG_DIR/CLAUDE.md`, else `~/.claude/CLAUDE.md`)
 already holds a block opening `<!-- agent-skills:begin`, so a machine that
 writes the rules there reads them once.
@@ -329,7 +331,7 @@ skills/*/references/    generated from rules/ (gitignored)
 rules/                  shared rules, each with its -notes.md
 global-instructions.md  the general rules the SessionStart hook prints
 agents/                 the plugin's sub-agents: `branch-reviewer`, for `review-loop`
-hooks/                  the plugin's SessionStart hook
+hooks/                  the plugin's SessionStart hooks
 .claude-plugin/         the plugin manifest and the `baseten` marketplace
 schemas/                the agent-policy.json schema
 CLAUDE.md               how to change a skill, and what a complete fix means here

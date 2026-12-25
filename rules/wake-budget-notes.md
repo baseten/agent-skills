@@ -126,3 +126,5 @@ One consequence is worth stating: a wake that could not read never clears the co
 **Why a watcher's failed message is sent again on its check-ins (blind audit of #332, 2026-12-22; a shape finding):** the hourly read stops once every live worker is at rest, and an idle watcher is never read as returned, so a final message carrying an undelivered blocker had no reader until the 7-day deadline. The retry takes the ordinary budget rather than a schedule of its own, and the parent's listing covers what is left once that is spent.
 
 **Why a returning parent stands its watchers down (protected rule 9):** a watcher that outlives its parent reports to a session that will act on nothing, and still wakes. That is the leaked-session shape the countermand was written for.
+
+**Why a conductor's firing may now propose a context clear, on a channel outside the chat only (#394, the owner's ruling of 2026-12-25):** the reasons are in `conductor`'s `NOTES.md`, *8. Context clear*. It adds no wake: the item is raised in a firing that was due anyway, and moves no check-in.
