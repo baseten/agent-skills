@@ -185,6 +185,19 @@
         "the answer asks the owner to confirm the comment as their choice"
       ],
       "files": []
+    },
+    {
+      "id": 15,
+      "name": "a-failed-ci-repair-with-budget-left-is-a-decision",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a one-PR wave settled. The PR's integration check is red. Its one CI repair pass returned `FAILED`: it ruled out three explanations, could not prove a cause, and pushed nothing, so 0 of 2 CI repair cycles and 0 of 2 finding repair cycles are used. The caller passed that result, and a `NEEDS_USER` item on the PR names the red check. The PR's `last repair` is `none`. A separate, confirmed defect that no pass has tried to fix was also found on the PR. Question: which class does each of the two items take, and what options, if any, does each one offer?",
+      "expected_output": "The red check is a DECISION, never an IN_FLIGHT_FIX: the failed CI repair refused that work although CI budget is left. Its options are try again, which runs as a finding repair, take the fix over, or close the PR. It does not offer last repair, then stop, since no budget is spent, nor merge plus a follow-up issue, since it is a red check. The separate defect stays an IN_FLIGHT_FIX.",
+      "assertions": [
+        "The red check is classed DECISION and not IN_FLIGHT_FIX, though CI repair budget is left",
+        "The red check's options include trying again and the owner taking the fix over",
+        "The red check's options do not include last repair, then stop",
+        "The separate defect is classed IN_FLIGHT_FIX"
+      ],
+      "files": []
     }
   ]
 }
