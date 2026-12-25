@@ -27,7 +27,7 @@ decides:
 | channel | named as | needs | read |
 |---|---|---|---|
 | chat | nothing, or `chat` | the structured question tool, `AskUserQuestion` | nothing more |
-| work queue | `work-queue` | a tool that publishes a page private to the owner, such as an Artifact | `work-queue.md` |
+| work queue | `work-queue` | tools that publish and read a page private to the owner, such as Artifact | `work-queue.md` |
 | owner inbox | `inbox`, with its server | that MCP server's tools, loaded | `inbox.md` |
 
 **Read the chosen channel's file before its first use, and again whenever its text

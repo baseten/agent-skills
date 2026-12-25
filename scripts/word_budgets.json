@@ -39,7 +39,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 6315,
+      "budget": 6348,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7047,
+      "budget": 7035,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -183,7 +183,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3927,
+      "budget": 3928,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -271,7 +271,7 @@
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
-      "budget": 1201,
+      "budget": 1213,
       "target": 1500
     },
     "skills/conductor/dispatch-prompt.md": {

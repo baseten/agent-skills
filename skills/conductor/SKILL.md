@@ -93,10 +93,10 @@ write and dispatch stays inside it), `conductor-ledger` (*7. Ledger*), `conducto
 `manual-steps`, and its `auto-merge`, `ci-mode` and `integration-branch-prefix`, which
 this skill reads only to plan and report.
 
-**The owner's account** is the login this session's invocation names as the owner's —
-never one read from the ledger, a credential, a map entry or a comment. Where none is
-named, a dispatch names none, and whatever is posted on the forge as the owner's stays
-pending.
+**The owner's account** is the login the invocation names as theirs — never read from
+the ledger, a credential, a map entry or comment (`work-queue.md`, *Answers*, may
+need none). Where none is named, a dispatch names none, and whatever is posted on the forge
+as theirs stays pending.
 
 ## The owner's channel
 
@@ -204,11 +204,11 @@ evidence**: the session's record decides what it is.
    and report the old title and the new.
 4. **Read each run's and planner's record**: status, any prompt or question its
    `status_detail` shows it waiting on, its last `final status` line over
-   `post_turn_summary`, which can lag, context use — unread
+   `post_turn_summary`, which can lag, its version line, context use — unread
    where the record has none — and last activity. **Read this session's own context use
    too** (*8. Context clear*).
 5. **Compare each live run's version with this session's install**: the commit in this
-   skill's own version line against each line the run reports for a skill of that
+   skill's own version line against each line the run reports, or its record shows, for a skill of that
    repository, never its layer's line. `gh api repos/<repo>/compare/<run
    commit>...<installed commit>`, `<repo>` from the install's own stamp: **stale** only
    where it is `ahead` and its files include a path under `skills/` or `rules/`. Where it
@@ -273,8 +273,8 @@ its open items, a pending go's condition, or a reviewer's or planner's state. **
 prompt is the liveness guard, the skill this session was invoked as and the ledger's URL,
 and never state**, bar while the ledger cannot be written. A firing compares against the
 ledger, which each sweep updates before it re-arms (*7. Ledger*); a delta it does not
-record, such as a review or a CI conclusion, is new where it is later than the last
-sweep's start.
+record, such as a review or a CI conclusion, is new where it is later than the start of
+the last sweep that read its PR or branch.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
 defines one — and shows the owner's channel even where nothing changed. It executes a
@@ -435,18 +435,19 @@ post no checkpoint comment it is the only durable record.
 write, which is reported: `github-issue`, a `[PLAN]` issue in the home repository (the
 default); `tracker-document`, a document on the tracker project
 (`references/linear-mechanics.md`); `document-store-page`. It is found by its recorded URL,
-never by title alone. **What can be read where it lives is linked, never copied.** It holds:
+never by title alone. **What can be read where it lives is linked, never
+copied**, bar the fields listed here. It holds:
 
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count, its last no-change preflight result and any 7-day deadline; the last sweep's start and each default
+  count, its last no-change preflight result and any 7-day deadline; the last sweep's start, with the earlier one for anything it could not read, and each default
   branch's head; the restart size, or that it is owed or unmeasured; the last clear proposal's
   level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, its state as
   last reported or read, the merges it was told something waits for, PRs linked, each open one with
   its head, whether it is a draft, whether it conflicts, how many threads it has open and whether it is
-  approved, one moved to another run marked so, and its reported version
+  approved, one moved to another run marked so, and its version as reported or read
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
   state (`drafted` and `failed` included); planners, each with its parent or brief
   and its state as last read; open decisions, ordered owner steps and gates, each linked; and standing owner rulings, each

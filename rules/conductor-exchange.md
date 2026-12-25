@@ -77,7 +77,7 @@ declined: <each request this run declined, with its sender> | none
 **Where the invocation names a conductor session id, the run pushes one unprompted report, in that form, for these events only** — the *session messages* shared rule's four kinds, those of one turn in one push:
 
 - **a hold raised for the owner, or a `blocked: permission`**;
-- **a merge into the default branch that its dispatch, or a later message from its conductor, says something waits for**, whoever merges it — under `ci-mode: integration-branch` that is the integration PR's. Any other merge, and a PR opened, is read on the forge by the conductor's next sweep. Being told so adds a push and grants nothing;
+- **a merge that its dispatch, or a later message from its conductor, says something waits for**, whoever merges it — under `ci-mode: integration-branch` the integration PR's, unless it names another of the run's. Any other merge, and a PR opened, is read on the forge by the conductor's next sweep. Being told so adds a push and grants nothing;
 - **the run failing**;
 - **its check-ins stopping on the wake budget, or its watch stopping with a PR still open**, which leaves that PR unwatched;
 - **its first settle after each dispatch of new work**, the dispatch that started it included, always;
