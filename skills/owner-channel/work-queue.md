@@ -216,7 +216,7 @@ thread.
 ## Publishing
 
 - **What publishes**: a report whose *Needs you* changed, emptied included, a clear item
-  raised, changed or withdrawn, or a PR item's links, draft count or steps; every `status` turn and every scheduled firing,
+  raised or withdrawn, or a PR item's links, draft count or steps; every `status` turn and every scheduled firing,
   changed or not; and every turn that takes in a submission or a deferred outcome
   (*Answers*). It goes to the URL the ledger records. **Any sweep that finds no
   work-queue URL in the ledger builds and publishes the first page that turn**,

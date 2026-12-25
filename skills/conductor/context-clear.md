@@ -1,6 +1,6 @@
 # conductor — context clear
 
-Part of `conductor`'s contract, read before a clear is proposed (`SKILL.md`,
+Part of `conductor`'s contract, read before a clear is proposed and while one stands (`SKILL.md`,
 *8. Context clear*); `runtime-local.md` points here for the restart prompt. Its
 rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under
 *8. Context clear*.
@@ -17,7 +17,7 @@ one standing item** (`owner-channel`, *What is put*). Either way, only when all 
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
    - no answer from the owner's channel received but not yet given its outcome and
-     shown there. **A question still open is no bar**, once the dump holds it (step 1);
+     shown there. **A question still open is no bar**, once the dump or the restart prompt holds it;
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *Rules*), then carry on;
    - no run mid-merge — a PR whose merge check is in progress;
@@ -31,7 +31,7 @@ one standing item** (`owner-channel`, *What is put*). Either way, only when all 
 
 **While an item stands, each sweep tests 1 and 2 again.** Where both hold, it runs the
 routine's steps 1 to 3 again, bar new field feedback, and only
-where the restart prompt would now differ withdraws the item and raises it anew. Where
+where the restart prompt would now differ withdraws the item and raises it anew, which is no new proposal. Where
 either fails, it withdraws the item, to raise it once both hold again. **The ledger
 records each change first**: the time the item was raised, and whether it stands, is
 withdrawn, was declined, with the level, or was cleared.
@@ -91,7 +91,7 @@ other way without the operator's approval, and never skip a step to beat compact
    proposal as cleared and the restart size as owed. Confirm
    the fallback check-in the ledger names is still armed, re-arming it where it is gone.
    The owner's channel is <channel>: <the line its file gives for a restart, or nothing
-   for chat>. Withdraw any clear item standing there. <Each draft or question only this
+   for chat>. Withdraw your own clear item, where one stands there. <Each draft or question only this
    session holds: its text in full and where it goes.> Read queued notifications. Check first
    what the ledger says to, and ask again any open question asked only in chat.
    ```

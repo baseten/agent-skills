@@ -63,7 +63,7 @@ and one of these kinds:
 - **an owner step, a failure only the owner can clear, or a session to archive**, each
   with the exact act;
 - **a context clear the caller proposes**, on every channel outside the chat **one
-  standing item**, raised, refreshed and withdrawn as the caller says, in any turn: the
+  standing item**, raised and withdrawn as the caller says, in any turn: the
   context figure, the session's link, and the restart prompt in full to paste there after
   typing `/clear`. It goes once cleared or declined. **A mark on it never shows the
   clear happened**: while the session is uncleared, one declines it, as saying so in chat does.
@@ -103,7 +103,8 @@ or repair, approves the complete text to record there; the item says so.
 
 **A mark is not a fact.** "Posted" or "done" is read at its site where this session
 can read it — a PR body edit in the PR's body, a Linear comment in the issue's comments; where it cannot, the owner is asked once, all such marks in one question, and their
-answer counts it. One on a clear item declines it (*What is put*).
+answer counts it. One on a clear item declines it while the
+session is uncleared (*What is put*).
 A mark or option to archive is the owner's answer choosing that session, and waives none of the
 caller's conditions for it.
 
