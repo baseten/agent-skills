@@ -163,6 +163,10 @@ The reasoning for the rule this section applies — why promotion is never the r
 
 ## Head moves
 
+**Why a force-push first seen after a restart is named here (#351):** scenario 111 pinned the reading, but the text left it to be inferred from "neither a pass nor a caller push", and a run could reason that the push was probably its own. Since the review now carries across a mechanical push in every `ci-mode`, that inference would open the merge gate. The record therefore keeps the head each round reviewed and the pushes it carried across, and caller pushes arrive with the head they replaced, so a live run can show the chain and a run without it owes a round.
+
+**Why the review carry is passed back in, and never rebuilt (#351, the branch's own review, round 1):** the first draft recorded the carry and forwarded it to the gate, but the state block, the check-in, a watching worker's hand-back and the restacks `merge-stack` makes during a settle all dropped it. Each failed closed, as the stall the change set out to remove. The axis was then walked once, producer to gate: every place that carried `last repair` now carries it too. *Adopt* cannot rebuild it, since the forge does not show how a rebase applied. It ends at the head it names, so a push made while the session was gone is still substantive.
+
 **Why a caller's substantive push re-triggers but a stranger's does not (#144 review):** the review-trigger rule governs what *this workflow* triggers. A re-resolved lockfile or a restack that chose between two sides is this workflow's own change to the diff, so it owes the review a repair push would. A push by the owner, a bot or another run is not this workflow's to answer for; it is adopted, reported and reset to unreviewed, and whatever that party's own convention does about review stands.
 
 ## Repair dispatch

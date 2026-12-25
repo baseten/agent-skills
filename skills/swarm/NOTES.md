@@ -187,6 +187,8 @@ command-line session on a person's own machine does the same wasn't tried.
 
 **Why the message list names word that a pass returned (#337):** it allowed a request for a repair slot and milestones only, while `SKILL.md`, *5. Concurrency*, has the worker say when the pass returned, which is what frees the slot. A worker following the list alone would have kept its slot held. The template's send clause names it too, since that is the text a worker receives.
 
+**Why the record carries the review carry (#351):** the parent's merge gate reads a review across a clean restack only on a record of that push, and only the watching worker saw it made. Without it a PR the worker reports finished would be held as not reviewed.
+
 ## Countermanding the worker's ambient supervision posture
 
 

@@ -9,7 +9,7 @@ and create a mid-tier worker to hold it. Nobody, the parent included, subscribes
 between: the new worker's first *Pass* reads the PR.
 
 **What it runs**: `supervise-prs` on that one PR, its prompt carrying every input — the
-caps with their sources, the counters, `ci-mode`, `review-defer-severity` and its
+caps with their sources, the counters, any review carry, `ci-mode`, `review-defer-severity` and its
 follow-up site, `branch-update`, `working-hours`, the posting-identity map, the trigger state and any head
 check — with `wait owner` `self`, `return on` `any-terminal`, and `repair dispatch`
 `direct`, its escalated passes the caller's. After a terminal outcome it keeps the
@@ -35,7 +35,7 @@ turn going in one:
   subscription, so it stops, and the parent takes the PR back at once.
 
 Each carries the PR's `supervise-prs` record: counters, own write ids, held replies in
-full, `last repair`. The parent checks it against the forge once before acting on it.
+full, `last repair`, review carry. The parent checks it against the forge once before acting on it.
 
 **Between milestones the parent reads only whether the PR is merged or closed, and whether
 the worker's session died or ended on a failed send**, on its own check-ins. With it alive, everything else
@@ -66,7 +66,8 @@ repair, then stop*, a released head, a restack after its stack parent merged, a
 
 The worker finishes a pass in flight, unsubscribes, cancels its check-in and sends its
 record. The parent archives it (`SKILL.md`, *Releasing a worker*), then adopts the PR from
-that record, and may later give the watch to a new worker with the counters carried over.
+that record, and may later give the watch to a new worker with the counters and review carry
+passed on.
 
 **Silence is not a stand-down**: until the worker says so or is archived, no second session
 is sent to the PR. One that does not answer by the next check-in takes *Blocked workers* or

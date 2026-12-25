@@ -88,7 +88,7 @@ Where dispatched sessions, rather than a trigger comment, perform a repository's
 
 | session | dispatched by, with | what it may push |
 |---|---|---|
-| **review** | this run, one per PR head: `source_revision` the PR branch, **no `outcome_branch`** | nothing |
+| **review** | this run, one per PR head a round is owed on: `source_revision` the PR branch, **no `outcome_branch`** | nothing |
 | **repair** | `supervise-prs`, through `swarm`, or by a watching worker, `direct`: `outcome_branch` the PR branch | new commits, and updates from the base as *Branch updates* says (`references/agent-policy.md`), never another rewrite of history |
 | **gate** | `supervise-prs` for a PR head (*Integration-branch CI*, step 3), this run for the full tier (`integration-branch.md`): `source_revision` the head it gates, **no `outcome_branch`** | its probe and its gate note only, to the notes refs its dispatcher assigned it alone; its probe refused, nothing, the check lines going in its message. It edits nothing |
 
@@ -467,12 +467,12 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | budgets, `ci-mode`, `review-defer-severity`, `branch-update` | per PR, as this run's preflight resolved them, with their source. `branch-update` is `merge` for a PR another person opened, an adopted one included |
 | — with `ci-mode` | whether its effect was established; under `integration-branch`, also the branch, the per-PR gate tier (`integration-branch.md`) and each PR's worker gate record: the gate report its worker returned or messaged, with the sender's id, or the gate-note ref step 5 assigned it, as *Worker gate records* there accepts it |
 | — with `review-defer-severity` | the issue's parent as follow-up site, or the issue where it has none, and the follow-ups already filed for that PR, from the last printed state block |
-| counters | 0 for a PR this run created; otherwise those in `supervise-prs`'s last returned record for it, with its `last repair` (*Budgets* there), from the last printed state block |
+| counters | 0 on the first pass over a PR this run created; otherwise those in `supervise-prs`'s last returned record for it, with its `last repair` (*Budgets* there) and review carry, from the last printed state block |
 | posting-identity map | the run's whole map; merge back the one it returns (`references/posting-identity.md`) |
 | review routing and trigger state | as each worker's `create-pr` left it, with the trigger comment's id its report carried; `deferred` where this run deferred review (*Implementation worker contract*); a convention dispatched review sessions perform as performed by the `caller`, with the ids *Review and repair sessions* records |
 | repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, this session's id and any model hold on repair |
 | head checks | the chartered-scope check below |
-| caller pushes | since the last pass: every restack (*Stack mutation while PRs are open*) and renumber (`artifact-collisions.md`, *Performing the renumber*) this run pushed, every restack `merge-stack` performed with a gate-authorized merge, and every branch update `settle-and-merge` returned, tagged as *Mechanical pushes do not consume review* says; and each branch this run is about to mutate, held locked |
+| caller pushes | since the last pass: every restack (*Stack mutation while PRs are open*) and renumber (`artifact-collisions.md`, *Performing the renumber*) this run pushed, every restack `merge-stack` performed with a gate-authorized merge, and every branch update `settle-and-merge` returned, each with the head it replaced and tagged as *Mechanical pushes do not consume review* says; and each branch this run is about to mutate, held locked |
 | findings to repair | settle findings (*A settle finding is the third repair shape*) |
 | releases | each PR held by the chartered-scope check whose `DECISION` has been ruled, with the ruling |
 | wait owner, return on, state emission | `caller`; `every-pass`; `every-pass`, printed only as *Progress / checkpoint output* prints the state block |
@@ -604,7 +604,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 **The check-in's prompt carries everything a firing needs**, since session memory may not survive to it:
 
 - the count and the comparands the budget rule requires: the PR set and each PR's durable state (`supervise-prs`, *Wait*);
-- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
+- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
 - the ids of this run's own writes, hold retirement records included, and each open item's site with the newest reply already seen there, without which a firing reads the run's own review trigger as the owner's answer;
 - any conductor's id and home repository;
 - the posture line, naming this skill (`references/platform-pr-posture.md`, *Saying so*);
@@ -735,7 +735,7 @@ When an upstream stack branch changes, descendants may become `STACK_STALE`. Rec
 - **A branch a worker watches is that worker's to restack**: send it the moved base. Push to it only after its stand-down (`swarm`, *A worker that watches its PR*).
 - **Never restack a branch whose `supervise-prs` record shows a mutator**, a repair pass in flight: wait for it to return and be released. Then hold the branch locked while restacking, so `supervise-prs` dispatches no repair to it.
 - Restack by the PR's `branch-update` (`references/agent-policy.md`, *Branch updates*): rebase the parent, then restack its open children onto it — merging the parent's new head into a child another person opened.
-- Pass each restack push, with its new head, to `supervise-prs` as a caller push before its next *Pass*, tagged as *Mechanical pushes do not consume review* says.
+- Pass each restack push, with the head it replaced and its new one, to `supervise-prs` as a caller push before its next *Pass*, tagged as *Mechanical pushes do not consume review* says.
 - Use `merge-stack` for authorized merge/restack operations.
 
 # Outcomes
@@ -800,7 +800,7 @@ On reaching settled:
    | --- | --- |
    | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says so, as a dispatched worker's always does |
    | **findings** | the worker and review findings the run produced |
-   | **held-reply records**; **last repair, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
+   | **held-reply records**; **last repair, per PR**; **review carry, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
    | **posting-identity map** | the run's map |
    | **hold retirement records** | the write ids the state block's own write ids tag as retirement records (`swarm`, *Blocked workers*), never an item's own id |
    | **own write ids** | the state block's own and every PR's supervision record's, incomplete at a site where either is |

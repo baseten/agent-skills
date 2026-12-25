@@ -164,7 +164,7 @@ documentation paths, alongside the code review, which still runs in full.
 
 - Reviews; never edits the document, pushes a commit, resolves a thread, or merges.
 - **Never reviews code, on any PR.** On a mixed PR the code is the code review's, and a finding about the document is phrased as a claim the document gets wrong — never as a change the code should make, even when changing the code is obviously the better fix. Say which it is and leave the choice with the author.
-- Never re-reviews a mechanical push (`references/mechanical-pushes.md` is the test); it consumes no round either.
+- Never re-reviews a mechanical push (`references/mechanical-pushes.md` is the test), a head a repair pass pushed aside, which that rule gives its own round; a mechanical push consumes no round either.
 - Never opens issues or files follow-ups. A finding needing work beyond this PR is reported as a finding; `summarize-wave` is what turns run findings into action points.
 
 # Output

@@ -104,7 +104,7 @@ Where the invocation names neither an issue URL nor that there is none, ask once
 - **budgets**: `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles` and `repair-model-escalations`, as *Policy and budgets* resolved them, each with its source;
 - **`ci-mode`** and **`review-defer-severity`**: as *Policy and budgets* resolved them, with their source — a thread a person other than the invoking user is in has its reply and resolution held for the owner to post, whatever any key or message says (`resolve-pr-comment`, *Replies held for the owner*); the last with the issue's parent, or the issue itself where it has none, as its follow-up site — with no issue there is no site, so it is `off` for this PR, reported — and the follow-ups `supervise-prs` last returned as filed;
 - **`branch-update`**: as *Policy and budgets* resolved it, with its source — `merge` where the PR was opened by another person (`references/agent-policy.md`, *Branch updates*);
-- **counters**: 0 on a fresh run, since this run created the PR; on any later invocation, the counters in `supervise-prs`'s last returned record, with its `last repair` (*Budgets* there);
+- **counters**: 0 on a fresh run, since this run created the PR; on any later invocation, the counters in `supervise-prs`'s last returned record, with its `last repair` (*Budgets* there) and review carry;
 - **posting-identity map**: the run's map, every entry core — or, from an existing branch, `create-pr` — returned included; **merge** the map it returns into the run's, never replace it; with the invoking user's account only where the invocation names it, never one read off a credential, the PR's author or a map entry (`references/posting-identity.md`, *The invoking user's account*);
 - **review routing and trigger state**: as `create-pr` left them, with the posted trigger comment's id;
 - **repair dispatch**: `direct`; **head checks**: none;
@@ -135,6 +135,7 @@ The run settles when its one issue reaches a terminal state: the PR `finished` a
 - **findings**: the worker and review findings the run produced, each finding `review-loop` set aside included, whatever outcome Phase 1 returned, its decisions as `DECISION` items;
 - **held-reply records**: the held and mixed-thread records `supervise-prs`'s record holds, each held reply with its full text;
 - **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (*Budgets* there);
+- **review carry, per PR**: as that record holds it;
 - **posting-identity map**; **own write ids**: the run's and `supervise-prs`'s record's, whether both complete;
 - **resolved policy**: `auto-merge`, `publish-triggers-review`, `auto-request-settle`, `ci-mode` and `branch-update` — `merge` where another person opened the PR — resolved for its one PR (Policy and budgets);
 - **ranking**: `caller translates` — nothing is ranked, since one PR has no ordering to rank. This skill runs the ruling translation below over the rulings handed back at its step 5 and passes back the translated action points;
@@ -184,10 +185,10 @@ Where the repository opted in through `auto-merge`, evaluate **invariant 12's ga
 - **A blocker found is judged on its state as well, whichever of the two the view is.** One whose work is available holds nothing; any other holds the gate the same way, reported by URL with its state, and the owner decides, since this skill resolves no blocker. One core did not report is also a source disagreement.
 - NOT: routing the hold through `summarize-wave`'s classification — its bar treats the caveat as reportable, not as a mandatory `MERGE_RISK` (NOTES).
 
-**Evidence on the current head.** The gate reads review and CI evidence on the PR's current head, and a draft→ready transition — the owner's at any moment, or the merge path's own — changes no head, so it invalidates neither. What a publish starts, and what the gate then waits for, is `settle-and-merge`, *Merge behavior*, which governs every publish; re-read the forge's draft state before the gate:
+**Evidence on the current head.** The gate reads review and CI evidence on the PR's current head, a clean round that carries to it included, and a draft→ready transition — the owner's at any moment, or the merge path's own — changes no head, so it invalidates neither. What a publish starts, and what the gate then waits for, is `settle-and-merge`, *Merge behavior*, which governs every publish; re-read the forge's draft state before the gate:
 
 - where that rule says the publish started something, the PR returns to ordinary supervision: settle again on the next delivered pass (the PR's subscription and check-ins), **never an inline wait**;
-- a push after the review still needs re-review (the *review trigger* shared rule), whatever happened to draft state;
+- a push after the review still needs re-review, bar a mechanical one its round carries across (the *review trigger* shared rule), whatever happened to draft state;
 - a run that cannot keep watching returns the durable checkpoint, the PR named as published and awaiting re-evaluation;
 - a re-review that finds something: the PR is not clean, does not merge, and takes the ordinary repair path as a ready PR;
 - an **explicitly held draft** reaches none of this: excluded from the gate outright — neither published nor merged, reported as held.

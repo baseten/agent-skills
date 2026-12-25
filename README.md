@@ -286,12 +286,12 @@ nobody invokes it, and it has no `SKILL.md`.
 - `draft-state.md`: when a run may promote a draft PR, and what an explicitly
   held draft is.
 - `repair-rounds.md`: repair escalation and budgets, from the dispatching side.
-- `mechanical-pushes.md`: which pushes are mechanical and never re-trigger
+- `mechanical-pushes.md`: which pushes are mechanical and do not re-trigger
   review.
 - `review-trigger.md`: what an automated review trigger is, and the only review
   action a run takes.
-- `ci-and-review-verdicts.md`: what makes CI green and a review clean, on one
-  commit.
+- `ci-and-review-verdicts.md`: what makes CI green and a review clean, and
+  when a review still counts after a push.
 - `ci-attribution.md`: whether a red check is the PR's own failure.
 - `watch-and-read.md`: when a supervising run arms its watch and reads.
 - `platform-pr-posture.md`: how a supervising skill overrides the platform's

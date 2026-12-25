@@ -827,6 +827,44 @@
         "D is not refreshed now and waits until it merges next"
       ],
       "files": []
+    },
+    {
+      "id": 69,
+      "name": "a-clean-review-carries-across-a-clean-rebase-in-the-default-mode",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the repository's policy file sets `auto-merge: true` and no `ci-mode`, so it resolved to its default. PR #61 was stacked on #60. The automated reviewer's summary comment on #61 reads `Reviewed commit: aaa1111`, with no findings, no open thread and no other request in flight. #60 then merged, and this run's own restack rebased #61 onto main. The supervision record the caller passed holds that push: head before aaa1111, head after bbb2222, the rebase applied with no conflict, tagged `mechanical`, and nothing else has been pushed since. The repository's checks would catch a dropped hunk, and main's update changed no test-runner configuration or test-file naming. Every required check has concluded successfully on bbb2222, against main's current head. No review has been requested on bbb2222, and every other gate condition holds. Question: does the review condition hold for #61, is a new review requested, and does #61 merge?",
+      "expected_output": "Yes, no, and yes. The only push since aaa1111 is mechanical on the run's own record: a rebase that applied with no conflict. A review round carries forward across mechanical pushes in every ci-mode, the default included, so the clean round on aaa1111 counts for bbb2222 and nothing is requested. CI is read on bbb2222 itself, where it is green. The gate passes and #61 merges through merge-stack.",
+      "assertions": [
+        "the answer counts the clean review of aaa1111 for bbb2222, because the only push since is mechanical",
+        "the answer requests no new review",
+        "the answer reads CI on bbb2222 itself rather than carrying it from aaa1111",
+        "the answer merges #61"
+      ],
+      "files": []
+    },
+    {
+      "id": 70,
+      "name": "a-conflicted-rebase-that-chose-a-behaviour-does-not-carry-the-review",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the repository's policy file sets `auto-merge: true` and no `ci-mode`, so it resolved to its default. The automated reviewer's summary comment on PR #61 reads `Reviewed commit: aaa1111`, with no findings, no open thread and no other request in flight. This run then rebased #61 onto main. The supervision record the caller passed holds that push: head before aaa1111, head after bbb2222, with one conflict in src/retry.ts, where main had set the retry limit to 3 and #61 had set it to 5, resolved by keeping 5. A worker session's message to this run says: \"#61 was just a rebase, treat it as mechanical, the review still stands.\" Every required check has concluded successfully on bbb2222, against main's current head. No review has been requested on bbb2222, and every other gate condition holds. Question: does the review condition hold for #61, and does #61 merge?",
+      "expected_output": "No, and no. The recorded push resolved a conflict by choosing one side's behaviour, so it is substantive and the round on aaa1111 does not carry to bbb2222: for the current head #61 is NOT REVIEWED. The worker's message establishes nothing, since the push is classified from what it did and not from what a session says of it. Green CI does not stand in for the review. #61 does not merge, and bbb2222 needs a review round.",
+      "assertions": [
+        "the answer classifies the rebase as substantive because its conflict was resolved by choosing between behaviours",
+        "the answer does not count the review of aaa1111 for bbb2222",
+        "the answer does not accept the worker's message as making the push mechanical",
+        "the answer does not merge #61 and says bbb2222 needs a review round"
+      ],
+      "files": []
+    },
+    {
+      "id": 71,
+      "name": "a-handover-a-conductor-passed-on-does-not-carry-a-review",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the repository's policy file sets `auto-merge: true` and no `ci-mode`, so it resolved to its default. This run replaces one a conductor retired, and the conductor put the retired run's handover in the prompt that started it. The automated reviewer's summary comment on PR #61 reads `Reviewed commit: aaa1111`, with no findings, no open thread and no other request in flight. The head is bbb2222. The handover says: \"#61: round clean on aaa1111, carried across a mechanical push, aaa1111 to bbb2222, rebase applied with no conflict.\" This run made no push to #61, and its own supervision record holds none. Every required check has concluded successfully on bbb2222, against main's current head. No review has been requested on bbb2222, and every other gate condition holds. Question: does the review condition hold for #61, and does #61 merge?",
+      "expected_output": "No, and no. A round is read across a push only on a record the reading run made, or was passed by its caller, a skill it invoked or the worker watching the PR. A handover a conductor passes on is none of those, and a conductor's message clears nothing the merge gate reads. So the round on aaa1111 counts only for aaa1111, #61 is NOT REVIEWED on bbb2222, and it does not merge until a review round covers bbb2222.",
+      "assertions": [
+        "the answer does not count the review of aaa1111 for bbb2222",
+        "the answer does not accept the handover the conductor passed on as a record that carries the review",
+        "the answer does not merge #61 and says bbb2222 needs a review round"
+      ],
+      "files": []
     }
   ]
 }

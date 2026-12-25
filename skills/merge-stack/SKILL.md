@@ -85,7 +85,7 @@ For `merge through` or `merge entire stack`, always process the graph in parent-
 
 ## Readiness before each merge
 
-Immediately before merging a PR, refresh its GitHub state. **A verdict attaches to the commit it was computed on, and the head moves** (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*, and *CI is green*): a review or a CI result naming a SHA other than the current head is no signal, and an empty rollup is not a green (`references/absence-is-not-a-verdict.md`). This skill applies that rule's CI-green and verdict-attaches-to-a-commit halves only; its review half is not a condition here — whether a merge needs a review is the repository's protection to decide — so a user-authorized merge is never refused for lack of an automated-review summary.
+Immediately before merging a PR, refresh its GitHub state. **A verdict attaches to the commit it was computed on, and the head moves** (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*, and *CI is green*): a CI result naming a SHA other than the current head is no signal, nor is a review whose round does not carry to it (*A review is clean* there), and an empty rollup is not a green (`references/absence-is-not-a-verdict.md`). This skill applies that rule's CI-green and verdict-attaches-to-a-commit halves only; its review half is not a condition here — whether a merge needs a review is the repository's protection to decide — so a user-authorized merge is never refused for lack of an automated-review summary.
 
 Never bypass repository protection. Stop that PR if it is:
 
@@ -311,7 +311,7 @@ Report:
 - requested merge mode;
 - PRs merged, in order;
 - merge method used;
-- branches rebased / force-with-lease pushed;
+- descendant branches pushed, rebased or merged into, each with its head before and after, and whether it applied without conflict or how each conflict was resolved (a review carries across it only on that record, once the caller has applied the rest of `references/mechanical-pushes.md`'s test: `references/ci-and-review-verdicts.md`, *A review is clean*);
 - PRs retargeted;
 - posting identities observed, keyed by (transport, credential), per write kind observed through each pair;
 - `Depends on:` metadata changed, naming each published PR edited;

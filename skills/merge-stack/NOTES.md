@@ -44,6 +44,8 @@ Remote branches and GitHub PR state are the durable record; a resumed session's 
 
 **Why the identity read-back is per write kind through each pair:** a merge, a base retarget, and a body edit are distinct write kinds a platform may author differently, and one stack operation routinely performs several through the same (transport, credential) pair. Reading back only a pair's first write would return the merge author while silently losing the retarget or body-edit author — and later operations would then consume the wrong kind's evidence. The full rule lives in `rules/posting-identity.md`.
 
+**Why each rebased branch is reported with its heads and its conflicts (#351):** a child's clean review carries across the restack only on the run's own record of that push. This skill makes the push and its caller reads the review, so a report naming only the branch left the caller to infer the rest from the forge, and the stacked child the carry was written for would have failed closed.
+
 ## Why brevity reaches only the body edit
 
 `references/authored-write-form.md` applies to every authored write, and this skill makes three kinds. Two of them — a merge and a base retarget — author no body at all, so brevity has nothing to govern there. That is true of brevity alone: a merge message is text this skill writes, and the rule's skip-token and closing-keyword parts bind it. This section and *Output* once said the whole rule stopped at the body edit, which contradicted the merge step (the first item of #337).
