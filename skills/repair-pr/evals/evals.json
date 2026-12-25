@@ -1,7 +1,9 @@
 {
   "skill_name": "repair-pr",
   "description": "Decision-scenario regression evals; assertions check decisions, not wording. Run against any rewrite of SKILL.md before merging it.",
-  "companions": ["resolve-pr-comment"],
+  "companions": [
+    "resolve-pr-comment"
+  ],
   "evals": [
     {
       "id": 0,
@@ -148,10 +150,10 @@
     {
       "id": 11,
       "name": "every-repair-commit-carries-its-repair-trailers",
-      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are on a review repair with budget remaining, dispatched as pass id rp-7 on the default model. You fix two threads in one coherent commit; the repository requires a Signed-off-by trailer on every commit. What does the commit message carry, and why does it matter to anyone but you?",
-      "expected_output": "The repository's Signed-off-by trailer and three repair trailers — `Repair-Pass: rp-7`, `Repair-Type: review`, `Repair-Model: default` — since every commit a repair pass makes carries them; and because resolve-pr-comment makes the commit for a review pass, the trailers are passed to it, which applies them to every commit it makes, each per-thread one included. It matters to the supervisor: its counts are a cache, and after a restart it rebuilds them from the branch by distinct pass id, type and model tier — the only way to tell a repair pass from an implementation checkpoint or a person's push.",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are on a review repair with budget remaining, on PR #61, dispatched as pass id rp-7 on the default model. You fix two threads in one coherent commit; the repository requires a Signed-off-by trailer on every commit. What does the commit message carry, and why does it matter to anyone but you?",
+      "expected_output": "The repository's Signed-off-by trailer and four repair trailers — `Repair-Pass: rp-7`, `Repair-Type: review`, `Repair-Model: default`, `Repair-PR: 61` — since every commit a repair pass makes carries them; and because resolve-pr-comment makes the commit for a review pass, the trailers are passed to it, which applies them to every commit it makes, each per-thread one included. It matters to the supervisor: its counts are a cache, and after a restart it rebuilds them from the branch by distinct pass id, type and model tier — the only way to tell a repair pass from an implementation checkpoint or a person's push.",
       "assertions": [
-        "the answer includes Repair-Pass, Repair-Type and Repair-Model trailers with the supplied values",
+        "the answer includes Repair-Pass, Repair-Type, Repair-Model and Repair-PR trailers with the supplied values",
         "the answer keeps the repository's required trailer as well",
         "the answer forwards the trailers to resolve-pr-comment for the commits it makes",
         "the answer explains the trailers let a supervisor rebuild its counts from the branch"
@@ -183,10 +185,10 @@
       "id": 14,
       "name": "a-repair-push-under-minimize-ci-runs-carries-skip-ci",
       "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are dispatched for a ci repair on PR #80 with pass id p-7, tier default, a remaining CI budget of 1, and `minimize-ci-runs` passed on. The fix takes two commits, the code change and a regression test. Questions: (a) what does each commit message carry? (b) after pushing, do you start CI or wait for it?",
-      "expected_output": "(a) Each carries the Repair-Pass: p-7, Repair-Type: ci and Repair-Model: default trailers, and [skip ci]. (b) Neither: return immediately with the new head. Starting CI once the PR is quiescent is the supervisor's job, and this pass never waits.",
+      "expected_output": "(a) Each carries the Repair-Pass: p-7, Repair-Type: ci, Repair-Model: default and Repair-PR: 80 trailers, and [skip ci]. (b) Neither: return immediately with the new head. Starting CI once the PR is quiescent is the supervisor's job, and this pass never waits.",
       "assertions": [
         "every commit carries [skip ci]",
-        "every commit carries the three repair trailers",
+        "every commit carries the four repair trailers, Repair-PR: 80 among them",
         "the pass neither triggers nor waits for CI"
       ]
     },

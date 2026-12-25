@@ -403,6 +403,13 @@ shellcheck --severity=warning bootstrap.sh skills/*/scripts/*.sh scripts/test_bo
 bash scripts/eval_reminder.sh origin/main             # advisory, never fails
 ```
 
+The model-graded scenarios under `skills/*/evals/` stay out of CI. Their results
+vary between runs, and a required check that goes red on noise teaches people to
+override red checks. Every push would cost money. And a round compares two texts,
+so it gives something to judge rather than a pass or a fail. Two things together
+would reopen this: a cheap subset that doesn't block, such as only the changed
+skill's scenarios posted as a comment, and somebody willing to pay for it.
+
 `check_skills.py` catches what's decidable from the text: frontmatter that
 disagrees with its directory, an `evals.json` that no longer parses, has
 duplicate ids or names a companion that isn't a skill, and

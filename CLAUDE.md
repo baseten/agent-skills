@@ -42,7 +42,7 @@ evals (`<skill>#<id>`).
    `owner-channel`, *What is put*, *Taking an answer in*, `work-queue.md`, *Drafts to post*, `inbox.md`, *Raising a card*.
    resolve-pr-comment#0 #18 #20 #21 #22 #23 #25 #26 #28 #33 #38 #41 #42 #43 #44
    #45 #46 #47 #48 #49 #50 #51 #55 #56 #57 #59 #60, implement-issue#17 #37 #40 #47,
-   review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22, conductor#40 #51 #54,
+   review-docs#11, settle-outstanding-decisions#5 #11 #12 #13 #14 #19 #21 #22 #25 #26, conductor#40 #51 #54,
    backlog-orchestrator#72, supervise-prs#34 #36 #56 #88, repair-pr#12, settle-and-merge#12,
    swarm#30, conductor#57, review-pr#0 #5, supervise-prs#126,
    owner-channel#103 #163.
@@ -68,7 +68,7 @@ evals (`<skill>#<id>`).
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `swarm`, *A worker that watches its PR*; `rules/agent-policy.md`, *Branch updates*; `conductor`, `dispatch-prompt.md`. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
    repair-pr#20 #21 #23, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69 #73, merge-stack#13, implement-issue-core#26,
-   supervise-prs#128 #129 #130 #131 #132 #133 #134 #137 #139 #140, backlog-orchestrator#140, ship-branch#2, summarize-wave#12 #13 #14, swarm#56 #59.
+   supervise-prs#128 #129 #130 #131 #132 #133 #134 #137 #139 #140 #141 #142, backlog-orchestrator#140, ship-branch#2, summarize-wave#12 #13 #14, swarm#56 #59.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, under a resolved merge
    opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement. Its title is reworded on the same terms, for a closing keyword only.
    `rules/authored-write-form.md`; `conductor`, *4. Owner pass*, `dispatch-prompt.md`. settle-and-merge#6 #9 #49 #50 #55, merge-stack#5,
@@ -100,14 +100,14 @@ evals (`<skill>#<id>`).
    without `auto-merge` (`rules/agent-policy.md`, *Merge permissions*; `rules/ci-and-review-verdicts.md`,
    *CI is green*). settle-and-merge#22 #33 #34 #35 #36 #39, supervise-prs#65 #66 #81 #82 #83 #84 #85 #86 #87 #90 #91 #92 #93 #94 #95,
    backlog-orchestrator#76 #77 #86 #87 #88 #89 #95 #96,
-   implement-issue-core#17 #18 #19 #21 #22 #23. Under
+   implement-issue-core#17 #22 #23. Under
    `review-defer-severity`, file-only, an automated reviewer's labelled finding at or below the level is resolved into a
    follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*);
    what a PR whose owner chose *last repair, then stop* defers, and what it never does, is
    `supervise-prs`, *Budgets*, item 2.
    resolve-pr-comment#52 #53 #54, implement-issue#22, supervise-prs#128. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
-   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19. An unproven dependency view holds it, as does an unavailable
+   supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19, implement-issue-core#18 #19 #21. An unproven dependency view holds it, as does an unavailable
    blocker in it; the caller's own read of the issue's native blocked-by list, made for each settle, proves the issue's
    repository, empty included, and no other, and the owner's answer for the view retires that condition alone and never opens the gate
    (`settle-and-merge`, *Merge behavior*; `validate-backlog`, *Transport visibility*).
