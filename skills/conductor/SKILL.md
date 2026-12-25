@@ -471,8 +471,8 @@ comments on the ledger issue:**
   that adds or edits a comment writes that record, and a new one's row link, before it
   ends**, sweep or not, since until then the comment is not ledger. An entry whose place another rule sets is
   written there, with the turn's changes so far: a ruling, and whatever is recorded
-  before an act, before it; a new session's id and its prompt's link as soon as they
-  exist; a sweep's changes before a page is built from them, and what the publish returned
+  before an act, before it; a new session's id and its prompt's link, and the link of a
+  run's first handover, as soon as they exist; a sweep's changes before a page is built from them, and what the publish returned
   after it.
 - Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
   into a file, edit it there and send it from the file (`gh api -X PATCH

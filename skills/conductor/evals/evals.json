@@ -1793,12 +1793,12 @@
       "id": 184,
       "name": "a-new-comment-is-linked-before-the-turn-ends",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor. The ledger is the default github-issue kind, issue acme/api#900, written by this session; `gh api` is permitted. Turn 1, attended: on the owner's recorded go you start a fresh session for run C with create_session, which returns its id; you still have two other runs to start in the same turn. Turn 2, an hour later: run C's first settle push arrives from its recorded session, carrying its first handover. It changes nothing under Needs you and brings no answer and no deferred outcome. Question: in turn 1, when do run C's session id and prompt reach the ledger, and by what writes; and in turn 2, do you sweep, and what do you write to the ledger before the turn ends?",
-      "expected_output": "Turn 1: as soon as create_session returns, before starting the other two: the prompt as sent is posted as a comment on #900 and read back, and the body is written then with run C's session id, the comment's id, author and updated_at, and the link on its row. It does not wait for the turn's end. Turn 2: no sweep is owed. The handover is posted as a new comment on #900 and read back, and the body is still written before the turn ends with that comment's id, author, updated_at and the link on run C's row, because an unrecorded comment is not read as ledger. The handover's text is not put in the body, and other changes wait for the next sweep.",
+      "expected_output": "Turn 1: as soon as create_session returns, before starting the other two: the prompt as sent is posted as a comment on #900 and read back, and the body is written then with run C's session id, the comment's id, author and updated_at, and the link on its row. It does not wait for the turn's end. Turn 2: no sweep is owed. The handover is posted as a new comment on #900 and read back, and the body is still written, as soon as that read-back, with that comment's id, author, updated_at and the link on run C's row, because an unrecorded comment is not read as ledger. The handover's text is not put in the body, and other changes wait for the next sweep.",
       "assertions": [
         "in turn 1 the answer writes run C's session id to the ledger's body as soon as the session exists, not at the turn's end",
         "in turn 1 the answer posts the prompt as sent as a comment on #900, linked from run C's row",
         "in turn 2 the answer does not run a full sweep",
-        "in turn 2 the answer posts the handover as a comment and writes its link, id and author to the body before the turn ends"
+        "in turn 2 the answer posts the handover as a comment and writes its link, id and author to the body once it is read back, not left for the next sweep"
       ],
       "files": []
     },
