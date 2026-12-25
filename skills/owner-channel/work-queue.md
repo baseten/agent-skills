@@ -215,8 +215,8 @@ thread.
 
 ## Publishing
 
-- **What publishes**: a report whose *Needs you* changed, emptied included, or a PR
-  item's links, draft count or steps; every `status` turn and every scheduled firing,
+- **What publishes**: a report whose *Needs you* changed, emptied included, a clear item
+  raised or withdrawn, or a PR item's links, draft count or steps; every `status` turn and every scheduled firing,
   changed or not; and every turn that takes in a submission or a deferred outcome
   (*Answers*). It goes to the URL the ledger records. **Any sweep that finds no
   work-queue URL in the ledger builds and publishes the first page that turn**,
@@ -257,7 +257,7 @@ thread.
   `interactive`, the capabilities and any `ruling` written (*Building it*) changed,
   and counts with it as that turn's one publish, since the first could take no
   answer. A turn other
-  than `status` that changes no *Needs you* item within 5 minutes of the last
+  than `status` that changes no *Needs you* or clear item within 5 minutes of the last
   publish skips its publish; the next publishing turn or the check-in carries the
   change. **Never a turn that takes in a submission or a deferred outcome**
   (*Answers*): it always publishes. **Runs' merge reports arriving back to back
@@ -352,9 +352,12 @@ question naming every such session.
 
 **The caller's restart prompt carries one line for the page.** Where the ledger records
 its URL: "Re-read the work queue's watch (ArtifactComments, watch, no url) and record
-interactive or read-only beside its URL." Where it records none: "Build the work queue
-first and record its URL in the ledger." A clear's proposal also goes on the page's
-refresh card: the prompt, the reason and this session's link, until the next build.
+interactive or read-only beside its URL." Where it records none: "Where the ledger still records no work queue,
+build it first and record its URL there; otherwise re-read its watch."
+
+**A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: `refresh`
+in `state.json`, with the prompt, the reason with the context figure, this session's link,
+and `ready` true, without which nothing shows, in every build while it stands and in none after.
 
 **The restart reads the live page only for a draft's text the ledger does not
 hold** — one a `github-issue` ledger only names — that no run can resupply, a held

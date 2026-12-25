@@ -282,7 +282,7 @@ ledger after a clear; a line in every report costs one line and makes each
 report self-describing. The run carries the line it printed at its start rather
 than re-reading the stamp, because a reinstall mid-run would otherwise report a
 version the run never loaded; only compaction or a restart that lost the line
-reads it again. That re-read is a residual: no state-block field carries the line
+reads it again, or, since #394, a re-read of the skill from disk, which does load the new version. That re-read is a residual: no state-block field carries the line
 (`backlog-orchestrator`'s `schemas/checkpoint-output.md`), so a reinstall mid-run
 followed by a compaction reports the new stamp. A field was not added because
 that schema is under other open work, and a container is seldom reinstalled

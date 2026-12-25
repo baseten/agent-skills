@@ -421,7 +421,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
     } });
     var kids = [h('div', { class: 'tier' }, [h('h2', { text: 'Ready for a refresh' })]),
       h('div', { class: 'card refresh' }, [
-        h('p', { class: 'ctx', text: (r.reason ? r.reason + ' ' : '') + 'In the conductor session, type /clear, then paste this prompt. The session id, the page watch and the check-in stay the same.' }),
+        h('p', { class: 'ctx', text: (r.reason ? r.reason + ' ' : '') + 'In the conductor session, type /clear, then paste this prompt. The session id, the page watch and the check-in stay the same. To decline it, say so in that session.' }),
         h('div', { class: 'row' }, [btn, r.session ? h('a', { class: 'k ses', href: r.session, target: '_blank', rel: 'noopener', text: 'Conductor session' }) : null]),
         h('details', { class: 'posted' }, [h('summary', { text: 'Show the prompt' }), pre])
       ])];

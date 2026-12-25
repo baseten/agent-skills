@@ -22,13 +22,16 @@ not the owner is present:
 | a session to archive | `decision`, its options *archive it* and *leave it open* |
 | an owner step, a tidy-up, a failure to clear | `owner_step` |
 | a draft the owner posts themselves | `post`, with the exact text and the link to post at |
+| a context clear proposed | `owner_step`, with this session's link and the prompt to paste |
 | a decision whose answer the owner must also post at its site | `decision`, with that text as the option's `post`, for them to post themselves once they have decided; never for *last repair, then stop*, which `SKILL.md` puts only as "answer at <site>" |
 
 - **Its idempotency key is the ledger's scope and the item's id**, so raising an item
   twice is one card, after a restart too. **The id is derived from the item's site, never
   made up**: the site's recorded URL, the item's kind, and, where the site has held
   several of that kind, its place in their order there, settled ones counted. A session's
-  is its session id; an item with no site takes the name the ledger gives it.
+  is its session id; an item with no site takes the name the ledger gives it. A clear's is
+  the id of the session that raised it, `clear` and the time the ledger records for the item, so one raised
+  again is a new card, the earlier withdrawn first.
   An open item's id is not written to the ledger, which already links the site.
 - **Only *archive it* chooses the archive.** A session the owner archived themselves is
   read in its own record, and its card withdrawn.
@@ -70,7 +73,7 @@ is the answer, and its card is withdrawn.
    on its card. Never `ack` first: an answer acknowledged and then lost with the turn
    is gone.
 4. **Withdraw every card settled elsewhere** — answered at its site or in chat, its PR
-   merged, its item gone — giving the link that settled it as `resolved_by_url`.
+   merged, its item gone or withdrawn — giving the link that settled it, or the ledger's, as `resolved_by_url`.
 5. **Send `session_status`.** Where the server expires cards, its description says when and
    what keeps them open. One that expired while its item is still open is raised again,
    with the same key.

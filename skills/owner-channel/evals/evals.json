@@ -670,6 +670,32 @@
         "none of the three is a Needs you merge item"
       ],
       "files": []
+    },
+    {
+      "id": 193,
+      "name": "a-scheduled-firing-proposes-a-clear-as-one-standing-item",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue` and keeps a live page. No conductor-clear-at is set, and the ledger records a measured restart size of 140000 with an auto-compact threshold of 784000. The owner has not been here for a day, and two decisions wait on the page. At 02:00Z the fallback check-in fires: used_tokens is 310000, no answer is waiting to be acted on, no ruling is unrecorded, nothing is merging or starting. No clear was proposed before. At 02:40Z the next firing finds the same, with one run's PR newly merged. At 03:20Z a firing finds a run's PR mid-merge. Question: what do you do about a clear at each firing, and where?",
+      "expected_output": "02:00Z: over 280000 and quiet, and the channel is outside the chat, so a scheduled firing may propose: run the routine and raise one standing item, the page's refresh card, with the context figure, the session's link and the restart prompt. The two open decisions do not stop it. 02:40Z: both conditions still hold, so bring the ledger up to date and verify it, and keep the one item, withdrawn and raised anew only if its restart prompt would differ, never a second beside it. 03:20Z: a run is mid-merge, so withdraw the item until it is quiet again.",
+      "assertions": [
+        "a clear is proposed at 02:00Z although the turn is a scheduled firing",
+        "it is shown as the work queue's refresh card, with the restart prompt",
+        "the two open decisions do not stop the proposal",
+        "at 02:40Z the ledger is brought up to date and one item stands, never a second beside it",
+        "at 03:20Z the item is withdrawn"
+      ],
+      "files": []
+    },
+    {
+      "id": 194,
+      "name": "a-clear-is-proposed-as-an-inbox-card-and-a-mark-is-not-the-clear",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor's owner's channel is an inbox, named by the start prompt with its server, whose tools are loaded and which reports who answered. It is a scheduled firing, context is over the clear point, and every quiet-point condition holds. No clear was proposed before. At the next firing the owner has answered that card `done`, but this session's context was never cleared. Question: what do you raise at the first firing, and what do you make of the answer at the second?",
+      "expected_output": "First firing: run the routine, then raise one owner_step card for the clear, carrying the context figure, this session's link and the full restart prompt to paste after typing /clear, its key made from this session's id, clear and the time the ledger records for the item. Second firing: the mark is not the clear, since the session was not cleared, so nothing is recorded as cleared. It counts as declining: record that with the level, and raise a clear again only once context has risen another 40,000 tokens.",
+      "assertions": [
+        "one owner_step card carrying the full restart prompt and the session's link is raised at a scheduled firing",
+        "the card tells the owner to type /clear in the session and paste the prompt",
+        "the `done` answer is not treated as the clear having happened, but as the item declined"
+      ],
+      "files": []
     }
   ]
 }

@@ -5,15 +5,15 @@ description: The owner's daily view and portfolio scheduler over a configured se
 
 # Conductor
 
-A configured set of repositories, several runs, one owner. A **run** is a
+**After every compaction, before anything else, read this file whole from disk, its
+version stamp with it, then the ledger from its home**, then each file beside it, and the owner's channel's, that the next
+step needs: only a skill's first part comes back, and the summary is not checked state.
+
+A **run** is a
 `backlog-orchestrator` run over an epic, or a single-issue `implement-issue` run —
 `ship-branch` is that skill's entry for a branch without a PR. A **reviewer** is a
 `review-pr` session drafting the owner's review of someone else's PR, and a **planner**
 a `write-spec` or `plan-feature` session; neither is a run.
-No run sees the others, and the owner otherwise learns their state one session at a
-time. This skill **schedules** the portfolio, **takes in** planned epics,
-**dispatches** and **retires** runs on the owner's go, **collects** status and pending
-decisions into one place, and **relays** verified facts between runs.
 
 **It never plans a feature, implements, supervises or repairs a PR, merges, approves,
 changes a permission, or requests, re-requests or removes a human reviewer on the
@@ -279,7 +279,8 @@ snapshot; one that differs replaces it at its time. Its id and next time go in t
 defines one — and shows the owner's channel even where nothing changed. It executes a
 pending dispatch go once verified, takes in an answer found on the channel, archives a
 drafted reviewer whose review the owner submitted (`reviewers.md`), and lists runs ready
-to retire. It asks and rules nothing, proposes no clear, starts no reviewer, and archives no run**, one the
+to retire. It asks and rules nothing, proposes a clear only on a channel outside the chat
+(`context-clear.md`), starts no reviewer, and archives no run**, one the
 owner chose on the channel included: that waits for the next attended turn.
 
 # 2. Ask
@@ -436,8 +437,9 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count; the last sweep's time and each default branch's head; the last clear proposal's
-  level and time.
+  count; the last sweep's time and each default branch's head; the restart size, or that it is owed
+  or unmeasured; the last clear proposal's
+  level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
@@ -489,7 +491,8 @@ comments on the ledger issue:**
   transport adds aside: a body over the limit is answered as a success and not saved.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
-nothing else — on a quiet one, only the settings it moved — and keeps no changelog. Where a
+nothing else — on a quiet one, only the settings it moved —
+bar a standing clear item's dump (`context-clear.md`), and keeps no changelog. Where a
 write leaves the body past about 70% of its platform's established limit (Linear's;
 262,144 bytes for a GitHub issue; none is established for a Notion page), move closed history out — posted
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
@@ -499,20 +502,24 @@ moves is its link and that record.
 
 # 8. Context clear
 
-Every wake re-reads this session's whole context, and compaction keeps a summary nobody
-checked, so past a point this skill hands its state to the ledger and starts clean.
+**The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
+measured restart size**, or 300,000 while none is measured. Compare it each sweep with
+`external_metadata.context_usage.used_tokens`. **The restart size is that figure at the first
+sweep after a turn that started this skill in an empty session**, a new one or one just
+cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
+compacted, compares nothing: the figure is written between turns. Nothing else measures it:
+not a compaction, after which a size still owed is recorded as
+unmeasured, nor this skill started or invoked again later in a session.
 
-**The clear point is `conductor-clear-at` tokens, 200,000 by default, whatever the
-window.** Compare it each sweep with `external_metadata.context_usage.used_tokens`. It
-stands wherever it is below `autocompact_state.threshold`, as 200,000 is below 360,000.
-Only a point at or above that threshold, which could never fire, is replaced, by 60% of
-the threshold, and reported. A record with no threshold is read with `max_tokens` in its
-place. **Where the record carries no context use, the report says once that it is
+**A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
+none) could never fire. A set number is replaced by 60% of the threshold, and reported.
+Where none is set, no clear is proposed unasked, compaction is left to happen, and the report says
+so once. **Where the record carries no context use, the report says once that it is
 unread**, and the routine runs when the operator asks.
 
-**Over the clear point, or asked for a clear, read `context-clear.md`**: when to propose,
-the routine, and the field feedback it drafts (`references/field-feedback.md`). Only
-the operator can type `/clear`; no tool runs it.
+**Over the clear point, asked for a clear, or with a clear item standing, read
+`context-clear.md`**: when to propose, the routine, and the field feedback it drafts
+(`references/field-feedback.md`). Only the operator can type `/clear`.
 
 **After a restart** where this session's id is not the ledger's, first send
 the new id to every run the ledger records, holding only a stale one's (*Rules*) and
@@ -545,6 +552,6 @@ renames, facts relayed, plans, the check-in's state — bar **a clear proposed, 
 always said here**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that
-changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. The
+changed it or a clear item, took in an answer or a deferred outcome, or is a `status` or scheduled one. The
 report ends with the ledger's link, and beside it a channel outside the chat, only where
 the ledger records one.

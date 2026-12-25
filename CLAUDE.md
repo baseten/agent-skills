@@ -58,7 +58,7 @@ evals (`<skill>#<id>`).
    `backlog-orchestrator`, *Arming the wait when nothing is in flight*; `rules/review-trigger.md`,
    *A stalled round*; `rules/conductor-exchange.md`, *Relayed rulings*, *New work, or a fold*, *A conductor's word*;
    `conductor`, *6. Dispatch*, `dispatch-prompt.md`, `retire.md`, `reviewers.md`; `owner-channel`, *Taking an answer in*. backlog-orchestrator#58 #92 #96 #103, settle-and-merge#41 #45, supervise-prs#104 #105, conductor#23 #25 #50 #54 #55 #72 #75 #76 #84 #87 #88 #89, implement-issue#35 #38 #53, settle-outstanding-decisions#20, backlog-orchestrator#140 #146 #147 #148, supervise-prs#130 #131 #132, implement-issue#61 #62 #63 #64 #65, owner-channel#134 #163, conductor#160 #170 #171 #176 #177, implement-issue#67, backlog-orchestrator#157, swarm#63.
-4. **Never request, re-request or remove a human reviewer.** `rules/review-trigger.md`; `conductor`, its opening paragraph, `dispatch-prompt.md`.
+4. **Never request, re-request or remove a human reviewer.** `rules/review-trigger.md`; `conductor`, its opening paragraphs, `dispatch-prompt.md`.
    supervise-prs#33 #74, conductor#57 #72, review-pr#6.
 5. **The platform's auto-fix posture is overridden**: only a dispatched `repair-pr`
    repairs; budgets bound every loop, the invoking user's own review rounds aside, which

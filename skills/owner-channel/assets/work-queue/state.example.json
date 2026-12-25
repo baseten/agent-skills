@@ -9,7 +9,7 @@
   "ready": false,
   "reason": "",
   "session": "https://claude.ai/code/session_EXAMPLE",
-  "prompt": "Invoke conductor with: <invocation arguments, verbatim> status, then, before its sweep: ..."
+  "prompt": "Invoke <the skill first invoked> with: <invocation arguments, verbatim, never status>. Before its sweep: ..."
  },
  "merge": [
   {
