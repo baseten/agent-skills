@@ -151,7 +151,8 @@ def misanswered(d):
     """What is wrong with a decision's saved answer, or None (work-queue.md, Building it)."""
     ans = d.get("answer")
     if ans is None:
-        return None
+        # the page would show no choice, and offer none, on a card no longer open
+        return "no choices" if d.get("multiSelect") is True and d.get("status") == "answered" else None
     if d.get("multiSelect") is not True:
         one = ans.get("choice") if isinstance(ans, dict) else ans
         if isinstance(one, list) or (isinstance(ans, dict) and "choices" in ans):
