@@ -458,8 +458,8 @@ comments on the ledger issue:**
 - Each dispatch prompt as sent, under a line naming the run's title and session link, is
   one comment, posted at once. Each run's latest handover is another, which a newer one
   edits. The run's row links both. **These comments are part of the ledger**: what goes "in
-  the ledger" is there once its comment is read back, and whatever reads a prompt or
-  handover opens it from the row. One still in the body moves to its comment at the next
+  the ledger" is there once its comment is read back and the body records it, and whatever
+  reads a prompt or handover opens it from the row. One still in the body moves to its comment at the next
   write.
 - Each comment's id, with the author its read-back showed, joins the own-write ids. **Only
   a comment whose id and author both match that record is read as ledger**, whatever
@@ -484,7 +484,9 @@ nothing else — on a quiet one, only the settings it moved — and keeps no cha
 write leaves the body past about 70% of its platform's established limit (Linear's;
 262,144 bytes for a GitHub issue; none is established for a Notion page), move closed history out — posted
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
-bar the seed's — leaving one line that points at it.
+bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
+an archive comment, recorded as any other ledger comment, and of a prompt or handover what
+moves is its link, id and author.
 
 # 8. Context clear
 
