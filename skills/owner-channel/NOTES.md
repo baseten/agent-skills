@@ -832,7 +832,18 @@ and not yet read, since sending the pick posts nothing at the site (review of #3
 
 **Why the `!` (the owner's test answer, 2026-12-25):** without it, the rule for a refused publish, carry and repeat, never ends on this set: every answer makes the page save itself, so every publish that takes one in is refused, and refused again. The refusal protects the owner's saved marks, and the `!` turns that protection off, so each saved answer and tick is checked against the build first: `carry.py` brings them across, and the check is what shows it did.
 
-**Reasons cut from the contract to pay for this (2026-12-25), each condition kept:** the owner's saved answers live on the page alone, which is why a build starts from it; no publish is a delta, which is why the check-in's version is a staleness comparand only; a sent comment arrives within seconds.
+**Reasons cut from the contract to pay for this (2026-12-25), each condition kept:** the owner's saved answers live on the page alone, which is why a build starts from it; no publish is a delta, which is why the check-in's version is a staleness comparand only; a sent comment arrives within seconds; ending the conductor's own watch leaves answers reaching nobody, which is why a helper never ends it and a separate session ends its own; and the REST route is for a session whose instructions bar `gh`, with no MCP server or GraphQL.
+
+**The fresh read (2026-12-25), one reader, on `CLAUDE.md`'s *How a rule change is checked*.** It listed 59 differences and 20 contradictions. Two lost clauses of protected rules were restored: only a writer of the page can send a comment, and the page offers no thread resolution. So was the ban on a value that exists only in the conversation. Corrected with them:
+
+- a session that can publish a page but not read it had two rows; it now has the first, since every publish after the first starts from the live page, and `SKILL.md`'s table asks for both;
+- `base_version` was "the version that read returned", which a declaration has already replaced on the interactive path; it is the live version;
+- the check before the `!` would have failed after a correct carry where the ledger overrides a saved pick or closes its card, so those are excepted;
+- a page whose `read` is not `owner` had no route for its answer; it takes the one an unreadable author does, and the question again names both the answer and its pick;
+- `conductor` says the owner's account is never read from a comment, which a reader could hold against an answer with no login, so it points here;
+- the banner names a fix for three states, not for every one, so the contract says only that it says where it cannot send.
+
+**Left as they were**, each already so in the old text: a separate session's first publish is upgraded on its own watch and then ends it; the template's `no_session` line and its clear card speak of the page's watch in terms no contract states; a conductor on another channel is told to end a stray watch without the method. The template's other lost lines (its anchor, its size limit, each state's fix) are code, as said above.
 
 **Eval rounds, 2026-12-23, both arms, Haiku.** The first ran the six rechecked scenarios with the four new ones. The old text kept #173's page read-only and discarded #175's answer. The new text reached the expected verdict on all ten, but lost one assertion the old text held on #111 and #176: the owner question named the comment and not its pick, since "naming it" could mean either. It now says "naming its pick", and a rerun of the new arm named it. The last ran #104, #116, #150, #173, #174 and #177 on the text after review: the new arm held every assertion, and the old one lost #173, the order in #174 and the publish in #177. The rerun's reader could see this file's account of the first round; for the last, that paragraph was taken out of its copy.
 
