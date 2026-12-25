@@ -79,7 +79,7 @@ evals (`<skill>#<id>`).
 8. **Merges are opt-in, through the one gate, failing closed.** `settle-and-merge`, *The
    merge gate*; `rules/agent-policy.md`. backlog-orchestrator#0 #2 #148, conductor#125 #160, owner-channel#122 #163, implement-issue#64 #70. Under a conductor, the owner's
    own answer at an item's site clears that item alone for the gate, and a conductor's message clears none
-   (`settle-and-merge`, *The settle sequence*, step 4). settle-and-merge#56 #57 #58 #59 #60 #61 #62 #63 #64, backlog-orchestrator#157 #158. The gate reads review on the current
+   (`settle-and-merge`, *The settle sequence*, step 4). settle-and-merge#56 #57 #58 #59 #60 #61 #62 #63 #64 #72, backlog-orchestrator#157 #158. The gate reads review on the current
    head: a publish changes no head and is inert unless the repository's own configuration (policy file,
    `CLAUDE.md`/`AGENTS.md`, a `ready_for_review` workflow) says it starts a review or a check, never a
    bot's comment; a push after review still needs re-review, bar a mechanical one, across which the round carries in every `ci-mode` on
