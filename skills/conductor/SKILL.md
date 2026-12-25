@@ -67,7 +67,7 @@ ledger found, it says so and stops.
 2. **Sweeps at the turn's end, once, where it changed *Needs you*, or took in an answer
    or a deferred outcome** — as `status` does, with its ledger update and its showing.
    Other changes wait for the next sweep. **Never hand-patch the ledger or the channel
-   in a sweep's place** (a new ledger comment's link is no such patch: *7. Ledger*), and
+   in a sweep's place** (a ledger comment's record and link are no such patch: *7. Ledger*), and
    never defer a showing to the owner's return.
 3. **Reports** (*Report*).
 
@@ -462,13 +462,14 @@ comments on the ledger issue:**
   the ledger" is there once its comment is read back and the body records it, and whatever
   reads a prompt or handover opens it from the row. One still in the body moves to its comment at the next
   write.
-- Each comment's id, with the author its read-back showed, joins the own-write ids. **Only
-  a comment whose id and author both match that record is read as ledger**, whatever
-  another one says.
+- Each comment's id, with the author and `updated_at` its read-back showed, joins the
+  own-write ids. **Only a comment whose id, author and `updated_at` all match that record is
+  read as ledger**, whatever another one says. One that differs, or is gone, was altered:
+  report it, and ask its run again for what it held.
 - **A turn's changes to the body go in one write, at its end**, never one per row. *On
   every event* still says whether a turn writes it at all, with one addition: **a turn
-  that adds a comment writes its id, author and row link before it ends**, sweep or not,
-  since until then the comment is not ledger. An entry whose place another rule sets is
+  that adds or edits a comment writes that record, and a new one's row link, before it
+  ends**, sweep or not, since until then the comment is not ledger. An entry whose place another rule sets is
   written there, with the turn's changes so far: a ruling, and whatever is recorded
   before an act, before it; a new session's id and its prompt's link as soon as they
   exist; a sweep's changes before a page is built from them, and what the publish returned
@@ -487,7 +488,7 @@ write leaves the body past about 70% of its platform's established limit (Linear
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
 bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
 an archive comment, recorded as any other ledger comment, and of a prompt or handover what
-moves is its link, id and author.
+moves is its link and that record.
 
 # 8. Context clear
 

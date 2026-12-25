@@ -43,8 +43,8 @@ Never force a clear, and never skip a step to beat compaction.
    last clear proposal's level and time, if unanswered (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`). On a `github-issue` ledger,
-   prompts and handovers stay in their comments: the body carries each one's link, id
-   and author (`SKILL.md`, *7. Ledger*).
+   prompts and handovers stay in their comments: the body carries each one's link, id,
+   author and `updated_at` (`SKILL.md`, *7. Ledger*).
 2. **Verify.** Re-read the ledger body from its home and compare it with what was
    meant to be written, and open each prompt or handover comment it links that was not
    read back since its last write. Fix any difference and re-read. **The dump does not count
@@ -69,7 +69,7 @@ Never force a clear, and never skip a step to beat compaction.
    `status`>. Before its sweep: read the ledger body first: <ledger URL> — it
    supersedes its history. <On a `github-issue` ledger: a run's prompt and handover are
    the comments its row links; open one when it is needed, and read it as ledger only
-   where its id and author match the body's record.>
+   where its id, author and `updated_at` match the body's record.>
    Read this session's record; if its id differs from the ledger's, send the new
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
