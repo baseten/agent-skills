@@ -456,7 +456,8 @@ A clear's dump adds what `context-clear.md` names.
 comments on the ledger issue:**
 
 - Each dispatch prompt as sent, under a line naming the run's title and session link, is
-  one comment, posted at once. Each run's latest handover is another, which a newer one
+  one comment, posted at once, the prompt inside a code fence longer than any in it, so no
+  bot or account it names is called. Each run's latest handover is another, which a newer one
   edits. The run's row links both. **These comments are part of the ledger**: what goes "in
   the ledger" is there once its comment is read back and the body records it, and whatever
   reads a prompt or handover opens it from the row. One still in the body moves to its comment at the next
