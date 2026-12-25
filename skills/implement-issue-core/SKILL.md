@@ -165,61 +165,9 @@ Implement only the issue scope; run required local checks.
 
 **First invoke `review-loop`** on the pushed branch and its base, unless passed `review-loop: off` or the skill is not installed, which is never a block. Its fixes land before the gate, so the gate still runs once, on the final head. Where it ends `push refused`, no gate runs and no PR opens until that commit is on the remote; if it can't be, return `NEEDS_USER` with what refused it.
 
-**The gate is not the list in `AGENTS.md` or `CLAUDE.md`.** Those describe it and
-drift from it: a repository's workflow carried an OpenAPI drift check that
-appeared in neither, and two PRs reached CI red on a step no worker had been
-told to run. They are prose about a configuration, written once, by someone, and
-never revalidated against it.
+**Then, with everything committed and pushed, run the gate as `references/final-checks.md` says**: which checks it holds — the caller's set where one was supplied — which of them run for this change, under which toolchain, and what an environment failure re-runs.
 
-**Two different questions, two different sources, and only the second is about
-merging:**
-
-- **What runs** comes from `.github/workflows/*.yml` — the jobs and steps that
-  execute on a pull request.
-- **What gates** comes from the branch's protection or ruleset — the required
-  status checks. A workflow file cannot answer this: a repository may require a
-  subset of its jobs, or require a check produced by an integration that has no
-  workflow at all, and neither is visible in the YAML.
-
-Read the protection or ruleset for the base branch and take its required checks;
-where that is unreadable, fall back to the workflow's check steps and **say that
-the gate set is unproven** rather than presenting it as established. A check
-failing on the default branch across untouched files may gate nothing — one such
-was classified a merge risk and would have held a clean merge — and a name that
-sounds required is not one until a source says so (`references/establish-do-not-assume.md`, of which the gate is the configuration case).
-
-**Where a caller supplied the gate, use it and do not re-derive.** A parent that
-resolved it once per repository has already paid for the read, and two
-derivations that disagree is a defect nobody will notice.
-
-**A required check is a status context, not a command.** Protection and rulesets
-name contexts — `ci / typecheck`, `coverage/project` — and nothing in them says
-how to produce one locally, so the derived set is not a runnable list. Map each
-required context to the local command that produces it, using the workflow file
-as the map: the job or step whose run reports that context is what to run — **all of it**: every step of that job that runs repository code or checks, not only its test command, and every job it `needs`. An aggregating or verdict job's own steps — guard scripts, partition checks, a change-set resolver's tests — are part of its context; a step that only publishes or uploads with CI's credentials is recorded as such, and a step or needed job that cannot run makes that part `not locally runnable`, the context carrying it beside the other parts' results, never wholly unrunnable for it: a gate of a required `test` job's shards passed while CI failed `test` on a guard script the aggregate ran. A
-required context with **no local equivalent** — an external integration's check,
-anything that needs the PR to exist — is not a gap in the derivation and is not
-silently dropped: carry it with the outcome `not locally runnable`, which is a
-different claim from `passed` and from `failed`, and forward it as that.
-
-**Apply CI's own filters to the set, per change.** A required context, or a part of one (a job it `needs`, a step), that CI would not run for this change is recorded `filtered off`, naming the workflow or job and the filter, and not run: a workflow none of whose `pull_request` and `pull_request_target` triggers the change's files trigger by their `paths` or `paths-ignore` — **the change's files are the PR's whole diff, its head against the merge base with the PR's base (`git diff <base>...<head>`), never one push's diff**, and another trigger's filters are not CI's for a PR; a workflow with no such trigger at all is never `filtered off`, since no PR filter excluded it, and a part it produces runs — read as `references/ci-and-review-verdicts.md`, *Path filters*, reads them; or a job the repository's change-set tooling (a change-detection job gating it through `if`, the script CI selects jobs with) would skip for those files. **It fails closed as that section does**: a filter or change-set result unreadable or unreproducible locally — tooling CI runs against a base other than the PR's included — a workflow file the change touches, or filters differing between base and head each mean the part runs. `branches` filters are not applied: under `integration-branch` they exclude the base the gate stands in for. So a docs-only change runs only what the filters still select — the format check, say. `filtered off` is never `passed`: under `per-pr` the merge gate reads CI, which applies the same filter — and a required context whose whole workflow is filtered off never reports there, the hold *Path filters* names, so report it with its workflow and filter in the returned result, with the gate report (*Output*), never in a forge write, rather than waiting for the PR to find it — and under `integration-branch` *CI is green* there reads the record. Filtering a caller-supplied gate is not re-deriving it.
-
-**Run the gate once, on the final head**, the one you push and report. A failing check is fixed by iterating narrowly, then the gate runs once more on the new head. A confirmed environment failure (below) is cleared by a re-run, once per head, once the environment is healthy or the checks have moved. **After an outage** — a service the gate needs went down — it covers the checks that failed **and every check that passed but uses that service**, since a suite can skip what it cannot reach and still pass. A check uses the service where its job or command declares or starts it — a workflow `services:` entry, a container or compose step, a setup script bringing it up — or where the repository's configuration ties its suite to it: a test setup, config file or environment variable naming the service's host, port or URL. **Cannot tell, it re-runs.** A container too slow to finish re-runs the checks it failed; a check that finished, finished. **A toolchain or runtime differing from CI's** voids every result that session produced, passes included, so the whole gate re-runs where the toolchain matches. Failing again, report it as the environment failure, with the error; an unconfirmed one is reported, not re-run in hope.
-
-Commit and push the implementation first, then run the locally runnable part of
-that set not filtered off, **under the toolchain CI runs** — the repository's engines field or
-version files, and every runtime the workflow pins beyond them: a browser (a
-`CHROME_BIN`, a setup action, the runner image's preinstalled one, read with the
-test harness's own executable resolution), a database or service image. Install
-CI's version where the session can; where it cannot, the run is on the wrong
-toolchain, an environment failure (below), and the whole gate re-runs in a
-session that has it (above). Only where no session the run can use matches it is the check `not
-locally runnable`, naming both — `browser mismatch (CI: Chrome 155, session:
-Chromium 1194)` — and never passed. A container whose runtime differs is an
-environment failure, not a code one (below), and the gate run on it says nothing
-about the code.
-
-**A mass failure across files with nothing in common is an environment hypothesis before it is a code one** — `references/ci-attribution.md`, *The environment hypothesis*, states the test, and it applies to your local run exactly as to a CI check: the tell is in the error rather than the assertion, so check the infrastructure precondition before reading a single test, and the signature raises the hypothesis without settling it, so confirm it independently — the service's own health, or whether the default branch fails the same way — where you can. **Where you cannot confirm it either way, stop and say so** — report the suspected environment failure with the error, its breadth, and what you could not check. Thrashing against a healthy codebase and returning a bare `FAILED` on one are the two outcomes this exists to prevent, and both look like a verdict. Fix in-scope failures within budget, committing each fix as it lands. **Record each check's outcome with the head SHA and the toolchain it ran at** — a check passed before a later commit passed at that earlier head, not the pushed one. Push the final implementation commit — carrying `[skip ci]` where `ci-mode` was passed on (*Inputs*).
+**Fix in-scope failures within budget**, one a `review-loop` fix caused included: iterate narrowly, committing each fix as it lands, then run the gate once more on the new head. Push the final implementation commit — carrying `[skip ci]` where `ci-mode` was passed on (*Inputs*).
 
 ## 6. Create and verify PR
 
@@ -257,7 +205,7 @@ Return structured state:
 - the review trigger's state and the posted trigger comment's id, exactly as `create-pr` reported them — the id is what lets the supervising run hide the trigger once it is answered (`references/posting-identity.md`, *Hiding settled comments*);
 - **the routed documentation review's result, exactly as `create-pr` reported it** — its round, its status, and any `FALSE_CLAIM` / `FALSE_PREMISE` / `NEEDS_AUTHOR` findings with their evidence. This skill is one hop on the way to the recorder: `summarize-wave` turns those findings into `IN_FLIGHT_FIX` / `MERGE_RISK` / `DECISION`, and the merge gate refuses to open over them. A hop that drops them loses an actionable finding silently, and a remote worker's report is built from this contract, so the loss survives into the parent's view of a PR it believes reviewed. Forward it whether or not a review ran: **no routed review** and **a routed review that found nothing** are different states, and only one of them means the document was read.
 - the posting identities `create-pr` observed, **every entry under its `(transport, credential)` key, carried through unchanged** — invoking-user and `unestablished` entries included. This is an observation about *writes*, distinct from the read-side credential identity above, and the caller cannot re-derive it: your transports are not its transports;
-- **the gate report, exactly as `create-pr` returned it**, and with it, under `per-pr`, each required context whose whole workflow is `filtered off`, with its workflow and filter — a hold the forge will keep (*Final local verification*) — here and never in the PR body or any comment (`references/authored-write-form.md`);
+- **the gate report, exactly as `create-pr` returned it**, and with it, under `per-pr`, each required context whose whole workflow is `filtered off`, with its workflow and filter — a hold the forge will keep (`references/final-checks.md`, *CI's own filters*) — here and never in the PR body or any comment (`references/authored-write-form.md`);
 - checkpoints pushed (count/SHAs when useful); implementation attempts used;
 - any PR-activity wake this session received, and whether it unsubscribed the PR;
 - blocker/failure details;

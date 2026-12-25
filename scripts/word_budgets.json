@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18288,
+      "budget": 18286,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -23,7 +23,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
-      "budget": 3654,
+      "budget": 3652,
       "target": 1500
     },
     "skills/backlog-orchestrator/recovery-refs.md": {
@@ -43,7 +43,7 @@
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
-      "budget": 2822,
+      "budget": 2628,
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
@@ -51,7 +51,7 @@
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 6576,
+      "budget": 5266,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10234,
+      "budget": 10231,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "rules/operator-output.md": {
-      "budget": 2247,
+      "budget": 2246,
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
@@ -240,6 +240,10 @@
     },
     "rules/field-feedback.md": {
       "budget": 566,
+      "target": 1500
+    },
+    "rules/final-checks.md": {
+      "budget": 1554,
       "target": 1500
     },
     "rules/linear-mechanics.md": {
