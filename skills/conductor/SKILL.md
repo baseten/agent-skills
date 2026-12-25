@@ -464,17 +464,20 @@ comments on the ledger issue:**
 - Each comment's id, with the author its read-back showed, joins the own-write ids. **Only
   a comment whose id and author both match that record is read as ledger**, whatever
   another one says.
-- **A turn that writes the body writes it once, at its end**, bar an entry that cannot
-  wait, written then with the turn's other changes so far: a ruling, or another entry a
-  rule wants recorded before an act, before the act; and a new session's id with its
-  prompt's link, or any entry a rule wants recorded at once, as soon as it exists.
-  **A turn that adds a comment always writes its id, author and row link before it ends**,
-  sweep or not: until then the comment is not ledger.
+- **A turn's changes to the body go in one write, at its end**, never one per row. *On
+  every event* still says whether a turn writes it at all, with one addition: **a turn
+  that adds a comment writes its id, author and row link before it ends**, sweep or not,
+  since until then the comment is not ledger. An entry whose place another rule sets is
+  written there, with the turn's changes so far: a ruling, and whatever is recorded
+  before an act, before it; a new session's id and its prompt's link as soon as they
+  exist; a sweep's changes before a page is built from them, and what the publish returned
+  after it.
 - Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
   into a file, edit it there and send it from the file (`gh api -X PATCH
-  repos/<repo>/issues/<n> -F body=@<file> --silent`), so an update never prints it. Read it
-  back into a second file and compare the two, a footer the transport adds aside: a body
-  over the limit is answered as a success and not saved.
+  repos/<repo>/issues/<n> -F body=@<file> --silent`), so an update never prints it, and
+  read it back into a second file to compare.
+- **Every write of the body is read back and compared, by any route**, a footer the
+  transport adds aside: a body over the limit is answered as a success and not saved.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
 nothing else — on a quiet one, only the settings it moved — and keeps no changelog. Where a
