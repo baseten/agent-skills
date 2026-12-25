@@ -272,9 +272,9 @@ person submitted on one** — not a bot's, nor a write recorded as this skill's 
 its open items, a pending go's condition, or a reviewer's or planner's state. **The
 prompt is the liveness guard, the skill this session was invoked as and the ledger's URL,
 and never state**, bar while the ledger cannot be written. A firing compares against the
-ledger, which each sweep updates before it re-arms (*7. Ledger*); anything it does not
-hold, such as a review, a thread or a CI conclusion, is new where it is later than the
-last sweep's start.
+ledger, which each sweep updates before it re-arms (*7. Ledger*); a delta it does not
+record, such as a review or a CI conclusion, is new where it is later than the last
+sweep's start.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
 defines one — and shows the owner's channel even where nothing changed. It executes a
@@ -322,10 +322,9 @@ told.
 available, never in a `status` turn. Otherwise ask and rule nothing, and say where the
 decisions wait. Questions this turn acts on come before the report; the rest follow it.
 
-1. **A run is *finished*** once its last reported state is `merged`, `closed` or `failed`,
-   or the forge shows its every PR merged or closed, with nothing of it left open, an
-   unfinished issue included; **a planner**, once its document or epic is taken in
-   (*5. Intake and replan*) or its session archived.
+1. **A run is *finished*** once its state, as last reported or read, is `merged`, `closed` or
+   `failed` with nothing of it left open; **a planner**, once its document or epic is taken
+   in (*5. Intake and replan*) or its session archived.
 2. **Every pending decision not already asked while unchanged, one at a time**
    (`references/operator-output.md`, *Questions*), the one freeing the most work first,
    what it asserts read before it is put, and each item put as `owner-channel`, *What is
@@ -444,11 +443,13 @@ never by title alone. **What can be read where it lives is linked, never copied.
   count, its last no-change preflight result and any 7-day deadline; the last sweep's start and each default
   branch's head; the restart size, or that it is owed or unmeasured; the last clear proposal's
   level, time and state.
-- **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
-  linked, each open one with its head, whether it is a draft and whether it conflicts, one moved to another run marked so, and its reported version
+- **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, its state as
+  last reported or read, the merges it was told something waits for, PRs linked, each open one with
+  its head, whether it is a draft, whether it conflicts, how many threads it has open and whether it is
+  approved, one moved to another run marked so, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
-  state (`drafted` and `failed` included); planners, each with its parent or brief; open
-  decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
+  state (`drafted` and `failed` included); planners, each with its parent or brief
+  and its state as last read; open decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
   linked to its record.
 - **What nothing else holds**: the owner's gos and rulings, dated, in their exact words,
   each with its item's id, question, option and outcome, and a link where posted; the merge notes, and each repository whose PRs the owner merges without approval; every pending draft; **every dispatch's
@@ -485,6 +486,8 @@ comments on the ledger issue:**
   - a new session's id, then its prompt's record and link: each as soon as it exists;
   - a sweep's changes: before a page is built from them, and what the publish returned
     after it;
+  - the count and what the next firing compares against: before the check-in is armed, and
+    its id and next time after;
   - any other ledger comment added or edited, a handover's above all: its record, and a
     new one's link, as soon as it is read back — in a turn that owes no sweep, that alone.
 - Where `gh api` is permitted, it is the body's transport ahead of any other: read the body

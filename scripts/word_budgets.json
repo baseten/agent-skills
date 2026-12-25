@@ -35,11 +35,11 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2767,
+      "budget": 2770,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 6276,
+      "budget": 6315,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -107,7 +107,7 @@
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
-      "budget": 360,
+      "budget": 367,
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10231,
+      "budget": 10264,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -191,7 +191,7 @@
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
-      "budget": 1946,
+      "budget": 1952,
       "target": 1500
     },
     "rules/posting-identity.md": {
@@ -223,7 +223,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3843,
+      "budget": 3845,
       "target": 1500
     },
     "rules/watch-and-read.md": {
@@ -279,7 +279,7 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1523,
+      "budget": 1518,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {

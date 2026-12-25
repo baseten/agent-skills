@@ -460,6 +460,8 @@ Scenarios: `a-needs-you-item-in-the-chat-is-on-the-queue-from-one-snapshot`,
 
 ## 2. Ask
 
+**Why the ledger keeps a state as read, a PR's open threads and approval, and the check-in's id after arming (review-loop round 1 and its re-read, 2026-12-25, #394):** the comparands moved from the prompt to the ledger. A state is now read more often than reported, so with only the reported one every sweep looked like a delta or missed one, and a run whose merge nothing waits for never became *finished*. A resolved thread carries no date, so the count is kept. Whether a PR is Ready is not kept: Ready includes green checks, and a ledger states no check's outcome (protected rule 7). An id exists only once the check-in is armed, and a ledger naming a fired one invites a second.
+
 **Why an unread version line is no reason to ask (re-check, 2026-12-25, #394):** a clause asking for it was tried and withdrawn. A run that cannot give the line would have been asked at every sweep, and it widened the owner's ruling. The session record normally shows the line; where it does not, the run stays `not reported` until its next push.
 
 **Why a sweep no longer asks every run (the owner's ruling of 2026-12-25, #394):** each request woke a run, each reply woke this session, and a reply that changed *Needs you* started another sweep. The session record and the forge answer most of it.
