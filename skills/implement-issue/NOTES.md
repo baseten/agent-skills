@@ -106,6 +106,8 @@ The notes on draft state moved to `supervise-prs/NOTES.md` with the rule's appli
 
 ## Settle
 
+**Why they name a repair pass's `FAILED` or `NEEDS_USER` (#255, the fresh read on PR #375):** `summarize-wave` treats that work as refused, and a CI pass that pushed nothing leaves no commit and no spent budget to show it. Unpassed, the red check reads as an `IN_FLIGHT_FIX` and goes straight back to a repair.
+
 **Why Settle's findings name what `review-loop` set aside (#306):** core returns it whatever its outcome, and nothing else passes it to `summarize-wave`, so an unnamed one would leave the merge gate open over a decision nobody made. The rest is in `review-loop/NOTES.md`.
 
 **Why a last-repair choice is passed marked `last` (#275):** `supervise-prs` dispatches an ordinary ruling within the finding budget and refuses it once that is spent; the mark is what tells it this one is the owner's single pass past the budget (`supervise-prs/NOTES.md`, *Budgets*). The mark travels with the write id the walkthrough returned for the ruling (the owner's blind protected-rule audit, 2026-12-11, finding 2): the mark alone is text, and the id is what shows the choice was the owner's.
