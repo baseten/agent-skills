@@ -510,7 +510,7 @@ not a compaction, nor this skill started or invoked again later in a session.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number is replaced by 60% of the threshold, and reported.
-Otherwise no clear is proposed unasked, compaction is left to happen, and the report says
+Where none is set, no clear is proposed unasked, compaction is left to happen, and the report says
 so once. **Where the record carries no context use, the report says once that it is
 unread**, and the routine runs when the operator asks.
 
