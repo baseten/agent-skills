@@ -40,7 +40,7 @@ cloud run is offered as `runtime-local.md` says.
 Once a run's other
 conditions hold, or the owner has chosen to retire it, send it one handover request —
 never to a stale run before the owner has answered its question (`SKILL.md`, *Rules*); a scheduled
-firing may send one
+firing sends one as it sends a status request
 (`references/conductor-exchange.md`, *The handover*). It spells the parts out, since a
 stale run's contract may not hold them:
 

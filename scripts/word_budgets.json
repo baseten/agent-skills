@@ -35,7 +35,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2757,
+      "budget": 2767,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7034,
+      "budget": 7047,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -191,7 +191,7 @@
       "target": 1500
     },
     "rules/platform-pr-posture.md": {
-      "budget": 1951,
+      "budget": 1946,
       "target": 1500
     },
     "rules/posting-identity.md": {
@@ -219,11 +219,11 @@
       "target": 1500
     },
     "rules/session-messages.md": {
-      "budget": 324,
+      "budget": 321,
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3840,
+      "budget": 3843,
       "target": 1500
     },
     "rules/watch-and-read.md": {
@@ -279,7 +279,7 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1518,
+      "budget": 1523,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {

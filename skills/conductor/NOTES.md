@@ -460,7 +460,7 @@ Scenarios: `a-needs-you-item-in-the-chat-is-on-the-queue-from-one-snapshot`,
 
 ## 2. Ask
 
-**Why an unrecorded version line is a reason to ask (fresh read, 2026-12-25, #394):** the sweep compares each run's reported version, and the reply to a status request used to bring it. A session record normally shows the line; where it cannot, a stale run would go unnoticed until its first settle, and *Nothing goes to a stale run* would not protect it.
+**Why an unread version line is no reason to ask (re-check, 2026-12-25, #394):** a clause asking for it was tried and withdrawn. A run that cannot give the line would have been asked at every sweep, and it widened the owner's ruling. The session record normally shows the line; where it does not, the run stays `not reported` until its next push.
 
 **Why a sweep no longer asks every run (the owner's ruling of 2026-12-25, #394):** each request woke a run, each reply woke this session, and a reply that changed *Needs you* started another sweep. The session record and the forge answer most of it.
 

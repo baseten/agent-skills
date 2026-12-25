@@ -272,8 +272,9 @@ person submitted on one** — not a bot's, nor a write recorded as this skill's 
 its open items, a pending go's condition, or a reviewer's or planner's state. **The
 prompt is the liveness guard, the skill this session was invoked as and the ledger's URL,
 and never state**, bar while the ledger cannot be written. A firing compares against the
-ledger, which each sweep updates before it re-arms (*7. Ledger*); a review or a CI
-conclusion, which it does not hold, is new where it is later than the last sweep's start.
+ledger, which each sweep updates before it re-arms (*7. Ledger*); anything it does not
+hold, such as a review, a thread or a CI conclusion, is new where it is later than the
+last sweep's start.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
 defines one — and shows the owner's channel even where nothing changed. It executes a
@@ -286,8 +287,7 @@ owner chose on the channel included: that waits for the next attended turn.
 # 2. Ask
 
 **Ask a run for its status only where the owner asked for status, a `status` turn
-included, or its session record and the forge cannot show its state, or its version line while the ledger holds
-none.** One request per run, and never wait or poll for a reply.
+included, or its session record and the forge cannot show its state.** One request per run, and never wait or poll for a reply.
 
 ```text
 Status request from conductor <this session id> for the owner. Reply with
@@ -323,8 +323,8 @@ available, never in a `status` turn. Otherwise ask and rule nothing, and say whe
 decisions wait. Questions this turn acts on come before the report; the rest follow it.
 
 1. **A run is *finished*** once its last reported state is `merged`, `closed` or `failed`,
-   or it has settled and the forge shows its every PR merged or closed, with nothing of it left open;
-   **a planner**, once its document or epic is taken in
+   or the forge shows its every PR merged or closed, with nothing of it left open, an
+   unfinished issue included; **a planner**, once its document or epic is taken in
    (*5. Intake and replan*) or its session archived.
 2. **Every pending decision not already asked while unchanged, one at a time**
    (`references/operator-output.md`, *Questions*), the one freeing the most work first,
@@ -390,7 +390,7 @@ issue closed, every PR of a named wave merged. A later sweep, a scheduled one in
 executes it once they read true, never widening or reinterpreting them; one that cannot be
 verified as written stays pending and is reported. **Where a go, a
 gate or another run comes to wait on a run's merge, and nothing has told that run, tell it
-once**: it reports no other merge.
+once, noted in its ledger row**: it reports no other merge.
 
 - **Reuse a session** only for a direct continuation of a `backlog-orchestrator` run: the
   same epic, active since the last sweep, under about 30% context used. Unread counts as

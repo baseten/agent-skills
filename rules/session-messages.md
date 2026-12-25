@@ -10,7 +10,7 @@ This is the rule other skills mean when they cite *session messages*: when a ses
 
 1. **needs a decision**, or an act only the owner can do;
 2. **is blocked**;
-3. **finds a PR of its own merged, by anyone, that it was told another run or task waits for**;
+3. **finds a PR of its own merged, by anyone, that it was told something waits for**;
 4. **has finished**: its result, its failure, or its watch ending.
 
 **The list of those events governs**, held once for a run (the *conductor exchange* shared rule, *Pushes*), for a worker holding a watch (`swarm`'s `watching-worker.md`, its repair slot and moved base included), and for any other worker in its dispatch prompt.
