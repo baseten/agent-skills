@@ -437,7 +437,8 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count; the last sweep's time and each default branch's head; the restart size, or that it is owed; the last clear proposal's
+  count; the last sweep's time and each default branch's head; the restart size, or that it is owed
+  or unmeasured; the last clear proposal's
   level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, and its reported version
@@ -490,8 +491,8 @@ comments on the ledger issue:**
   transport adds aside: a body over the limit is answered as a success and not saved.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
-nothing else — on a quiet one, only the settings it moved, a standing
-clear item's dump aside (`context-clear.md`) — and keeps no changelog. Where a
+nothing else — on a quiet one, only the settings it moved —
+bar a standing clear item's dump (`context-clear.md`), and keeps no changelog. Where a
 write leaves the body past about 70% of its platform's established limit (Linear's;
 262,144 bytes for a GitHub issue; none is established for a Notion page), move closed history out — posted
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
@@ -507,7 +508,8 @@ measured restart size**, or 300,000 while none is measured. Compare it each swee
 sweep after a turn that started this skill in an empty session**, a new one or one just
 cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
 compacted, compares nothing: the figure is written between turns. Nothing else measures it:
-not a compaction, after which one still owed stays unmeasured, nor this skill started or invoked again later in a session.
+not a compaction, after which a size still owed is recorded as
+unmeasured, nor this skill started or invoked again later in a session.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number is replaced by 60% of the threshold, and reported.
