@@ -29,11 +29,11 @@ one standing item** (`owner-channel`, *What is put*). Either way, only when all 
    nag. **A standing item is not unanswered**: only one the owner declines is passed over,
    from the level it was declined at.
 
-**While an item stands, each sweep tests 1 and 2 again.** Where both hold, it brings the
-dump up to date (steps 1 and 2, no new field feedback) and replaces the item only where
-the restart prompt would differ. Where either fails, it withdraws the item, to raise it
-once both hold again. Only raising one is proposing. **The ledger records each change
-first**: the item's time, whenever it is raised or replaced, and whether it stands, is
+**While an item stands, each sweep tests 1 and 2 again.** Where both hold, it runs the
+routine's steps 1 to 3 for what has changed, bar new field feedback, and only
+where the restart prompt would now differ withdraws the item and raises it anew. Where
+either fails, it withdraws the item, to raise it once both hold again. **The ledger
+records each change first**: the time the item was raised, and whether it stands, is
 withdrawn or was declined, with the level.
 
 **A conductor never starts another conductor.** Where nobody is there to clear, or context
@@ -47,7 +47,8 @@ other way without the operator's approval, and never skip a step to beat compact
    and next step; each run's session id, last known PR or head, and whether it answered this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
    record, or that none of it is recorded yet; each question open to them that its site
-   does not hold, in full with its options and recommendation; `conductor-clear-at` as set, with its source, or
+   does not hold, in full with its options and recommendation, bar what the ledger may
+   only name or not state (`SKILL.md`, *Rules*), which goes in the restart prompt (step 4); `conductor-clear-at` as set, with its source, or
    unset; the last clear proposal's level, time and state (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`). On a `github-issue` ledger,
@@ -86,13 +87,12 @@ other way without the operator's approval, and never skip a step to beat compact
    Read this session's record; if its id differs from the ledger's, send the new
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
-   operator to /rename it to the ledger's. Record the clear as done and the
-   restart size as owed, and withdraw the clear's item. Keep the one fallback check-in
-   the ledger records, or this session's own listing shows; arm one only where neither
-   does. The owner's channel is <channel>: <the line its file gives for a restart, or
-   nothing for chat>. <Each draft only this session holds: its text in full and where to
-   post it.> Read queued notifications. Check first what the ledger says to, and ask
-   afresh each open question it holds.
+   operator to /rename it to the ledger's. Record the restart size as owed. Confirm
+   the fallback check-in the ledger names is still armed, re-arming it where it is gone.
+   The owner's channel is <channel>: <the line its file gives for a restart, or nothing
+   for chat>. Withdraw any clear item standing there. <Each draft only this session
+   holds: its text in full and where it goes.> Read queued notifications. Check first
+   what the ledger says to, and ask again any open question asked only in chat.
    ```
 
 5. **Propose**, writing the proposal's level and time to the ledger first, in a few lines: the context figure; that the ledger is written and

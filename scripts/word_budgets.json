@@ -39,7 +39,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 6103,
+      "budget": 6102,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "rules/operator-output.md": {
-      "budget": 2247,
+      "budget": 2246,
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
@@ -259,7 +259,7 @@
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {
-      "budget": 1072,
+      "budget": 1070,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
@@ -275,7 +275,7 @@
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
-      "budget": 1263,
+      "budget": 1273,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

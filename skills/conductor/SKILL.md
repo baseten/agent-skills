@@ -545,7 +545,7 @@ as edits to a run's comments or as a reviewer's draft.
 moved, and every dispatch, executed conditional go, retirement and archived reviewer, each
 linked. **Everything else stays out of the chat** — the ledger's table, corrections,
 renames, facts relayed, plans, the check-in's state — bar **a clear proposed, which is
-always said here, once**, last.
+always said here**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that
 changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. The

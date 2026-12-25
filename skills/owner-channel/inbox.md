@@ -30,8 +30,8 @@ not the owner is present:
   made up**: the site's recorded URL, the item's kind, and, where the site has held
   several of that kind, its place in their order there, settled ones counted. A session's
   is its session id; an item with no site takes the name the ledger gives it. A clear's is
-  this session's id, `clear` and the time the ledger records for the item, so one replaced
-  or raised again is a new card, the earlier withdrawn first.
+  this session's id, `clear` and the time the ledger records for the item, so one raised
+  again is a new card, the earlier withdrawn first.
   An open item's id is not written to the ledger, which already links the site.
 - **Only *archive it* chooses the archive.** A session the owner archived themselves is
   read in its own record, and its card withdrawn.
