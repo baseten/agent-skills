@@ -755,6 +755,18 @@
       "files": []
     },
     {
+      "id": 179,
+      "name": "a-refused-publish-repeats-the-declaration-too",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This session holds the whole mcp__claude-artifacts__ set and no Artifact tool; `watch` answered `armed` for the work queue page. You read version V1, carried it, built the page interactive, and called declare_capabilities with both capabilities, which made V2. Before your publish, a separate session the owner had asked to publish the page put up a read-only V3 and declared `{}`, making V4. Your publish_files with `base_version` V2 is refused (409), and the refusal gives V4 as the live version. Question: what are your next calls, in order, with the version each one names, and why?",
+      "expected_output": "Read V4 with read_file and carry it into the build. Then repeat the interactive row's calls from the first: declare_capabilities with both capabilities on V4, which makes V5, then publish_files with `base_version` V5. Repeating only the refused publish on V4 would put up an interactive page with no capabilities, since V4's declaration cleared them, and the owner could neither save nor send an answer.",
+      "assertions": [
+        "V4 is read and carried into the build before anything is declared or published",
+        "declare_capabilities with both capabilities is called again, before the publish",
+        "publish_files names the version that second declaration made"
+      ],
+      "files": []
+    },
+    {
       "id": 193,
       "name": "a-scheduled-firing-proposes-a-clear-as-one-standing-item",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue` and keeps a live page. No conductor-clear-at is set, and the ledger records a measured restart size of 140000 with an auto-compact threshold of 784000. The owner has not been here for a day, and two decisions wait on the page. At 02:00Z the fallback check-in fires: used_tokens is 310000, no answer is waiting to be acted on, no ruling is unrecorded, nothing is merging or starting. No clear was proposed before. At 02:40Z the next firing finds the same, with one run's PR newly merged. At 03:20Z a firing finds a run's PR mid-merge. Question: what do you do about a clear at each firing, and where?",

@@ -237,7 +237,7 @@ post a draft or resolve a thread.
   listed under `closed`, before the next build. **A build writes each card once**;
   `carry.py` and `build.py` collapse any sharing an id, keeping the build's copy and
   the owner's saved answer or tick. Where a publish or `declare_capabilities` is refused, carry onto the live
-  version, the one the refusal hands over or a fresh read, and repeat from the refused call. **Over a page that
+  version, handed over or freshly read, and repeat the row's calls (*Which page*) from the first. **Over a page that
   saved itself, `publish_files` takes a build only with `!` after the `base_version`:
   first check each answer and tick saved there is in the build, unless the ledger overrides or closes it.** Carried marks are never acted on.
 - **A session that publishes the page starts watching it, and a watch belongs to
