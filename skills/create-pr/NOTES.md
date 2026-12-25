@@ -75,24 +75,23 @@ therefore ran the documentation list, created the PR, and only then met the rule
 saying not to — so the rule was unreachable by the path it existed for. A
 derivation that decides what to run belongs where running is decided.
 
-**Why a derived gate filters as CI does, and carries the per-pr hold (PR #198,
-round-2 contradiction pass):** a directly-invoked `create-pr` derives the gate
-`implement-issue-core` would have, so it applies the same filter test, failing
-closed where the workflow files cannot be read. Filtering off a required context whose
-whole workflow CI skips leaves the forge holding the PR on a status that never
-comes; core reports that hold beside its gate report, and a direct invocation
-said nothing — the round found the duty stated only in core. So this skill
-returns it the same way, never in the body.
+**Why the checks themselves are a shared rule now (#383):** this section held a
+short version of core's, which had drifted from it. A direct invocation, or a
+branch from `ship-branch`, now gets the whole text, the toolchain and
+environment rules included. What stays here is what only this skill does: it uses
+a caller's record, never derives a second one, and derives before the body. The
+fallback "where that reading is not at hand, nothing is filtered off" went,
+because the reading is bundled; filters that can't be read still mean the check
+runs. The reasons are in `rules/final-checks-notes.md`.
 
-**Why the filter reading is named and bundled (#345):** the rule pointed only at
-`implement-issue-core` and ran every check "where that reading is not at hand". A
-reader holding this skill alone could take that to mean the other skill's text
-was missing, and run a check CI would skip. The reading is a shared rule, so this
-skill now carries it, and the fail-closed case is the one it was meant for:
-filters or change-set results that can't be read or reproduced. The test itself is still
-`implement-issue-core`'s, `branches` filters aside included: *Path filters* counts those,
-and applied here they would skip every check on a stacked child (review round 1). The pre-merge audit found the inline copy had lost one fail-closed case `implement-issue-core` states, change-set tooling that compares against a base other than the PR's: a stacked PR can reproduce that result locally and still get the wrong answer.
+**Why the output carries an environment failure (#383, the fresh read):** the
+shared rule tells its reader to stop and report one that can't be confirmed, and
+to report one that comes back after its re-run. This skill gained both with the
+rule, and its output had a line for neither, so a stopped run had nowhere to say
+why no PR exists.
 
 **Why a `ready_for_review`-only required check keeps the draft, and why an unclear docs rule is a hold (#190 blind audit):** opened ready, the PR never publishes, so a required check only a publish starts would never run and the gate could never open; as a draft, the merge path's publish fires it. A docs rule that a PR stays in draft until something happens is a person's decision to hold it, which no merge grant overrides, and a rule that cannot be classified is read as the hold because publishing a PR someone meant to keep back cannot be undone, while holding one costs only the owner's time.
+
+**Why *Path filters* is cited by path at the ready-or-draft choice (#383, the re-read after the rebase over #368):** the gate paragraph no longer cites it, so this skill carried the rule only because `rules/final-checks.md` does. This choice reads it too, so it is cited and declared here, and a later cut to the other rule can't take it away unnoticed.
 
 **Why unreadable means draft, and why the draft rule is read from the base (#190 narrow audit):** *Path filters* counts an unreadable workflow as matching, which fails closed for missing CI but fails open here: a `ready_for_review`-only workflow nobody could parse would go undetected and the PR would open ready with a check that never runs. So opening ready needs every base workflow read and the required set proven. The draft rule is read from the base, and its hold also travels as the caller's held-draft preference, because the head is the PR's own text and could edit away the hold that governs it.

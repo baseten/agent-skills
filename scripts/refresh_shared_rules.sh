@@ -32,7 +32,7 @@ RULES="authored-write-form absence-is-not-a-verdict prose-review-round-budget
   repair-rounds mechanical-pushes review-trigger ci-and-review-verdicts
   ci-attribution watch-and-read wake-budget platform-pr-posture
   manual-step-issues conductor-exchange operator-output linear-mechanics
-  run-start node-and-pnpm-upgrades field-feedback"
+  run-start node-and-pnpm-upgrades field-feedback final-checks"
 
 # Each list names only the skills that APPLY the rule, and every one of them
 # must cite it in its own SKILL.md (check_shared_rules.py). A rule that cites
@@ -76,14 +76,17 @@ REVIEW_TRIGGER="create-pr backlog-orchestrator conductor
   npm-upgrade-orchestrator settle-and-merge supervise-prs"
 
 # Skills that gate on, or supervise a PR toward, green CI or a clean review.
-CI_AND_REVIEW_VERDICTS="create-pr implement-issue-core
-  npm-upgrade-orchestrator settle-and-merge merge-stack supervise-prs"
+CI_AND_REVIEW_VERDICTS="create-pr npm-upgrade-orchestrator settle-and-merge merge-stack supervise-prs"
 
 # Skills that decide whether a red check - on CI or in a local run - is the
 # change's own failure.
 CI_ATTRIBUTION="backlog-orchestrator
-  npm-upgrade-orchestrator repair-pr implement-issue-core supervise-prs
+  npm-upgrade-orchestrator repair-pr supervise-prs
   settle-and-merge"
+
+# Skills that derive or run the checks a PR must pass before it opens, or that
+# stand in for its CI.
+FINAL_CHECKS="implement-issue-core create-pr backlog-orchestrator supervise-prs"
 
 # Skills that supervise what they track: arm its watch, report no-change
 # results, and read its state within the credential's allowances.

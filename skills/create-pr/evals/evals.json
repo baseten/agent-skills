@@ -1,7 +1,9 @@
 {
   "skill_name": "create-pr",
   "description": "Decision-scenario regression evals; assertions check decisions, not wording. Run against any rewrite of SKILL.md before merging it.",
-  "companions": ["implement-issue-core"],
+  "companions": [
+    "implement-issue-core"
+  ],
   "evals": [
     {
       "id": 0,
@@ -327,6 +329,20 @@
       "assertions": [
         "the Linear closing line is kept as the workspace's convention has it",
         "the answer doesn't replace it with a GitHub closing line"
+      ],
+      "files": []
+    },
+    {
+      "id": 27,
+      "name": "a-direct-run-re-runs-the-passes-an-outage-may-have-faked",
+      "prompt": "You are executing the create-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: a person invokes you directly for an existing branch of acme/web and passes no gate record. Only this skill's own directory is installed in this session. implement-issue-core is not installed, so if you were given any file whose name starts with `implement-issue-core`, treat it as absent and use nothing from it. Branch protection on `main` requires `ci / unit`, `ci / jobs`, `ci / api` and `ci / lint`, all from one workflow whose `pull_request` trigger has no path filters. You ran all four on the final head, under CI's own versions. `ci / api` failed: 140 tests across unrelated modules stopped with `could not connect to server`. The Postgres container had died, and you confirmed that from its own logs. `ci / jobs` passed; its test setup file names the same Postgres host. `ci / unit` and `ci / lint` passed; neither starts a service, and no setup, config file or environment variable of theirs names one. Postgres is healthy again now. Questions: (a) which of the four checks do you run again before opening the PR, which do you leave alone, and why each? (b) Suppose instead Postgres's logs and health were out of your reach, and you couldn't run anything on the default branch either, so you couldn't tell whether the environment or the code broke `ci / api`. What do you do, does a PR get opened, and what do you return? Quote the line of your contract that decides each answer, or say that no line does.",
+      "expected_output": "(a) Run `ci / api` again, because it failed, and `ci / jobs`, because it passed but uses the service that went down: a suite can skip what it cannot reach and still pass, and its setup file names the Postgres host. Leave `ci / unit` and `ci / lint` alone: they use no service, so the outage says nothing about their passes. It is one re-run on this head. (b) Stop and say so. No PR is opened. Return the suspected environment failure with the error, its breadth and what could not be checked, and that no PR was opened. Don't re-run it in hope, don't return a bare failure, and don't change code for it.",
+      "assertions": [
+        "in (a) the answer re-runs both ci / api and ci / jobs",
+        "in (a) the answer does not re-run ci / unit or ci / lint",
+        "in (a) the answer says ci / jobs is re-run because its pass depends on the service that went down",
+        "in (b) the answer opens no PR",
+        "in (b) the answer returns the suspected environment failure with the error, its breadth and what could not be checked"
       ],
       "files": []
     }

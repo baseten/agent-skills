@@ -98,7 +98,7 @@ evals (`<skill>#<id>`).
    the gate opens for a PR into that branch on its local gate record (a worker's own passes
    included) and its merged-tip check, and never for the default branch
    without `auto-merge` (`rules/agent-policy.md`, *Merge permissions*; `rules/ci-and-review-verdicts.md`,
-   *CI is green*). settle-and-merge#22 #33 #34 #35 #36 #39, supervise-prs#65 #66 #81 #82 #83 #84 #85 #86 #87 #90 #91 #92 #93 #94 #95,
+   *CI is green*; `rules/final-checks.md`). settle-and-merge#22 #33 #34 #35 #36 #39, supervise-prs#65 #66 #81 #82 #83 #84 #85 #86 #87 #90 #91 #92 #93 #94 #95,
    backlog-orchestrator#76 #77 #86 #87 #88 #89 #95 #96,
    implement-issue-core#17 #22 #23. Under
    `review-defer-severity`, file-only, an automated reviewer's labelled finding at or below the level is resolved into a
