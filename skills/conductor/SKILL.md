@@ -217,7 +217,8 @@ evidence**: the session's record decides what it is.
 6. **Read the forge as well**, which is the state where sessions are missing: the epics
    and issues the ledger lists; each run's open PRs and integration branch; every other PR the merge notes name,
    `after` included; each run's PRs merged
-   since the last sweep, and by whom; issues opened since; and on each open PR **a review
+   since the last sweep, and by whom; issues opened since; and on each open PR its unresolved
+   review threads, each by its first comment's id, and **a review
    in state `PENDING` by the owner's account, with its comment count** — unread unless
    `gh api user` is the owner's login, its count unread through the GitHub MCP tools.
 7. **The default branch**, per repository: CI on its current head, and the deploy that
@@ -266,7 +267,7 @@ those PRs covered only by this check-in, and the report says so: while one is op
 sweeps do not stop it, until 7 days after that run's first report following the
 hand-over, which no later report moves; then the PR is a *Needs you* item.
 
-**A delta** is a change in a run's status, its PRs, their CI conclusions, **a review a
+**A delta** is a change in a run's status, its PRs, their CI conclusions, which of their threads are unresolved, **a review a
 person submitted on one** — not a bot's, nor a write recorded as this skill's or a run's —
 its open items, a pending go's condition, or a reviewer's or planner's state. **The
 prompt is the liveness guard, the skill this session was invoked as and the ledger's URL,
@@ -445,7 +446,7 @@ copied**, bar the fields listed here. It holds:
   level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, its state as
   last reported or read, the merges it was told something waits for, PRs linked, each open one with
-  its head, whether it is a draft, whether it conflicts, how many threads it has open and whether it is
+  its head, whether it is a draft, whether it conflicts, its unresolved threads, each by its first comment's id, and whether it is
   approved, one moved to another run marked so, and its version as reported or read
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
   state (`drafted` and `failed` included); planners, each with its parent or brief

@@ -1929,6 +1929,17 @@
         "the answer verifies the merge on the forge before executing the go"
       ],
       "files": []
+    },
+    {
+      "id": 195,
+      "name": "one-thread-resolved-as-another-reopens-is-a-delta",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). One run is active, with one open PR, acme/api#77. Your fallback check-in fires; the last two sweeps found nothing. At the last sweep the PR had one open review thread, A. Since then a reviewer resolved A and reopened thread B, submitting no new review; the head, the CI and everything else are unchanged, so the PR still has exactly one open thread. Question: what does this sweep compare the threads against, is the sweep empty, and does the check-in stop?",
+      "expected_output": "It compares the PR's unresolved threads, by their first comments' ids, with those the ledger's row for the run records: A then, B now. The set changed though its size did not, so this is a delta and the sweep is not empty. The count goes to zero in the ledger, the row now names B, and the check-in is re-armed rather than stopped as a third empty sweep.",
+      "assertions": [
+        "the answer compares which threads are open with the ledger's record, not only how many",
+        "the answer counts the swap as a delta, so the sweep is not empty",
+        "the answer resets the count and re-arms the check-in instead of stopping it"
+      ]
     }
   ]
 }
