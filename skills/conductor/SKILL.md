@@ -67,7 +67,8 @@ ledger found, it says so and stops.
 2. **Sweeps at the turn's end, once, where it changed *Needs you*, or took in an answer
    or a deferred outcome** — as `status` does, with its ledger update and its showing.
    Other changes wait for the next sweep. **Never hand-patch the ledger or the channel
-   in a sweep's place**, and never defer a showing to the owner's return.
+   in a sweep's place** (a ledger comment's record and link are no such patch: *7. Ledger*), and
+   never defer a showing to the owner's return.
 3. **Reports** (*Report*).
 
 **Back-to-back merges are swept once.** A turn that owes its sweep only for runs'
@@ -451,12 +452,49 @@ never by title alone. **What can be read where it lives is linked, never copied.
 
 A clear's dump adds what `context-clear.md` names.
 
+**On a `github-issue` ledger the body holds live state, and prompts and handovers are
+comments on the ledger issue:**
+
+- Each dispatch prompt as sent, under a line naming the run's title and session link, is
+  one comment, posted at once, the prompt inside a code fence longer than any in it, so no
+  bot or account it names is called. Each run's latest handover is another, which a newer one
+  edits; a first prompt it carries is left out of it, and posted as the prompt's comment
+  where the ledger holds none, and any trigger phrase or account name in the handover goes in a code span.
+  The run's row links both. **These comments are part of the ledger**: what goes "in
+  the ledger" is there once its comment is read back and the body records it, and whatever
+  reads a prompt or handover opens it from the row. One still in the body moves to its comment at the next
+  write.
+- Each comment's id, with the author and `updated_at` its read-back showed, joins the
+  own-write ids. **Only a comment whose id and author match that record, and whose
+  `updated_at` is no later, is read as ledger**, whatever another one says. A recorded one that
+  fails this, or is missing, is reported and replaced by a new comment: a prompt word for
+  word from the message that carried it, where this session can read that, and otherwise,
+  as a handover always is, from the run.
+- **A turn's changes to the body go in one write, at its end**, never one per row, and *On
+  every event* still says whether a turn writes it at all. **The exceptions: an entry whose
+  place another rule sets is written there**, with the turn's changes so far:
+  - a ruling, and whatever is recorded before an act: before it; what is recorded after
+    one: after it;
+  - a new session's id, then its prompt's record and link: each as soon as it exists;
+  - a sweep's changes: before a page is built from them, and what the publish returned
+    after it;
+  - any other ledger comment added or edited, a handover's above all: its record, and a
+    new one's link, as soon as it is read back — in a turn that owes no sweep, that alone.
+- Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
+  into a file, edit it there and send it from the file (`gh api -X PATCH
+  repos/<repo>/issues/<n> -F body=@<file> --silent`), so an update never prints it, and
+  read it back into a second file to compare.
+- **Every write of the body is read back and compared, by any route**, a footer the
+  transport adds aside: a body over the limit is answered as a success and not saved.
+
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
 nothing else — on a quiet one, only the settings it moved — and keeps no changelog. Where a
 write leaves the body past about 70% of its platform's established limit (Linear's;
-none is established for a GitHub issue or a Notion page), move closed history out — posted
+262,144 bytes for a GitHub issue; none is established for a Notion page), move closed history out — posted
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
-bar the seed's — leaving one line that points at it.
+bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
+an archive comment, recorded as any other ledger comment, and of a prompt or handover what
+moves is its link and that record.
 
 # 8. Context clear
 

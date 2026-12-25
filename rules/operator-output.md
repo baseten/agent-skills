@@ -9,7 +9,7 @@ This is the rule other skills mean when they cite *operator output*: what an orc
 installed only that skill's directory, and travels with the skill if it is
 moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
 
-It governs the chat only. A forge or tracker write — a ledger kept as a forge issue included, whose SHAs stay bare — follows the *authored write form* shared rule; a message to another session follows its own form (the *conductor exchange* shared rule, *Reports*).
+It governs the chat only. A forge or tracker write — a ledger kept as a forge issue included, its SHAs too — follows the *authored write form* shared rule; a message to another session follows its own form (the *conductor exchange* shared rule, *Reports*).
 
 ## What reaches the chat
 

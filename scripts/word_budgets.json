@@ -39,7 +39,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 5549,
+      "budget": 6066,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -159,7 +159,7 @@
       "target": 1500
     },
     "rules/authored-write-form.md": {
-      "budget": 2432,
+      "budget": 2457,
       "target": 1500
     },
     "rules/ci-and-review-verdicts.md": {
@@ -271,11 +271,11 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1467,
+      "budget": 1519,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
-      "budget": 953,
+      "budget": 1055,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {

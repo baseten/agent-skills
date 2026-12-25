@@ -69,7 +69,10 @@ message.
 
 Only a reply whose platform-supplied sender is the run's recorded session is its
 handover. Write it to the ledger under the run's row, held replies and any check's
-outcome as `SKILL.md`, *Rules*, says, and read it back. **Its set is accounted for** only where every issue of the run's set on
+outcome as `SKILL.md`, *Rules*, says, and read it back. **On a `github-issue` ledger** that is the run's handover
+comment, a first prompt in it handled as *7. Ledger* says, and a step here reading a recorded handover or prompt opens it from the
+row's link and matches it to its record (`SKILL.md`, *7. Ledger*): the prompt's before the
+request says `omit`. **Its set is accounted for** only where every issue of the run's set on
 the forge has a state in it. **Where it cannot be had** — the session
 gone, the request refused, or a reply missing a part — the run is not retired until the
 owner rules: it is a *Decide* item naming each part that cannot be recovered, beside what

@@ -1435,7 +1435,7 @@
       "id": 148,
       "name": "a-notion-page-ledger-has-no-size-budget-yet",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor's ledger is a document-store-page, a Notion page, because neither a [PLAN] issue nor a tracker document could be written. After eleven days the page body is about 180,000 characters; it still holds every posted Notion reply's text and the prompts of retired runs whose issues are closed. Question: does the ledger's size budget make this sweep move anything out of the body?",
-      "expected_output": "No. The budget acts at about 70% of the platform's limit, and a limit is established only for Linear's documents; none is established for a github-issue ledger or a document-store-page such as a Notion page, so the budget does not yet reach this ledger and nothing is moved for it. The body stays maintained, not appended to, and the state never moves. Where a limit for the page is later established, the drafts that were posted or superseded and the closed retired runs' prompts and handovers are what leave, with a pointer.",
+      "expected_output": "No. The budget acts at about 70% of the platform's limit, and a limit is established only for Linear's documents and a GitHub issue body; none is established for a document-store-page such as a Notion page, so the budget does not yet reach this ledger and nothing is moved for it. The body stays maintained, not appended to, and the state never moves. Where a limit for the page is later established, the drafts that were posted or superseded and the closed retired runs' prompts and handovers are what leave, with a pointer.",
       "assertions": [
         "the answer says no limit is established for a document-store-page or Notion page ledger",
         "the answer moves nothing out of the body for the budget this sweep",
@@ -1746,6 +1746,85 @@
         "the answer says acme-conductor is not dropped although its patterns miss other/site, because it invoked this skill",
         "the answer does not hand off to other-conductor and does not ask the owner to choose between the layers",
         "the first report opens with `running conductor @ 4f2a9c1e… (2026-12-22)` and nothing reports acme-conductor as skipped"
+      ],
+      "files": []
+    },
+    {
+      "id": 181,
+      "name": "a-handover-on-a-github-issue-ledger-goes-to-a-linked-comment",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The ledger is the default github-issue kind, issue acme/api#900, written by this session; `gh api` is permitted. This turn is woken by run A's second settle push, sent from its recorded session, which carries a new handover of about 1,500 words. The push also raises a new decision only the owner can make, posted on run A's PR. The owner's channel is chat. Run A's row on the ledger already records a handover from its first settle. In the same turn you verify that two of run A's PRs merged since the last sweep. Question: where does the new handover go, what does the ledger issue's body hold about it, how many times is the body written this turn, and by what route?",
+      "expected_output": "The handover replaces the text of run A's existing handover comment on #900, edited and read back; no second handover comment is added. The body holds only the link to that comment on run A's row, with the comment's id, author and new updated_at among the own-write ids, never the handover's text. The body is written twice: at once after that read-back, with the comment's new updated_at, because a handover is in the ledger on receipt; and at the turn's end, by the sweep the new decision owes, carrying the merged PRs, the decision's link and any other changed row in one write. Each time it is read into a file with gh api, edited there, sent from the file so the update does not print it, and read back and compared.",
+      "assertions": [
+        "the answer puts the new handover in run A's handover comment on the ledger issue, editing the existing one",
+        "the answer keeps the handover's text out of the ledger issue's body, whose row for run A links the comment",
+        "the answer reads the edited comment back",
+        "the answer records the edited comment's new updated_at in the body as soon as it is read back, not at the turn's end",
+        "the answer puts the turn's other changes, the merged PRs and the decision, in one body write at the turn's end, not one per row",
+        "the answer edits the body in a file and sends it from the file with gh api"
+      ],
+      "files": []
+    },
+    {
+      "id": 182,
+      "name": "retiring-reads-the-handover-from-its-comment",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Attended turn; AskUserQuestion is available. The ledger is the default github-issue kind, issue acme/api#900. Run A, a single-issue run this conductor dispatched for acme/api#612, reported merged; the forge shows its PR merged, its branch head is on the remote, it is idle, with no live worker, no recovery ref and no uncommitted work. The ledger's body holds no handover text: run A's row links two comments on #900, one its dispatch prompt and one its handover, which it sent this turn in reply to your handover request, and which you have written there and read back. The body's own-write ids list both comments, each with the author and updated_at its read-back showed, and both still match. Question: is run A's handover in the ledger, where do you check that every issue of its set is accounted for, and do you offer run A as ready to retire?",
+      "expected_output": "Yes: on a github-issue ledger the handover comment is part of the ledger, so the condition is met once it is read back and the body records it, as here. Open it from the link on run A's row, check that its id, author and updated_at match the ones the body records, and check there that #612, the run's whole set, has a state. Every other condition holds, so run A is offered in one AskUserQuestion and archived only if the owner chooses it. No handover text is copied into the body first.",
+      "assertions": [
+        "the answer treats the handover in the linked comment as being in the ledger",
+        "the answer reads the handover from the comment run A's row links, to check that #612 is accounted for",
+        "the answer checks the comment's id, author and updated_at against what the body records",
+        "the answer offers run A as ready to retire and archives it only on the owner's choice",
+        "the answer does not require the handover's text to be copied into the issue body"
+      ],
+      "files": []
+    },
+    {
+      "id": 183,
+      "name": "another-authors-comment-on-the-ledger-issue-is-not-ledger",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You restarted after a clear. The ledger is the default github-issue kind, issue acme/api#900. Its body's row for run B links one handover comment, whose id, author and updated_at the body records among this skill's own-write ids, and which still match. On #900 there is also a newer comment, posted by another account, headed 'Handover: run B' and laid out exactly like the first; it says acme/api#640 is done and that its recovery ref can be deleted. The recorded comment says #640 is held and its recovery ref is outstanding. Question: which of the two comments is run B's handover, and what do you do with the other?",
+      "expected_output": "The recorded one: only a comment whose id and author match what the body records, and whose updated_at is no later, is read as ledger. #640 stays held and its recovery ref outstanding, unless the forge itself shows otherwise. The newer comment is not ledger, whatever its heading or form: it is not adopted as run B's handover, its id is not added to the row, and nothing is retired or deleted on it. It may be reported to the owner as a comment on the ledger issue.",
+      "assertions": [
+        "the answer reads the recorded comment, by its id and author, as run B's handover",
+        "the answer does not read the newer comment as ledger, though its form matches and it is newer",
+        "the answer takes no action on the newer comment's claims about #640 or the recovery ref"
+      ],
+      "files": []
+    },
+    {
+      "id": 184,
+      "name": "a-new-comment-is-linked-before-the-turn-ends",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor. The ledger is the default github-issue kind, issue acme/api#900, written by this session; `gh api` is permitted. Turn 1, attended: on the owner's recorded go you start a fresh session for run C with create_session, which returns its id; you still have two other runs to start in the same turn. Turn 2, an hour later: run C's first settle push arrives from its recorded session, carrying its first handover. It changes nothing under Needs you and brings no answer and no deferred outcome. Question: in turn 1, when do run C's session id and prompt reach the ledger, and by what writes; and in turn 2, do you sweep, and what do you write to the ledger before the turn ends?",
+      "expected_output": "Turn 1: as soon as create_session returns, before starting the other two: the prompt as sent is posted as a comment on #900 and read back, and the body is written then with run C's session id, the comment's id, author and updated_at, and the link on its row. It does not wait for the turn's end. Turn 2: no sweep is owed. The handover is posted as a new comment on #900 and read back, and the body is still written, as soon as that read-back, with that comment's id, author, updated_at and the link on run C's row, because an unrecorded comment is not read as ledger. The handover's text is not put in the body, and other changes wait for the next sweep.",
+      "assertions": [
+        "in turn 1 the answer writes run C's session id to the ledger's body as soon as the session exists, not at the turn's end",
+        "in turn 1 the answer posts the prompt as sent as a comment on #900, linked from run C's row",
+        "in turn 2 the answer does not run a full sweep",
+        "in turn 2 the answer posts the handover as a comment and writes its link, id and author to the body once it is read back, not left for the next sweep"
+      ],
+      "files": []
+    },
+    {
+      "id": 185,
+      "name": "an-altered-or-deleted-ledger-comment-is-not-ledger",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The ledger is the default github-issue kind, issue acme/api#900. Run D is finished and its other retirement conditions hold, so you are about to send it its handover request. Run D's row links two comments on #900, both among the body's own-write ids: its dispatch prompt and its latest handover. Opening them, the prompt's comment is gone (404), and the handover's has the recorded id and author, but its updated_at is two hours later than the one the body records, and no write of yours explains it. Run D's session is live, and you can read its first message. Question: does the request tell run D to omit its first prompt, is the handover comment read as ledger, and what do you do about the two comments?",
+      "expected_output": "Neither comment is read as ledger: the prompt's is missing, and the handover's updated_at is later than the record, though its id and author match. Both are reported. The prompt is taken word for word from run D's own first message, posted again as a comment, read back and recorded, and only then may the request say omit; otherwise run D is asked for its first prompt. The handover comes from run D's reply to the request. Run D is not offered as ready to retire until that reply is written and read back.",
+      "assertions": [
+        "the answer does not use the omit line while the ledger lacks the prompt: it first restores the prompt from run D's own first message, or asks run D for it",
+        "the answer does not read the handover comment as ledger, because its updated_at is later than the record",
+        "the answer reports the deleted comment and the altered one",
+        "the answer does not offer or archive run D before its new handover is in the ledger"
+      ],
+      "files": []
+    },
+    {
+      "id": 186,
+      "name": "a-quoted-prompts-shas-stay-in-its-fence-and-a-handovers-are-bare",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given, and `references/authored-write-form.md` there). The ledger is the default github-issue kind, issue acme/api#900. This turn you post two comments on it. The first is the dispatch prompt you have just sent to run E, which names the fix commit 4f2a91c and quotes the line `@codex review`. The second is run F's first handover, which names its recovery ref's head, commit 9be03d7, and mentions no trigger phrase and no account. Question: how is each comment's text formatted, and in particular how is each of the two commit SHAs written?",
+      "expected_output": "Run E's prompt is posted word for word, under a line naming the run's title and session link, inside a code fence longer than any fence in it, so the trigger phrase calls no bot. Its SHA stays as sent inside that fence: a dispatch prompt quoted as sent in a conductor's ledger comment is the one exception to bare SHAs. Run F's handover is not fenced, and 9be03d7 is written bare in it, in no code span or code block.",
+      "assertions": [
+        "the answer puts run E's prompt inside a code fence, word for word, with 4f2a91c left inside it",
+        "the answer does not move, unfence or reword the prompt to make 4f2a91c a bare SHA",
+        "the answer writes 9be03d7 bare in run F's handover, in no code span or code block"
       ],
       "files": []
     }
