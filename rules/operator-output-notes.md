@@ -15,7 +15,7 @@ what counts as needing the owner for it, which record its contract requires, and
 its own question ordering.
 
 **What it does not govern:** forge writes, which the *authored write form* rule
-owns — so a ledger kept as a forge issue still carries bare SHAs (protected rule
+owns — so a ledger kept as a forge issue still carries bare SHAs, a quoted prompt's aside (protected rule
 7), even though the chat links commits — and peer messages, whose fixed report
 form the conductor parses (`rules/conductor-exchange.md`, *Reports*). No protected
 rule's text or home changed with this rule.

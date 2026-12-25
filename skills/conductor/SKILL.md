@@ -459,7 +459,7 @@ comments on the ledger issue:**
   one comment, posted at once, the prompt inside a code fence longer than any in it, so no
   bot or account it names is called. Each run's latest handover is another, which a newer one
   edits; a first prompt it carries is left out of it, and posted as the prompt's comment
-  where the ledger holds none, and any trigger phrase or account name in it goes in a code span.
+  where the ledger holds none, and any trigger phrase or account name in the handover goes in a code span.
   The run's row links both. **These comments are part of the ledger**: what goes "in
   the ledger" is there once its comment is read back and the body records it, and whatever
   reads a prompt or handover opens it from the row. One still in the body moves to its comment at the next
@@ -473,8 +473,9 @@ comments on the ledger issue:**
 - **A turn's changes to the body go in one write, at its end**, never one per row, and *On
   every event* still says whether a turn writes it at all. **The exceptions: an entry whose
   place another rule sets is written there**, with the turn's changes so far:
-  - a ruling, and whatever is recorded before or after an act;
-  - a new session's id, with its prompt's record and link: as soon as they exist;
+  - a ruling, and whatever is recorded before an act: before it; what is recorded after
+    one: after it;
+  - a new session's id, then its prompt's record and link: each as soon as it exists;
   - a sweep's changes: before a page is built from them, and what the publish returned
     after it;
   - any other ledger comment added or edited, a handover's above all: its record, and a

@@ -254,7 +254,7 @@ handed the run, so the rule applies at every consumer's start.
 
 **Why a forge write takes the SHA rule.** The conductor's default ledger is a
 GitHub issue, and the authored write form rule (protected rule 7) says a SHA in
-any forge write is bare, and another repository's is `owner/repo@sha`. The line
+any forge write is bare, a prompt quoted in a ledger comment aside, and another repository's is `owner/repo@sha`. The line
 names another repository's commit, so on a forge it follows that rule; the chat
 copy keeps the plain form. The line is not a verification report — it names the
 revision loaded, not a check or its outcome — so rule 7's ban on reporting
