@@ -123,7 +123,7 @@
       "minimum": 10,
       "maximum": 240,
       "default": 40,
-      "description": "Minutes between a conductor's fallback check-ins (rules/wake-budget.md, A conductor's fallback sweep). The default sits under the idle window and the model's prompt cache. Read by: conductor.",
+      "description": "Minutes between a conductor's fallback check-ins (rules/wake-budget.md, A conductor's fallback sweep); more than 50 is read as 50. The default sits under the idle window and the model's prompt cache. Read by: conductor.",
       "x-read-by": [
         "conductor"
       ]
@@ -133,7 +133,7 @@
       "minimum": 15,
       "maximum": 240,
       "default": 45,
-      "description": "Minutes after which the runner may release an idle session's box, so a later wake starts on a fresh one (rules/wake-budget.md, The idle window). A settled run's first post-settle check-in lands 5 minutes under it, and a conductor's fallback interval never passes that. Read by: conductor, implement-issue.",
+      "description": "Minutes after which the runner may release an idle session's box, so a later wake starts on a fresh one (rules/wake-budget.md, The idle window). A settled run's first post-settle check-in lands 5 minutes under it, at most 50 minutes out, and a conductor's fallback interval never passes that. Read by: conductor, implement-issue.",
       "x-read-by": [
         "conductor",
         "implement-issue"

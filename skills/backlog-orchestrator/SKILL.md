@@ -21,7 +21,7 @@ This skill takes a bounded issue set (*Invocation and bounded scope*) and owns i
 2. **Canonical issue identity is the full issue URL.** Short keys/numbers are display helpers only.
 3. **A run is bounded.** Never turn one build-order ticket into an open-ended project crawl.
 4. **One implementation worker = one issue = one isolated checkout/worktree.**
-5. **In-flight implementation is remotely checkpointed.** Significant completed work must not exist only in an ephemeral container. Where the parent can reach a worker's checkout, it verifies and captures (*Checkpoint compliance*). Where it cannot — normally the remote-session tier — the invariant rests on the worker's own pushes: the dispatch prompt is the only lever, and the worker's report and the hourly status read (`references/wake-budget.md`, *Live workers*) are what the parent observes. Say which of the two a run relies on.
+5. **In-flight implementation is remotely checkpointed.** Significant completed work must not exist only in an ephemeral container. Where the parent can reach a worker's checkout, it verifies and captures (*Checkpoint compliance*). Where it cannot — normally the remote-session tier — the invariant rests on the worker's own pushes: the dispatch prompt is the only lever, and the worker's report and the status read (`references/wake-budget.md`, *Live workers*) are what the parent observes. Say which of the two a run relies on.
 6. **The model is selected per issue, Sonnet by default** where the selection does not say otherwise (*Model and skill policy*).
 7. **Only validated READY work is dispatched.**
 8. **Execution dependency is not automatically Git ancestry.** Stack only where code ancestry requires it.
@@ -579,7 +579,7 @@ Apply `references/establish-do-not-assume.md`, *Every read is a snapshot*: here 
 
 ## Arming the wait when nothing is in flight
 
-While workers run, step 16's native task/event wait is enough — bar a live worker session that cannot report, for which the run keeps its bounded check-in armed while any is live (`references/wake-budget.md`, *Live workers: the hourly status read*).
+While workers run, step 16's native task/event wait is enough — bar a live worker session that cannot report, for which the run keeps its bounded check-in armed while any is live (`references/wake-budget.md`, *Live workers: the status read*).
 
 **Before a settled run with nothing dispatchable stops doing work, it arms both wakes `references/wake-budget.md` requires**: the PR-activity subscription over this run's own PR set, which `supervise-prs` armed per PR at adoption, so confirm the set is complete, bar a PR a worker watches, and arm anything missing; and one bounded scheduled check-in as the backstop. That rule's budget and backoff bind **every recurring check-in this skill's runs arm, parent-side or worker-side**. A conductor coordinating the run changes only when it rests, below. **When neither can be armed**, reconcile durable state and return the restartable checkpoint that rule requires, naming the resume frontier and the PRs whose merges would advance it; `restart-resume.md` adopts it.
 
@@ -632,7 +632,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 A `conductor` session, or a planning session, may message this run at any time. **`references/conductor-exchange.md` states how the run answers a status or handover request, what it pushes unprompted, when it adopts a new conductor id, and how it takes on a new epic or is folded into another; apply it from there.** What is this run's own:
 
 - the conductor's id, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
-- workers never message the conductor, and everything one turn owes it, a hold and a settled report included, goes in one push (*Pushes* there);
+- `references/session-messages.md` says what this run sends its workers and its conductor, and what it leaves unsent; workers never message the conductor;
 - a hold is released only by the reply watch (*Arming the wait when nothing is in flight*), and a fold's authorship test is that watch's;
 - **a new epic** is a new run of this skill over the epic's bounded scope, from the validation preflight; **a fold** ends the watch and disarms every wake as *Stop conditions* requires on any return.
 

@@ -223,8 +223,8 @@ thread.
   *Needs you* changed or not, unless *Which page* builds none, and records its URL; a
   firing that does so is not quiet. Never deferred to the owner's return.
 - **The ledger records** the page's URL, its row and time (*Which page*), and its last
-  published version and time. **The fallback check-in's prompt carries that version**,
-  `work queue vN, published <UTC>`, so a firing sees a page older than the newest
+  published version and time, `work queue vN, published <UTC>`. **The fallback check-in's
+  firing reads it there**, so it sees a page older than the newest
   change it compares: a staleness comparand only, since no publish is a delta.
 - **Merge before every publish**, a turn's first rebuild and a first publish's
   upgrade included. Read the live version (the Artifact tool, `read`)

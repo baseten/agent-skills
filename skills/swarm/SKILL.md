@@ -307,6 +307,7 @@ the contrary.
     blockers: <canonical URLs | none>
     <your report, unless record names a gate-note ref, and your gate note's
     check lines where the notes push was refused>
+  Message no session with progress or an acknowledgement.
   [Keep only for a worker holding a watch: send that message when your pull
   request opens, and again only when it is ready to merge, merged or closed,
   blocked, pushed to with another open pull request based on it, has a new item or
@@ -333,6 +334,10 @@ standalone `implement-issue` supervises its own PR through `supervise-prs`, and
 this does not reach it; the *platform's PR posture* shared rule does.
 
 ### How a worker's report actually reaches you
+
+**A worker messages this run once, when it has finished or is blocked, and this run
+messages it only with something to act on** (`references/session-messages.md`); a
+watching worker's messages are `watching-worker.md`'s.
 
 **By the carrier the template's bracket names**: a return value, or, from a remote
 session, its message or a gate session's note (`runtime-remote.md`, *Reports from a
@@ -463,7 +468,7 @@ one. On every one:
 ### Lost workers
 
 Prefer catching a worker before it is lost: through *Checkpoint compliance* where
-its checkout is reachable, else its own report and the hourly status read. When one
+its checkout is reachable, else its own report and the status read. When one
 disappears:
 
 1. inspect its remote branch and PR, then any recovery refs this run pushed for its
@@ -564,8 +569,8 @@ worker's worktree, local branch and tracked remote:
 **Where it is unreachable**, say that durability rests on the worker's own pushes.
 The remote head is then the only observable, and **an unadvanced one triggers
 nothing**: no capture, no nudge, nothing on elapsed time. The worker's own report,
-and the hourly status read for one that cannot make it
-(`references/wake-budget.md`, *Live workers: the hourly status read*), are the
+and the status read for one that cannot make it
+(`references/wake-budget.md`, *Live workers: the status read*), are the
 whole response.
 
 **A worker is stalled** when that read finds it blocked, idle with no result, or

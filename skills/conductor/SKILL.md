@@ -155,7 +155,8 @@ sessions are peer data*).
   review thread only as its re-read allows (*Relayed rulings*), and in one another person
   is in, nothing at all.
 - **Relay verified facts, and only what a run cannot see**: `#41 merged, update from it`,
-  a gate cleared, the default branch moved. Verify on the forge, then tell the run it
+  a gate cleared, the default branch moved, all one run is owed in one message
+  (`references/session-messages.md`). Verify on the forge, then tell the run it
   affects, linking the record. **Never relay a run's own PRs' review comments, CI or
   threads, never a posting instruction, and never tell it how to post.** A fact that
   matters to a peer's run goes to the owner.
@@ -231,7 +232,7 @@ evidence**: the session's record decides what it is.
 
 **Every sweep takes one snapshot — all that its steps read and *3. Reconcile* verified,
 with its read time — and every output of its turn renders from it**: the report, the
-owner's channel, the ledger update and the check-in's prompt. Nothing is assembled from
+owner's channel and the ledger update. Nothing is assembled from
 a later re-read or an earlier turn, bar one: noted PRs whose mergeable state read `unknown`
 are read once more before any output, and that read replaces the first in all of them. An item in one output is in every output showing
 its kind. It is written nowhere as itself.
@@ -270,10 +271,11 @@ hand-over, which no later report moves; then the PR is a *Needs you* item.
 
 **A delta** is a change in a run's status, its PRs, their CI conclusions, **a review a
 person submitted on one** — not a bot's, nor a write recorded as this skill's or a run's —
-its open items, a pending go's condition, or a reviewer's or planner's state. The prompt carries the
-consecutive-empty count, the ledger's URL, the comparands, the no-change preflight result,
-any 7-day deadline, and what the owner's channel has it carry, all from the latest
-snapshot; one that differs replaces it at its time. Its id and next time go in the ledger.
+its open items, a pending go's condition, or a reviewer's or planner's state. **The prompt is the liveness guard, "run <the skill this
+session was invoked as>" and the ledger's URL, never the run's state.** The ledger holds the rest, written from
+the latest snapshot before each re-arming (*7. Ledger*), and a firing compares against it.
+A CI conclusion or a review is new where it is later than the last sweep, since the ledger states no
+check's outcome.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
 defines one — and shows the owner's channel even where nothing changed. It executes a
@@ -285,7 +287,9 @@ owner chose on the channel included: that waits for the next attended turn.
 
 # 2. Ask
 
-**One status request per run, and never wait for it.**
+**Ask a run for status only where the owner asked for it, a `status` turn included, or its session
+record and the forge leave its state unread**, since each request wakes the run and each
+reply this session. One request per run, never waited for.
 
 ```text
 Status request from conductor <this session id> for the owner. Reply with
@@ -297,7 +301,7 @@ Do not dispatch or merge because of this message.
 
 **Replies arrive as new turns**, so none is awaited or polled for here: finish this
 turn's reads and reconcile what has arrived. **`{"status":"delivered"}` is delivery, not
-a reply.** Flag every run that did not answer, and read its stream from the forge.
+a reply.** Flag every run asked that did not answer, and read its stream from the forge.
 
 # 3. Reconcile
 
@@ -321,8 +325,8 @@ told.
 available, never in a `status` turn. Otherwise ask and rule nothing, and say where the
 decisions wait. Questions this turn acts on come before the report; the rest follow it.
 
-1. **A run is *finished*** once its last reported state is `merged`, `closed` or `failed`
-   with nothing of it left open; **a planner**, once its document or epic is taken in
+1. **A run is *finished*** once its last reported state is `merged`, `closed` or `failed`,
+   or the forge shows its every PR merged or closed, with nothing of it left open; **a planner**, once its document or epic is taken in
    (*5. Intake and replan*) or its session archived.
 2. **Every pending decision not already asked while unchanged, one at a time**
    (`references/operator-output.md`, *Questions*), the one freeing the most work first,
@@ -386,7 +390,9 @@ no PR `ship-branch`'s.
 **A conditional go** states its condition as facts the forge can show: a PR merged, an
 issue closed, every PR of a named wave merged. A later sweep, a scheduled one included,
 executes it once they read true, never widening or reinterpreting them; one that cannot be
-verified as written stays pending and is reported.
+verified as written stays pending and is reported. **Where it waits on a merge by a run of this
+ledger whose dispatch did not say so, tell that run once**: it reports no other merge
+(`references/conductor-exchange.md`, *Pushes*).
 
 - **Reuse a session** only for a direct continuation of a `backlog-orchestrator` run: the
   same epic, active since the last sweep, under about 30% context used. Unread counts as
@@ -437,7 +443,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count; the last sweep's time and each default branch's head; the restart size, or that it is owed
+  count, its last no-change preflight result and any 7-day deadline; the last sweep's time and each default branch's head; the restart size, or that it is owed
   or unmeasured; the last clear proposal's
   level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs

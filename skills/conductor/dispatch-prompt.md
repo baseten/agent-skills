@@ -24,6 +24,9 @@ started it — and carries:
 - **the standing owner rulings that apply** (`SKILL.md`, *7. Ledger*), each linked to its
   record: merge authority only as the repository's resolved policy grants it,
   repair allowances, schema-bump rules, owner-gated flags, and never-rules;
+- **each merge of this run's that something waits for** — a conditional go, a gate, another
+  run — or that nothing does: the run reports no other merge
+  (`references/conductor-exchange.md`, *Pushes*);
 - **environment facts a run has established**, such as which account answers the review
   trigger, each with when it was read;
 - **the shape of the seed template the ledger names** — the first prompt of the
