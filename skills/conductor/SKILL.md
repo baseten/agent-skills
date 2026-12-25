@@ -438,7 +438,7 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
   count; the last sweep's time and each default branch's head; the restart size, or that it is owed; the last clear proposal's
-  level and time.
+  level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
   linked, one moved to another run marked so, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
@@ -503,9 +503,9 @@ moves is its link and that record.
 **The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
 measured restart size**, or 300,000 while none is measured. Compare it each sweep with
 `external_metadata.context_usage.used_tokens`. **The restart size is that figure at the
-first sweep of a later turn than the start's or the `/clear`'s**, since a turn's growth
-shows only once it ends: the start's own sweep marks it owed in the ledger and compares
-nothing. A compaction never changes it.
+first sweep after the turn that began this session or followed a `/clear`**; that turn's
+own sweep marks it owed in the ledger and compares nothing. Neither a compaction nor
+invoking this skill again changes it.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number is replaced by 60% of the threshold, and reported.
@@ -543,8 +543,9 @@ as edits to a run's comments or as a reviewer's draft.
 
 *Changed since* is each run whose reported state changed, a default branch's result that
 moved, and every dispatch, executed conditional go, retirement and archived reviewer, each
-linked. **Everything else stays out of the chat**, bar **a clear proposed, which is
-always said here**, last.
+linked. **Everything else stays out of the chat** — the ledger's table, corrections,
+renames, facts relayed, plans, the check-in's state — bar **a clear proposed, which is
+always said here, once**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that
 changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. The

@@ -65,7 +65,8 @@ and one of these kinds:
 - **a context clear the caller proposes**, on every channel outside the chat **one
   standing item**, raised, refreshed and withdrawn as the caller says, in any turn: the
   context figure, the session's link, and the restart prompt in full to paste there after
-  typing `/clear`. It goes once cleared or declined. **No mark on it is the clear.**
+  typing `/clear`. It goes once cleared or declined. **A mark on it never shows the
+  clear happened**: while the session is uncleared, one declines it, as saying so in chat does.
 
 **In chat**, decisions are asked one at a time with the structured question tool where
 the owner is present, and the rest are the report's *Needs you*, a draft's text in

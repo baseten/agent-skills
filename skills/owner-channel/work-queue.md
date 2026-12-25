@@ -257,7 +257,7 @@ thread.
   `interactive`, the capabilities and any `ruling` written (*Building it*) changed,
   and counts with it as that turn's one publish, since the first could take no
   answer. A turn other
-  than `status` that changes no *Needs you* item within 5 minutes of the last
+  than `status` that changes no *Needs you* or clear item within 5 minutes of the last
   publish skips its publish; the next publishing turn or the check-in carries the
   change. **Never a turn that takes in a submission or a deferred outcome**
   (*Answers*): it always publishes. **Runs' merge reports arriving back to back
@@ -355,9 +355,9 @@ its URL: "Re-read the work queue's watch (ArtifactComments, watch, no url) and r
 interactive or read-only beside its URL." Where it records none: "Build the work queue
 first and record its URL in the ledger."
 
-**A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: the
-prompt, the reason with the context figure, and this session's link, in every build while
-it stands and in none after.
+**A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: `refresh`
+in `state.json`, with the prompt, the reason with the context figure, this session's link,
+and `ready` true, without which nothing shows, in every build while it stands and in none after.
 
 **The restart reads the live page only for a draft's text the ledger does not
 hold** — one a `github-issue` ledger only names — that no run can resupply, a held

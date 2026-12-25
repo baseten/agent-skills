@@ -12,7 +12,7 @@ firing or a `status` one. On any other channel, any turn may, those two included
 one standing item** (`owner-channel`, *What is put*). Either way, only when all three hold:
 
 1. **Context is over the clear point** (`SKILL.md`, *8. Context clear*), or the operator
-   asked.
+   asked, which holds until they clear or decline.
 2. **It is a quiet point** — this section's own test, not a quiet turn; a turn
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
@@ -26,28 +26,29 @@ one standing item** (`owner-channel`, *What is put*). Either way, only when all 
 3. **No unanswered proposal at about this level.** One the owner was away for —
    a scheduled check-in has fired since — is made again at their next turn. One they
    passed over is made again once, after context has risen another 40,000 tokens. Never
-   nag. **On a channel outside the chat the standing item is the proposal**: it waits
-   there, never repeated in chat, and only the owner declining it is passing it over.
+   nag. **A standing item is not unanswered**: only one the owner declines is passed over,
+   from the level it was declined at.
 
-**While an item stands, each sweep tests 1 and 2 again.** Where both hold, it runs the
-routine's steps 1 to 4 for what has changed and refreshes the item; where either fails, it
-withdraws the item until both hold again.
+**While an item stands, each sweep tests 1 and 2 again.** Where both hold, it brings the
+dump up to date (steps 1 and 2, no new field feedback) and replaces the item only where
+the restart prompt would differ. Where either fails, it withdraws the item, to raise it
+once both hold again. Only raising one is proposing. **The ledger records each change
+first**: the item's time, whenever it is raised or replaced, and whether it stands, is
+withdrawn or was declined, with the level.
 
 **A conductor never starts another conductor.** Where nobody is there to clear, or context
 reaches the auto-compact threshold before a quiet point comes, **let compaction happen** —
-writing and verifying the ledger first if there is time.
-Otherwise never clear or compact without the operator's approval, and never skip a step to
-beat compaction.
+writing and verifying the ledger first if there is time. Never clear or compact any
+other way without the operator's approval, and never skip a step to beat compaction.
 
 ## The routine
 
 1. **Dump.** Rewrite the ledger body with the full run state: each stream's state
    and next step; each run's session id, last known PR or head, and whether it answered this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
-   record, or that none of it is recorded yet; each question still open to them, in full with its options and
-   recommendation, unless its site or a channel outside the chat holds that, or the ledger
-   may only name it (step 4 carries it); the resolved `conductor-clear-at` and its source; the
-   last clear proposal's level and time, if unanswered (step 5 adds this one's); what the next sweep must do
+   record, or that none of it is recorded yet; each question open to them that its site
+   does not hold, in full with its options and recommendation; `conductor-clear-at` as set, with its source, or
+   unset; the last clear proposal's level, time and state (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`). On a `github-issue` ledger,
    prompts and handovers stay in their comments: the ledger carries each one's link, id,
@@ -71,8 +72,8 @@ beat compaction.
    **never naming a scratchpad path**. It invokes the skill this session was first
    invoked as — the layer, where one invoked this skill — since a clear drops the
    contract. **A draft the ledger only names, that no run can resupply, goes in it in
-   full**, with where to post it, unless the owner's channel keeps the text, as its file
-   says: then the prompt says to read it back from there. The prompt is the owner's to
+   full**, with where to post it or the question it answers, unless the owner's channel
+   keeps the text, as its file says: then the prompt says to read it back from there. The prompt is the owner's to
    paste back: one carrying a draft goes in no ledger and no forge write.
 
    ```text
@@ -85,11 +86,13 @@ beat compaction.
    Read this session's record; if its id differs from the ledger's, send the new
    id to every run the ledger records, bar one it records as stale and unanswered,
    and update the ledger — from the CLI, send none: where its name differs, ask the
-   operator to /rename it to the ledger's. Confirm the fallback check-in <id> is
-   still armed, re-arming it where it is gone. The owner's channel is <channel>: <the line its
-   file gives for a restart, or nothing for chat>. <Each draft
-   only this session holds: its text in full and where to post it.> Read queued notifications. Check first: <the checks
-   the dump named>.
+   operator to /rename it to the ledger's. Record the clear as done and the
+   restart size as owed, and withdraw the clear's item. Keep the one fallback check-in
+   the ledger records, or this session's own listing shows; arm one only where neither
+   does. The owner's channel is <channel>: <the line its file gives for a restart, or
+   nothing for chat>. <Each draft only this session holds: its text in full and where to
+   post it.> Read queued notifications. Check first what the ledger says to, and ask
+   afresh each open question it holds.
    ```
 
 5. **Propose**, writing the proposal's level and time to the ledger first, in a few lines: the context figure; that the ledger is written and
