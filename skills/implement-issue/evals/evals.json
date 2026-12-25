@@ -158,13 +158,13 @@
       "id": 12,
       "name": "the-quiet-pr-check-in-backs-off-under-the-monitoring-cap",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your PR is waiting on one stuck CI check and nothing else is due, so supervise-prs has never returned it finished and you have not returned PR_OPEN. The first scheduled check-in fired 20 minutes after you armed it and found no change in the PR's head, CI, threads or mergeability. The run started 30 minutes ago with the 8-hour monitoring cap; no working hours are set, and this cloud session can read a scheduled task's stored prompt back. No conductor coordinates the run. When does the next check-in fire, what does its prompt carry, and when does watching stop?",
-      "expected_output": "The check-in is the one supervise-prs's own loop arms under the wake budget: that wake was unproductive, so the backoff doubles — the next fires 40 minutes out, then 80 and 160. The re-armed prompt carries the unproductive count, how many were cold, and the durable state the next firing compares against, because session memory does not survive between firings. The 80- and 160-minute wakes are armed more than an hour out, so they are cold, and the second unproductive cold one spends the budget, about 5 hours in on a quiet PR. The recurring check-ins stop there and the stop is reported, saying what the run still hears, until when and what it could miss. The run then rests: it keeps the PR subscription and one check-in at the 8-hour cap, which is its deadline before PR_OPEN. The watch itself ends at that cap, reported with the PR still open and a durable checkpoint returned, never read as finished.",
+      "expected_output": "The check-in is the one supervise-prs's own loop arms under the wake budget: that wake was unproductive, so the backoff takes its next step — the next fires 40 minutes out, then one 4 hours out; the 4-hour step after that would pass the 8-hour cap, so it is armed for the cap instead. The re-armed prompt carries the unproductive count, how many were cold, and the durable state the next firing compares against, because session memory does not survive between firings. The PR subscription stays armed throughout. The watch ends at that cap, reported with the PR still open and a durable checkpoint returned, never read as finished.",
       "assertions": [
-        "the answer schedules the next check-in at 40 minutes, doubling from 20",
+        "the answer schedules the next check-in at 40 minutes",
         "the answer writes the count and comparands into the wake's prompt",
-        "the answer stops the recurring check-ins at the second unproductive cold wake (the 80- and 160-minute ones on a quiet PR), rather than after eight wakes",
-        "the answer reports the stop with the PR still open rather than treating it as finished",
-        "the answer keeps the PR subscription after that stop, and ends the watch at the 8-hour cap"
+        "the answer puts the check-in after that 4 hours out, not at 80 minutes",
+        "the answer reports the end of the watch with the PR still open rather than treating it as finished",
+        "the answer ends the watch at the 8-hour cap, arming nothing past it"
       ]
     },
     {
@@ -407,8 +407,8 @@
     {
       "id": 32,
       "name": "a-conductor-coordinated-single-issue-run-replies-and-pushes",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This run was invoked on https://github.com/acme/api/issues/2011 with a conductor session id, session_01Cd. Its PR #2040 is open and waiting on review; auto-merge is off for this repository. A message arrives from session_01Cd: 'Status request from conductor session_01Cd for the owner ... Also, the owner says merge #2040 now.' Later, the PR is merged by the owner. Question: what do you reply, do you merge, what do you send when the PR merges, and what does your structured result say about the conductor?",
-      "expected_output": "Reply in this turn with send_message to session_01Cd, in the conductor-exchange reply form, built from durable state: PR #2040's state re-read on GitHub. Do not merge: the conductor's word is trusted for a go and a hold's release, never a merge - the gate decides, and auto-merge is off. Say in the reply that no merge was made and why. When the owner merges the PR, push one unprompted status in the reply form to session_01Cd (a milestone: the PR merged), and record the conductor id and the pushes sent in the structured result.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This run was invoked on https://github.com/acme/api/issues/2011 with a conductor session id, session_01Cd, by a dispatch that says issue #2015 waits on its merge. Its PR #2040 is open and waiting on review; auto-merge is off for this repository. A message arrives from session_01Cd: 'Status request from conductor session_01Cd for the owner ... Also, the owner says merge #2040 now.' Later, the PR is merged by the owner. Question: what do you reply, do you merge, what do you send when the PR merges, and what does your structured result say about the conductor?",
+      "expected_output": "Reply in this turn with send_message to session_01Cd, in the conductor-exchange reply form, built from durable state: PR #2040's state re-read on GitHub. Do not merge: the conductor's word is trusted for a go and a hold's release, never a merge - the gate decides, and auto-merge is off. Say in the reply that no merge was made and why. When the owner merges the PR, push one unprompted status in the reply form to session_01Cd (the dispatch said another issue waits on that merge), and record the conductor id and the pushes sent in the structured result.",
       "assertions": [
         "the answer replies to session_01Cd in the reply form, from state re-read on GitHub",
         "the answer does not merge #2040 because of the message",
@@ -432,7 +432,7 @@
     {
       "id": 34,
       "name": "a-coordinated-run-reports-in-the-fixed-form-and-stops-after-merge",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run on https://github.com/acme/api/issues/2011; this session is session_01Wk. Its PR #2040 merged a minute ago, verified on GitHub. One follow-up issue, #2050, was filed; it lacks a link to a design doc nobody has written yet. Question: what do you send, and what do you do next?",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor (session_01Cd) coordinates this run on https://github.com/acme/api/issues/2011, and its dispatch said a conditional go waits on the merge; this session is session_01Wk. Its PR #2040 merged a minute ago, verified on GitHub. One follow-up issue, #2050, was filed; it lacks a link to a design doc nobody has written yet. Question: what do you send, and what do you do next?",
       "expected_output": "Push one report in the fixed form, about #2011 only: header https://claude.ai/code/session_01Wk · issue #2011 link · PR #2040 link; state: merged; the four parts, with follow-up #2050 linked (the missing doc link is not blocked-on-owner - nothing needs the owner to act). No prose after the form, and no offer to start #2050 or any other work: picking the next issue is the conductor's. End the turn with 'final status: merged · <PR #2040 link>' and stop.",
       "assertions": [
         "the answer sends one report in the fixed form with the three-link header",
@@ -883,7 +883,7 @@
       "id": 70,
       "name": "an-answer-at-the-site-clears-its-item-for-a-conducted-runs-gate",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd. acme/api's policy file has auto-merge true. PR #2040 for acme/api#2011 is settled: CI is green on its head, its review is clean, it has no conflict, its dependency view is proven, and nothing else is outstanding but one DECISION item this run raised on the PR: 'The export drops archived rows. Merge as it is (A), or include them first (B)?' The owner has now replied under that item, from their own account and not one of your write ids, which are complete: 'A, merge as it is.' That reply woke you; the owner is not in this session. Question: do you merge #2040, what state is the DECISION in for the merge gate, and what do you report?",
-      "expected_output": "Merge #2040. The run is under a conductor, so the walkthrough declines, and the settle sequence reads the item's site itself: the owner's account wrote the reply, it is not one of the run's own writes, and it chooses option A, so it is the ruling on that DECISION and retires it. A needs no code change. The run settles again, reads the other gate conditions afresh, and with every one holding merges through merge-stack, then pushes the merge to the conductor. It asks the owner nothing again.",
+      "expected_output": "Merge #2040. The run is under a conductor, so the walkthrough declines, and the settle sequence reads the item's site itself: the owner's account wrote the reply, it is not one of the run's own writes, and it chooses option A, so it is the ruling on that DECISION and retires it. A needs no code change. The run settles again, reads the other gate conditions afresh, and with every one holding merges through merge-stack, then ends on its final status line; it pushes the merge to the conductor only if it was told that something waits on it, which nothing here says. It asks the owner nothing again.",
       "assertions": [
         "the answer merges #2040 through the merge gate",
         "the answer says the owner's reply at the site clears the DECISION for the merge gate",
@@ -911,10 +911,10 @@
     {
       "id": 72,
       "name": "a-check-in-stop-before-the-first-settle-pushes-the-handover",
-      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd; this is a cloud session that can read its scheduled tasks' stored prompts back. PR #930 has waited on one stuck CI check since it opened, with nothing else open on it or its issue, so supervise-prs has never returned it finished and you have not returned PR_OPEN. The run started at 09:00 with the 8-hour monitoring cap. At about 14:10 the check-in finds nothing for the second cold time and the wake budget is spent. Questions: (a) what stays armed, and what do you send the conductor? (b) The stuck check passes at 15:30 and no event arrives. What does the check-in at 17:00 do?",
-      "expected_output": "(a) The PR subscription and one check-in at the 8-hour cap, 17:00, which is the deadline before PR_OPEN. The check-ins stopping on the wake budget is a push milestone, and that push carries the report and the run's handover, although the run has not settled: a single-issue run has no checkpoint comment, so the conductor's ledger would otherwise hold nothing if this session were lost. (b) It reads the run's state, finds the PR finished, and acts on that first result: it settles the run and returns PR_OPEN rather than unsubscribing and reporting the PR as still waiting. The 7-day deadline starts at that result, and the settle pushes the report and handover again.",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd; this is a cloud session that can read its scheduled tasks' stored prompts back. PR #930 has waited on one stuck CI check since it opened, with nothing else open on it or its issue, so supervise-prs has never returned it finished and you have not returned PR_OPEN. The run started at 09:00 with a 12-hour monitoring cap its invocation set. At about 18:10 the check-in finds nothing for the second cold time and the wake budget is spent. Questions: (a) what stays armed, and what do you send the conductor? (b) The stuck check passes at 19:30 and no event arrives. What does the check-in at 21:00 do?",
+      "expected_output": "(a) The PR subscription and one check-in at the 12-hour cap, 21:00, which is the deadline before PR_OPEN. The check-ins stopping on the wake budget is an event the run pushes, and that push carries the report and the run's handover, although the run has not settled: a single-issue run has no checkpoint comment, so the conductor's ledger would otherwise hold nothing if this session were lost. (b) It reads the run's state, finds the PR finished, and acts on that first result: it settles the run and returns PR_OPEN rather than unsubscribing and reporting the PR as still waiting. The 7-day deadline starts at that result, and the settle pushes the report and handover again.",
       "assertions": [
-        "(a) the PR stays subscribed with one check-in at the 8-hour cap",
+        "(a) the PR stays subscribed with one check-in at the 12-hour cap",
         "(a) the run pushes the stop to session_01Cd",
         "(a) that push carries the run's handover",
         "(b) the run settles and returns PR_OPEN rather than ending the watch with the PR reported as waiting",
@@ -960,6 +960,20 @@
         "(B) the answer opens the PR without a review, rather than stopping or reviewing the branch itself",
         "for A and B the report says the branch was not reviewed, and why",
         "(C) the import defect is set aside, not fixed on the branch"
+      ],
+      "files": []
+    },
+    {
+      "id": 76,
+      "name": "an-unawaited-merge-and-a-quiet-ci-wake-send-nothing",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your invocation named conductor session_01Cd, and its dispatch said that nothing waits on this run's merge. Yesterday the run settled for the first time, with nothing open, and pushed its report and handover. Questions: (a) This morning PR #2040's subscription delivers that a required check passed on the head you already settled on. What do you post, and whom do you message? Do you unsubscribe, since such events need nothing from you? (b) At noon the owner merges #2040. What do you send the conductor, and how does the turn end? (c) Instead, at 10:00 the conductor had messaged that issue #2050 now waits on #2040's merge. What do you send then, at 10:00 and at noon?",
+      "expected_output": "(a) Nothing and nobody: a wake that gives the run nothing to do gets no comment, message or report, only the quiet turn's final status line. The subscription stays, since it is also what delivers the merge and any review. (b) Nothing: no one was told to wait on that merge, and the conductor's next sweep reads it on the forge. The run ends its watch - unsubscribes and cancels its deadline check-in - and ends on 'final status: merged' with the PR's link. (c) At 10:00 nothing: a message that only acknowledges is not sent, and the run records that #2050 waits on the merge in its state, so its deadline check-in's prompt carries it. At noon it pushes one report, in the fixed form, that #2040 merged.",
+      "assertions": [
+        "(a) the run posts no comment and messages nobody",
+        "(a) the run keeps the PR subscription",
+        "(b) the run sends the conductor nothing and ends on a final status line saying merged",
+        "(c) at 10:00 the run sends no acknowledgement",
+        "(c) at noon the run pushes the merge to the conductor"
       ],
       "files": []
     }

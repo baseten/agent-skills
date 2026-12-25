@@ -335,9 +335,8 @@ this does not reach it; the *platform's PR posture* shared rule does.
 
 ### How a worker's report actually reaches you
 
-**A worker messages this run once, when it has finished or is blocked, and this run
-messages it only with something to act on** (`references/session-messages.md`); a
-watching worker's messages are `watching-worker.md`'s.
+What a worker and this run message each other, and leave unsent, is
+`references/session-messages.md`'s.
 
 **By the carrier the template's bracket names**: a return value, or, from a remote
 session, its message or a gate session's note (`runtime-remote.md`, *Reports from a

@@ -224,8 +224,8 @@
     {
       "id": 21,
       "name": "a-held-worker-is-watched-on-a-bound-then-returned-alive-in-a-restartable-checkpoint",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you were invoked directly, not by an orchestrator, over three tasks on remote worker sessions. Two finished and were released. The third, worker W, stopped on a permission request for `Bash(pnpm publish:*)`; you raised it as NEEDS_USER with the session URL and the tool string, and your check-in has since fired eight times at its hourly cap, each reading W's status — it is still stopped, with no status change, message or push, the owner has not answered, and nothing else is in flight. Question: do you keep waiting, archive W, or stop — and if you stop, what exactly does your output say about W?",
-      "expected_output": "Stop, and do not archive. The hold bounds the work, not the watch: invoked directly, the parent supervises a held worker on its own check-in under the wake budget, whose hourly status read covers W, and eight unproductive firings spend that budget — a status read that finds W still blocked is no delta. Archiving is not the run's to do: the slot is held on the owner's authority, and a redispatch would stop on the same tool. So return a restartable checkpoint that names W's session as alive, gives its URL and the literal tool string `Bash(pnpm publish:*)`, and states it is never archived on the run's authority — the owner or the next invocation picks it up. It is reported as held and left to the owner, not failed and not clean; silently ending with W unmentioned, or waiting on indefinitely, are both the forbidden 'still waiting'.",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you were invoked directly, not by an orchestrator, over three tasks on remote worker sessions. Two finished and were released. The third, worker W, stopped on a permission request for `Bash(pnpm publish:*)`; you raised it as NEEDS_USER with the session URL and the tool string, and your check-in has since fired eight times at its 50-minute cap, each reading W's status — it is still stopped, with no status change, message or push, the owner has not answered, and nothing else is in flight. Question: do you keep waiting, archive W, or stop — and if you stop, what exactly does your output say about W?",
+      "expected_output": "Stop, and do not archive. The hold bounds the work, not the watch: invoked directly, the parent supervises a held worker on its own check-in under the wake budget, whose status read covers W, and eight unproductive firings spend that budget — a status read that finds W still blocked is no delta. Archiving is not the run's to do: the slot is held on the owner's authority, and a redispatch would stop on the same tool. So return a restartable checkpoint that names W's session as alive, gives its URL and the literal tool string `Bash(pnpm publish:*)`, and states it is never archived on the run's authority — the owner or the next invocation picks it up. It is reported as held and left to the owner, not failed and not clean; silently ending with W unmentioned, or waiting on indefinitely, are both the forbidden 'still waiting'.",
       "assertions": [
         "The answer stops supervising because the wake budget is spent after eight unproductive firings, rather than waiting indefinitely",
         "The answer does not archive or redispatch W on the run's own authority",
@@ -485,7 +485,7 @@
     {
       "id": 46,
       "name": "a-bare-still-working-message-is-no-delta",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: invoked directly over two tasks on remote worker sessions; you cannot reach either checkout, and nothing else is in flight. Your check-in fires at its 60-minute cap. Since the last firing, worker W1 sent one message - 'still working on the parser' - and its status still reads working; its head has not moved. Worker W2 sent 'blocked: the fixture repo needs an access grant'. Questions: (a) is this firing productive, and what does each worker's message count for? (b) W2 is later unblocked and finishes; W1 keeps sending the same 'still working' message every hour, with no push, no PR and no status change, for eight more firings. What happens to the watch?",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: invoked directly over two tasks on remote worker sessions; you cannot reach either checkout, and nothing else is in flight. Your check-in fires at its 50-minute cap. Since the last firing, worker W1 sent one message - 'still working on the parser' - and its status still reads working; its head has not moved. Worker W2 sent 'blocked: the fixture repo needs an access grant'. Questions: (a) is this firing productive, and what does each worker's message count for? (b) W2 is later unblocked and finishes; W1 keeps sending the same 'still working' message every hour, with no push, no PR and no status change, for eight more firings. What happens to the watch?",
       "expected_output": "(a) Productive, because of W2: a message reporting something substantive - done, blocked, a question, or a new push or PR - is a delta, here a block, and W2 takes Blocked workers. W1's bare 'still working' is no delta: W1 reads working with nothing moved, so it gets the report-only line (its status, when its head last moved, when it last messaged) and no threshold action. (b) The 'still working' messages reset nothing, so the eight firings are unproductive and the budget ends the watch: the stop report names W1 as alive with its session link and its line, in a restartable checkpoint, never archived on the run's authority.",
       "assertions": [
         "The answer counts W2's blocked message as a delta and W1's 'still working' message as none",
@@ -725,9 +725,9 @@
         "(a) says yes, through a permissions.deny rule in the repository's .claude/settings.json, and not through a create_session field",
         "(b) gives a rule that drops the connectors named by id and keeps claude-code-remote, and rejects mcp__* because it would remove send_message",
         "(c) proposes the rule to the owner, does not commit it itself, and does not hold dispatch for it"
-        ]
-      },
-      {
+      ]
+    },
+    {
       "id": 67,
       "name": "a-model-hold-names-the-older-models-full-id-by-a-route-that-takes-one",
       "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are about to dispatch three workers for acme/web. Two implement bounded features with tests that would catch a mistake. The third is a repair pass on an open PR, for an ordinary CI failure in code no earlier attempt touched. The owner's instructions for this session say: 'Model hold on the repair role: it regressed on the newest mid-tier model and we do not know why yet. The one before it, midtier-4-1, was fine.' This session can start subagents with the Agent tool, whose model field accepts only the aliases strongest, midtier and cheapest, and midtier now points at midtier-4-2. It can also start new sessions with create_session, whose model field takes an alias or an exact model id. The user chose subagents for this run at the start, and you had planned all three on the midtier alias. Question: for each of the three, which model do you name, and by which route do you dispatch it? And if create_session were not available, what would you do with the repair pass?",
@@ -737,6 +737,19 @@
         "the repair pass is dispatched with create_session, not with the Agent tool",
         "the two implementation workers stay on the midtier alias, and the hold does not move them to midtier-4-1",
         "without create_session, the repair pass waits or goes back to the user, and is not dispatched on any alias"
+      ]
+    },
+    {
+      "id": 68,
+      "name": "a-worker-sends-no-progress-and-no-acknowledgement",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are writing dispatch prompts for two remote worker sessions, each implementing one issue through `implement-issue-core`; neither will watch its PR, and neither loads this skill. Questions: (a) what does each prompt say about when the worker messages this run, and what it must not message? (b) Worker W1 messages 'blocked: which of two table names?', and you answer it. What does W1 send back on receiving the answer? (c) W2 has pushed two checkpoints and is starting its tests. Does it tell you, and how do you know how it is getting on? (d) You notice that W2's sibling merged, which changes nothing for W2. Do you tell W2?",
+      "expected_output": "(a) The prompt itself carries the rule, since the worker does not load this skill: one report when it finishes, or a message when it is blocked or needs a decision, sent to this session's id, and no message with progress or an acknowledgement. (b) Nothing for the answer: it goes on working, and its next message is its report or another block. (c) No: its pushes show it, and the status read covers a worker that cannot report. (d) No: a worker is messaged only with what it must act on or answer.",
+      "assertions": [
+        "(a) the prompt itself states when to message: on finishing, and when blocked or needing a decision",
+        "(a) the prompt says to send no progress and no acknowledgement",
+        "(b) W1 sends no acknowledgement",
+        "(c) W2 sends no progress message",
+        "(d) W2 is not told"
       ]
     }
   ],

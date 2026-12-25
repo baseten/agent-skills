@@ -3,9 +3,8 @@
 This is the rule other skills mean when they cite *session messages*: when a session messages the one that started it, or one it started, and what it leaves unsaid.
 
 **It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/session-messages.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/session-messages.md`. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+`rules/session-messages.md` and copied into each skill's `references/` by
+`scripts/refresh_shared_rules.sh`. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
 
 **A message wakes the session it reaches, which then re-reads its whole context, however short the message.** So a run messages its conductor, and a worker its orchestrator, only when it:
 

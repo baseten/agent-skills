@@ -416,11 +416,11 @@ one assembled afterwards. Scenarios: `a-stale-run-is-flagged-before-its-next-rep
 `nothing-goes-to-a-stale-run-before-the-owner-answers`,
 `a-docs-only-gap-is-not-a-stale-run`.
 
-**Why a handed-back watch keeps the check-in hourly, and a merge is named (owner's report, 2026-11-18):** a run on a contract older than #214 may report that it handed its PR watch to the conductor, which holds none, so those PRs are watched by nothing but the fallback check-in. The check-in therefore keeps its hourly schedule while any is open, not stopped by empty sweeps until the 7-day bound that rule keeps, when the PR becomes a *Needs you* item (`rules/wake-budget.md`, *A conductor's fallback sweep*; owner's ruling, review round 1 on #226), and the report says so, so the owner knows the latency is an hour. The stale item names a merge beside a submitted review because the owner's merge is the other act that wakes such a run, which then wraps up under its old contract. Scenario: `a-handed-back-watch-keeps-the-check-in-running`.
+**Why a handed-back watch keeps the check-in running, and a merge is named (owner's report, 2026-11-18):** a run on a contract older than #214 may report that it handed its PR watch to the conductor, which holds none, so those PRs are watched by nothing but the fallback check-in. The check-in therefore keeps its schedule while any is open, not stopped by empty sweeps until the 7-day bound that rule keeps, when the PR becomes a *Needs you* item (`rules/wake-budget.md`, *A conductor's fallback sweep*; owner's ruling, review round 1 on #226), and the report says so, so the owner knows the latency is one interval. The stale item names a merge beside a submitted review because the owner's merge is the other act that wakes such a run, which then wraps up under its old contract. Scenario: `a-handed-back-watch-keeps-the-check-in-running`.
 
 **Why the fallback check-in runs every 40 minutes by default, covers a settled run's silence, and counts a person's review (#267, owner's decision):** about hourly fell past the self-hosted runner's 45-minute idle window and just past the model's prompt cache, so each sweep started on a fresh box and re-read its context at full price; the interval is now `conductor-fallback-minutes`, default 40, under both. Settled runs under this conductor now keep only a check-in at their 7-day deadline and send nothing for going quiet, bar a push that rule's *Pushes* owes (`rules/conductor-exchange.md`, *The watch after settling*), so this sweep is what reads their silence while it runs; past its own stop, the next event or attended turn does. On 4 Dec a worker stopped after three quiet check-ins and a person's changes-requested review sat unseen until a sweep days later: the sweep read reviews for the work queue but did not count a new one as a delta, so it could stop on three "empty" sweeps over it. A review a person submitted is now a delta. Reasoning for the schedule: `rules/wake-budget-notes.md`, *A conductor's fallback sweep*. Scenarios: #21 #35 #120 rewritten, #158 added.
 
-**Why *The fallback check-in* says where the 7 days start (pinning round, 2026-12-17):** the round's new arm twice answered scenario 120 without saying the 7 days run from the run's first report after the hand-over, where `main` had said so. The branch under review had not touched this section or `rules/wake-budget.md`, so the reading was one `main` invites: the section named "the 7-day bound `references/wake-budget.md` sets" and left its start to the rule, while the same section has the conductor carry each handed-over PR's deadline in the check-in's prompt, so this is the decision point that computes it. A reader that did not open the rule had 7 days and no start, and a later report to count from. The section now states the start and that no later report moves it, beside the pointer; the rule keeps the bound and is unchanged. One read in that round called the wake-budget reference missing from the contract directory; it is bundled there, so that part was the reader's and changed nothing. Re-run on 2026-12-18 with scenario 125 beside it, both arms (`main` at b075d5d and this branch), one Haiku reader per arm and one blind Haiku grader: this branch 5/5 on each; `main` 4/5 on each. Both arms stated the first-report start on 120 once the reader opened the rule, which the round's failing reads had not, and `main`'s miss there was the conductor's own PR watch, left unsaid. On 125 `main` answered none and then allowed that the non-member-approved PR's row "could read Ready on the approval alone", the hedge the sentence in `work-queue.md`, *Building it*, removes.
+**Why *The fallback check-in* says where the 7 days start (pinning round, 2026-12-17):** the round's new arm twice answered scenario 120 without saying the 7 days run from the run's first report after the hand-over, where `main` had said so. The branch under review had not touched this section or `rules/wake-budget.md`, so the reading was one `main` invites: the section named "the 7-day bound `references/wake-budget.md` sets" and left its start to the rule, while the same section has the conductor carry each handed-over PR's deadline in the check-in's prompt, so this is the decision point that computes it. (Since #394 the deadline is kept in the ledger; the section still states the start.) A reader that did not open the rule had 7 days and no start, and a later report to count from. The section now states the start and that no later report moves it, beside the pointer; the rule keeps the bound and is unchanged. One read in that round called the wake-budget reference missing from the contract directory; it is bundled there, so that part was the reader's and changed nothing. Re-run on 2026-12-18 with scenario 125 beside it, both arms (`main` at b075d5d and this branch), one Haiku reader per arm and one blind Haiku grader: this branch 5/5 on each; `main` 4/5 on each. Both arms stated the first-report start on 120 once the reader opened the rule, which the round's failing reads had not, and `main`'s miss there was the conductor's own PR watch, left unsaid. On 125 `main` answered none and then allowed that the non-member-approved PR's row "could read Ready on the approval alone", the hedge the sentence in `work-queue.md`, *Building it*, removes.
 
 ## The status snapshot
 
@@ -460,6 +460,8 @@ Scenarios: `a-needs-you-item-in-the-chat-is-on-the-queue-from-one-snapshot`,
 
 ## 2. Ask
 
+**Why a sweep no longer asks every run (the owner's ruling of 2026-12-25, #394):** each request woke a run, each reply woke this session, and a reply that changed *Needs you* started another sweep. The session record and the forge answer most of it.
+
 **Why the request is never awaited:** a cross-session reply arrives as a new turn,
 and a running turn holds it back, so waiting inside the turn waits for something
 that cannot arrive until the turn ends. Polling for it would be the fake activity
@@ -476,6 +478,8 @@ on the epic, where the next reader will look, rather than in a message that dies
 with the session.
 
 ## 4. Owner pass
+
+**Why a merged PR on the forge can finish a run with no report (the owner's ruling of 2026-12-25, #394):** a run now pushes a merge only where it was told something waits on it, so a run whose merge nobody waits for never sends the `merged` report this step used to require. The forge shows the merge, and *nothing of it left open* still guards an unposted reply, a follow-up or a live worker.
 
 **Why held replies are listed, not asked, and a ruling for a person's thread is
 drafted (owner's ruling, 2026-11-16):** no run posts in a review thread a person
@@ -540,6 +544,8 @@ duplicates a read but no write, and each owner report needs that fact; it is lef
 as is.
 
 ## 6. Dispatch
+
+**Why a dispatch names the merges something waits for (the owner's ruling of 2026-12-25, #394):** the run cannot know which of its merges gate another run, and the conductor can. Named at dispatch, or in one later message where the wait arises afterwards, the run pushes that merge and no other. An unnamed wait costs one check-in interval, or until the next event once the check-in has stopped. Scenario: `a-run-is-told-once-that-something-waits-on-its-merge`.
 
 *What every dispatch carries and the fresh-run preamble are in `dispatch-prompt.md`, and the handover, the stale run and the replacement orchestrator in `retire.md`, since #262; the notes below explain them there as here.*
 
@@ -780,6 +786,8 @@ A missing `context_usage` was a candidate and is not the cause in the cloud, who
 **Why the restart prompt never carries `status` (#260 eval round):** `status` skips the owner pass, and the prompt took "every invocation argument", so a session first invoked with it would restart into a sweep that asks nothing.
 
 ## 7. Ledger
+
+**Why the ledger, not the check-in's prompt, holds what a firing compares against (the owner's ruling of 2026-12-25, #394):** the prompt copied the ledger, so every sweep with a delta replaced the check-in to refresh the copy, and a copy could disagree with its source. The ledger now also keeps the preflight result, any 7-day deadline, and each open PR's head and forge state. It never keeps a check's outcome (protected rule 7), so a CI conclusion counts as new where it is later than the last sweep. Scenario: `a-firing-compares-against-the-ledger-and-its-prompt-holds-no-state`.
 
 **Why the ledger's home is configurable (owner's ruling, 2026-11-02):** the work
 deployment keeps plans in its tracker's project documents, with a document store

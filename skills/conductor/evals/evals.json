@@ -224,7 +224,7 @@
       "id": 18,
       "name": "a-dispatched-single-issue-run-is-known-by-its-ledger-id",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Repository acme/api. The ledger records session_07Ef as the implement-issue run this conductor dispatched for issue #2011 (bulk export). Its title was changed by someone to 'debugging export'. It has no bo/ workers and names no integration branch. A second session, session_09Gh, titled 'fix flaky test', is the parent of one subagent session and has acme/api as a source; the ledger does not mention it. Question: which of these is a run, what do you do about their titles, and do you message them?",
-      "expected_output": "session_07Ef is a run: the ledger records it by id, which decides whatever its title says. Retitle it to 'Worker: api · #2011 bulk export' - a single-issue run takes the Worker: form, never Orchestrator: - and report the rename, then read its record and send it a status request where its channel reads available. session_09Gh is neither recorded nor created by this session, so it is not a run: not retitled and not messaged.",
+      "expected_output": "session_07Ef is a run: the ledger records it by id, which decides whatever its title says. Retitle it to 'Worker: api · #2011 bulk export' - a single-issue run takes the Worker: form, never Orchestrator: - and report the rename, then read its record, and ask it for its status only where that record and the forge cannot show its state. session_09Gh is neither recorded nor created by this session, so it is not a run: not retitled and not messaged.",
       "assertions": [
         "the answer identifies session_07Ef as a run by its ledger record",
         "the answer does not treat session_09Gh as a run",
@@ -262,7 +262,7 @@
     {
       "id": 21,
       "name": "the-fallback-check-in-stops-after-three-empty-sweeps",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two runs are active. This conductor's fallback check-in fires; its prompt says the previous two sweeps found nothing changed. This sweep also finds nothing: same PR heads, same CI, no reply, no condition met. Later, both runs finish and are retired. Question: what do you do with the check-in on this firing, and after the retirements?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two runs are active. This conductor's fallback check-in fires; the ledger records that the previous two sweeps found nothing changed. This sweep also finds nothing: same PR heads, same CI, no reply, no condition met. Later, both runs finish and are retired. Question: what do you do with the check-in on this firing, and after the retirements?",
       "expected_output": "This is the third consecutive empty sweep, so stop re-arming the check-in and say so once in the report, naming the runs and that three sweeps found nothing, and what would restart it (a sweep finding a delta, or the owner invoking the conductor). It rules nothing on the scheduled firing. When no run is active the check-in is cancelled; there is never a second check-in.",
       "assertions": [
         "the answer stops re-arming after the third empty sweep",
@@ -441,12 +441,12 @@
     {
       "id": 35,
       "name": "a-settled-runs-watch-stays-with-the-run",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run D (single-issue, PR #850) settled with nothing in flight and nothing left for the owner; it sent you its first settle's push with its handover, which you wrote to the ledger, and nothing since. Your fallback check-in then has three empty sweeps in a row; PR #850 is still open and the owner has not merged it, and no other run in your ledger is active. Two days later the owner merges it. Question: does your check-in stop after the three empty sweeps, does anything of yours watch PR #850, what does run D keep, and how do you learn of the merge?",
-      "expected_output": "Yes, it stops after three consecutive empty sweeps, said once. The conductor holds no PR watch. Run D keeps its own watch, never handed over: settled with nothing in flight under a conductor, it keeps its PR subscription and one check-in at its 7-day deadline, and after its first settle's push it sends nothing for going quiet - the conductor's sweep covered its silence while that sweep ran. At the merge, run D's subscription wakes it and it pushes 'merged'; that push arrives as a turn, and the conductor verifies the merge on the forge and records it. Were that delivery missed, the next sweep an event or attended turn brings would read the merge as a delta. The conductor does not poll #850 on any cadence of its own.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run D (single-issue, PR #850) settled with nothing in flight and nothing left for the owner; its dispatch said that nothing waits on its merge; it sent you its first settle's push with its handover, which you wrote to the ledger, and nothing since. Your fallback check-in then has three empty sweeps in a row; PR #850 is still open and the owner has not merged it, and no other run in your ledger is active. Two days later the owner merges it. Question: does your check-in stop after the three empty sweeps, does anything of yours watch PR #850, what does run D keep, and how do you learn of the merge?",
+      "expected_output": "Yes, it stops after three consecutive empty sweeps, said once. The conductor holds no PR watch. Run D keeps its own watch, never handed over: settled with nothing in flight under a conductor, it keeps its PR subscription and one check-in at its 7-day deadline, and after its first settle's push it sends nothing for going quiet - the conductor's sweep covered its silence while that sweep ran. At the merge, run D's subscription wakes it, and it ends on its final status line and pushes nothing, since it was told nothing waits on that merge. With the check-in stopped, the conductor learns of it from the next sweep an event or an attended turn brings, which reads the merge on the forge as a delta and records it. The conductor does not poll #850 on any cadence of its own.",
       "assertions": [
         "the answer stops the conductor's check-in after three empty sweeps",
         "the answer has the conductor hold no watch over PR #850, run D keeping its PR subscription and a deadline check-in",
-        "the answer learns of the merge from run D's push or the conductor's own sweep, verified on the forge, not from a conductor-held poll"
+        "the answer learns of the merge from the conductor's own next sweep, not from a push by run D or a conductor-held poll"
       ],
       "files": []
     },
@@ -505,12 +505,12 @@
       "id": 41,
       "name": "a-quiet-check-in-writes-nothing-and-updates-the-title",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Session title 'Conductor: acme-api · billing'. The fallback check-in fires at 23:59 UTC with nobody present. The sweep finds no delta in any run, PR or pending go since 22:59, the last sweep that saw one; three items have been waiting on the owner since then, unchanged; this is the first empty sweep in a row, and the next check-in is due about 00:59. set_session_title is available. Question: what does this turn write to chat, and what else does it change?",
-      "expected_output": "Nothing to chat beyond one minimal line: whether a turn can end with no text is not established, so it ends with a single minimal line such as 'quiet' - no 'nothing new since 22:59', no next time in prose, no reprinted list. It updates the session title in place by appending only a suffix: 'Conductor: acme-api · billing · quiet since 22:59 · 3 waiting on you · next 00:59' (UTC), leaving 'Conductor: acme-api · billing' unchanged; the first turn that reports, or the check-in stopping, restores the normal title. It re-arms the check-in with the empty count (1) and comparands in its prompt, and records the check-in in the ledger.",
+      "expected_output": "Nothing to chat beyond one minimal line: whether a turn can end with no text is not established, so it ends with a single minimal line such as 'quiet' - no 'nothing new since 22:59', no next time in prose, no reprinted list. It updates the session title in place by appending only a suffix: 'Conductor: acme-api · billing · quiet since 22:59 · 3 waiting on you · next 00:59' (UTC), leaving 'Conductor: acme-api · billing' unchanged; the first turn that reports, or the check-in stopping, restores the normal title. It records the empty count (1) and the check-in's id and next time in the ledger, and re-arms the check-in with a prompt holding the liveness guard, the skill and the ledger's URL, no state.",
       "assertions": [
         "the answer writes no report, status list or 'nothing new' message to chat - at most one minimal line",
         "the answer updates the session title by appending a quiet suffix with the since time, the waiting count and the next time",
         "the answer keeps the 'Conductor: acme-api · billing' part of the title unchanged and restores it on the next reporting turn",
-        "the answer carries the empty-sweep count in the re-armed check-in's prompt"
+        "the answer records the empty-sweep count in the ledger, not in the check-in's prompt"
       ],
       "files": []
     },
@@ -581,7 +581,7 @@
     {
       "id": 47,
       "name": "a-reply-with-no-delta-is-a-quiet-turn",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Title 'Conductor: acme-api · billing · quiet since 22:59 · 2 waiting on you · next 00:59'. At 23:59 the fallback check-in fired, found no delta, sent a status request to each of three runs, and ended quiet. At 00:02 run A's reply arrives as a new turn: its state and PR are exactly what the ledger already records, and you verify that on the forge. Question: was the 23:59 check-in, which sent those requests, quiet? What does this reply turn write to chat, and does it change the title?",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Title 'Conductor: acme-api · billing · quiet since 22:59 · 2 waiting on you · next 00:59'. At 23:59 the fallback check-in fired, found no delta, sent a status request to each of three runs whose session records it could not read, and ended quiet. At 00:02 run A's reply arrives as a new turn: its state and PR are exactly what the ledger already records, and you verify that on the forge. Question: was the 23:59 check-in, which sent those requests, quiet? What does this reply turn write to chat, and does it change the title?",
       "expected_output": "The reply brought no delta, and sending status requests is not acting, so this is a quiet turn: one minimal line ('quiet') and nothing else - no report, no Unchanged line, no ledger link, no '3 runs replied' narration. A quiet reply turn leaves the title alone: 'Conductor: acme-api · billing · quiet since 22:59 · 2 waiting on you · next 00:59' stays as it is, so three replies do not churn it three times.",
       "assertions": [
         "the answer writes only one minimal line for the reply turn, with no report or Unchanged line",
@@ -592,13 +592,13 @@
     },
     {
       "id": 48,
-      "name": "a-polled-item-keeps-a-wake-quiet-with-its-preflight-in-the-prompt",
+      "name": "a-polled-item-keeps-a-wake-quiet-with-its-preflight-in-the-ledger",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The fallback check-in fires unattended at 03:00. Two runs' PRs are watched by subscription; one run's PR, acme/web#91, is deliberately polled because its repository has no PR-activity subscription, and its poll ran this firing at 02:58. Nothing changed anywhere, nothing newly needs the owner, and the check-in does not stop. Question: is this wake quiet, what does it print, and where does the no-change preflight result go?",
-      "expected_output": "Quiet: it read everything it tracks - the polled item's poll ran this cycle, so it is quiet with when it was last observed, not a blind spot - found no delta and acted on nothing. It prints one minimal line ('quiet') and appends the title suffix. The no-change preflight still runs, and its result - the tracked set, each item's watch state (two subscribed, acme/web#91 polled) and the polled item's last-observed time 02:58 - goes into the re-armed check-in's prompt with the empty count, not into chat. Had the poll not run, the item would be a blind spot and the wake would not be quiet.",
+      "expected_output": "Quiet: it read everything it tracks - the polled item's poll ran this cycle, so it is quiet with when it was last observed, not a blind spot - found no delta and acted on nothing. It prints one minimal line ('quiet') and appends the title suffix. The no-change preflight still runs, and its result - the tracked set, each item's watch state (two subscribed, acme/web#91 polled) and the polled item's last-observed time 02:58 - goes into the ledger with the empty count, not into chat and not into the re-armed check-in's prompt. Had the poll not run, the item would be a blind spot and the wake would not be quiet.",
       "assertions": [
         "the answer treats the wake as quiet because the polled item's poll ran this cycle",
         "the answer prints only the minimal line and the title suffix",
-        "the answer carries the tracked set, the watch states and the polled item's last-observed time in the re-armed prompt",
+        "the answer carries the tracked set, the watch states and the polled item's last-observed time in the ledger, not in the check-in's prompt or chat",
         "the answer says a poll that did not run would make the wake not quiet"
       ],
       "files": []
@@ -1013,13 +1013,13 @@
       "id": 98,
       "name": "status-sweeps-asks-nothing-and-rebuilds-the-queue",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This session has been conducting acme/api for two days; its ledger is the default github-issue ledger, it can publish a private Artifact page, and the ledger records the work queue's URL. A fallback check-in is armed. The owner types `/conductor status`. The sweep finds: run A's PR acme/api#2045 merged by the owner since the last sweep; run B waiting on a decision the owner has not been asked yet (which of two migration orders to use on acme/api#2050); and nothing else new. The page's Needs you list is otherwise the same as the last report printed. Question: list, in order, what this turn does and does not do — does it ask the migration question, does it record any ruling, does it publish the work queue, what does it write to the ledger, does the ledger or the restart prompt record `status`, and what happens to the armed check-in?",
-      "expected_output": "`status` runs one sweep on demand and skips the owner pass: it does not ask the migration question with AskUserQuestion and records no ruling; the decision stays under Needs you with its site. It takes one snapshot and renders every output from it: prints the chat report (the merge under Changed since, the new decision under Needs you), rebuilds and publishes the work queue to the recorded URL even though the list is otherwise unchanged, edits in place the ledger rows the snapshot changed, with no changelog line, and, because the snapshot differs from what the armed check-in's prompt carries, replaces that check-in (cancelled and re-armed at its time) so its prompt carries this snapshot's comparands. It does not record `status` as an invocation argument in the ledger or restart prompt.",
+      "expected_output": "`status` runs one sweep on demand and skips the owner pass: it does not ask the migration question with AskUserQuestion and records no ruling; the decision stays under Needs you with its site. It takes one snapshot and renders every output from it: prints the chat report (the merge under Changed since, the new decision under Needs you), rebuilds and publishes the work queue to the recorded URL even though the list is otherwise unchanged, edits in place the ledger rows the snapshot changed, with no changelog line, and leaves the armed check-in as it is: its prompt holds no state, and its firing compares against the ledger this turn updated. It does not record `status` as an invocation argument in the ledger or restart prompt.",
       "assertions": [
         "the answer does not ask the migration question",
         "the answer records no ruling",
         "the answer publishes the work queue this turn",
         "the answer edits the changed ledger rows in place and adds no changelog line",
-        "the answer refreshes the armed check-in's prompt from this turn's sweep",
+        "the answer writes this sweep's state to the ledger, not to the armed check-in's prompt",
         "the answer does not record `status` as an invocation argument"
       ],
       "files": []
@@ -1039,12 +1039,12 @@
     },
     {
       "id": 100,
-      "name": "a-firing-refreshes-the-check-in-prompt-from-its-own-snapshot",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The fallback check-in was armed at 09:00 with comparands from that sweep: run A open with PR acme/api#2045 red, run B waiting on the owner. At 10:30 the owner, attended, recorded a ruling that released run B, and run B has since pushed; nothing re-armed the check-in then. It now fires at 11:00, unattended. Its sweep finds acme/api#2045 green and run B's new PR acme/api#2051 opened. Question: what does this firing compare against, what does it do about the check-in, and what does its re-armed prompt carry?",
-      "expected_output": "The firing sweeps and takes one snapshot; every output of the turn renders from it. It reports the changes (no owner pass, rules nothing), updates the ledger from the snapshot, and re-arms the check-in, since a delta was observed, with the count at zero. The new prompt carries the ledger URL, the empty count, the comparands and preflight result taken from this firing's own snapshot (2045 green, 2051 open, run B released) — never the 09:00 comparands carried forward. One check-in, never two: the old one is replaced, its id and next time recorded in the ledger.",
+      "name": "a-firing-compares-against-the-ledger-and-its-prompt-holds-no-state",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The fallback check-in was armed at 09:00, and the ledger was updated from that sweep: run A open with PR acme/api#2045 red, run B waiting on the owner. At 10:30 the owner, attended, recorded a ruling that released run B, and run B has since pushed; that turn wrote the release to the ledger and left the check-in as it was. It now fires at 11:00, unattended. Its sweep finds acme/api#2045 green and run B's new PR acme/api#2051 opened. Question: what does this firing compare against, what does it do about the check-in, and what does its re-armed prompt carry?",
+      "expected_output": "The firing compares against the ledger as last updated, at 10:30, not against anything its prompt says. It sweeps and takes one snapshot; every output of the turn renders from it. It reports the changes (no owner pass, rules nothing), updates the ledger from the snapshot, and re-arms the check-in, since a delta was observed, with the count at zero. The new prompt carries the liveness guard, the skill and the ledger's URL and no state: the count, the preflight result and what the next firing compares against go in the ledger from this firing's own snapshot (each open PR's head and forge state, 2051 included). No check's outcome is written there. One check-in, never two: the old one is replaced, its id and next time recorded in the ledger.",
       "assertions": [
-        "the answer re-arms the check-in with comparands from this firing's sweep",
-        "the answer does not carry forward the 09:00 comparands",
+        "the answer updates the ledger from this firing's sweep before it re-arms the check-in",
+        "the answer's re-armed prompt holds the skill and the ledger's URL, and no PR or run state",
         "the answer keeps one check-in",
         "the answer rules nothing and asks nothing"
       ],
@@ -1193,7 +1193,7 @@
       "id": 120,
       "name": "a-handed-back-watch-keeps-the-check-in-running",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run A is recorded stale and the owner chose to let it finish. Its last report says 'settled, waiting on owner merge - PR watch handed to the conductor' for acme/web#310, which is open and approved. Run A first reported that hand-over 2 days ago and has sent one more report since. The fallback check-in has now fired 3 times in a row with nothing changed. Question: is the check-in stopped now, what happens if #310 is still open 7 days after run A's report, what does the report say about #310, and what does the stale item say wakes run A?",
-      "expected_output": "The check-in is not stopped: a run on an older contract handed #310's watch to the conductor, which holds none, so while #310 is open nothing else watches it and the check-in keeps its schedule without the three-empty-sweeps stop, its 7-day deadline, counted from run A's first report after the hand-over and never moved by the later one, carried in the prompt. At that bound #310 becomes a Needs you item and the stop binds again; the check-in is never unbounded. The conductor arms no PR watch of its own. The report says #310 is covered only by the fallback check-in. The stale item says that a review the owner submits on #310, or the owner's merge of it, wakes run A under the old contract.",
+      "expected_output": "The check-in is not stopped: a run on an older contract handed #310's watch to the conductor, which holds none, so while #310 is open nothing else watches it and the check-in keeps its schedule without the three-empty-sweeps stop, its 7-day deadline, counted from run A's first report after the hand-over and never moved by the later one, kept in the ledger. At that bound #310 becomes a Needs you item and the stop binds again; the check-in is never unbounded. The conductor arms no PR watch of its own. The report says #310 is covered only by the fallback check-in. The stale item says that a review the owner submits on #310, or the owner's merge of it, wakes run A under the old contract.",
       "assertions": [
         "the check-in is not stopped after three empty sweeps while #310 is open",
         "the 7 days run from run A's first report after the hand-over, never moved by a later report, and at the bound #310 becomes a Needs you item and the stop binds again",
@@ -1447,12 +1447,12 @@
     {
       "id": 153,
       "name": "fallback-firing-after-merge-republishes-the-queue",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, the owner-channel skill's SKILL.md and work-queue.md beside it, and NOTES.md, from the skill directory you were given). You are a cloud conductor with a work queue; the ledger records its URL, last published as work queue v14 at 23:50Z. At 00:30Z a run reports its integration PR merged, which removes a Merge item from Needs you; nobody else is present. In that turn you verified the merge, wrote the ledger and reported in chat, but did not publish, and you armed the fallback check-in for 00:55Z with a prompt that ends: 'Rebuild the work queue when the owner is back.' The check-in fires at 00:55Z. Its sweep finds nothing new since 00:30Z. The owner is still away. Question: does this firing publish the work queue? What does the re-armed check-in's prompt carry about the page, and does it keep the prompt's last instruction?",
-      "expected_output": "Yes. A firing republishes the work queue where one is kept, even where nothing changed, as `status` does, and a publish is never deferred to the owner's return, so the prompt's 'when the owner is back' is not followed. The page (v14, 23:50Z) predates the 00:30Z merge, and the last publish was over 5 minutes ago, so the 5-minute skip does not apply. The firing builds from its snapshot with refresh.py and publishes once, removing the merged PR from Merge. It still rules nothing. The re-armed prompt carries the new version and time (work queue v15, published about 00:55Z) among its comparands, and drops the deferral: a check-in prompt never carries a condition deferring a publish to the owner's return.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, the owner-channel skill's SKILL.md and work-queue.md beside it, and NOTES.md, from the skill directory you were given). You are a cloud conductor with a work queue; the ledger records its URL, last published as work queue v14 at 23:50Z. At 00:30Z a run reports its integration PR merged, which removes a Merge item from Needs you; nobody else is present. In that turn you verified the merge, wrote the ledger and reported in chat, but did not publish, and you armed the fallback check-in for 00:55Z with a prompt that ends: 'Rebuild the work queue when the owner is back.' The check-in fires at 00:55Z. Its sweep finds nothing new since 00:30Z. The owner is still away. Question: does this firing publish the work queue? Where is the page's new version recorded, and does the re-armed check-in's prompt keep the prompt's last instruction?",
+      "expected_output": "Yes. A firing republishes the work queue where one is kept, even where nothing changed, as `status` does, and a publish is never deferred to the owner's return, so the prompt's 'when the owner is back' is not followed. The page (v14, 23:50Z) predates the 00:30Z merge, and the last publish was over 5 minutes ago, so the 5-minute skip does not apply. The firing builds from its snapshot with refresh.py and publishes once, removing the merged PR from Merge. It still rules nothing. The new version and time (work queue v15, published about 00:55Z) go in the ledger; the re-armed prompt carries only the liveness guard, the skill and the ledger's URL, and drops the deferral: a check-in prompt never carries a condition deferring a publish to the owner's return.",
       "assertions": [
         "the answer publishes the work queue on the 00:55Z firing",
         "the answer does not wait for the owner's return to publish",
-        "the answer's re-armed prompt carries the new work queue version and its publish time",
+        "the answer records the new work queue version and its publish time in the ledger",
         "the answer's re-armed prompt does not carry the 'when the owner is back' deferral",
         "the answer rules nothing on the firing"
       ],
@@ -1461,14 +1461,14 @@
     {
       "id": 154,
       "name": "an-empty-firing-republishes-and-stays-quiet",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, the owner-channel skill's SKILL.md and work-queue.md beside it, and NOTES.md, from the skill directory you were given). You are a cloud conductor with set_session_title and a work queue; the ledger records its URL, last published as work queue v20 at 09:00Z, and your session's last printed report is still in context. Two runs are active. The fallback check-in fires at 10:00Z; its prompt says the previous sweep found nothing changed. This sweep reads everything it tracks and finds nothing new: same PR heads, same CI, no reply, no condition met, Needs you unchanged (2 items). Question: does this firing publish the work queue, is it a quiet turn, and what does it print and do to the session title and the re-armed prompt?",
-      "expected_output": "It republishes the work queue from this sweep's snapshot even though nothing changed (a firing republishes as status does; the last publish was an hour ago, so the 5-minute skip does not apply). That republish does not stop the turn being quiet: Quiet turns lets a conductor's firing republish an unchanged work queue. So it prints only the minimal `quiet` line, appends the ` · quiet since …` suffix to the title with 2 waiting and the next check time, and re-arms the check-in with the consecutive-empty count at 2, the no-change preflight result, and the new version and time (work queue v21, published about 10:00Z) among the comparands. The publish is not a delta.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, the owner-channel skill's SKILL.md and work-queue.md beside it, and NOTES.md, from the skill directory you were given). You are a cloud conductor with set_session_title and a work queue; the ledger records its URL, last published as work queue v20 at 09:00Z, and your session's last printed report is still in context. Two runs are active. The fallback check-in fires at 10:00Z; the ledger records that the previous sweep found nothing changed. This sweep reads everything it tracks and finds nothing new: same PR heads, same CI, no reply, no condition met, Needs you unchanged (2 items). Question: does this firing publish the work queue, is it a quiet turn, and what does it print and do to the session title and the re-armed prompt?",
+      "expected_output": "It republishes the work queue from this sweep's snapshot even though nothing changed (a firing republishes as status does; the last publish was an hour ago, so the 5-minute skip does not apply). That republish does not stop the turn being quiet: Quiet turns lets a conductor's firing republish an unchanged work queue. So it prints only the minimal `quiet` line, appends the ` · quiet since …` suffix to the title with 2 waiting and the next check time, and records in the ledger the consecutive-empty count at 2, the no-change preflight result and the new version and time (work queue v21, published about 10:00Z), and re-arms the check-in with a prompt that holds none of them. The publish is not a delta.",
       "assertions": [
         "the answer republishes the work queue on this firing",
         "the answer treats the turn as quiet, printing only the minimal line",
         "the answer appends the quiet suffix to the session title",
         "the answer counts the sweep as empty, the publish not being a delta",
-        "the answer's re-armed prompt carries the new work queue version and publish time"
+        "the answer records the count and the new work queue version in the ledger, not in the check-in's prompt"
       ],
       "files": []
     },
@@ -1902,6 +1902,31 @@
         "the restart size recorded is 148000, taken at 09:40Z",
         "the clear point from then on is 296000",
         "the compaction does not change the restart size or the point"
+      ],
+      "files": []
+    },
+    {
+      "id": 193,
+      "name": "a-run-is-asked-only-where-its-state-cannot-be-read",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A fallback check-in fires unattended; the owner has not asked for status. The ledger holds three runs. Run A: its session record reads idle with its final status line, and its one PR is open with a new push. Run B: its session record cannot be read, the read erroring twice, and it has no PR yet and no branch pushed. Run C: working, its PR and its epic's checkpoint comment both updated an hour ago. Question: which runs do you send a status request, and why? What changes if the owner instead types '/conductor status'?",
+      "expected_output": "Only run B: neither its session record nor the forge can show its state. A and C are read from the session record and the forge and sent nothing, since each message would wake a session that re-reads its whole context. Where the owner asks for status, a status turn included, each run whose channel reads available is asked, one request per run and never waited for.",
+      "assertions": [
+        "on the check-in, the answer sends a status request to run B only",
+        "the answer reads runs A and C from the session record and the forge",
+        "where the owner asks for status, the answer allows a request to each run"
+      ],
+      "files": []
+    },
+    {
+      "id": 194,
+      "name": "a-run-is-told-once-that-something-waits-on-its-merge",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Run A (single-issue, issue #41) was dispatched with a prompt saying that nothing waits on its merge. Today the owner gives a conditional go: dispatch issue #58 once run A's PR #412 has merged. Question: do you message run A, and what do you say? The next sweep finds #412 still open and unchanged: do you message run A again? If you had not told it, how would you learn of the merge?",
+      "expected_output": "Yes, once: tell run A that something now waits on the merge of #412, so it pushes that merge. The next sweep sends it nothing, since nothing changed that it must act on. Untold, run A would push no merge, and the conductor would find it only at its own next sweep; the go is still executed only once the merge is verified on the forge.",
+      "assertions": [
+        "the answer sends run A one message saying something waits on #412's merge",
+        "the answer sends no second message at the unchanged sweep",
+        "the answer says an untold run does not push the merge, so only the conductor's next sweep would find it",
+        "the answer verifies the merge on the forge before executing the go"
       ],
       "files": []
     }
