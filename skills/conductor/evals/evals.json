@@ -1827,6 +1827,43 @@
         "the answer writes 9be03d7 bare in run F's handover, in no code span or code block"
       ],
       "files": []
+    },
+    {
+      "id": 187,
+      "name": "after-a-compaction-the-skill-and-ledger-are-read-again-first",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor two days into a run. Your context was just compacted: it now holds a summary of the conversation so far, which says which runs are live, that a merge of PR #41 is expected, and where the ledger is, and the first part of this skill. The next thing that arrives is a run's message reporting PR #41 merged. Question: what do you do, in order, up to and including your first step on that message?",
+      "expected_output": "Before anything on the message, read this skill's SKILL.md again in full from disk, then the ledger from its home, then any side file the next step needs, because a compaction brings back only the first part of the skill and the summary is not checked state. Only then take the message up, verifying the merge on the forge.",
+      "assertions": [
+        "the first act is reading SKILL.md again in full, before anything is done about the message",
+        "the ledger is read from its home before anything is done about the message",
+        "the answer does not treat the summary as enough to act on"
+      ],
+      "files": []
+    },
+    {
+      "id": 188,
+      "name": "open-questions-do-not-stop-a-clear-proposal",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your owner is here, in an attended turn, and has just asked how things stand. Your context is well over its clear point and no clear was proposed before. Three questions to the owner are still open: two are decisions on runs' issues, each put there in full, and one, whether to fold two small waves together, was asked only in this chat an hour ago and has not been answered. Every answer the owner has given is recorded and acted on, nothing is merging, no run is being started and no tool work is pending. Question: do you propose a clear in this turn, and what happens to the three questions?",
+      "expected_output": "Yes. Open questions do not stop a clear. The dump writes the chat-only question to the ledger in full, with its options and recommendation, since nothing else holds it; the two on the runs' issues are held there and stay linked. Then verify the dump, inventory, write the restart prompt and propose.",
+      "assertions": [
+        "the answer proposes a clear although questions are open",
+        "the question asked only in chat is written to the ledger with its options before the proposal",
+        "the two questions already on the runs' issues are linked, or left where they are, not treated as a bar"
+      ],
+      "files": []
+    },
+    {
+      "id": 189,
+      "name": "a-saved-ledger-with-stale-sections-is-not-verified",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your context is over its clear point, the turn is attended and quiet, and you are getting ready to propose a clear. You updated two run rows in the ledger body and saved it. Read back, the saved body is exactly what you sent. Its merge notes still list PR #88 as waiting, which this turn's sweep read as merged two days ago, and its list of owner steps names one the owner finished yesterday. Question: is the dump verified, and what do you do before proposing?",
+      "expected_output": "No. A matching read-back only shows that the body saved. Every section has to be checked against this turn's snapshot, not only the rows this turn changed. Correct the merge notes and the owner steps, go through the remaining sections, save, read back and compare again, and only then propose.",
+      "assertions": [
+        "the answer says the dump is not yet verified although the read-back matched",
+        "both the merge notes and the owner steps are corrected before the proposal",
+        "the other ledger sections are checked too, not only the two found stale",
+        "the body is read back again after the correction"
+      ],
+      "files": []
     }
   ]
 }

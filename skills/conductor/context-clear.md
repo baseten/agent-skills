@@ -17,8 +17,8 @@ when all three hold:**
 2. **It is a quiet point** — this section's own test, not a quiet turn; a turn
    that proposes is never quiet:
    - no tool work pending — the proposal is the last thing in the turn;
-   - no question to the owner waiting for an answer, and no answer from their
-     channel received but not yet given its outcome and shown there;
+   - no answer from the owner's channel received but not yet given its outcome and
+     shown there. **A question still open is no bar**, once the dump holds it (step 1);
    - **no owner ruling given only in chat** — write it to the ledger and tell its run
      first, or hand the owner its draft (`SKILL.md`, *Rules*), then carry on;
    - no run mid-merge — a PR whose merge check is in progress;
@@ -39,7 +39,8 @@ Never force a clear, and never skip a step to beat compaction.
 1. **Dump.** Rewrite the ledger body with the full run state: each stream's state
    and next step; each run's session id, last known PR or head, and whether it answered this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
-   record, or that none of it is recorded yet; the resolved `conductor-clear-at` and its source; the
+   record, or that none of it is recorded yet; each question still open to them, in full with its options and
+   recommendation, unless its site or the owner's channel holds that, or the ledger may only name it (step 4 carries it); the resolved `conductor-clear-at` and its source; the
    last clear proposal's level and time, if unanswered (step 5 adds this one's); what the next sweep must do
    first; and the field feedback since the last clear, drafted now and kept with
    the pending drafts (`references/field-feedback.md`). On a `github-issue` ledger,
@@ -48,8 +49,11 @@ Never force a clear, and never skip a step to beat compaction.
 2. **Verify.** Re-read the ledger body from its home and compare it with what was
    meant to be written, and open each prompt or handover comment it links that was not
    read back since its last write. Fix any difference, an altered
-   comment as *7. Ledger* says, and re-read. **The dump does not count
-   until the read-back matches.**
+   comment as *7. Ledger* says, and re-read. **Then check that it is current**: go through
+   every section *7. Ledger* and step 1 name, against this turn's snapshot, not
+   only what this turn changed, since a body saved whole can still hold last week's state.
+   Correct what is out of date, and re-read. **The dump does not count
+   until the read-back matches and every section is current.**
 3. **Inventory what is tied to this session** — its id, the fallback check-in
    (`SKILL.md`, *The fallback check-in*) by id and next time, and any other check-in or PR subscription
    bound to it, with ids and times. Inventory too any scratchpad content the next

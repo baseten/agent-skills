@@ -5,6 +5,8 @@ overrides.
 
 ## Conductor
 
+**Why the re-read comes first (#353 and #394, 2026-12-25):** after a compaction Claude Code brings back only the first 5,000 tokens of each invoked skill, and 25,000 across all of them, newest first (its skills documentation, read 2026-12-25). Two conductors found no re-read after any of 17 and 18 compactions, and one kept following a summary of an older version and missed two changed rules. So the rule stands before everything else, inside the part that comes back. It says *from disk* because invoking a skill again can add only a note that it is already loaded. The ledger is read too because the summary is what drifts from it. Scenario 187.
+
 **Why this skill exists (2026-10-31):** a planning session sent `send_message`
 status requests to four idle cloud orchestrator sessions on one repository. All
 four answered with `send_message`, each answer arriving as a new turn within about
@@ -708,10 +710,14 @@ contradiction pass found eight problems before merge, all fixed:
   the restart prompt checks.
 
 **Why the quiet-point conditions:** each one is state a clear would lose or tear.
-A question pending or a ruling given only in chat lives only in this context. An
+A ruling given only in chat lives only in this context. An
 integration PR mid-merge is the moment the next sweep's first read matters most. A
 run start half done is a session that exists while the ledger does not know it,
 which the next context would find by its creator and might re-dispatch.
+
+**Why an open question no longer holds a clear (#394, 2026-12-25; the owner's brief):** an owner who answers on cards nearly always has one open, for days where a step is set aside, so "no question waiting" was almost never true and no clear was proposed after the first. What the condition protected was a question living only in this context, so the dump now writes any such question out. An answer already received and not acted on still holds one: it is half-done work. Scenario 188.
+
+**Why every section is checked, not only the save (#394, 2026-12-25):** one ledger's changelog stayed current while the state sections above it went two days without an update. The read-back would have matched, and the restart would have believed the old state. Scenario 189.
 
 **Why the read-back:** the dump is the only thing the next context will believe,
 and a write that silently truncated or raced another edit would be believed

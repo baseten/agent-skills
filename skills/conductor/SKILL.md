@@ -5,13 +5,17 @@ description: The owner's daily view and portfolio scheduler over a configured se
 
 # Conductor
 
+**After every compaction, before anything else, read this file whole from disk, then the
+ledger from its home**, then each file beside it, and the owner's channel's, that the turn's
+next step needs. A compaction brings back only a skill's first part, and its summary is
+nobody's checked state.
+
 A configured set of repositories, several runs, one owner. A **run** is a
 `backlog-orchestrator` run over an epic, or a single-issue `implement-issue` run —
 `ship-branch` is that skill's entry for a branch without a PR. A **reviewer** is a
 `review-pr` session drafting the owner's review of someone else's PR, and a **planner**
 a `write-spec` or `plan-feature` session; neither is a run.
-No run sees the others, and the owner otherwise learns their state one session at a
-time. This skill **schedules** the portfolio, **takes in** planned epics,
+This skill **schedules** the portfolio, **takes in** planned epics,
 **dispatches** and **retires** runs on the owner's go, **collects** status and pending
 decisions into one place, and **relays** verified facts between runs.
 
