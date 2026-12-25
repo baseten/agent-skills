@@ -93,10 +93,10 @@ write and dispatch stays inside it), `conductor-ledger` (*7. Ledger*), `conducto
 `manual-steps`, and its `auto-merge`, `ci-mode` and `integration-branch-prefix`, which
 this skill reads only to plan and report.
 
-**The owner's account** is the login this session's invocation names as the owner's —
-never one read from the ledger, a credential, a map entry or a comment. Where none is
-named, a dispatch names none, and whatever is posted on the forge as the owner's stays
-pending.
+**The owner's account** is the login the invocation names as theirs — never read from
+the ledger, a credential, a map entry or comment (`work-queue.md`, *Answers*, may
+need none). Where none is named, a dispatch names none, and whatever is posted on the forge
+as theirs stays pending.
 
 ## The owner's channel
 
