@@ -184,8 +184,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
   Object.keys(picks).forEach(function (id) {
     var d = find(state.decisions, id);
     if (!d || d.status !== 'open') { delete picks[id]; return; }
-    // a rebuild can change a card's options under ticks not sent yet: where any no longer fits, all go, the card says so and the note stays
-    if (many(d) && picks[id].choices && !fits(d, picks[id].choices)) { delete picks[id].choices; picks[id].dropped = true; }
+    dropStale(d, picks[id]);
   });
   function persist() { try { sessionStorage.setItem(KEY, JSON.stringify({ picks: picks, ticks: ticks })); } catch (e) {} }
 
@@ -248,6 +247,12 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       return o && ids.indexOf(id) === i && (!alone(o) || ids.length === 1);
     });
   }
+  // A rebuild can change a card's options, or whether it takes several, under a pick not sent
+  // yet. Where the pick no longer fits, all of it goes, the card says so and the note stays.
+  function dropStale(d, p) {
+    if (many(d) ? !p.choice && (!p.choices || fits(d, p.choices)) : !p.choices) return;
+    delete p.choice; delete p.choices; p.dropped = true;
+  }
   // Tick or untick one option, in the card's order. An exclusive option and any other clear each other.
   function tickOption(d, ids, o) {
     if (ids.indexOf(o.id) >= 0) return ids.filter(function (id) { return id !== o.id; });
@@ -278,10 +283,11 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       kids.push(h('div', { class: 'status', text: 'Answer this in the conductor session.' }));
     } else if (d.status === 'open') {
       var editable = mode === 'ready' && !sending;
-      if (multi) kids.push(h('div', { class: 'why', text: (pick && pick.dropped && !picked.length ? 'The options changed, so your ticks were cleared. ' : '') + 'Tick every one that applies.' }));
+      var said = [pick && pick.dropped && !picked.length ? 'This question changed, so your unsent answer was cleared.' : '', multi ? 'Tick every one that applies.' : ''].filter(Boolean).join(' ');
+      if (said) kids.push(h('div', { class: 'why', text: said }));
       kids.push(h('div', { class: 'opts', role: multi ? 'group' : 'radiogroup', 'aria-label': d.question }, (d.options || []).map(function (o) {
         return h('button', { type: 'button', class: 'opt', id: multi ? 'opt-' + d.id + '-' + o.id : null, role: multi ? 'checkbox' : 'radio', 'aria-checked': picked.indexOf(o.id) >= 0 ? 'true' : 'false', disabled: !editable,
-          onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], multi ? { choices: tickOption(d, chosenIds(d, picks[d.id]), o), dropped: false } : { choice: o.id }); persist(); render(); } },
+          onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], multi ? { choices: tickOption(d, chosenIds(d, picks[d.id]), o), dropped: false } : { choice: o.id, dropped: false }); persist(); render(); } },
           [h('span', { class: 'dot' }), h('span', null, [o.label, o.recommended ? h('span', { class: 'rec', text: 'Recommended' }) : null,
             multi && alone(o) ? h('span', { class: 'rec alone', text: 'On its own' }) : null,
             o.ruling ? h('span', { class: 'ruling', text: 'Recorded as: ' + o.ruling }) : null])]);

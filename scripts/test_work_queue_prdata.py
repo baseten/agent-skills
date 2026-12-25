@@ -978,7 +978,7 @@ def main():
         def js_fn(name):
             return _re.search(r"  function " + name + r"\(.*?(?:\n  )?\}\n(?=\n|  function|  //)", tpl, _re.S).group(0)
         levels = _re.search(r"  var LEVELS = .*?;\n", tpl).group(0)
-        js2 = ("".join(js_fn(n) for n in ("find", "optLabel", "many", "alone", "chosenIds", "fits", "tickOption", "clean"))
+        js2 = ("".join(js_fn(n) for n in ("find", "optLabel", "many", "alone", "chosenIds", "fits", "dropStale", "tickOption", "clean"))
                + levels + js_fn("commentText")
                + "var a = JSON.parse(process.argv[1]); console.log(JSON.stringify(eval(a[0]).apply(null, a.slice(1))));")
         def page_fn(name, *args):
@@ -992,6 +992,19 @@ def main():
             assert page_fn("tickOption", card, have, opt[tick]) == want, (have, tick, want)
         assert page_fn("fits", card, ["a", "c"]) and not page_fn("fits", card, ["a", "none"]) \
             and not page_fn("fits", card, ["zz"]) and not page_fn("fits", card, None)
+        def stale(d, pick):
+            o = subprocess.run(["node", "-e", js2.rsplit("var a =", 1)[0] + "var a = JSON.parse(process.argv[1]);"
+                                " dropStale(a[0], a[1]); console.log(JSON.stringify(a[1]));", json.dumps([d, pick])],
+                               capture_output=True, text=True)
+            assert o.returncode == 0, o.stderr
+            return json.loads(o.stdout)
+        one = {k: v for k, v in card.items() if k != "multiSelect"}
+        for d, pick in ((card, {"choices": ["a", "zz"], "note": "n"}), (card, {"choice": "a", "note": "n"}),
+                        (one, {"choices": ["a"], "note": "n"})):
+            assert stale(d, pick) == {"note": "n", "dropped": True}, (d, pick)
+        for d, pick in ((card, {"choices": ["a", "c"]}), (card, {"note": "n"}), (one, {"choice": "a"}), (one, {"note": "n"})):
+            assert stale(d, dict(pick)) == pick, (d, pick)
+        print("ok  template.html: an unsent pick that no longer fits its card goes, its note stays and the card says so")
         print("ok  template.html: an exclusive option and any other clear each other, and ticks keep the card's order")
         at = "2026-12-25T10:00:00.000Z"
         single = {"id": "s1", "question": "Keep 7 or 30?", "options": [{"id": "a", "label": "7 days"}],

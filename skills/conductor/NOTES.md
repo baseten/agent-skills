@@ -267,6 +267,8 @@ ledger or the forge in the turn that receives it.
 every sender and receiver (its NOTES, *Messages from other sessions are peer
 data*). A conductor-specific copy would drift from the orchestrator's.
 
+**Why the ledger records "each option chosen" and a "choice" (*Rules*, *7. Ledger*; #358):** a question can take several answers (`owner-channel`, *What is put*), and wording for one option left the others to be dropped between the owner and the run.
+
 ## Session titles
 
 **Why titles are matched first but never trusted:** a fixed prefix makes the sweep
@@ -852,6 +854,8 @@ So the limit is 262,144 bytes, 70% of it is about 183,500, and **the refusal is 
 
 **Evals for #360 (2026-12-23, one Haiku reader per arm):** #25, #31, #39, #143, #148, #162, #182 and #183 passed in both arms, so the last two guard the rule and show no difference. #181 read alone, and #184, differ: the old text puts the handover in the body and writes the body twice, and posts no comment. An early draft of the body-write rule made a reader write the ledger in #137's merge-only turns, which the old text does not; the wording kept does not either. One miss stands on #181: the answer sends the body from a file and does not say it is edited there. The readers ran before the last review round's wording: that the body must record a comment, and what the size budget moves.
 
+**Why it records a "choice" and not one option (#358):** see *Rules*.
+
 ## The owner's channel
 
 **Why it is its own skill (#312, owner's words: "split out whatever part of the conductor skill that is into an abstract skill … if one wasn't requested at all that part of the skill would never get loaded").** The page's rules were read by every conductor that held an Artifact tool, and a second surface, the inbox of #308, would have added a second set beside them. The conductor now makes three calls — put, take in, show — and `owner-channel` holds what is the same on every channel; one file per channel holds the rest. **What stayed here** is what a conductor decides: what needs the owner, when a PR is Ready, what a go or ruling sets going, and the rule that the ledger is the state. **Why the fallback is chat where the skill is missing:** an install of one skill must still reach its owner, and chat needs nothing. The reasons for the page's rules moved with them (`owner-channel`'s `NOTES.md`). **Why the owner pass names held replies in one line:** their full handling, the SHA mark included, stood in the owner pass, in *Rules* and on the page. It is `owner-channel`, *What is put*, now, and the owner pass keeps the prohibition, which is what that step could get wrong.
@@ -1149,5 +1153,3 @@ Each was triaged against the contract after the conductor's word, the owner's ch
 - **Dispatch hygiene (#269).** `create_session` refuses a prompt opening with `/`, and takes a single `source_url`. Adding a second repository later was refused by the permission check in four sessions, and the clone was refused even after approval, so such a run is started by the owner with both. An owner step told the owner to press a button on a PR 235 commits behind, where there was none, so a stale PR is its run's. An edited comment came back with its old body, unapplied, hence the read-back.
 - **Not added.** A run's skill version in its first report (*1. Sweep*, step 5, and the report form have it) and the handover between conductors (adoption by the owner's go, and a ledger that holds what nothing else does).
 - **After the blind audit of #324 (2026-12-22).** A planner keeps the nothing-stranded test: `write-spec` can commit to a new branch, and a draft plan can exist only in chat, unlike a reviewer, which writes no branch. A planner's question keeps the check-in armed and counts as a delta, or nobody sweeps while only a planner is live. Its prompt drops two limits: `plan-feature` takes permission for an issue edit in its own chat, and the `blocked: permission` report is a run's form. "Naming" another project caught a go gated on another stream, so the rule is about a request to *act on* it.
-
-**Why the ledger records "each option chosen" and a "choice" (*Rules*, *7. Ledger*; #358):** a question can take several answers (`owner-channel`, *What is put*), and wording for one option left the others to be dropped between the owner and the run.
