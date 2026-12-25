@@ -47,7 +47,7 @@ other way without the operator's approval, and never skip a step to beat compact
 ## The routine
 
 1. **Dump.** Rewrite the ledger body with the full run state: each stream's state
-   and next step; each run's session id, last known PR or head, and whether it answered this sweep; each reviewer's
+   and next step; each run's session id, last known PR or head, and whether it answered, where asked this sweep; each reviewer's
    row; this session's id; the owner's channel, with what its file has the ledger
    record, or that none of it is recorded yet; each question open to them that its site
    does not hold, in full with its options and recommendation, bar what the ledger may

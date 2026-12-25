@@ -271,9 +271,9 @@ hand-over, which no later report moves; then the PR is a *Needs you* item.
 person submitted on one** — not a bot's, nor a write recorded as this skill's or a run's —
 its open items, a pending go's condition, or a reviewer's or planner's state. **The
 prompt is the liveness guard, the skill this session was invoked as and the ledger's URL,
-and never state.** A firing compares against the ledger, which each sweep updates before
-it re-arms (*7. Ledger*); a CI conclusion, which no ledger states, is new where it is later
-than the last sweep.
+and never state**, bar while the ledger cannot be written. A firing compares against the
+ledger, which each sweep updates before it re-arms (*7. Ledger*); a review or a CI
+conclusion, which it does not hold, is new where it is later than the last sweep's start.
 
 **A firing sweeps, reports — as a quiet turn where `references/operator-output.md`
 defines one — and shows the owner's channel even where nothing changed. It executes a
@@ -286,8 +286,8 @@ owner chose on the channel included: that waits for the next attended turn.
 # 2. Ask
 
 **Ask a run for its status only where the owner asked for status, a `status` turn
-included, or its session record and the forge cannot show its state.** One request per
-run, and never wait for it.
+included, or its session record and the forge cannot show its state, or its version line while the ledger holds
+none.** One request per run, and never wait or poll for a reply.
 
 ```text
 Status request from conductor <this session id> for the owner. Reply with
@@ -323,7 +323,7 @@ available, never in a `status` turn. Otherwise ask and rule nothing, and say whe
 decisions wait. Questions this turn acts on come before the report; the rest follow it.
 
 1. **A run is *finished*** once its last reported state is `merged`, `closed` or `failed`,
-   or the forge shows its every PR merged or closed, with nothing of it left open;
+   or it has settled and the forge shows its every PR merged or closed, with nothing of it left open;
    **a planner**, once its document or epic is taken in
    (*5. Intake and replan*) or its session archived.
 2. **Every pending decision not already asked while unchanged, one at a time**
@@ -388,9 +388,9 @@ no PR `ship-branch`'s.
 **A conditional go** states its condition as facts the forge can show: a PR merged, an
 issue closed, every PR of a named wave merged. A later sweep, a scheduled one included,
 executes it once they read true, never widening or reinterpreting them; one that cannot be
-verified as written stays pending and is reported. **Where it waits on a
-run's merge and that run's dispatch did not say so, tell the run once**: it reports no
-other merge.
+verified as written stays pending and is reported. **Where a go, a
+gate or another run comes to wait on a run's merge, and nothing has told that run, tell it
+once**: it reports no other merge.
 
 - **Reuse a session** only for a direct continuation of a `backlog-orchestrator` run: the
   same epic, active since the last sweep, under about 30% context used. Unread counts as
@@ -441,11 +441,11 @@ never by title alone. **What can be read where it lives is linked, never copied.
 - **Scope**: the workstream, its repositories, and its tracker project or epics.
 - **Settings**: the invocation arguments; this session's id and every earlier one; the
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
-  count, its last no-change preflight result and any 7-day deadline; the last sweep's time and each default
+  count, its last no-change preflight result and any 7-day deadline; the last sweep's start and each default
   branch's head; the restart size, or that it is owed or unmeasured; the last clear proposal's
   level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, reported state, PRs
-  linked, each open one with its head and forge state, one moved to another run marked so, and its reported version
+  linked, each open one with its head, whether it is a draft and whether it conflicts, one moved to another run marked so, and its reported version
   (`not reported` where none) with step 5's result; reviewers, each with its title, PR, session link and
   state (`drafted` and `failed` included); planners, each with its parent or brief; open
   decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
@@ -549,7 +549,7 @@ your pending review on #N (k draft comments)", or "(draft count unread)" — lab
 unsubmitted review on GitHub: no run acts on it until submitted, and it is never described
 as edits to a run's comments or as a reviewer's draft.
 
-*Changed since* is each run whose reported state changed, a default branch's result that
+*Changed since* is each run whose state changed, reported or on the forge, a default branch's result that
 moved, and every dispatch, executed conditional go, retirement and archived reviewer, each
 linked. **Everything else stays out of the chat** — the ledger's table, corrections,
 renames, facts relayed, plans, the check-in's state — bar **a clear proposed, which is

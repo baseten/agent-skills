@@ -606,7 +606,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 - the count and the comparands the budget rule requires: the PR set and each PR's durable state (`supervise-prs`, *Wait*);
 - the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
 - the ids of this run's own writes, hold retirement records included, and each open item's site with the newest reply already seen there, without which a firing reads the run's own review trigger as the owner's answer;
-- any conductor's id and home repository;
+- any conductor's id, home repository and awaited merges;
 - the posture line, naming this skill (`references/platform-pr-posture.md`, *Saying so*);
 - **the release step**, step 11: read the session list by provenance, apply the releasable test, archive what passes, report what was archived (`swarm`, *4. Supervision*). The settled step sweeps once more before returning.
 
@@ -622,7 +622,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 **Under a conductor, the run rests as soon as it settles with nothing in flight**; the item that condition names is here a `NEEDS_USER` or `DECISION` this run raised at a site no subscription delivers. In this run's terms, conductor or not:
 
 - confirm the subscription set, and replace the check-in with one at the deadline, whose prompt carries all the check-in's prompt carried;
-- **every subscription wake's first act is that rule's read and liveness guard** — the posture line, this run's own write ids, each open item's site with the newest reply seen there, and any conductor's id, from the deadline check-in's prompt or the last printed state block still in this turn's context. A wake that can read neither applies the reply watch's test to nothing, releases no hold, dispatches nothing, and reports as that rule says;
+- **every subscription wake's first act is that rule's read and liveness guard** — the posture line, this run's own write ids, each open item's site with the newest reply seen there, and any conductor's id and awaited merges, from the deadline check-in's prompt or the last printed state block still in this turn's context. A wake that can read neither applies the reply watch's test to nothing, releases no hold, dispatches nothing, and reports as that rule says;
 - each subscription wake then does a firing's work above, the reply watch over every open item included. A merge that re-enters dispatch, a repair, a push, an item raised at an issue's site or the last PR's merge with an item still open re-arms the check-in under the budget until the run rests again;
 - the deadline check-in's firing ends the watch, and pushes the stop to any conductor;
 - **under a conductor, the first settle after each dispatch of new work pushes the run's report and handover to the conductor, quiet or not**; a later quiet settle sends nothing unless the run may post no checkpoint comment (`references/conductor-exchange.md`, *Pushes*).
@@ -631,7 +631,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 
 A `conductor` session, or a planning session, may message this run at any time. **`references/conductor-exchange.md` states how the run answers a status or handover request, what it pushes unprompted, when it adopts a new conductor id, and how it takes on a new epic or is folded into another; apply it from there.** What is this run's own:
 
-- the conductor's id, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
+- the conductor's id, any awaited merges, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
 - `references/session-messages.md` says what this run sends its workers and its conductor, and what it leaves unsent; workers never message the conductor;
 - a hold is released only by the reply watch (*Arming the wait when nothing is in flight*), and a fold's authorship test is that watch's;
 - **a new epic** is a new run of this skill over the epic's bounded scope, from the validation preflight; **a fold** ends the watch and disarms every wake as *Stop conditions* requires on any return.

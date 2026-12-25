@@ -10,3 +10,5 @@ each skill: the audience is a person editing the rule, who has this checkout.
 **Why "everything else" names no place to write it:** the brief says it goes on the pull request or issue. The PR's commits, state and body, and the issues a run files, are already there. Read as leave to comment, it would have every run posting progress on its PR, which the *authored write form* shared rule forbids, and each comment would wake whoever is subscribed.
 
 **Why a worker's dispatch prompt carries the rule:** a worker may load neither `conductor` nor `backlog-orchestrator`, nor `swarm`. The countermand template's send clause (`swarm`, *Countermanding the worker's ambient supervision posture*) is the text it is sure to hold.
+
+**What the fresh read corrected (2026-12-25, #394):** read alone, the four kinds dropped messages the lists owe: a watching worker's repair slot, its opened PR and a base it moved. So the lists govern. "One message a turn" also merged the notice a parent sends before it writes on a worker's PR with the write's id after it, and that notice is what stops the worker reading the parent's write as the owner's answer (protected rule 2), so it is excepted.

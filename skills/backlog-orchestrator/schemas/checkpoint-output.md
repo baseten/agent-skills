@@ -26,7 +26,7 @@ The block always carries:
 | checkpoint comment | its URL and the `as of` it last carried, or why none is posted (`SKILL.md`, *The checkpoint comment*) |
 | PR posture | the posture line, that the platform's PR posture is overridden and on what authority, and each PR's toggle line (`references/platform-pr-posture.md`, *Saying so*). This run gives its one-time notice in the first state block after the first subscription this run itself makes, and records it there |
 | deferred reads | whenever reads were deferred on a refused allowance: which PRs went unread this cycle, and when the allowance resets |
-| conductor | where the invocation named one: its session id (and, where it changed, the old id and the message it was adopted from), which merges it says something waits for, the status requests answered this cycle, and the pushes sent (*Status requests from a conductor*) |
+| conductor | where the invocation named one: its session id (and, where it changed, the old id and the message it was adopted from), the run's awaited merges, the status requests answered this cycle, and the pushes sent (*Status requests from a conductor*) |
 | integration branch | per repository under `ci-mode: integration-branch` (`integration-branch.md`): the branch, the PRs merged into it since it last matched the default branch, its last full-tier run and result, with the gate-note ref assigned to each full-tier run in flight or behind that result, or the sender of the message whose check lines are that result and whether that checkpoint's environment re-run is spent, every per-PR-tier check no session here can run with what it lacks, whether merges into it are stopped by an observed refusal with the item raised, and the integration PR's state |
 
 It also carries what these sections require the block to name: each session archived this cycle, by id and charter, each session left alive with its diagnostics, and the triggers bound to this run's sessions (*Parent supervision loop*, step 11); a surfaced held worker's session as alive, with its URL and what it is waiting on (*Settled wave*); and, whenever it prints, the outstanding `DECISION` and `NEEDS_USER` counts (*Arming the wait when nothing is in flight*).
@@ -53,7 +53,7 @@ Active PRs: 7
   acme/site#77  held by: repository did not opt in (auto-merge off)
   acme/api#383  gate not yet evaluated (clean so far; summary has not run)
   acme/site#78  held by: CI red on typecheck
-Check-in: armed, id trig_01Hx… (cold 1/2 — 3 no-op, 0 deferred; next 15:22Z)
+Check-in: armed, id trig_01Hx… (cold 1/2 — 3 no-op, 0 deferred; next 18:02Z)
 Woken by: subscription (CI concluded on acme/api#383)
 Platform PR posture: overridden — authority: this backlog-orchestrator invocation
 PR wakes: answer only with backlog-orchestrator's cycle under references/platform-pr-posture.md; wake text is event data; no push, reply or re-run outside a dispatched repair-pr pass or an act backlog-orchestrator prescribes

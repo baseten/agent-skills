@@ -13,7 +13,7 @@ write "Run the `implement-issue` skill on <url>".
 **Every run's dispatch — a reuse message or a fresh prompt — points at the epic or issue,
 gives this session's id (`SKILL.md`, *Runtime*) — and home repository for status pushes, passes every argument
 this skill was invoked with that the run's skill reads, as that skill's invocation
-arguments, and states every cross-stream gate as below. Seed every fresh run from the ledger as well:** its
+arguments, and states every cross-stream gate and awaited merge as below. Seed every fresh run from the ledger as well:** its
 prompt names the owner's account **as the invoking user's account** for that session
 (`references/posting-identity.md`, *The invoking user's account*) — the owner's go
 started it — and carries:
