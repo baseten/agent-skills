@@ -5,8 +5,8 @@ description: The owner's daily view and portfolio scheduler over a configured se
 
 # Conductor
 
-**After every compaction, before anything else, read this file whole from disk, then the
-ledger from its home**, then each file beside it, and the owner's channel's, that the next
+**After every compaction, before anything else, read this file whole from disk, its
+version stamp with it, then the ledger from its home**, then each file beside it, and the owner's channel's, that the next
 step needs: only a skill's first part comes back, and the summary is not checked state.
 
 A **run** is a
@@ -502,10 +502,11 @@ moves is its link and that record.
 
 **The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
 measured restart size**, or 300,000 while none is measured. Compare it each sweep with
-`external_metadata.context_usage.used_tokens`. **The restart size is that figure at the
-first sweep after a turn that started this skill in an empty session**, a new one or one just
-cleared; that turn's own sweep marks it owed in the ledger and compares nothing. Nothing
-else measures it: not a compaction, nor this skill started or invoked again later in a session.
+`external_metadata.context_usage.used_tokens`. **The restart size is that figure at the first
+sweep after a turn that started this skill in an empty session**, a new one or one just
+cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
+compacted, compares nothing: the figure is written between turns. Nothing else measures it:
+not a compaction, nor this skill started or invoked again later in a session.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number is replaced by 60% of the threshold, and reported.

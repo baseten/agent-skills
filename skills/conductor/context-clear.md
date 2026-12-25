@@ -31,9 +31,9 @@ one standing item** (`owner-channel`, *What is put*). Either way, only when all 
 
 **While an item stands, each sweep tests 1 and 2 again.** Where both hold, it runs the
 routine's steps 1 to 3 again, bar new field feedback, and only
-where the restart prompt would now differ withdraws the item and raises it anew, which is no new proposal. Where
+where the drafts or questions the restart prompt carries have changed withdraws the item and raises it anew, which is no new proposal. Where
 either fails, it withdraws the item, to raise it once both hold again. **The ledger
-records each change first**: the time the item was raised, and whether it stands, is
+records each change first**: the time the item was raised, what its prompt carries, by name, and whether it stands, is
 withdrawn, was declined, with the level, or was cleared.
 
 **A conductor never starts another conductor.** Where nobody is there to clear, or context
@@ -101,6 +101,7 @@ other way without the operator's approval, and never skip a step to beat compact
    a clear — its id, its check-ins and PR subscriptions, and runs' `send_message`
    or `SendMessage` target, with messages arriving meanwhile queued — and that the restart prompt
    checks the id rather than assuming it; and the restart prompt in a copyable
-   block, and on the owner's channel where that is outside the chat. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
+   block. Where the owner's channel is outside the chat, the prompt goes there alone and chat
+   gets the figure and its link, so a withdrawn one is not left here to paste. Ask the operator to type `/clear` and paste the prompt. **Their `/clear`
    is the approval.** Never describe the clear as done before it happens.
 6. **Declined or unanswered** — carry on. The dump is still the latest verified state.

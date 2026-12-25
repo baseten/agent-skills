@@ -39,7 +39,7 @@
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
-      "budget": 6122,
+      "budget": 6141,
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
@@ -259,7 +259,7 @@
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {
-      "budget": 1075,
+      "budget": 1080,
       "target": 1500
     },
     "skills/conductor/runtime-local.md": {
@@ -275,7 +275,7 @@
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
-      "budget": 1299,
+      "budget": 1329,
       "target": 1500
     },
     "rules/node-and-pnpm-upgrades.md": {
