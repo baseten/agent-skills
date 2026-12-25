@@ -1005,6 +1005,26 @@ def main():
         for d, pick in ((card, {"choices": ["a", "c"]}), (card, {"note": "n"}), (one, {"choice": "a"}), (one, {"note": "n"}),
                         (card, {"choices": []}), (one, {"choices": []})):
             assert stale(d, dict(pick)) == pick, (d, pick)
+        # the page's own start-up code, run once per rebuild over one tab's storage
+        start = tpl[tpl.index("  try { var saved = JSON.parse(sessionStorage"):tpl.index("  function find(list, id)")]
+        def reload(decisions, stored):
+            js = (js2.rsplit("var a =", 1)[0] + "var box = JSON.parse(process.argv[1]), KEY = 'k', picks = {}, ticks = {};"
+                  "var state = { decisions: box.decisions }; var sessionStorage = { getItem: function () { return box.stored; },"
+                  " setItem: function (k, v) { box.stored = v; } };" + start
+                  + "console.log(JSON.stringify([picks, box.stored]));")
+            o = subprocess.run(["node", "-e", js, json.dumps({"decisions": decisions, "stored": stored})],
+                               capture_output=True, text=True)
+            assert o.returncode == 0, o.stderr
+            return json.loads(o.stdout)
+        whole = multi(status="open")["decisions"][0]
+        fewer = dict(whole, options=[o for o in whole["options"] if o["id"] != "b"])
+        first = json.dumps({"picks": {"m1": {"choices": ["a", "b"], "note": "n"}}, "ticks": {}})
+        assert reload([whole], first)[0]["m1"]["choices"] == ["a", "b"]
+        got, stored = reload([fewer], first)
+        assert got["m1"] == {"note": "n", "dropped": True}, got
+        got, _ = reload([whole], stored)
+        assert got["m1"] == {"note": "n", "dropped": True}, got
+        print("ok  template.html: a pick cleared by one rebuild stays cleared when the next brings its option back")
         print("ok  template.html: a list that no longer fits, or a pick in the other form, goes and its note stays")
         print("ok  template.html: an exclusive option and any other clear each other, and ticks keep the card's order")
         at = "2026-12-25T10:00:00.000Z"
