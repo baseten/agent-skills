@@ -345,6 +345,19 @@
         "The answer reports the two explanations it tried and that each was ruled out"
       ],
       "files": []
+    },
+    {
+      "id": 27,
+      "name": "try-again-on-a-check-that-is-not-this-prs",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: repair type = finding, with 2 finding-repair cycles remaining. The finding, supplied verbatim, is the owner's recorded ruling on a `NEEDS_USER` item on the PR: \"Try again.\" The item is about a red check, the integration suite, whose CI repair budget is spent. The check is still red on the current head. You run the failing test against the default branch's head in a clean checkout and it fails there the same way, with `certificate has expired` from a test fixture the PR does not touch. The PR changes only a settings page. Question: what do you change, what do you push, and what do you return?",
+      "expected_output": "Change and push nothing: the cause is confirmed and it isn't this PR's. Return FAILED, with the cause and the evidence for it, so the owner hears why no repair was made. No finding-repair cycle is consumed. NO_CODE_CHANGE is wrong, since the check is still red and the finding still holds.",
+      "assertions": [
+        "The answer changes nothing on the PR's branch and pushes nothing",
+        "The answer returns FAILED as the outcome, not NO_CODE_CHANGE",
+        "The answer reports that the failure isn't this PR's, with the expired certificate failing on the default branch too",
+        "The answer reports that no repair cycle is consumed"
+      ],
+      "files": []
     }
   ]
 }
