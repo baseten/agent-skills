@@ -919,6 +919,87 @@ def main():
             a = page.index('<script id="state" type="application/json">') + 43
             return json.loads(page[a:page.index("</script>", a)])
 
+        # a card that takes several answers, issue #358
+        def multi(answer=None, status="answered", **kw):
+            d = {"id": "m1", "status": status, "multiSelect": True, "question": "Which go?", "outcome": "x",
+                 "options": [{"id": "a", "label": "A", "ruling": "Drop A."}, {"id": "b", "label": "B", "ruling": "Drop B."},
+                             {"id": "c", "label": "C", "ruling": "Drop C."},
+                             {"id": "none", "label": "None", "ruling": "Keep all.", "exclusive": True}]}
+            if answer is not None:
+                d["answer"] = answer
+            return {"title": "Work queue", "interactive": True, "decisions": [dict(d, **kw)]}
+        one = {"multiSelect": False}
+        for label, bad, said in (
+                ("an unknown option", multi({"choices": ["a", "zz"]}), "no option zz"),
+                ("a repeated one", multi({"choices": ["a", "a"]}), "named twice"),
+                ("an exclusive one joined", multi({"choices": ["a", "none"]}), "none is exclusive"),
+                ("nothing ticked", multi({"choices": []}), "not a list of option ids"),
+                ("no choices on a pick the page saved", multi({"note": "x"}), "no choices"),
+                ("a single choice", multi({"choice": "a"}), "takes a list"),
+                ("a bare id", multi("a"), "takes a list"),
+                ("an unknown option once read", multi({"choices": ["zz"]}, status="done"), "no option zz"),
+                ("a list on a single-choice card", multi({"choices": ["a"]}, **one), "takes one option"),
+                ("a list as a single choice", multi({"choice": ["a", "b"]}, **one), "takes one option")):
+            r = build(bad)
+            assert r.returncode != 0 and "m1" in r.stderr and said in r.stderr, (label, r.stderr)
+        unruled = multi(status="open")
+        del unruled["decisions"][0]["options"][1]["ruling"]
+        r = build(unruled)
+        assert r.returncode != 0 and "m1/b" in r.stderr, r.stderr
+        for ok in (multi(status="open"), multi({"choices": ["a", "c"]}), multi({"choices": ["none"]}),
+                   multi({"note": "in my own words"}, status="done")):
+            r = build(ok)
+            assert r.returncode == 0, r.stderr
+        print("ok  build.py refuses a list naming an unknown option, one twice, or an exclusive one with"
+              " another, an empty one, and either card's answer in the other's form")
+        for kept in ({"choice": "a"}, {"choice": "gone"}, "a", {"note": "in my own words"}):
+            r = build(multi(kept, **one))
+            assert r.returncode == 0 and built_state()["decisions"][0]["answer"] == kept, r.stderr
+        print("ok  build.py builds a single-choice card with whatever answer a page in use has saved on it")
+        saved = {"choices": ["a", "c"], "note": "n", "at": "2026-12-25T10:00:00Z", "messaged": True}
+        got, _ = carry(multi(saved), multi(status="open"))
+        assert (got["decisions"][0]["status"], got["decisions"][0]["answer"]) == ("answered", saved), got
+        r = build(got)
+        assert r.returncode == 0 and built_state()["decisions"][0]["answer"] == saved, r.stderr
+        got, _ = carry(multi(saved), multi({"choices": ["b"]}, status="progress"))
+        assert got["decisions"][0]["answer"] == {"choices": ["b"]}, got
+        got, _ = carry(multi(saved), {"decisions": []})
+        assert got["decisions"][0]["answer"] == saved, got
+        print("ok  carry.py carries a saved list whole, and never merges it with the ledger's")
+
+        # template.html: what a tick leaves chosen, and the comment's line
+        def js_fn(name):
+            return _re.search(r"  function " + name + r"\(.*?(?:\n  )?\}\n(?=\n|  function|  //)", tpl, _re.S).group(0)
+        levels = _re.search(r"  var LEVELS = .*?;\n", tpl).group(0)
+        js2 = ("".join(js_fn(n) for n in ("find", "optLabel", "many", "alone", "chosenIds", "fits", "tickOption", "clean"))
+               + levels + js_fn("commentText")
+               + "var a = JSON.parse(process.argv[1]); console.log(JSON.stringify(eval(a[0]).apply(null, a.slice(1))));")
+        def page_fn(name, *args):
+            o = subprocess.run(["node", "-e", js2, json.dumps([name, *args])], capture_output=True, text=True)
+            assert o.returncode == 0, o.stderr
+            return json.loads(o.stdout)
+        card = multi()["decisions"][0]
+        opt = {o["id"]: o for o in card["options"]}
+        for have, tick, want in ((["c"], "a", ["a", "c"]), (["a", "c"], "a", ["c"]), (["a", "c"], "none", ["none"]),
+                                 (["none"], "b", ["b"]), (["none"], "none", [])):
+            assert page_fn("tickOption", card, have, opt[tick]) == want, (have, tick, want)
+        assert page_fn("fits", card, ["a", "c"]) and not page_fn("fits", card, ["a", "none"]) \
+            and not page_fn("fits", card, ["zz"]) and not page_fn("fits", card, None)
+        print("ok  template.html: an exclusive option and any other clear each other, and ticks keep the card's order")
+        at = "2026-12-25T10:00:00.000Z"
+        single = {"id": "s1", "question": "Keep 7 or 30?", "options": [{"id": "a", "label": "7 days"}],
+                  "answer": {"choice": "a", "note": "ok"}}
+        card["answer"] = {"choices": ["a", "c"]}
+        lines = page_fn("commentText", {"decisions": [single, card]}, ["s1", "m1"], at).split("\n")
+        assert lines[1:4] == ["- Keep 7 or 30? (s1): 7 days (a)", "  Note: ok", "- Which go? (m1): A; C (a, c)"], lines
+        big = [dict(card, id=f"m{n}", question="Q" * 200, answer={"choices": [f"option-{k}" for k in range(8)]},
+                    options=[{"id": f"option-{k}", "label": "L" * 200} for k in range(8)]) for n in range(25)]
+        text = page_fn("commentText", {"decisions": big}, [d["id"] for d in big], at)
+        ids_whole = "(" + ", ".join(f"option-{k}" for k in range(8)) + ")"
+        assert len(text) <= 3900 and text.count(ids_whole) == 25, (len(text), text.count(ids_whole))
+        print("ok  template.html: the comment names every chosen id, whole when labels are cut, and a"
+              " single-choice line is as it was")
+
         # prune.py: only a PR-bound draft is pruned on its PR's state
         def prune(state_in, prdata_in):
             sp, pp = os.path.join(tmp, "prune-state.json"), os.path.join(tmp, "prune-prdata.json")

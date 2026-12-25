@@ -14,7 +14,8 @@ saved from inside the page, nor what the conductor put there in an earlier turn.
   carries an answer the build lacks, it is kept and the decision is at least
   answered. An answer the build carries, read from the ledger, is never replaced:
   a pick saved without reaching the conductor may since have been confirmed
-  otherwise.
+  otherwise. An answer is carried whole: a list of `choices` is never merged with
+  the build's, so an option the owner left unticked is never added.
 - **The conductor's own content**: a draft, of any kind, or a decision the live
   page carries and the build lacks is carried into it, and named on stderr, unless
   the state lists its id under `closed` — the ids the ledger shows finished (a
