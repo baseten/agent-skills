@@ -490,7 +490,8 @@ comments on the ledger issue:**
   transport adds aside: a body over the limit is answered as a success and not saved.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
-nothing else — on a quiet one, only the settings it moved — and keeps no changelog. Where a
+nothing else — on a quiet one, only the settings it moved, a standing
+clear item's dump aside (`context-clear.md`) — and keeps no changelog. Where a
 write leaves the body past about 70% of its platform's established limit (Linear's;
 262,144 bytes for a GitHub issue; none is established for a Notion page), move closed history out — posted
 or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
@@ -506,7 +507,7 @@ measured restart size**, or 300,000 while none is measured. Compare it each swee
 sweep after a turn that started this skill in an empty session**, a new one or one just
 cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
 compacted, compares nothing: the figure is written between turns. Nothing else measures it:
-not a compaction, nor this skill started or invoked again later in a session.
+not a compaction, after which one still owed stays unmeasured, nor this skill started or invoked again later in a session.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number is replaced by 60% of the threshold, and reported.
@@ -549,6 +550,6 @@ renames, facts relayed, plans, the check-in's state — bar **a clear proposed, 
 always said here**, last.
 
 **Show *Needs you* on the owner's channel** (`owner-channel`, *Showing*) in every turn that
-changed it, took in an answer or a deferred outcome, or is a `status` or scheduled one. The
+changed it or a clear item, took in an answer or a deferred outcome, or is a `status` or scheduled one. The
 report ends with the ledger's link, and beside it a channel outside the chat, only where
 the ledger records one.

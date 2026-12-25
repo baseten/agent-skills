@@ -352,8 +352,8 @@ question naming every such session.
 
 **The caller's restart prompt carries one line for the page.** Where the ledger records
 its URL: "Re-read the work queue's watch (ArtifactComments, watch, no url) and record
-interactive or read-only beside its URL." Where it records none: "Build the work queue
-first and record its URL in the ledger."
+interactive or read-only beside its URL." Where it records none: "Where the ledger still records no work queue,
+build it first and record its URL there; otherwise re-read its watch."
 
 **A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: `refresh`
 in `state.json`, with the prompt, the reason with the context figure, this session's link,

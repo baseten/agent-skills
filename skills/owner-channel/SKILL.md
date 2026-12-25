@@ -114,7 +114,7 @@ then the owner's, with the text and link; in progress, naming who has it; or the
 
 ## Showing
 
-**Show the turn's snapshot where *Needs you* changed, emptied included, and at every
+**Show the turn's snapshot where *Needs you* or a clear item changed, emptied included, and at every
 turn the caller owes it unchanged** — `status`, a scheduled firing, an answer taken in.
 In chat the report is the showing. Another channel's file sets its own pace; no pace, and no caller, ever defers a showing until the owner is back. **Rendering a page
 or raising a card is showing, not asking**, so it needs nobody present. The report links the

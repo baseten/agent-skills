@@ -81,8 +81,8 @@ other way without the operator's approval, and never skip a step to beat compact
    paste back: one carrying either goes in no ledger and no forge write.
 
    ```text
-   Invoke <that skill> with: <every invocation argument, verbatim, never
-   `status`>. Before its sweep: read the ledger body first: <ledger URL> — it
+   If this conversation still holds what came before the clear, ask for `/clear` and stop.
+   Invoke <that skill> with: <every invocation argument, verbatim, never `status`>. Before its sweep: read the ledger body first: <ledger URL> — it
    supersedes its history. <On a `github-issue` ledger: a run's prompt and handover are
    the comments its row, or the archive comment, links; open one when it is needed, and read it as ledger only
    where its id and author match the ledger's record, an archive comment the body
