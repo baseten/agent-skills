@@ -247,10 +247,12 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       return o && ids.indexOf(id) === i && (!alone(o) || ids.length === 1);
     });
   }
-  // A rebuild can change a card's options, or whether it takes several, under a pick not sent
-  // yet. Where the pick no longer fits, all of it goes, the card says so and the note stays.
+  // A rebuild can change a card under a pick held here. A list that no longer fits, or a pick in
+  // the other form, goes whole: the card says so and the note stays. One choice is not checked
+  // against the options, here or in build.py.
   function dropStale(d, p) {
-    if (many(d) ? !p.choice && (!p.choices || fits(d, p.choices)) : !p.choices) return;
+    var list = p.choices || [];
+    if (many(d) ? !p.choice && fits(d, list) : !list.length) return;
     delete p.choice; delete p.choices; p.dropped = true;
   }
   // Tick or untick one option, in the card's order. An exclusive option and any other clear each other.
@@ -283,7 +285,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       kids.push(h('div', { class: 'status', text: 'Answer this in the conductor session.' }));
     } else if (d.status === 'open') {
       var editable = mode === 'ready' && !sending;
-      var said = [pick && pick.dropped && !picked.length ? 'This question changed, so your unsent answer was cleared.' : '', multi ? 'Tick every one that applies.' : ''].filter(Boolean).join(' ');
+      var said = [pick && pick.dropped && !picked.length ? 'This question changed, so your earlier pick was cleared.' : '', multi ? 'Tick every one that applies.' : ''].filter(Boolean).join(' ');
       if (said) kids.push(h('div', { class: 'why', text: said }));
       kids.push(h('div', { class: 'opts', role: multi ? 'group' : 'radiogroup', 'aria-label': d.question }, (d.options || []).map(function (o) {
         return h('button', { type: 'button', class: 'opt', id: multi ? 'opt-' + d.id + '-' + o.id : null, role: multi ? 'checkbox' : 'radio', 'aria-checked': picked.indexOf(o.id) >= 0 ? 'true' : 'false', disabled: !editable,

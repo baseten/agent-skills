@@ -1002,9 +1002,10 @@ def main():
         for d, pick in ((card, {"choices": ["a", "zz"], "note": "n"}), (card, {"choice": "a", "note": "n"}),
                         (one, {"choices": ["a"], "note": "n"})):
             assert stale(d, pick) == {"note": "n", "dropped": True}, (d, pick)
-        for d, pick in ((card, {"choices": ["a", "c"]}), (card, {"note": "n"}), (one, {"choice": "a"}), (one, {"note": "n"})):
+        for d, pick in ((card, {"choices": ["a", "c"]}), (card, {"note": "n"}), (one, {"choice": "a"}), (one, {"note": "n"}),
+                        (card, {"choices": []}), (one, {"choices": []})):
             assert stale(d, dict(pick)) == pick, (d, pick)
-        print("ok  template.html: an unsent pick that no longer fits its card goes, its note stays and the card says so")
+        print("ok  template.html: a list that no longer fits, or a pick in the other form, goes and its note stays")
         print("ok  template.html: an exclusive option and any other clear each other, and ticks keep the card's order")
         at = "2026-12-25T10:00:00.000Z"
         single = {"id": "s1", "question": "Keep 7 or 30?", "options": [{"id": "a", "label": "7 days"}],
