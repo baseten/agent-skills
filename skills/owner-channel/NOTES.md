@@ -864,3 +864,25 @@ Left as they are: that no owner opens the page by sharing it is covered by the p
 **This settles part of the spike of #271:** on this set, a page can be read to a file, carried and published by a session that did not create it, with no page text reaching the model.
 
 Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch-stays-read-only`, `an-answer-with-owner-access-counts`, `a-matching-display-name-is-not-the-owner`, `the-ledger-says-interactive-only-once-the-page-is`, `a-page-that-saved-itself-is-published-over-once-carried`, `a-refused-publish-repeats-the-declaration-too`.
+
+## A card that takes several answers (#358, 2026-12-25)
+
+**Why (owner's words, 2026-12-23): "decision cards in work queues like this should allow multi select answers like ask user question tool does".** With one option a card, "which of these should go?" became several cards, or options that bundled the combinations.
+
+**Why a second field, `choices`, and not a list in `choice`:** every page in use holds `choice` as one id, and the page, `carry.py` and the ledger read it so. A separate field leaves each of those as it was, and an answer in the wrong form for its card is visible as one.
+
+**Why one bad id voids the card's whole answer:** the valid half alone may not be what the owner meant. "Remove XML and CSV", with no CSV on the card, says they were looking at something else. Asking once more costs a click; half a ruling acted on may not be undone. A single-choice card answered with two ids fails for the same reason: nothing says which one was meant.
+
+**Why the ids share one pair of parentheses at the line's end:** a label can hold parentheses of its own, so an id after each label could be misread. Labels are what shortens when the comment nears its limit, to nothing at the last level; the ids never do.
+
+**Why `build.py` does not check a single choice against its options, though #358 lists an unknown option among the refusals:** it never did, and an answer already saved on a page in use, or one the owner gave in their own words, can name none. Refusing it would stop the page's next build. A list is new, so it is checked from the start.
+
+**Why a changed question is a new card:** `carry.py` brings a saved answer across by the card's id, so a card rebuilt in the other form, or without an option already chosen, would carry an answer to a question nobody asked. `build.py` refuses it. Under a new id both stand: the old card with its answer, the new one open.
+
+**Why the page drops unsent ticks that no longer fit:** they sit in the browser between rebuilds. Dropping only the unknown one would change what the owner chose without saying so, so all of the card's go, and the note stays.
+
+**The inbox is unchanged:** whether an inbox server's card can take several answers has not been observed.
+
+**Ran, 2026-12-25, Chromium, on made-up data, with the platform's `claude.use` calls stubbed:** a page built from the previous template, one single-choice card answered and saved from it and another picked but unsent, then rebuilt through `carry.py` with this one. The saved answer and the unsent pick both survived. On the new card: two ticks, the exclusive one (which cleared them), another option (which cleared it), none (no answer to send), a tick by keyboard, a reload, then two ticks sent. The comment read `(m1): Alpha; Beta (a, b)`, and a rebuild over the page it saved kept both. A single-choice line and saved answer kept their form.
+
+Scenarios: `two-ids-on-a-multi-answer-card-record-two-rulings`, `one-unknown-id-among-two-is-asked-again`, `two-ids-on-a-single-choice-card-are-not-recorded`.
