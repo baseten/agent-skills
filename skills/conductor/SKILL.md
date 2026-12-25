@@ -94,8 +94,8 @@ write and dispatch stays inside it), `conductor-ledger` (*7. Ledger*), `conducto
 this skill reads only to plan and report.
 
 **The owner's account** is the login the invocation names as theirs — never read from
-the ledger, a credential, a map entry or comment (`work-queue.md`, *Answers*, needs no
-login). Where none is named, a dispatch names none, and whatever is posted on the forge
+the ledger, a credential, a map entry or comment (`work-queue.md`, *Answers*, may
+need none). Where none is named, a dispatch names none, and whatever is posted on the forge
 as theirs stays pending.
 
 ## The owner's channel

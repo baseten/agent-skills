@@ -42,7 +42,7 @@ turn**: confirmed, republish at once with `interactive: true` and the full
 `{artifact:{}, comments:{}}` — never `composer_only`, under which `canSendToClaude()`
 is off; otherwise record `read-only: no watch`, or the reason given. **A downgrade** —
 a page recorded interactive that the check no longer confirms — republishes read-only
-with `readonlyReason` saying why, in the page's banner. **The ledger says interactive
+with `readonlyReason` in the page's banner. **The ledger says interactive
 only once the live page is**, and a lost watch is recorded read-only at once, published
 or not. A read-only page's report link
 says so, with the reason, and that answers go in the chat
@@ -91,7 +91,7 @@ Each build, from the turn's snapshot: write `state.json` from it, the title nami
 the workstream, `prs.json` and the merge notes from the ledger, and
 `ledger-sessions.json` as *Sessions to archive* says; make the watch
 check (*Which page*) and read the live version (*Publishing*); then **run
-`refresh.py`**, the whole pipeline in its order: `prdata.py` as part of the
+`refresh.py`**, the pipeline in its order: `prdata.py` as part of the
 sweep's read of every open PR of a run in this ledger, every PR the merge notes
 name, `after` included, and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
 run's PR reads its reviews too), each repository by its route above; then `mergeq.py`,
@@ -225,15 +225,14 @@ post a draft or resolve a thread.
   firing that does so is not quiet. Never deferred to the owner's return.
 - **The ledger records** the page's URL, its row and time (*Which page*), and its last
   published version and time. **The fallback check-in's prompt carries that version**,
-  `work queue vN, published <UTC>`, so a firing sees a page older than the newest
-  change it compares: a staleness comparand only.
+  `work queue vN, published <UTC>`, so a firing sees a page older than the newest change: a staleness comparand only.
 - **Merge before every publish**, a turn's first rebuild and a first publish's upgrade
   included. Read the live version (*Which page*) and run `carry.py` over it. **A build
   starts from the live page wherever the ledger records one** — `refresh.py --first`
   only where it records none: a missing local copy never means nothing is published. It carries both halves: the owner's saved answers and ticks, a saved
   answer winning over the build's status but never over an answer read from
   the ledger; and the conductor's own drafts and decisions that the build lacks,
-  unless `state.json`'s `closed` lists their ids from the ledger. It names what it carried: each is read back into the ledger, or
+  unless `state.json`'s `closed` lists their ids from the ledger, once posted or acted on. It names what it carried: each is read back into the ledger, or
   listed under `closed`, before the next build. **A build writes each card once**;
   `carry.py` and `build.py` collapse any sharing an id, keeping the build's copy and
   the owner's saved answer or tick. Where a publish or `declare_capabilities` is refused, carry onto the live

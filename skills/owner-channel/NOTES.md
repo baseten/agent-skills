@@ -845,6 +845,13 @@ and not yet read, since sending the pick posts nothing at the site (review of #3
 
 **Left as they were**, each already so in the old text: a separate session's first publish is upgraded on its own watch and then ends it; the template's `no_session` line and its clear card speak of the page's watch in terms no contract states; a conductor on another channel is told to end a stray watch without the method. The template's other lost lines (its anchor, its size limit, each state's fix) are code, as said above.
 
+**The re-read (2026-12-25), one reader,** over those corrections and the rebase onto #396 together, so that neither was read twice. Two things the corrections had broken were put back, and by the same check these fixes are not read again:
+
+- `conductor` said an answer from the page "needs no login", which is true of the MCP tools alone; it now says it may need none, and *Answers* says when;
+- `closed` had lost what may go in it, a draft posted or a decision acted on, which only `carry.py`'s header still said.
+
+Left as they are: that no owner opens the page by sharing it is covered by the page never being shared; `base_version` is the live version though `carry.py` ran on the one read, since a save in between is refused and carried again; a changed row publishes by this file's own pace, which no caller's list of showings names; `carry.py` brings back answers, drafts and session ticks and not an item's, so the check before the `!` is what covers that one.
+
 **Eval rounds, 2026-12-23, both arms, Haiku.** The first ran the six rechecked scenarios with the four new ones. The old text kept #173's page read-only and discarded #175's answer. The new text reached the expected verdict on all ten, but lost one assertion the old text held on #111 and #176: the owner question named the comment and not its pick, since "naming it" could mean either. It now says "naming its pick", and a rerun of the new arm named it. The last ran #104, #116, #150, #173, #174 and #177 on the text after review: the new arm held every assertion, and the old one lost #173, the order in #174 and the publish in #177. The rerun's reader could see this file's account of the first round; for the last, that paragraph was taken out of its copy.
 
 **Eval round, 2026-12-25, both arms, Haiku,** on the text after the fresh read and the PR review: #59, #101, #104, #111, #116, #121, #135, #173 to #176, #178 and #179, one reader per batch, graded blind. The new text held 56 of 58 assertions, the old 41. The old one kept #173's page read-only, discarded the owner's answer in #175, sent #178's refused call again with no `!`, and in #179 refused to declare again. The new text's two misses:
