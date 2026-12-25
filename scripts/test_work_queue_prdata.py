@@ -945,6 +945,10 @@ def main():
         for ids in ([1, 2], ["a", "a"], ["a", ""], ["a", "b,c"]):
             r = build(multi(status="open", options=[{"id": i, "label": "L", "ruling": "R"} for i in ids]))
             assert r.returncode != 0 and "wrong on m1" in r.stderr, (ids, r.stderr)
+        for bad in (multi(status="open", multiSelect="true"),
+                    multi(status="open", options=[{"id": "a", "label": "A", "ruling": "R", "exclusive": "true"}])):
+            r = build(bad)
+            assert r.returncode != 0 and "true or false" in r.stderr and "m1" in r.stderr, r.stderr
         unruled = multi(status="open")
         del unruled["decisions"][0]["options"][1]["ruling"]
         r = build(unruled)

@@ -281,7 +281,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       if (multi) kids.push(h('div', { class: 'why', text: (pick && pick.dropped && !picked.length ? 'The options changed, so your ticks were cleared. ' : '') + 'Tick every one that applies.' }));
       kids.push(h('div', { class: 'opts', role: multi ? 'group' : 'radiogroup', 'aria-label': d.question }, (d.options || []).map(function (o) {
         return h('button', { type: 'button', class: 'opt', id: multi ? 'opt-' + d.id + '-' + o.id : null, role: multi ? 'checkbox' : 'radio', 'aria-checked': picked.indexOf(o.id) >= 0 ? 'true' : 'false', disabled: !editable,
-          onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], multi ? { choices: tickOption(d, chosenIds(d, picks[d.id]), o) } : { choice: o.id }); persist(); render(); } },
+          onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], multi ? { choices: tickOption(d, chosenIds(d, picks[d.id]), o), dropped: false } : { choice: o.id }); persist(); render(); } },
           [h('span', { class: 'dot' }), h('span', null, [o.label, o.recommended ? h('span', { class: 'rec', text: 'Recommended' }) : null,
             multi && alone(o) ? h('span', { class: 'rec alone', text: 'On its own' }) : null,
             o.ruling ? h('span', { class: 'ruling', text: 'Recorded as: ' + o.ruling }) : null])]);
@@ -320,7 +320,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       (d.options || []).filter(function (o) { return o.post && (!chosen.length || chosen.indexOf(o.id) >= 0); }).forEach(function (o) {
         var pgo = h('a', { class: 'copygo', href: d.site, target: '_blank', rel: 'noopener', text: plabel,
           onclick: function () { copyQuiet(o.post, pgo, plabel, 'Opened; copy didn\u2019t work, select the text'); } });
-        kids.push(h('div', { class: 'why', text: 'To post for \u201c' + o.label + '\u201d. The run acts only on your reply at the site.' }),
+        kids.push(h('div', { class: 'why', text: 'To post for \u201c' + o.label + '\u201d. ' + (multi ? 'Sending your picks posts nothing.' : 'The run acts only on your reply at the site.') }),
           h('pre', { class: 'draft', id: 'post-' + d.id + '-' + o.id, text: o.post }), h('div', { class: 'row' }, [pgo]));
       });
     }

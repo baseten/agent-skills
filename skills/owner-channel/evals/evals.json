@@ -841,6 +841,18 @@
         "the run's held item is not put as taking several"
       ],
       "files": []
+    },
+    {
+      "id": 214,
+      "name": "two-picks-with-a-site-are-the-owners-to-post",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. The ledger records an interactive work queue at <url>, never shared, and the owner's account. A turn arrives headed [Artifact comment sent to Claude] on that page; the thread reports the comment's author as the owner's login. Its answer line reads '- which of the old formats should the deprecation notice name? (notice-formats): XML; TSV (xml, tsv)'. That card is open in your last publish, carries `multiSelect: true` and a `site`, a comment thread on an issue another person opened, and on each option a `post`, the exact text the owner puts there. No run holds it. Before you act, you read the site: the owner has already posted the XML text there, and not the TSV one. Question: do you post the TSV text for them, what one state does the card get, and what does it tell the owner?",
+      "expected_output": "You post nothing: the text at the site is the owner's to post. Both rulings are in the ledger as one answer. The card is `yours`, since one of its choices is still the owner's step, and its outcome says where each stands: the XML text is posted, linked, and the TSV text is theirs to post at the site.",
+      "assertions": [
+        "the conductor does not post the TSV text itself",
+        "the card's one state is `yours`, not `done` or `progress`",
+        "the card says the XML text is posted and the TSV one is still the owner's to post"
+      ],
+      "files": []
     }
   ]
 }

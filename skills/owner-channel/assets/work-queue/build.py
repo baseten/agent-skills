@@ -136,7 +136,15 @@ def misnamed(d):
 named = [str(d.get("id")) for d in st.get("decisions") or [] if misnamed(d)]
 if named:
     raise SystemExit("refused: a multiSelect decision's option ids are strings, each its own, with no "
-                     "comma (work-queue.md, Answers); wrong on " + ", ".join(named))
+                     "comma (work-queue.md, Building it); wrong on " + ", ".join(named))
+
+
+flags = [str(d.get("id")) for d in st.get("decisions") or []
+         if not isinstance(d.get("multiSelect", False), bool)
+         or any(not isinstance(o.get("exclusive", False), bool) for o in d.get("options") or [])]
+if flags:
+    raise SystemExit("refused: multiSelect and exclusive are true or false, not text (work-queue.md, "
+                     "Building it); wrong on " + ", ".join(flags))
 
 
 def misanswered(d):

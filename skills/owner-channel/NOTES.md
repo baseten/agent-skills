@@ -877,7 +877,7 @@ Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch
 
 **Why `build.py` does not check a single choice against its options, though #358 lists an unknown option among the refusals:** it never did, and an answer already saved on a page in use, or one the owner gave in their own words, can name none. Refusing it would stop the page's next build. A list is new, so it is checked from the start.
 
-**Why a changed question is a new card:** `carry.py` brings a saved answer across by the card's id, so a card rebuilt in the other form, or without an option already chosen, would carry an answer to a question nobody asked. `build.py` refuses it. Under a new id both stand: the old card with its answer, the new one open. It counts from the publish, not the answer, because the owner can answer from a view opened before the rebuild.
+**Why a changed question is a new card:** `carry.py` brings a saved answer across by the card's id, so a card rebuilt in the other form, or without an option already chosen, would carry an answer to a question nobody asked. `build.py` refuses it. Under a new id both stand: the old card with its answer, the new one open. Where the owner answers from a view opened before a rebuild changed the options, the build refuses that saved answer too, and the same new id settles it. The rule briefly counted from the publish instead; the re-check found that left the replaced card with no way to be closed, so it was put back.
 
 **Why option ids are checked before anyone answers (pre-PR review, round 1):** an open card with two options sharing an id, or a number for one, built, and the owner's answer to it then stopped every later build.
 
@@ -885,12 +885,14 @@ Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch
 
 **Why an item a run holds never takes several (the fresh read and pre-PR review, round 1):** `backlog-orchestrator` releases a hold on a reply choosing one of the options its item put, and `conductor` records an answer to one the same way. Two chosen options with a text each would be two posts, and the first could release the run before the second was there. The page still shows each chosen option's text on a card with a `site`, as #358 asked, for a site no run waits on. Letting a hold take several would mean changing what the runs read, which is the owner's to ask for.
 
-**Why the rule is in `SKILL.md`, and the page only says how (same round):** it was first written in `work-queue.md` alone, so a chat or inbox session, told never to read that file, met "where the item takes several" with nothing saying when. An option that stands alone was tested only in a page comment, though the same card is asked in chat, where the question tool does not know the rule. The inbox asks such an item in chat: whether an inbox server's card can take several answers has not been observed.
+**Why the rule is in `SKILL.md`, and the page only says how (same round):** it was first written in `work-queue.md` alone, so a chat or inbox session, told never to read that file, met "where the item takes several" with nothing saying when. An option that stands alone was tested only in a page comment, though the same card is asked in chat, where the question tool does not know the rule.
 
-**Why more than one option may be marked recommended:** `rules/operator-output.md` says one, for a question with one answer. Here the recommendation is itself a set.
+**Why not the inbox:** whether an inbox server's card can take several answers has not been observed, so there the options bundle the combinations, as before. Sending such an item to chat instead was tried and dropped at the re-check: with nobody present it reached the owner on no surface.
+
+**Why a several-answer card with a `site` drops "the run acts only on your reply" (review, round 2):** no run waits on one. It still offers every chosen text after one is posted; its `outcome` says which.
 
 **Left as it was:** `carry.py` takes the live page's answer over the build's where the live card is further along, `done` over `yours`, though its header says a ledger answer is never replaced. It did so before this change.
 
 **Ran, 2026-12-25, Chromium, on made-up data, with the platform's `claude.use` calls stubbed:** a page built from the previous template, one single-choice card answered and saved from it and another picked but unsent, then rebuilt through `carry.py` with this one. The saved answer and the unsent pick both survived. On the new card: two ticks, the exclusive one (which cleared them), another option (which cleared it), none (no answer to send), a tick by keyboard, a reload, then two ticks sent. The comment read `(m1): Alpha; Beta (a, b)`, and a rebuild over the page it saved kept both. A single-choice line and saved answer kept their form.
 
-Scenarios: `two-ids-on-a-multi-answer-card-record-two-rulings`, `one-unknown-id-among-two-is-asked-again`, `two-ids-on-a-single-choice-card-are-not-recorded`, `none-of-these-with-another-in-chat-is-asked-again`.
+Scenarios: `two-ids-on-a-multi-answer-card-record-two-rulings`, `one-unknown-id-among-two-is-asked-again`, `two-ids-on-a-single-choice-card-are-not-recorded`, `none-of-these-with-another-in-chat-is-asked-again`, `two-picks-with-a-site-are-the-owners-to-post`.

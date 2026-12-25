@@ -304,3 +304,5 @@ invoked directly — and the settle steps whose output lands in their chat:
 `ship-branch` holds no rule of its own and inherits it through `implement-issue`. `write-spec` and `plan-feature` apply its links and *Questions* (2026-11-04); they write no report, since a planning turn ends with a draft, a question or a hand-off line.
 `npm-upgrade-orchestrator` prints to the owner too, but was outside the
 owner's list; adopting it is a follow-up, tracked on #202.
+
+**Why a question that takes several may mark more than one option (#358):** one recommendation fits a question with one answer. Where the options can hold together, the lean is itself a set, and marking one alone would advise against the rest.

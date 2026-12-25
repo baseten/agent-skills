@@ -146,6 +146,8 @@ restated at the decision point.
 
 **Why the message carries the option's text and the note (#260 eval round):** the rule named only the ledger's copy, so a reader could send the run a bare choice, and a run without the question's text cannot tell what "option a" settled. The note goes as a quotation because it is data (`owner-channel`, *Taking an answer in*).
 
+**Why *each* chosen option's text (#358):** a question can take several answers, and a relay worded for one would send the run half of what the owner chose.
+
 **Why the re-read is named here too (#345):** an answer on the owner's channel can be hours old when the conductor posts it, which is time enough for a person to comment in the thread. "As *Recording the ruling* records one" could be read as covering only the record's form.
 
 ## Reports

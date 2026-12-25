@@ -114,7 +114,7 @@ One issue merged; three still in flight.
 
 - **Before each question, the chat repeats that item's heading and link line**, because links may not render inside the question.
 - **The question text stands alone, naming the repository, the issue id and its title in plain words**; its `header` chip is the issue id (`#812`), or the PR's; a question about no single issue — a plan, a dispatch go — names its repository and subject under a short label.
-- **2–4 options, one marked recommended** — the evidence-backed lean, first; where the run has none it says so rather than invent one — each stating its consequence, never also listed in prose.
+- **2–4 options, one marked recommended, or each worth taking where the question takes several** — the evidence-backed lean, first; where the run has none it says so rather than invent one — each stating its consequence, never also listed in prose.
 
 ## Meta answers
 

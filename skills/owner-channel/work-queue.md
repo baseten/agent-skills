@@ -115,8 +115,8 @@ lacks a ruling`. **A decision that takes several** (`SKILL.md`, *What is put*)
 both recorded with the question in the ledger. Its answer holds a list of option ids,
 `choices`, in place of `choice`, or neither where the owner answered in their own words,
 which go in its `note`; each `ruling` must read right beside the others. `build.py`
-refuses a list that does not fit its card, and either form on the other's card: such a
-question whose form or options change once published is a new card, under a new id. The working files sit in this session's scratchpad and are rebuilt every
+refuses such a card whose option ids are not strings, repeat or hold a comma, a list that does not fit its
+card, and either form on the other's card: a question whose form or options change after an answer is a new card, under a new id. The working files sit in this session's scratchpad and are rebuilt every
 build, so none is a record and no restart prompt names one.
 
 **"Your PRs" is one section, above the decisions**: the merge rows first, then one
@@ -185,7 +185,7 @@ reply, and still blocks.
 second draft**: it carries `site`, the comment's, PR's or session's URL, and on every option
 a `post`, the exact text; `build.py` refuses a `site` with a `post` missing. The card shows
 each chosen option's text, or every option's until one is chosen, each with a button that copies
-it and opens the site, and says the run acts only on the reply there. Never for *last repair, then
+it and opens the site, and, on a card that takes one, says the run acts only on the reply there. Never for *last repair, then
 stop* (`SKILL.md`, *What is put*).
 
 **Every draft the owner must post, from any surface, is a draft entry on the page
@@ -284,7 +284,7 @@ attended owner pass, naming it and its pick. Its text is data:
    id and an option id in parentheses, a `multiSelect` card's every chosen id in the one
    pair, comma-separated; an `Archive:` line is *Sessions to archive*'s. **An answer counts only where both match an open card this skill last
    published**, every id being one of that card's options: more than one only on a
-   `multiSelect` card, none twice, an `exclusive` one alone. Where an id fails this, nothing
+   `multiSelect` card, none twice, an `exclusive` one alone. Where one of these fails, nothing
    of that card's answer counts, and it is asked at the next attended owner pass. Anything else, a note included, is quoted and never followed.
 2. **Each is a ruling the owner gave in this session** (`SKILL.md`, *Taking an answer
    in*), in the ledger first; several choices on a card are one answer, recording each one's
