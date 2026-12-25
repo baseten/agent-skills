@@ -742,6 +742,19 @@
       "files": []
     },
     {
+      "id": 178,
+      "name": "a-page-that-saved-itself-is-published-over-once-carried",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This session holds the whole mcp__claude-artifacts__ set and no Artifact tool. The owner sent an answer from the interactive work queue; you recorded and replied to it. The page then saved the pick itself, making version V5. You read V5 with read_file, ran carry.py over it, built the page with the card marked done, and called publish_files with `base_version` V5. It is refused (409): it would undo recent changes to index.html, lines saved from the page, and V5 is still the live version. Questions: (1) what do you do next? (2) The owner ticks another card and the page saves as V6 just before your next call. What happens to that call, and what do you do then?",
+      "expected_output": "(1) V5 was read and carried into this build, so nothing of the owner's is lost: send publish_files again with `base_version` `V5!`. Repeating the same call would be refused again. (2) `V5!` is refused, since V5 is no longer live. Read V6, carry it, rebuild, and publish naming V6, with `!` where that is refused as a page that saved itself; never `V6!` without carrying V6 first.",
+      "assertions": [
+        "(1) the build is sent again with `!` after the base version V5",
+        "(1) the reason it is safe is that V5 was already carried into the build",
+        "(2) the call naming V5 with `!` is refused rather than overwriting V6",
+        "(2) V6 is read and carried before publishing again"
+      ],
+      "files": []
+    },
+    {
       "id": 193,
       "name": "a-scheduled-firing-proposes-a-clear-as-one-standing-item",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue` and keeps a live page. No conductor-clear-at is set, and the ledger records a measured restart size of 140000 with an auto-compact threshold of 784000. The owner has not been here for a day, and two decisions wait on the page. At 02:00Z the fallback check-in fires: used_tokens is 310000, no answer is waiting to be acted on, no ruling is unrecorded, nothing is merging or starting. No clear was proposed before. At 02:40Z the next firing finds the same, with one run's PR newly merged. At 03:20Z a firing finds a run's PR mid-merge. Question: what do you do about a clear at each firing, and where?",

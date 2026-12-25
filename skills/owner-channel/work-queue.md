@@ -32,7 +32,7 @@ Decided from what this session holds, read before each build:
 | set capabilities | with the publish | `declare_capabilities`: the full set before publishing the interactive page; `{}` after publishing a read-only one over it. Each makes a version, the next call's `base_version`, and counts with its publish |
 | watch check | the listing (`watch`, no url) shows the page with comment wakes to Claude; where it does not, `watch` with the page's URL, then the listing again | `watch` answers `armed`; `not_armed` gives the reason it is read-only |
 | end a watch | `watch`, `on: false` | `unwatch` |
-| take in an answer | `read`, reply, resolve | `read_comments` with `thread`, `get_artifact` for the page's `read`, `reply_comment`; the thread stays open, since resolving it needs the owner's ask in chat |
+| take in an answer | `read`, reply, resolve | `read_comments` with `thread`, `get_artifact` for the page's `read`, `reply_comment`; the thread stays open |
 
 **Every build makes the watch check before choosing a row**, and the ledger records
 the result beside the queue's URL: `interactive since <UTC>`, or `read-only: <reason>`
@@ -226,12 +226,11 @@ post a draft or resolve a thread.**
 - **The ledger records** the page's URL, its row and time (*Which page*), and its last
   published version and time. **The fallback check-in's prompt carries that version**,
   `work queue vN, published <UTC>`, so a firing sees a page older than the newest
-  change it compares: a staleness comparand only, since no publish is a delta.
+  change it compares: a staleness comparand only.
 - **Merge before every publish**, a turn's first rebuild and a first publish's upgrade
   included. Read the live version (*Which page*) and run `carry.py` over it. **A build
   starts from the live page wherever the ledger records one** — `refresh.py --first`
-  only where it records none: a missing local copy never means nothing is published,
-  and the owner's saved answers live on that page alone. It carries both halves: the owner's saved answers and ticks, a saved
+  only where it records none: a missing local copy never means nothing is published. It carries both halves: the owner's saved answers and ticks, a saved
   answer winning over the build's status but never over an answer read from
   the ledger; and the conductor's own drafts and decisions that the build lacks,
   unless `state.json`'s `closed` lists their ids from the ledger (a draft posted, a
@@ -239,8 +238,9 @@ post a draft or resolve a thread.**
   listed under `closed`, before the next build. **A build writes each card once**;
   `carry.py` and `build.py` collapse any sharing an id, keeping the build's copy and
   the owner's saved answer or tick. Where a publish or `declare_capabilities` is refused, carry onto the live
-  version, the one the refusal hands over or a fresh read, and repeat from the refused call. Carried
-  marks are never acted on.
+  version, the one the refusal hands over or a fresh read, and repeat from the refused call. **Over a page that
+  saved itself, `publish_files` takes a build carrying its live version only with `!`
+  after that `base_version`.** Carried marks are never acted on.
 - **A session that publishes the page starts watching it, and a watch belongs to
   the whole session.** A separate session that published it — one the owner asked
   to — ends that watch at once (*Which page*), so answers wake the conductor alone.
@@ -260,8 +260,7 @@ post a draft or resolve a thread.**
 
 ## Answers
 
-**A save (`artifact.publish`) wakes nobody; only `comments.sendToClaude` does**,
-within seconds. So the template, which a build never alters here, awaits the send
+**A save (`artifact.publish`) wakes nobody; only `comments.sendToClaude` does**. So the template, which a build never alters here, awaits the send
 before it saves, and its banner names the fix where it
 cannot send.
 
@@ -269,7 +268,7 @@ cannot send.
 unanswered (`conductor`, *4. Owner pass*).
 
 **An answer reaches this session only as a comment the page sends to Claude**: a
-turn headed `[Artifact comment sent to Claude]` on the page whose URL the ledger
+turn headed `[Artifact comment sent to Claude]`, or a webhook naming the thread, on the page whose URL the ledger
 records. The page is never shared. **It
 counts only where the thread reports its author as the owner**: by the owner's login;
 or, from the MCP tools, which return no login, by `author_access: owner` and a
