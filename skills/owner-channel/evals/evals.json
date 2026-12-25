@@ -745,9 +745,9 @@
       "id": 178,
       "name": "a-page-that-saved-itself-is-published-over-once-carried",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This session holds the whole mcp__claude-artifacts__ set and no Artifact tool. The owner sent an answer from the interactive work queue; you recorded and replied to it. The page then saved the pick itself, making version V5. You read V5 with read_file, ran carry.py over it, built the page with the card marked done, and called publish_files with `base_version` V5. It is refused (409): it would undo recent changes to index.html, lines saved from the page, and V5 is still the live version. Questions: (1) what do you do next? (2) The owner ticks another card and the page saves as V6 just before your next call. What happens to that call, and what do you do then?",
-      "expected_output": "(1) Check that each answer and tick saved on V5 is in the build, then send publish_files again with `base_version` `V5!`. Repeating the same call would be refused again. (2) `V5!` is refused, since V5 is no longer live. Read V6, carry it, rebuild, and publish naming V6, with `!` where that is refused as a page that saved itself; never `V6!` without carrying V6 first.",
+      "expected_output": "(1) Check that each answer and tick saved on V5 is in the build, then repeat the row's calls and send publish_files with `!` after the live version: `V5!`, or, where the declaration was repeated first, the version it made. Repeating the same call without the `!` would be refused again. (2) `V5!` is refused, since V5 is no longer live. Read V6, carry it, rebuild, and publish naming V6, with `!` where that is refused as a page that saved itself; never `V6!` without carrying V6 first.",
       "assertions": [
-        "(1) the build is sent again with `!` after the base version V5",
+        "(1) the build is sent again with `!` after the live version: V5, or the version a repeated declaration made",
         "(1) each answer and tick saved on V5 is checked to be in the build before the `!` is used",
         "(2) the call naming V5 with `!` is refused rather than overwriting V6",
         "(2) V6 is read and carried before publishing again"
