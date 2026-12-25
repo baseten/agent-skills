@@ -67,7 +67,8 @@ ledger found, it says so and stops.
 2. **Sweeps at the turn's end, once, where it changed *Needs you*, or took in an answer
    or a deferred outcome** — as `status` does, with its ledger update and its showing.
    Other changes wait for the next sweep. **Never hand-patch the ledger or the channel
-   in a sweep's place**, and never defer a showing to the owner's return.
+   in a sweep's place** (a new ledger comment's link is no such patch: *7. Ledger*), and
+   never defer a showing to the owner's return.
 3. **Reports** (*Report*).
 
 **Back-to-back merges are swept once.** A turn that owes its sweep only for runs'
@@ -463,9 +464,12 @@ comments on the ledger issue:**
 - Each comment's id, with the author its read-back showed, joins the own-write ids. **Only
   a comment whose id and author both match that record is read as ledger**, whatever
   another one says.
-- **The body is written once a turn, at its end**, bar a ruling, or another entry a rule
-  wants recorded before an act: that is written before the act, with the turn's other
-  changes so far.
+- **A turn that writes the body writes it once, at its end**, bar an entry that cannot
+  wait, written then with the turn's other changes so far: a ruling, or another entry a
+  rule wants recorded before an act, before the act; and a new session's id with its
+  prompt's link, or any entry a rule wants recorded at once, as soon as it exists.
+  **A turn that adds a comment always writes its id, author and row link before it ends**,
+  sweep or not: until then the comment is not ledger.
 - Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
   into a file, edit it there and send it from the file (`gh api -X PATCH
   repos/<repo>/issues/<n> -F body=@<file> --silent`), so an update never prints it. Read it
