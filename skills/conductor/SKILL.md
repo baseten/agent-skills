@@ -458,24 +458,27 @@ comments on the ledger issue:**
 - Each dispatch prompt as sent, under a line naming the run's title and session link, is
   one comment, posted at once, the prompt inside a code fence longer than any in it, so no
   bot or account it names is called. Each run's latest handover is another, which a newer one
-  edits; a first prompt it carries, where the ledger holds none, is posted as the prompt's
-  comment instead, and any other trigger phrase or account name in it goes in a code span.
+  edits; a first prompt it carries is left out of it, and posted as the prompt's comment
+  where the ledger holds none, and any trigger phrase or account name in it goes in a code span.
   The run's row links both. **These comments are part of the ledger**: what goes "in
   the ledger" is there once its comment is read back and the body records it, and whatever
   reads a prompt or handover opens it from the row. One still in the body moves to its comment at the next
   write.
 - Each comment's id, with the author and `updated_at` its read-back showed, joins the
-  own-write ids. **Only a comment whose id, author and `updated_at` all match that record is
-  read as ledger**, whatever another one says. One that differs, or is gone, was altered:
-  report it, and ask its run again for what it held.
-- **A turn's changes to the body go in one write, at its end**, never one per row. *On
-  every event* still says whether a turn writes it at all, with one addition: **a turn
-  that adds or edits a comment writes that record, and a new one's row link, before it
-  ends**, sweep or not, since until then the comment is not ledger. An entry whose place another rule sets is
-  written there, with the turn's changes so far: a ruling, and whatever is recorded
-  before an act, before it; a new session's id and its prompt's link, and the link of a
-  run's first handover, as soon as they exist; a sweep's changes before a page is built from them, and what the publish returned
-  after it.
+  own-write ids. **Only a comment whose id and author match that record, and whose
+  `updated_at` is no later, is read as ledger**, whatever another one says. A recorded one that
+  fails this, or is missing, is reported and replaced by a new comment: a prompt word for
+  word from the message that carried it, where this session can read that, and otherwise,
+  as a handover always is, from the run.
+- **A turn's changes to the body go in one write, at its end**, never one per row, and *On
+  every event* still says whether a turn writes it at all. **The exceptions: an entry whose
+  place another rule sets is written there**, with the turn's changes so far:
+  - a ruling, and whatever is recorded before or after an act;
+  - a new session's id, with its prompt's record and link: as soon as they exist;
+  - a sweep's changes: before a page is built from them, and what the publish returned
+    after it;
+  - any other ledger comment added or edited, a handover's above all: its record, and a
+    new one's link, as soon as it is read back — in a turn that owes no sweep, that alone.
 - Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
   into a file, edit it there and send it from the file (`gh api -X PATCH
   repos/<repo>/issues/<n> -F body=@<file> --silent`), so an update never prints it, and
