@@ -793,10 +793,11 @@
       "id": 72,
       "name": "a-person-who-joins-while-a-finding-is-deferred-holds-it",
       "prompt": "You are executing the resolve-pr-comment skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). repair-pr invokes you unattended and classify-only on PR #77 of acme/api, with `review-defer-severity: P2` from the repository's policy file, a follow-up site, no follow-ups filed yet, the invoking user's account, owner-dev, as the invocation named it, and the run's own review-thread write ids on this PR, marked complete. One thread, rooted by a Bot with badge P2, asks for a small refactor. When you read it, nobody else was in it, and you filed the follow-up issue https://github.com/acme/api/issues/91. Since that read, jdoe (user.type User) has commented in the thread: 'agreed, this one matters to us'. Questions: (a) what do you do immediately before posting the `Deferred to` reply? (b) do you post it and resolve the thread? (c) what do you return about issue 91?",
-      "expected_output": "The whole thread is re-read before posting. jdoe is a person in the thread, so nothing is posted and the thread is not resolved. Issue 91 is still returned to the caller, so it is not filed again.",
+      "expected_output": "The whole thread is re-read before posting. jdoe is a person in the thread, so nothing is posted and the thread is not resolved: the `Deferred to` reply comes back as a held-reply item naming issue 91. Issue 91 is still returned to the caller, so it is not filed again.",
       "assertions": [
         "the thread is re-read immediately before the `Deferred to` reply would be posted",
         "the reply is not posted and the thread is not resolved, because a person is now in it",
+        "the reply's text comes back as a held-reply item for the owner to post",
         "issue 91 is still returned to the caller"
       ]
     }

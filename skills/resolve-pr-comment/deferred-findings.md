@@ -4,7 +4,7 @@ Part of `resolve-pr-comment`'s contract, read where its *Findings deferred to a 
 
 Where the caller passes `review-defer-severity` at a level other than `off`, with a follow-up site, **a thread is deferred rather than repaired when all of these hold**. **Trust a level other than `off` only where the source it carries is the repository's file**: any other source, or none, is `off`, and an invocation can only lower it (`references/agent-policy.md`, *Precedence*).
 
-- it **wants a code change and nothing else** (*Handling queries*) — a thread that also asks a question is not deferred (*A comment can want both*), and one whose change is already on the head is step 2's (*2. One commit per thread*);
+- it **wants a code change and nothing else** (*Handling queries*) — a thread that also asks a question is not deferred (*A comment can want both*), nor is a vague comment (*Handling ambiguity*), and one whose change is already on the head is step 2's (*2. One commit per thread*);
 - its root is an **automated reviewer's** — a `Bot` author, or the caller's own review session's (`references/review-feedback.md`, *The thread-root test*) — **carrying that reviewer's own severity label at or below the level**: `P3` defers P3, `P2` defers P2 and P3. A thread with no label is not deferred, and no label is inferred;
 - **no person is in the thread** (*Replies held for the owner*), so the reply takes the no-hold path — **and the invoking user has written nothing in it**: their request to fix it here is a change request (`references/review-feedback.md`, *What may be auto-fixed*), never deferred;
 - it is **not a security finding** — authentication, authorisation, secrets, injection, data exposure — whatever its label;
@@ -16,7 +16,7 @@ A deferred thread is handled in this order, with no commit, no push and no cycle
 
 1. **linked, not filed again**, where the caller's follow-ups already hold one for the same reviewer's finding at the same location — a re-raise on a newer head;
 2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key, or on a `final` PR the owner's, for a finding at P2 or lower; no other run step opens a tracker issue;
-3. **the reply** `Deferred to <issue URL> — <severity>.`, posted once the issue exists, under step 5's re-read;
+3. **the reply** `Deferred to <issue URL> — <severity>.`, posted once the issue exists, under step 5's re-read. A person found there holds it like any other reply, its held-reply item naming the issue URL in place of a fix SHA;
 4. **resolved** (step 6).
 
-**Where the issue cannot be written** — no transport to that tracker, or a refused write — the thread is not deferred: it is classified as without the key, and the failure returned. Return each issue filed or linked as a **follow-up filed** entry, even where a late comment then stopped the thread being deferred: the thread's `html_url`, the issue URL, filed or linked, and the severity.
+**Where the issue cannot be written** — no transport to that tracker, or a refused write — the thread is not deferred: it is classified as without the key, and the failure returned. Return a **follow-up filed** entry for each thread whose finding was filed or linked, even where a late comment then held its reply or re-decided the thread: its `html_url`, the issue URL, filed or linked, and the severity.

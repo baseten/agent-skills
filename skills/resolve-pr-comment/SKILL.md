@@ -78,7 +78,7 @@ query($endCursor: String) {
 }'
 ```
 
-**Read a targeted thread to its last comment before deciding who is in it.** Where its comments report `hasNextPage`, or fewer came back than the thread's total, page that thread on its own. Where a targeted comment is on no thread's first page, page the threads that report `hasNextPage` the same way, newest first, until it is found:
+**Read a targeted thread to its last comment before deciding who is in it.** Where its comments report `hasNextPage`, or fewer came back than the thread's total, page that thread on its own. Where a targeted comment is on no thread's first page, page the threads not yet read to their end the same way, newest first, until it is found:
 
 ```bash
 gh api graphql --paginate -f query='
@@ -182,7 +182,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/comments/<comment_id>/replies \
 The **held reply** is the same one-line text, written as the owner will post it, its SHAs checked as above. A thread has at most one: a newer fix on it replaces the earlier held reply. **It is handed over, never asked as an approval**:
 
 - **attended** — give the person, in this session's output, the text, the thread's API `html_url` and the fix SHA;
-- **unattended** — return it as a **held-reply item**: the thread's API `html_url`, the authors that put a person in the thread, the fix SHA, and the held reply's full text. It is not a `NEEDS_USER` item, since nothing is undecided. The supervising run reports it, carries its text to the owner and holds the merge gate on it; it does not outlive the run (`references/review-feedback.md`, *Held replies*).
+- **unattended** — return it as a **held-reply item**: the thread's API `html_url`, the authors that put a person in the thread, or that its comments or their author types could not be read, the fix SHA, and the held reply's full text. It is not a `NEEDS_USER` item, since nothing is undecided. The supervising run reports it, carries its text to the owner and holds the merge gate on it; it does not outlive the run (`references/review-feedback.md`, *Held replies*).
 
 **Wherever it is shown, every comment posted in the thread since the fix is shown with it**, re-read at that moment. The owner posts it as written, edited, or not at all, and resolves the thread; no run does either, and none records it as approved.
 
@@ -256,7 +256,8 @@ The draft is material for a person, **never posted by this skill, on any path**.
 
 - If a comment is vague or has multiple valid interpretations, ask before making any code changes.
 - If the fix requires understanding broader context (e.g., a refactor or design decision), summarize the options and let the user decide.
-- **With nobody there to ask — unattended or classify-only — change nothing for a comment that is vague or has several valid readings**, and return it as a `NEEDS_USER` question item, its decision-only draft listing them. A finding `deferred-findings.md` defers is deferred instead, and a bounded refactor the comment itself specifies is a change like any other.
+- **With nobody there to ask — unattended or classify-only — change nothing for either kind**, and return the comment as a `NEEDS_USER` question item, its decision-only draft listing the readings or options.
+- A bounded refactor the comment itself specifies is neither kind: it is a change like any other.
 
 ## Handling queries
 
