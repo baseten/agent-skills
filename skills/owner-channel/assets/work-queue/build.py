@@ -13,6 +13,16 @@ card would show no record, no session and no next step. So is a "Your PRs" item 
 whose steps do not each carry a `done`: the stamp shows prsteps.py filled them, and
 cannot show that nobody edited them after.
 
+**A decision with `multiSelect` true takes a list.** Its answer holds `choices`, where any
+other card's holds `choice`. One in the other card's form is refused, and so is a list
+that
+is empty, names an option the card lacks, names one twice, or joins an `exclusive`
+option with another. An answer holding neither, as one the owner gave in their own words,
+builds, unless the card is still `answered`, a state only the page's own pick sets. A
+single choice is not checked against its options: it never was, and a page in use has to
+build with the answers already saved on it. Such a card's option ids are checked before
+anyone answers: each a string of its own with no comma, since the comment joins them with one.
+
 **A state built from an earlier turn is refused.** Every merge row and "Your PRs"
 item carries `prdataReadAt`, the time prdata.py read that PR, copied by mergeq.py
 and prsteps.py; a PR item carries `stepsReadAt` too. Each must be within
@@ -114,6 +124,64 @@ if st.get("interactive") is True:
         raise SystemExit("refused: on an interactive page every option of an open decision "
                          "carries its ruling (work-queue.md, Building it); missing on "
                          + ", ".join(unruled))
+
+
+def misnamed(d):
+    """Whether a card that takes several has option ids an answer could not name."""
+    ids = [o.get("id") for o in d.get("options") or []]
+    return d.get("multiSelect") is True and (
+        any(not isinstance(i, str) or not i.strip() or "," in i for i in ids) or len(set(ids)) != len(ids))
+
+
+named = [str(d.get("id")) for d in st.get("decisions") or [] if misnamed(d)]
+if named:
+    raise SystemExit("refused: a multiSelect decision's option ids are strings, each its own, with no "
+                     "comma (work-queue.md, Building it); wrong on " + ", ".join(named))
+
+
+flags = [str(d.get("id")) for d in st.get("decisions") or []
+         if not isinstance(d.get("multiSelect", False), bool)
+         or any(not isinstance(o.get("exclusive", False), bool) for o in d.get("options") or [])]
+if flags:
+    raise SystemExit("refused: multiSelect and exclusive are true or false, not text (work-queue.md, "
+                     "Building it); wrong on " + ", ".join(flags))
+
+
+def misanswered(d):
+    """What is wrong with a decision's saved answer, or None (work-queue.md, Building it)."""
+    ans = d.get("answer")
+    if ans is None:
+        # the page would show no choice, and offer none, on a card no longer open
+        return "no choices" if d.get("multiSelect") is True and d.get("status") == "answered" else None
+    if d.get("multiSelect") is not True:
+        one = ans.get("choice") if isinstance(ans, dict) else ans
+        if isinstance(one, list) or (isinstance(ans, dict) and "choices" in ans):
+            return "a list, on a card that takes one option"
+        return None
+    if not isinstance(ans, dict) or "choice" in ans:
+        return "a single choice, on a card that takes a list"
+    if "choices" not in ans:
+        return "no choices" if d.get("status") == "answered" else None
+    got = ans["choices"]
+    if not isinstance(got, list) or not got:
+        return "choices is not a list of option ids"
+    options = {o.get("id"): o for o in d.get("options") or []}
+    unknown = [str(c) for c in got if not isinstance(c, str) or c not in options]
+    if unknown:
+        return "no option " + ", ".join(unknown)
+    if len(set(got)) != len(got):
+        return "an option named twice"
+    lone = [c for c in got if options[c].get("exclusive") is True]
+    if lone and len(got) > 1:
+        return f"{lone[0]} is exclusive and was joined with another"
+    return None
+
+
+wrong = [f'{d.get("id")} ({w})' for d in st.get("decisions") or [] for w in [misanswered(d)] if w]
+if wrong:
+    raise SystemExit("refused: a decision's saved answer does not fit its card (work-queue.md, "
+                     "Building it): " + ", ".join(wrong) + ". Where the card's form or options "
+                     "changed under an answer, restore them, or ask the new question under a new id")
 # an answer the conductor has read is done, in progress or the owner's step, and says which
 # (work-queue.md, Answers, step 4): a card in one of those states with no outcome is refused
 bare = [str(d.get("id")) for d in st.get("decisions") or []

@@ -134,6 +134,41 @@
     }
    ],
    "status": "open"
+  },
+  {
+   "id": "api-2012-formats",
+   "area": "acme/api · #2012",
+   "question": "acme/api #2012 export formats: which of the old formats should go?",
+   "context": "Each is a separate removal, so any of them can go without the others.",
+   "links": [
+    {
+     "k": "iss",
+     "label": "#2012",
+     "href": "https://github.com/acme/api/issues/2012"
+    }
+   ],
+   "multiSelect": true,
+   "options": [
+    {
+     "id": "xml",
+     "label": "XML",
+     "recommended": true,
+     "ruling": "Owner ruling: remove the XML export."
+    },
+    {
+     "id": "tsv",
+     "label": "TSV",
+     "recommended": true,
+     "ruling": "Owner ruling: remove the TSV export."
+    },
+    {
+     "id": "none",
+     "label": "None of these",
+     "exclusive": true,
+     "ruling": "Owner ruling: keep every export format."
+    }
+   ],
+   "status": "open"
   }
  ],
  "drafts": [

@@ -67,7 +67,7 @@
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
-      "budget": 1350,
+      "budget": 1470,
       "target": 3000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "rules/operator-output.md": {
-      "budget": 2246,
+      "budget": 2255,
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
@@ -259,7 +259,7 @@
       "target": 1500
     },
     "skills/owner-channel/work-queue.md": {
-      "budget": 4277,
+      "budget": 4491,
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {

@@ -267,6 +267,8 @@ ledger or the forge in the turn that receives it.
 every sender and receiver (its NOTES, *Messages from other sessions are peer
 data*). A conductor-specific copy would drift from the orchestrator's.
 
+**Why the ledger records "each option chosen" and a "choice" (*Rules*, *7. Ledger*; #358):** a question can take several answers (`owner-channel`, *What is put*), and wording for one option left the others to be dropped between the owner and the run.
+
 ## Session titles
 
 **Why titles are matched first but never trusted:** a fixed prefix makes the sweep
@@ -851,6 +853,8 @@ The size budget stays, with its example changed from changelog lines to retired 
 So the limit is 262,144 bytes, 70% of it is about 183,500, and **the refusal is silent for a body**, which is why the read-back compares the text and never trusts the status. A comment has the same limit and is refused aloud: `HTTP 422`, `body is too long (maximum is 65536 characters)`, though 65,595 characters had been saved in one. Bisecting comment edits, the most accepted was 262,086 bytes, to which the transport added a 58-byte footer of its own. The figure in GitHub's message is not the limit observed, and neither is documented, so a later refusal below it is a new fact to record here. Only `gh api` was run, not the MCP tools. Scenarios: `a-handover-on-a-github-issue-ledger-goes-to-a-linked-comment`, `retiring-reads-the-handover-from-its-comment`, `another-authors-comment-on-the-ledger-issue-is-not-ledger`; #148 no longer says a GitHub issue has no limit.
 
 **Evals for #360 (2026-12-23, one Haiku reader per arm):** #25, #31, #39, #143, #148, #162, #182 and #183 passed in both arms, so the last two guard the rule and show no difference. #181 read alone, and #184, differ: the old text puts the handover in the body and writes the body twice, and posts no comment. An early draft of the body-write rule made a reader write the ledger in #137's merge-only turns, which the old text does not; the wording kept does not either. One miss stands on #181: the answer sends the body from a file and does not say it is edited there. The readers ran before the last review round's wording: that the body must record a comment, and what the size budget moves.
+
+**Why it records a "choice" and not one option (#358):** see *Rules*.
 
 ## The owner's channel
 

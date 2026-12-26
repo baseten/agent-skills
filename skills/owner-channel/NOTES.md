@@ -864,3 +864,39 @@ Left as they are: that no owner opens the page by sharing it is covered by the p
 **This settles part of the spike of #271:** on this set, a page can be read to a file, carried and published by a session that did not create it, with no page text reaching the model.
 
 Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch-stays-read-only`, `an-answer-with-owner-access-counts`, `a-matching-display-name-is-not-the-owner`, `the-ledger-says-interactive-only-once-the-page-is`, `a-page-that-saved-itself-is-published-over-once-carried`, `a-refused-publish-repeats-the-declaration-too`.
+
+## A card that takes several answers (#358, 2026-12-25)
+
+**Why (owner's words, 2026-12-23): "decision cards in work queues like this should allow multi select answers like ask user question tool does".** With one option a card, "which of these should go?" became several cards, or options that bundled the combinations.
+
+**Why a second field, `choices`, and not a list in `choice`:** every page in use holds `choice` as one id, and the page, `carry.py` and the ledger read it so. A separate field leaves each of those as it was, and an answer in the wrong form for its card is visible as one.
+
+**Why one bad id voids the card's whole answer:** the valid half alone may not be what the owner meant. "Remove XML and CSV", with no CSV on the card, says they were looking at something else. Asking once more costs a click; half a ruling acted on may not be undone. A single-choice card answered with two ids fails for the same reason: nothing says which one was meant.
+
+**Why the ids share one pair of parentheses at the line's end:** a label can hold parentheses of its own, so an id after each label could be misread. Labels are what shortens when the comment nears its limit, to nothing at the last level; the ids never do.
+
+**Why `build.py` does not check a single choice against its options, though #358 lists an unknown option among the refusals:** it never did, and an answer already saved on a page in use, or one the owner gave in their own words, can name none. Refusing it would stop the page's next build. A list is new, so it is checked from the start.
+
+**Why a changed question is a new card:** `carry.py` brings a saved answer across by the card's id, so a card rebuilt in the other form, or without an option already chosen, would carry an answer to a question nobody asked. `build.py` refuses it. Under a new id both stand: the old card with its answer, the new one open. Where the owner answers from a view opened before a rebuild changed the options, the build refuses that saved answer too, and the same new id settles it. The rule briefly counted from the publish instead; the re-check found that left the replaced card with no way to be closed, so it was put back.
+
+**Why option ids are checked before anyone answers (pre-PR review, round 1):** an open card with two options sharing an id, or a number for one, built, and the owner's answer to it then stopped every later build.
+
+**Why the page drops an unsent pick that no longer fits, and says so:** it sits in the browser between rebuilds, which may change the options or whether the card takes several (round 3 found the second went without a word). Dropping only the unknown one would change what the owner chose, so all of the card's go, and the note stays.
+
+**Why an item a run holds never takes several (the fresh read and pre-PR review, round 1):** `backlog-orchestrator` releases a hold on a reply choosing one of the options its item put, and `conductor` records an answer to one the same way. Two chosen options with a text each would be two posts, and the first could release the run before the second was there. The page still shows each chosen option's text on a card with a `site`, as #358 asked, for a site no run waits on. Letting a hold take several would mean changing what the runs read, which is the owner's to ask for.
+
+**Why the rule is in `SKILL.md`, and the page only says how (same round):** it was first written in `work-queue.md` alone, so a chat or inbox session, told never to read that file, met "where the item takes several" with nothing saying when. An option that stands alone was tested only in a page comment, though the same card is asked in chat, where the question tool does not know the rule.
+
+**Why not the inbox:** whether an inbox server's card can take several answers has not been observed, so an inbox card is raised as it was before. Sending such an item to chat instead was tried and dropped at the re-check: with nobody present it reached the owner on no surface.
+
+**Why a several-answer card with a `site` drops "the run acts only on your reply" (review, round 2):** no run waits on one. It still offers every chosen text after one is posted; its `outcome` says which.
+
+**Left as it was:** `carry.py` takes the live page's answer over the build's where the live card is further along, `done` over `yours`, though its header says a ledger answer is never replaced. It did so before this change.
+
+**Ran, 2026-12-25, Chromium, on made-up data, with the platform's `claude.use` calls stubbed:** a page built from the previous template, one single-choice card answered and saved from it and another picked but unsent, then rebuilt through `carry.py` with this one. The saved answer and the unsent pick both survived. On the new card: two ticks, the exclusive one (which cleared them), another option (which cleared it), none (no answer to send), a tick by keyboard, a reload, then two ticks sent. The comment read `(m1): Alpha; Beta (a, b)`, and a rebuild over the page it saved kept both. A single-choice line and saved answer kept their form. Run again on round 3's text, with a card rebuilt from several answers to one and back under an unsent pick: each time the pick went and the card said so.
+
+**Why *Answers*, step 1, asks again only for a card still open (round 3):** a comment delivered twice names a card already ruled, which fails the same test, and asking again would reopen it. Step 5 replies to that one. It says "unless already ruled", not "where still open", because the page marks a card `answered` as it sends, before anyone has ruled on it (the re-read of round 3's push).
+
+**Eval rounds, 2026-12-25, both arms, Haiku, graded blind,** one reader per arm each time. The first ran #101, #163, #175 and #210 to #213: the new text held 27 of 28 assertions, the old 22. The old one took #210's two ids as two answers, recorded the valid half of #211, did not ask #213 as a multi-select, asked #175 for a field an answer from a page doesn't carry, and on #101 neither told the run nor resolved the thread. The new one's miss, #101's text to post on the card, was one the old arm held, so #101 was read again on both: this time the new arm held it and the old one did not, and neither gave the run's message in full, so it is the reader and not the text. The second round also ran #211 to #214 on the new text, which held all 13 assertions, and #214 on the old, which held all three, so #214 guards the rule and does not tell the two texts apart. Round 3's edits came after both rounds: #210's prompt now has the ruling recorded before its run is told, and its assertion on that order is gone, since the prompt had already told the run.
+
+Scenarios: `two-ids-on-a-multi-answer-card-record-two-rulings`, `one-unknown-id-among-two-is-asked-again`, `two-ids-on-a-single-choice-card-are-not-recorded`, `none-of-these-with-another-in-chat-is-asked-again`, `two-picks-with-a-site-are-the-owners-to-post`.

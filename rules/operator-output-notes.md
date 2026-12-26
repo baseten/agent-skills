@@ -210,6 +210,8 @@ because a recommendation the run cannot back steers the owner toward an arbitrar
 choice. Both hold: the recommendation is the evidence-backed lean, and where there
 is none the question says so.
 
+**Why a question that takes several may mark more than one option (#358):** one recommendation fits a question with one answer. Where the options can hold together, the lean is itself a set, and marking one alone would advise against the rest.
+
 ## Meta answers
 
 **Why a separate block:** the owner's questions about how a skill works were
