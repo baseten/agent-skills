@@ -32,7 +32,7 @@ What it corrected:
 
 ## Handling ambiguity
 
-**Why a vague comment with nobody there is a question item (#354):** the section said to ask, and unattended there is nobody to ask, so a run could pick a reading or drop the thread. The options are exactly what a decision-only draft holds, so it takes that route. Scenario: `a-vague-comment-with-nobody-there-comes-back-as-a-question`.
+**Why a vague comment with nobody there is a question item (#354):** the section said to ask, and unattended there is nobody to ask, so a run could pick a reading or drop the thread. The options are exactly what a decision-only draft holds, so it takes that route. It covers only a comment whose reading is unsettled: a first wording also caught a clear request that happened to need context, and would have reserved a bounded refactor the kind test repairs. A finding that can be deferred still is, since filing it verbatim picks no reading. Scenario: `a-vague-comment-with-nobody-there-comes-back-as-a-question`.
 
 ## Classify-only invocations
 
@@ -136,7 +136,7 @@ one the next editor of that contract will not find.
 
 The conditions are in `deferred-findings.md`; the entries below explain them.
 
-**Why step 5's re-read covers the `Deferred to` reply (#354):** a deferred thread skips step 5's fix reply, so nothing re-read it. Filing the issue takes time, and a person who commented meanwhile would have been posted over and their thread resolved, which protected rule 1 forbids. The first wording gave deferral its own re-read with its own consequences, and the re-check found it disagreeing with step 5 on whose comment counts, what it re-decides and the run's own writes. One re-read rule, at step 5, has none of those.
+**Why step 5's re-read covers the `Deferred to` reply (#354):** a deferred thread skips step 5's fix reply, so nothing re-read it. Filing the issue takes time, and a person who commented meanwhile would have been posted over and their thread resolved, which protected rule 1 forbids. The first wording gave deferral its own re-read with its own consequences, and the re-check found it disagreeing with step 5 on whose comment counts, what it re-decides and the run's own writes. One re-read rule, at step 5, has none of those. An issue filed before the late comment is still returned, or the caller would file it again. Scenario: `a-person-who-joins-while-a-finding-is-deferred-holds-it`.
 
 **Why another PR's repair is not this PR's regression (#378):** a stacked child's branch carries its parent's repair commits, trailers included, so a P2 finding on one of those lines was held as the child's own damage. `Repair-PR:` tells them apart, read as `supervise-prs`, *Adopt*, reads it. Scenario: #65.
 
