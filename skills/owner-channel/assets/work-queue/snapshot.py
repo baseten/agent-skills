@@ -262,7 +262,7 @@ def read_problems(snap):
             out.append(f"reads {repo}: viewer is missing or no login: the login read as, or null")
         out += [f"reads {repo}: {g}" for g in prdata.team_gaps(reads[repo])]
         for n in sorted(prs, key=int):
-            got = prdata.gaps(reads[repo], n, snap.get("owner"))
+            got = prdata.gaps(reads[repo], n, snap.get("owner"), repo)
             if got:
                 out.append(f"reads {repo}#{n} lacks: " + "; ".join(got))
     return out
@@ -288,7 +288,7 @@ def needs(snap):
                 "  (named only by a draft or an order: the page builds without it, marked unread)"
             pr = doc["prs"].get(n) if isinstance(doc.get("prs"), dict) else None
             short = {**doc, "prs": {n: pr if isinstance(pr, dict) else {}}}
-            lines = ["    " + g for g in prdata.gaps(short, n, snap.get("owner"))]
+            lines = ["    " + g for g in prdata.gaps(short, n, snap.get("owner"), repo)]
             out.append(f'  prs["{n}"]{kept}' + ("" if lines else ": complete"))
             out += lines
             out += ["    where the route has it: " + u for u in prdata.unread(short, n, snap.get("owner"))]

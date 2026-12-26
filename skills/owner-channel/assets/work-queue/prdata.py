@@ -61,6 +61,7 @@ which account wrote which is unread.
 import argparse
 import datetime
 import json
+import re
 import subprocess
 import sys
 
@@ -321,7 +322,14 @@ def held_comments(pr):
     return [c for cs in held.values() for c in dicts(cs)] if isinstance(held, dict) else []
 
 
-def gaps(doc, n, owner):
+def other_pr(row, repo, n):
+    """Whether a row's own links or number name another PR than repo#n; one naming none is no evidence."""
+    named = [re.search(r"([^/]+/[^/]+)/pulls?/(\d+)(?![^/#?])", str(row.get(k) or "")) for k in ("html_url", "pull_request_url")]
+    return (any(m and (m[1].lower(), m[2]) != (repo.lower(), str(n)) for m in named)
+            or row.get("number") is not None and str(row["number"]) != str(n))
+
+
+def gaps(doc, n, owner, repo):
     """Every field `pr_row` needs that the document's reads of one PR lack, one string each.
     What a route cannot read (JsonSource) is not a gap: it comes out unread."""
     pr = (doc.get("prs") or {}).get(str(n))
@@ -353,6 +361,12 @@ def gaps(doc, n, owner):
             out.append("pull: state as open or closed")
         if pull.get("mergeable_state") not in MERGEABLE:
             out.append("pull: mergeable_state as GitHub writes it")
+    filed = {"pull": [pull] if isinstance(pull, dict) else [], "reviews": rows_of(pr.get("reviews"), "reviews"),
+             "review_threads": [c for t in rows_of(pr.get("review_threads"), "review_threads") or []
+                                for c in dicts(t.get("comments"))],
+             "comments": rows_of(pr.get("comments"), "comments"), "pending_review_comments": held_comments(pr)}
+    out += [f"{k}: another PR's, by its own link or number" for k, rows in filed.items()
+            if any(other_pr(x, repo, n) for x in rows or [])]
     head = pull.get("head") if isinstance(pull, dict) else None
     head = head.get("sha") if isinstance(head, dict) else None
     ci = {"check_runs": [x.get("head_sha") for x in rows_of(pr.get("check_runs"), "check_runs") or []],
@@ -506,7 +520,8 @@ class JsonSource:
     **A field left out stops the script by name** (`gaps`): never guessed, never zero, bar a
     list the tool itself left out beside a `total_count` of 0, which is empty. A
     read whose own count is above its list, or whose `pageInfo` names a next page, stops it too, and
-    so do checks or statuses naming another commit (`head_sha`, `sha`) than the pull's head. A
+    so do checks or statuses naming another commit (`head_sha`, `sha`) than the pull's head,
+    and a pull, review or comment whose own link names another PR than its key. A
     value GitHub itself gave as null, such as a mergeable state, is written null.
     **What these tools cannot read is unread instead**, and the page says so (`unread`):
     a draft's ready history (`ever_ready` null, `ever_ready_read` false: no
@@ -694,7 +709,7 @@ def main():
         if not prs:
             sys.exit("--from-json: the document names no PR")
         wrong = team_gaps(src.doc) + [f"PR {n} lacks: " + "; ".join(g) for n in prs
-                                      for g in [gaps(src.doc, n, a.owner)] if g]
+                                      for g in [gaps(src.doc, n, a.owner, a.repo)] if g]
         if wrong:
             sys.exit("--from-json: " + " | ".join(wrong))
     else:

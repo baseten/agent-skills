@@ -689,6 +689,29 @@ def snapshot_builds(tmp):
             r, _ = go(edit(lambda s: s.update({key: [dict(s[key][0], id=bad)]})))
             assert r.returncode != 0 and f"{key}[0]: its id is text" in r.stderr, (key, bad, r.stderr)
     print("ok  refresh.py: a card's id is text, as the page looks it up")
+    # reads filed under another PR's number would close or clear the wrong one
+    def swapped(s):
+        prs = s["reads"]["acme/api"]["prs"]
+        prs["101"] = json.loads(json.dumps(prs["102"]))
+        prs["101"]["pull"].update(state="closed", merged=True)
+    row = {"html_url": "https://github.com/acme/api/pull/102#discussion_r1"}
+    for change, said in (
+            (swapped, "pull: another PR's"),
+            (lambda s: api(s)["pull"].update(number=102), "pull: another PR's"),
+            (lambda s: api(s)["pull"].update(html_url="https://github.com/acme/web/pull/101"), "pull: another PR's"),
+            (lambda s: api(s)["reviews"][0].update(row), "reviews: another PR's"),
+            (lambda s: api(s)["reviews"][0].update(
+                pull_request_url="https://api.github.com/repos/acme/api/pulls/102"), "reviews: another PR's"),
+            (lambda s: api(s).update(review_threads=[{"is_resolved": True, "comments": [dict(row, author="x")]}]),
+             "review_threads: another PR's"),
+            (lambda s: api(s).update(ccr_review_threads=[], comments=[dict(row, id=1)]), "comments: another PR's")):
+        s = edit(change)
+        r, _ = go(s)
+        assert r.returncode != 0 and said in r.stderr, (said, r.stderr)
+        assert any(said in l for l in mod.needs(s)), (said, mod.needs(s))
+    assert ready(lambda p: (p["pull"].update(number=101, html_url="https://github.com/Acme/API/pull/101"),
+                            p["reviews"][0].update(html_url="https://github.com/acme/api/pull/101#pullrequestreview-1"))) is True
+    print("ok  refresh.py: reads that name another PR than the one they are filed under are refused")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
