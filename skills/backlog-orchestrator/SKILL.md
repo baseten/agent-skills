@@ -56,6 +56,357 @@ Invoking this skill satisfies any standing guidance not to use subagents unless 
 
 That authority covers worker dispatch only: never a merge, work beyond the bounded set, or a way round a platform-owned permission prompt.
 
+# Parent supervision loop
+
+PR, CI and review supervision runs in this loop, or in a watching worker's session for the one PR it was given.
+
+The main parent thread must remain active while mutating workers run or active PR events can lead to more in-scope work.
+
+Each cycle:
+
+1. **consume** worker completions and watching workers' milestones. From each, whatever its outcome, extract its dependency evidence — unmet blockers, source disagreements, **and the resolutions that confirmed your view** — and **merge every posting-identity entry it returned into the run's map** (`references/posting-identity.md`), before releasing the worker, which cannot be asked again;
+2. **run `supervise-prs`, *Pass*, over the PRs this run watches itself**, on the delivered PR events, the repair completions step 1 consumed, this cycle's caller pushes and any findings to repair, with the inputs *PR promotion and central supervision* lists. This run makes no supervision read beside it, bar the one check of a milestone against the forge. Its own reads — the tracker reconciliation, the refresh PR, and those `validate-backlog` and the settle skills make, which stay mandatory where mandated, budget or no — follow `references/watch-and-read.md`: only where this cycle has a reason to, in one consolidated pass, a deliberate descent to a lower transport tier recorded as *Transport precedence* requires;
+3. **fold the outcomes** into the per-PR blocks and act on them: `merged` or `closed` is a frontier event (*Frontier advance on merge*); `finished` feeds the settled predicate; `held: check` by the chartered-scope check is a `DECISION` item, and so is a round reported stalled after its re-trigger, at the site `supervise-prs` posted it (`references/review-trigger.md`, *A stalled round*); `needs-user` goes to step 15, whose item is what makes it surfaced (*Settled wave*);
+4. merge the map `supervise-prs` returned into the run's map, and update this run's budgets;
+5. treat repair workers as this run's workers under `swarm`: their completions arrive at step 1 and go to the next *Pass*;
+6. recompute the READY frontier;
+7. fill available worker slots, up to the `concurrent-open-prs` headroom;
+8. inspect stack ancestry changes;
+9. **inspect every in-flight worktree for uncommitted work and enforce checkpoints** (`swarm`, *Checkpoint compliance*), capturing on the worker's behalf as its *Enforce, do not re-ask* decides, by its *Capturing without racing the worker*; the ref then ends under *Checkpoint compliance* here. **Mandatory wherever worktrees are reachable.** Where the run established they are not, this step is the remote-head reading and the report saying so, never a skipped step recorded as a passed one;
+10. read every worker's runtime state, not only its work state: release the finished (`swarm`, *Releasing a worker*) and act on the blocked (`swarm`, *Blocked workers*);
+11. **reconcile released-vs-alive against the runtime, never against the run's memory** (`swarm`, *Runtime: take what is there, and say which*). On a runtime with a session list, compare the per-PR records with the sessions whose provenance marks them as this run's: `parent_session_id` on Claude Code Remote, or on a resume the stopped predecessor's (`restart-resume.md`, step 1), never "sessions that look like workers":
+
+    | session | action |
+    |---|---|
+    | **mine and archived** | done |
+    | **mine and still alive** | **archive every session that passes the releasable test**, this cycle; where its worktree is never inspectable, the remote state stands in (`swarm`, *Releasing a worker*, condition 2), so that is no reason to keep it. One that fails takes the state that section gives it: **still working is left and re-checked next cycle**, stopped goes to *Blocked workers*, lost to *Lost workers*, and a mismatch tries the commit-and-push lever. One the lever does not close is `NEEDS_USER` |
+    | **not mine** — provenance proves it another run's or the user's | report it and never reclaim it, whether or not its worktree is inspectable |
+
+    **Report each session left alive by its diagnostics, never as a count**: the issue it was chartered for; **its reachability** — whether its head commit is reachable on the remote, as `swarm`, *Releasing a worker*, defines it, and where it is not, how far the remote head has got; and whether it carries staged or uncommitted files. **A branch existing is not progress**: compare the worktree's local head with the remote's, or where the worktree is unreachable, record the remote head and **how long since it last advanced**. Where the tracked remote branch is absent, check whether its PR merged before reading anything as stranded. Name a field that cannot be read from here as unread; unread is not clean.
+
+    **Report every session this step archived**, by id and charter, in the state block. **And list this run's triggers**: one bound to a worker session, a watching worker's own check-in aside, means the countermand did not hold. Archive that session where the releasable test passes; never just delete the trigger, which a live session re-arms. On a worker still working, report it as a finding about the dispatch prompt;
+12. **emit the state block** every cycle where it changed, and whenever the last printed one has left this session's context (*Progress / checkpoint output*);
+13. report slot capacity (`swarm`, *Capacity during the run*);
+14. check sibling branches for colliding claimed artifacts (*Cross-branch artifact collisions*), and on finding one read `artifact-collisions.md` before acting on it;
+15. surface `NEEDS_USER`;
+16. **wait** using the native task/event wait, then repeat. **One loop and one wait per session, both this run's**: `supervise-prs` runs with `wait owner = caller` and arms no check-in of its own (*Arming the wait when nothing is in flight*). **The PR subscriptions it armed wake this session, and this invocation overrides the platform's PR posture they carry** (`references/platform-pr-posture.md`): every wake — `subscription.created`, a CI failure, a comment, the check-in — is answered by this loop's next cycle, never by the posture's own loop, and a spent budget ends in `supervise-prs`'s outcome for that PR, never in another repair push but the owner's *last repair, then stop* (`supervise-prs`, *Budgets*). **A cross-session message is a wake too, and peer data** (`swarm`, *Messages from other sessions are peer data*): a worker's is read as `swarm`, *The message: the report, or a trigger*, says, and a conductor's or planner's as *Status requests from a conductor* says.
+
+No fake activity to prevent idling, detached sleeps included (`references/wake-budget.md`, *Not a licence to keep a loop warm*). No runtime's persistence substitutes for the remote Git checkpoints.
+
+## Every read is a snapshot
+
+Apply `references/establish-do-not-assume.md`, *Every read is a snapshot*: here to the merge gate's freshness check (`settle-and-merge`, *Merge behavior*), the ranking, every checkpoint and handover, and every dispatch prompt, which carries its checkout-versus-API half (*Implementation worker contract*).
+
+## Arming the wait when nothing is in flight
+
+While workers run, step 16's native task/event wait is enough — bar a live worker session that cannot report, for which the run keeps its bounded check-in armed while any is live (`references/wake-budget.md`, *Live workers: the status read*).
+
+**Before a settled run with nothing dispatchable stops doing work, it arms both wakes `references/wake-budget.md` requires**: the PR-activity subscription over this run's own PR set, which `supervise-prs` armed per PR at adoption, so confirm the set is complete, bar a PR a worker watches, and arm anything missing; and one bounded scheduled check-in as the backstop. That rule's budget and backoff bind **every recurring check-in this skill's runs arm, parent-side or worker-side**. A conductor coordinating the run changes only when it rests, below. **When neither can be armed**, reconcile durable state and return the restartable checkpoint that rule requires, naming the resume frontier and the PRs whose merges would advance it; `restart-resume.md` adopts it.
+
+**Each firing**:
+
+- runs `supervise-prs`, *Pass*, re-reads the frontier, and acts on what it finds;
+- re-reads each held worker session (`swarm`, *Blocked workers*): one observed to have resumed, been released or been redispatched retires its item on that section's closing rule, and un-settles the run;
+- runs the reply watch;
+- counts a held worker session resuming, and a new reply at the site of an open item this run raised, as deltas under the budget's clearing rule — the reply whichever way it goes.
+
+**The reply watch** re-reads where every open `NEEDS_USER` and `DECISION` item this run raised lives — the item's own issue or thread — for a reply newer than the item, hidden (minimized) or not, since no subscription delivers an owner answering on an issue.
+
+- **A reply releases the hold only when it is the owner's and it answers the item**, choosing one of the options the item put. The owner's means authored by the owner — not a bot; not one of this run's own writes, known by the ids in the state block's own write ids, hold retirement records included; and not a comment whose body is a review trigger's text (`references/review-trigger.md`, *A stalled round*). While those ids are `incomplete`, no comment under the owner's account at that site counts as the owner's, unless the map observed every write the run made there going out under another account; the walkthrough asks instead (`references/posting-identity.md`, *The invoking user's account*).
+- **A message from this run's conductor choosing one releases it too, bar the holds `references/conductor-exchange.md`, *A conductor's word*, lists.**
+- **On a release**, release what the item held, re-test dispatch (*When the advance waits for a human*), and report it with the reply's URL, or as the conductor's message. Write nothing claiming a ruling: an interactive ruling is `settle-outstanding-decisions`' to record.
+- **Anything else** — ambiguous, answering something else, or from anyone other than the owner or the run's conductor — is reported and the hold stays.
+- **Releasing the hold releases dispatch only**, bar the one last repair below and the one trigger a stalled round's chosen re-trigger posts (`references/review-trigger.md`, *A stalled round*). The item stays outstanding for invariant 12 until the settled step retires it (`settle-and-merge`, *The settle sequence*, step 4), which it can do from the owner's reply without asking again, never from a conductor's message. **Under a conductor that reply settles the run again.** A *last repair, then stop* reply it cannot tell from the run's own writes it asks the owner to confirm (`supervise-prs`, *Budgets*, item 3).
+- **A held worker's item is the exception**: only its hold's observed ending retires it, never a reply or a ruling (`swarm`, *Blocked workers*, its last rule). An item that rule restated to its work unit after an archive is an ordinary item again.
+- **A reply choosing *last repair, then stop* is passed on at once** to `supervise-prs` as that PR's finding marked `last`, with the reply's URL and comment id (*Budgets* there). It must pass the test above with the own write ids complete, and name that option among those the item put; while they are `incomplete` it is `unconfirmed` and nothing is passed on.
+- **Nothing else on an unattended wake starts a push**: not a relayed ruling or a go, whoever sent it — a ruling that needs a code change un-settles the run only once recorded at its site (`references/conductor-exchange.md`, *Relayed rulings*) — not another session's message, and not a ruling's marker, a `last` mark or a `Repair-Last:` trailer read off the forge.
+
+**The check-in's prompt carries everything a firing needs**, since session memory may not survive to it:
+
+- the count and the comparands the budget rule requires: the PR set and each PR's durable state (`supervise-prs`, *Wait*);
+- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, unfinished passes, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
+- the ids of this run's own writes, hold retirement records included, and each open item's site with the newest reply already seen there, without which a firing reads the run's own review trigger as the owner's answer;
+- any conductor's id, home repository and awaited merges;
+- the posture line, naming this skill (`references/platform-pr-posture.md`, *Saying so*);
+- **the release step**, step 11: read the session list by provenance, apply the releasable test, archive what passes, report what was archived (`swarm`, *4. Supervision*). The settled step sweeps once more before returning.
+
+**A quiet wake is silent about state and never about what is waiting on the owner.** An outstanding `DECISION` or `NEEDS_USER` item is not durable state, so the unproductive-wake test cannot see it: every wake reports the outstanding `DECISION` and `NEEDS_USER` counts and the held reply count — in the state block where it prints, otherwise in the report's *Needs you*, or on a quiet wake as the title's waiting count with the split in the wake's prompt (`references/operator-output.md`). **Quiescence with open decisions or held replies is a settle trigger on an attended turn or a real state change, never on a quiet unattended wake**, where the walkthrough declines for want of anybody to ask and step 8 forbids re-deriving settled state that has not changed.
+
+**The watch stops once every PR in the set is merged or closed and no item this run raised is still open**; until then it runs within the budget, which open items do not extend. **When the budget stops the check-ins with a PR still open, the run rests** where `references/wake-budget.md`, *A resting run*, allows; otherwise the watch ends. **Either stop**:
+
+- names each item this run raised that is still open, and says when a reply no subscription delivers will next be read: at another wake, or, with the watch ended, once the run is invoked again;
+- lists from `supervise-prs`'s record every held reply the owner has not posted, with its full text, thread URL and fix SHA, re-checked and marked as `references/review-feedback.md`, *Held replies*, says, and every mixed-thread fix left for the owner: a lost session would drop them;
+- where the watch ends, unsubscribes every PR still open, each named with its toggle line (`references/platform-pr-posture.md`, *The watch ends with the run, not after it*);
+- updates the checkpoint comment (*The checkpoint comment*), and returns a held worker session as `swarm`, *Blocked workers*, requires when its watch is spent.
+
+**Under a conductor, the run rests as soon as it settles with nothing in flight**; the item that condition names is here a `NEEDS_USER` or `DECISION` this run raised at a site no subscription delivers. In this run's terms, conductor or not:
+
+- confirm the subscription set, and replace the check-in with one at the deadline, whose prompt carries all the check-in's prompt carried;
+- **every subscription wake's first act is that rule's read and liveness guard** — the posture line, this run's own write ids, each open item's site with the newest reply seen there, and any conductor's id and awaited merges, from the deadline check-in's prompt or the last printed state block still in this turn's context. A wake that can read neither applies the reply watch's test to nothing, releases no hold, dispatches nothing, and reports as that rule says;
+- each subscription wake then does a firing's work above, the reply watch over every open item included. A merge that re-enters dispatch, a repair, a push, an item raised at an issue's site or the last PR's merge with an item still open re-arms the check-in under the budget until the run rests again;
+- the deadline check-in's firing ends the watch, and pushes the stop to any conductor;
+- **under a conductor, the first settle after each dispatch of new work pushes the run's report and handover to the conductor, quiet or not**; a later quiet settle sends nothing unless the run may post no checkpoint comment (`references/conductor-exchange.md`, *Pushes*).
+
+## Status requests from a conductor
+
+A `conductor` session, or a planning session, may message this run at any time. **`references/conductor-exchange.md` states how the run answers a status or handover request, what it pushes unprompted, when it adopts a new conductor id, and how it takes on a new epic or is folded into another; apply it from there.** What is this run's own:
+
+- the conductor's id, any awaited merges, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
+- `references/session-messages.md` says what this run sends its workers and its conductor, and what it leaves unsent; workers never message the conductor;
+- a hold is released only by the reply watch (*Arming the wait when nothing is in flight*), and a fold's authorship test is that watch's;
+- **a new epic** is a new run of this skill over the epic's bounded scope, from the validation preflight; **a fold** ends the watch and disarms every wake as *Stop conditions* requires on any return.
+
+## Frontier advance on merge
+
+A merge someone else performed turns in-scope `BLOCKED` issues into READY work, before the wave settles and after it, with no new user prompt while `new-issue-budget` has headroom. On every merge or close event:
+
+1. reconcile tracker + GitHub remote state, **once over every merge/close event already delivered**;
+2. restack affected descendants (*Stack mutation while PRs are open*), **and renumber the next independent colliding migration** where the merge was one of them (read `artifact-collisions.md`, *Performing the renumber*, first);
+3. recompute the READY frontier over the **same bounded manifest**, **crediting merges only**. A merge never widens scope;
+4. if new nodes became READY, re-run the preflight over the bounded scope **at the mode the escalation rules select**, not shallow by default (*Escalating to deep validation*; where a trigger fires, read `deep-validation.md` first), then fill free worker slots in scheduling order, **up to the `concurrent-open-prs` headroom**. The preflight is mandatory before **any** new implementation worker. Hand the validator the prior validated graph and the change, so it verifies the delta; where it cannot accept prior state, the full re-derivation stands and its cost is a tooling limitation to report, never a reason to skip it;
+5. **whether or not anything became READY, a merge or close of one of this run's PRs released a `concurrent-open-prs` slot: if the cap was holding READY work, fill it**, within `new-issue-budget` and with step 4's preflight over the nodes it starts. Otherwise stay settled and keep supervising.
+
+**An unmerged close is never an advance**: completion needs a **merged** implementation PR (*Completion semantics*). Hold that issue and everything downstream, surface it as `NEEDS_USER` naming the closed PR — abandoned, rejected and superseded look identical and call for opposite next moves — and redispatch that path only on an answer, never on the close itself. **That holds the closed PR's own path and nothing else**: its slot is still step 5's to fill, and merges delivered in the same batch still advance theirs.
+
+### When the advance waits for a human
+
+Continuing is the default, but never dispatch *through* an ask already outstanding: starting the work is one way of answering it. Hold a path where an outstanding item bears on the work about to start:
+
+- a `DECISION` action point, or a `MERGE_RISK` raised as `NEEDS_USER`, **whose answer would change what or how the newly-READY node gets built**;
+- an unverifiable-prerequisite `NEEDS_USER` the merge did not satisfy — a merge retires only the blockers it actually satisfied;
+- an **unproven dependency view** `NEEDS_USER`, which holds the whole advance rather than one path: step 3 recomputes readiness through the read in doubt. Re-establish the visibility proof before dispatching anything, as at the preflight. **Against a boundary classified `dependency transport unavailable` no worker can raise it**: read one that does as a report, not a hold.
+
+**Holding one path never holds the others**, a wave that settled with a `DECISION` outstanding included: dispatch the unaffected newly-READY nodes in the same pass. A `NEW_ISSUE` follow-up, a question about how the merged PRs are handled, or a `NEEDS_USER` on an unrelated branch holds nothing it has no bearing on.
+
+**Read the merge itself as evidence.** A user asked to choose between two approaches who then merged one has answered; hold only on what the merge left genuinely open.
+
+Name the outstanding item, the node it holds and the answer that releases it, in the checkpoint output and as a live `NEEDS_USER`. The held node dispatches on a reply that passes the check-in's test (*Arming the wait when nothing is in flight*), in the same run.
+
+The advance relaxes nothing it dispatches under:
+
+- **invariant 12 still holds.** Observing a merge triggers the advance, whoever performed it, a merge its gate authorized included; the advance itself merges nothing;
+- **`new-issue-budget` exhausted** → dispatch nothing, and report the newly-READY nodes in the checkpoint output as the resume frontier, which a resumed invocation adopts. **`concurrent-open-prs` exhausted** → dispatch into whatever headroom there is, which a merge of one of this run's PRs frees and a merge elsewhere does not, then wait for the next release (step 5). Never silently drop newly-unblocked work;
+- `concurrent-workers`, attempt and repair caps, per-issue model selection, one issue per worker and isolated checkouts apply unchanged;
+- **in-flight workers are never cancelled, restarted or re-scoped** because the frontier moved: dispatch only into free slots;
+- a newly-READY node the preflight returns `FAIL` on, or a warning that makes its ordering unsafe, is recorded and not dispatched; continue with the branches the validator confirmed safe.
+
+## How a worker's report actually reaches you
+
+`swarm`, *How a worker's report actually reaches you*, owns the carrier. This is the dependency-specific half.
+
+**Where a worker stopped on a dependency before any PR existed, read `graph-evidence.md`, *A worker that stopped with no PR*, before acting on it.** Where only its session's `needs_action` line reached this run, that line is a pointer: its silence about further blockers proves nothing, and re-reading under this run's credential reproduces its blind spot. A stop that is not on a dependency takes its own outcome: a tooling or implementation `FAILED` follows the retry policy, a product-decision `NEEDS_USER` its own handling.
+
+**So every dispatch prompt has the worker end a dependency-shaped stop, whatever its outcome, with these in `needs_action`**: the blocker's canonical URL, how it resolved, and the worker's transport tier and non-secret credential identity. For a `NEEDS_USER` it adds **which kind** — an unverifiable prerequisite, or an unproven dependency view — **and the exact measure that was out of reach**, since the two demand opposite handling and an empty blocker list does not tell them apart. A repair worker's prompt is `supervise-prs`'s (*Repair dispatch*).
+
+**A worker's report is evidence; a blocker record is a conclusion**:
+
+| | written by | says | restart treats it as |
+|---|---|---|---|
+| worker report | the worker — returned or messaged | what I observed | input awaiting classification — never a blocker |
+| blocker record | the parent, after classifying | what was established, and how it was verified | an established blocker |
+
+**Restart adopts blockers only from parent-written records** (`restart-resume.md`, step 2).
+
+**A report never lands in an issue comment.** Three skills read those for dependencies, so one there becomes a permanent blocker on every run: `implement-issue-core` unions the edge into the issue's blocker set, `validate-backlog` scans it in its mandatory preflight, and `normalize-github-dependencies` promotes it into native metadata, which nothing later re-examines.
+
+## Verifying worker reports
+
+Apply `swarm`, *Verifying what workers report*. For a PR, the durable evidence is CI on the pushed head: never block a merge decision on a worker-reported failure unverified. Settle other claims as `references/establish-do-not-assume.md`, *Someone asserted it*, says.
+
+## Checkpoint compliance
+
+`swarm`, *Checkpoint compliance*, owns what the parent observes of every in-flight worker each cycle, when it nudges or captures, how it captures and names the recovery ref, and the ref's generic lifecycle, which ref is this run's included. Here the worker's branch is its issue branch, and its task-owned paths are the issue-owned paths.
+
+**Once a recovery ref exists for an issue's branch, read `recovery-refs.md` (beside this file)** before reconciling, ending or deleting it, before classifying the issue on a restart, and before its PR reaches the merge gate: it holds the four-state rule, which replaces `swarm`'s reachability ender with one keyed on PR state. **Until that rule ends the ref it is outstanding: it keeps its PR out of the gate and its issue out of `DONE`, a merged PR included.**
+
+### Where the parent cannot reach
+
+Whether the parent can **see** a worker's checkout and **send it an instruction** comes apart by tier (`swarm`, *Remote worker session arguments*):
+
+| tier | see the checkout | send an instruction | what enforces invariant 5 |
+|---|---|---|---|
+| subagents in parent-created worktrees | yes | yes | the escalation (`swarm`, *Checkpoint compliance*, *Enforce, do not re-ask*) |
+| remote worker sessions | normally no | yes | only the worker's own pushes, asked for in its dispatch prompt or a message, plus `NEEDS_USER` |
+
+The checkpoint output says which lever holds, as invariant 5 requires.
+
+## Cross-branch artifact collisions
+
+After each PR reaches durable state, compare it against **every open branch targeting the same base, not only this run's own members**, and flag three kinds of collision:
+
+1. files that two branches both **add** under the same name or sequence number;
+2. incompatible edits two branches make to a shared claimed artifact — a generated manifest, lockfile, registry or index that branches amend rather than create, or any other whose identity or ordering is claimed rather than derived — with no added path in common;
+3. **a collision with no textual overlap at all**, where one branch renames or redefines something another branch's new code depends on by name. Each PR's CI is green against a base without the other: detect it by merging the branches into a scratch branch and running the suite whole, never by reading diffs.
+
+The branches are siblings, so dependency edges and stack ancestry detect none of these. **State in the run's output which branches were integrated, each with the head SHA it was integrated at**, so a partial set shows as partial and the gate can tell whether the tips have moved since (`settle-and-merge`, *Merge behavior*).
+
+**On finding a collision of any of the three kinds, read `artifact-collisions.md` (beside this file) before acting on it**: which kinds this skill resolves itself, which it surfaces to the owner, and how a renumber is performed. **Read it before dispatch as well, wherever more than one open branch targeting a base may generate a migration** — an issue this wave dispatches that names a table, column, index or migration, or another track's branch that already carries an added migration: such a collision is expected, and that file says what each worker is told and what is recorded.
+
+# Stop conditions
+
+Stop starting new implementation work when:
+
+- every in-scope issue reached its requested durable state;
+- `new-issue-budget` is exhausted — `concurrent-open-prs` alone is not a stop condition, since any of this run's PRs closing or merging releases a slot;
+- every remaining path is `BLOCKED`/`NEEDS_USER` **and no merge, and no owner reply the check-in is watching for, is pending that could clear it**;
+- the user asks to stop — which also unsubscribes this run's PRs, stands its watching workers down and cancels its check-in (`references/platform-pr-posture.md`, *A user stop still stops*);
+- safety approval is required;
+- infrastructure/runtime repeatedly fails.
+
+**Being settled is not one of them**: with any of this run's PRs still open the run stays live (*Settled is a resting state, not an exit*).
+
+If only external CI/review remains and the runtime cannot safely stay active, reconcile durable state and return a restartable checkpoint; never pretend monitoring will continue. **Any return ends the watch**: stand every watching worker down, unsubscribe every PR this run still holds, cancel its check-in and disarm every other wake the run armed (`references/platform-pr-posture.md`, *The watch ends with the run, not after it*). The checkpoint names this session and every worker session it leaves alive, which a resuming run adopts, re-arming as it does (`restart-resume.md`, step 1).
+
+# Default usage safeguards
+
+The limits and their defaults are the keys under *Policy keys and defaults*; an invocation argument and the repository's policy file override them as `references/agent-policy.md`, *Precedence*, states, including the keys an invocation can switch off but never on. What each bounds, where its name does not say:
+
+- `concurrent-workers` — implementation workers at once, in place of `swarm`'s default cap (*Concurrency: a ceiling, and the caller sets it*, which says how many of them run);
+- `concurrent-open-prs` — this run's PRs open at once; `new-issue-budget` — issues newly started per invocation;
+- `implementation-attempts` — attempts per issue in total, the first included; `model-escalations` — how many of an issue's implementation retries may use the strongest model;
+- the three `*-repair-cycles` keys — pushed repair passes per PR; `repair-model-escalations` — strongest-model repair rounds per PR;
+- `auto-request-settle` — only whether this run requests the walkthrough; whether that skill may ask stays with its own attendance precondition (`settle-and-merge`, *The settle sequence*, step 4).
+
+**The two budgets bound different things and both apply.** `concurrent-open-prs` is **flow control**; `new-issue-budget` is the **spend ceiling**, which no merge and no close ever restores. Never use cumulative starts as a proxy for how many PRs are open.
+
+**`concurrent-open-prs` is a count of what is open now, recomputed by counting on any pass, never a ledger:**
+
+- **a slot is held by** every open PR this run tracks, created or adopted, and by every implementation worker in flight from dispatch until its PR exists, it returns without one, or lost-worker recovery declares it lost. Repair workers hold none;
+- **a slot is released** the moment its PR is merged **or closed unmerged**, never deferred to settle;
+- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other.
+
+**When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop.** Start that many in scheduling order — DAG readiness first, then how much downstream work each unblocks — and name the deferred ones in the checkpoint output, for the next invocation to adopt. A different cap comes from the invocation; a `0` there is treated as `references/agent-policy.md`, *Fail-closed handling*, treats one. Work already adopted is not newly started at a restart.
+
+| reached | do |
+|---|---|
+| `new-issue-budget` | stop starting new issues, and keep supervising through to settle |
+| `concurrent-open-prs` | pause dispatch, keep supervising, and resume on the next release (*Frontier advance on merge*, step 5) |
+
+On neither does the run return a checkpoint, unless *Stop conditions* says the runtime cannot stay active. Say in the checkpoint which of the two is holding.
+
+**`review-repair-cycles` counts pushed repair passes, not review rounds** (`supervise-prs`, *Budgets*, which says how both numbers are reported in every status line that mentions a repair round). Carry both into the checkpoint, and do not raise the default from a round count.
+
+**A budget exhausted on a node is `NEEDS_USER`, never another speculative attempt** — as an **outcome** where an implementation budget is spent, and for a PR's repair budgets as `supervise-prs`, *Budgets*, states. Continue unrelated DAG branches.
+
+## Policy keys and defaults
+
+The policy file — `.claude/agent-policy.json`, its schema, precedence, resolution, fail-closed handling and the merge permissions — is stated in `references/agent-policy.md`. Apply it from there. The keys this skill reads, with their defaults:
+
+```json
+{
+  "concurrent-workers": 4,
+  "concurrent-open-prs": 12,
+  "new-issue-budget": 12,
+  "implementation-attempts": 2,
+  "model-escalations": 1,
+  "ci-repair-cycles": 2,
+  "review-repair-cycles": 2,
+  "finding-repair-cycles": 2,
+  "repair-model-escalations": 1,
+  "lost-worker-redispatches": 1,
+  "auto-request-settle": true,
+  "ci-mode": "per-pr",
+  "integration-branch-prefix": "integration/",
+  "branch-update": "rebase",
+  "minimize-ci-runs": false,
+  "review-defer-severity": "off",
+  "publish-triggers-review": false,
+  "auto-merge": false,
+  "manual-steps": null,
+  "working-hours": null
+}
+```
+
+The values shown are the built-in defaults. Every configurable option of this skill's is in that file.
+
+Each resolves from the repository that owns its object (`references/agent-policy.md`, *Resolution*):
+
+| keys | scope | resolved from |
+| --- | --- | --- |
+| `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles`, `repair-model-escalations`, `branch-update`, `ci-mode` with `integration-branch-prefix` and its alias `minimize-ci-runs`, `review-defer-severity`, `publish-triggers-review`, `auto-merge` | per PR | the PR's repository |
+| `implementation-attempts`, `model-escalations`, `lost-worker-redispatches` | per issue | the issue's repository |
+| `manual-steps` | per owner step | the repository the step concerns |
+| `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
+| `working-hours` | per run | the repository this run was invoked on |
+
+### Review feedback
+
+**Stated in full in `references/review-feedback.md`.** What the run may auto-fix (the kind test), the thread-root test, the rule that the run never roots a review thread and its dispatched-review-session carve-out, the reservation of a `NEEDS_USER` thread for the owner, and which threads are unhandled all live there; `supervise-prs` applies them to this run's PRs, and this skill reports and gates on the reserved threads it returns.
+
+# Settled wave
+
+A run is **settled** when nothing in scope is dispatchable and every open PR is individually finished or surfaced. All four must hold:
+
+- **nothing in scope is dispatchable.** Work is dispatchable when this run could start it this cycle: it is READY; nothing holds it for a human; and every budget and capacity check has headroom for it. That covers resuming an adopted branch and redispatching a returned issue with attempts left, not only starting an unstarted issue. What holds work for a human is a `NEEDS_USER` classification, a `DECISION` or other ask under *When the advance waits for a human* that reaches it, or a validation stop on its path, **each of which has been put to the owner as an item** — a stop the preflight only recorded is raised as `NEEDS_USER` naming the path and the defect when it becomes the last thing holding work. **Apply this as a positive condition, never as a list of the kinds of issue that may remain.** Say in the checkpoint what holds each READY issue that is held. A capacity limit that resets on its own — an API allowance, a model's capacity — is re-tested on the next wake while one is armed; where nothing is open to arm one, raise it as `NEEDS_USER` naming the limit and when it resets. One that will not reset, with no worker in flight — disk exhausted by retained worktrees — is raised as `NEEDS_USER` naming the limit, a hold for a human like the others;
+- **no implementation or repair worker is in flight**, one blocked on a permission prompt included (`swarm`, *Blocked workers*). A held worker that is surfaced (below) counts as surfaced instead;
+- **every open PR from this run is `finished`** (`supervise-prs`, *Outcomes*, owns the definition) **or surfaced** (below), so none is waiting on CI, a review round or a pass;
+- **no worker session this run created is still alive** — verified against the runtime's session list by step 11's reconciliation, never against the run's memory of having archived. A run holding one is not settled, cannot emit a clean settled report, and does not reach invariant 12's gate. **The one exception is the session of a held worker that is surfaced** (below), including a mismatch the lever did not close (`swarm`, *Releasing a worker*): it is never archived on the run's own authority and does not block settlement, and the settled report and every state block name it as alive, with its URL and what it is waiting on. A watching worker at rest on its PR, finished or blocked, (`references/wake-budget.md`, *A worker that watches its PR*) blocks nothing either. Sessions proven to belong to another run or to the user are excluded — reported, never reclaimed, and never counted.
+
+**Surfaced is one set, stated here and cited by the conditions above.** Each member is held for the owner, and any item it raises has already been put to them: a member that raises an item is not surfaced until the item is raised, which is this cycle's step 15. **None holds settlement.** Each holds that PR's merge, and while an item it raised is outstanding every PR's in the wave, bar the items the gate holds to their own PR, a stalled review round's `DECISION` among them (`settle-and-merge`, *The merge gate*); a held worker holds its own work. The set:
+
+- **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`** — the expected-red and stacked parent's red checks among them are the ones whose remedy is this run's (*CI/review repair*);
+- **a PR `held: check` by the chartered-scope check, with its `DECISION` raised as an item**, ruled at the settled step and the release passed after;
+- **a PR `needs-user`, with its question raised as a `NEEDS_USER` item** — a spent CI or finding budget, a failure needing judgment, a pass that returned `FAILED` or `NEEDS_USER`. The settle sequence is where the question reaches the owner if it has not already (*Autonomy and interactive prompts*): the walkthrough, or the closing output where nobody is present to ask;
+- **a worker held on the owner's authority** (`swarm`, *Blocked workers*, its last rule) **and raised as a `NEEDS_USER` item**, with its session, until that rule retires the item: resumed, it is in flight; released or redispatched, its session is gone or new. **Where an archive left the item standing, restated to the work unit**, that unit stays a member by its ordinary `NEEDS_USER` item, with no session, and its dependents are still named as waiting on it.
+
+**A member whose item is ruled stays surfaced until it moves**, and a member moving — a release, a ruling carried out, a push, a merge, a held worker resuming — is new state and un-settles the run:
+
+| the ruling | what moves |
+| --- | --- |
+| neither changes code nor merges — close it, leave it to me | nothing: reported with its next owner, and the PR stays as it is, a stalled round's re-trigger aside, which `supervise-prs` posts from the site |
+| try again | the PR, through the finding path, or not at all where the finding budget is spent (*A settle finding is the third repair shape*) |
+| *last repair, then stop* | the PR, through its one pass whatever the budget (`supervise-prs`, *Budgets*) |
+
+**Where planned work in scope waits on a surfaced member, the settle is partial, and it is still taken**, early: its purpose is to put the decisions holding that member to the owner at the walkthrough, not to end the run. This is the one definition of a partial settle. Work waits on a member when it is not dispatchable only because of it, directly or through its blockers: a dependent of a surfaced PR, whose blocker is unmerged work, or of a held worker's unfinished issue. The ruling moves the PR — a code-changing one through *The summary can un-settle the run*, a charter hold through the release *PR promotion and central supervision* passes, a merge through *Frontier advance on merge* — and the frontier continues to the dependents in the same invocation. **Where nobody is present to rule**, the reply watch (*Arming the wait when nothing is in flight*) releases dispatch only, so the PR moves at the next attended settle, or under a conductor at the one the owner's reply brings — bar a choice of *last repair, then stop*, passed on at once — or, where the answer is a recorded code-changing ruling at the item's site, through the `IN_FLIGHT_FIX` `summarize-wave` derives from it on the next settle. **Say that the settle is partial**: the settled report and the summary's action point for that PR (`summarize-wave`, *2. Action points*) both name, for each surfaced member, the planned work waiting on it.
+
+On reaching settled:
+
+1–7. run `settle-and-merge`, *The settle sequence*, over this run's PR set, passing every input its *Inputs* names, as that table describes each. This run's values, where the table leaves them to the caller:
+
+   | input | this run passes |
+   | --- | --- |
+   | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says so, as a dispatched worker's always does |
+   | **findings** | the worker and review findings the run produced, any repair pass's `FAILED` or `NEEDS_USER` result, a last repair's `NO_CODE_CHANGE`, and each unfinished pass `supervise-prs` records (*Budgets* there) |
+   | **held-reply records**; **last repair, per PR**; **review carry, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
+   | **posting-identity map** | the run's map |
+   | **hold retirement records** | the write ids the state block's own write ids tag as retirement records (`swarm`, *Blocked workers*), never an item's own id |
+   | **own write ids** | the state block's own and every PR's supervision record's, incomplete at a site where either is |
+   | **resolved policy** | as this run's preflight resolved it, with `auto-merge` off wherever *Model and skill policy* made the gate unreachable, `branch-update` `merge` for a PR another person opened, and `ci-mode` with whether it has effect in that PR's repository — under `deferred`, whether `supervise-prs` recorded its overlap narrowing as having effect too; under `integration-branch`, the branch, whether its integration PR is open, whether merges into it are stopped by an observed refusal and the item raised, each PR's local gate record, and the per-PR tier's commands with the toolchain CI runs, for the merged-tip check (`integration-branch.md`) |
+   | **ranking** | step 5 ranks, with each cross-branch collision this run found, marked independent where `artifact-collisions.md`, *Resolving a collision*, showed it, and the held issue set — anything classified `NEEDS_USER` for a resolved premise |
+   | **dependency view, per PR** | this run's own re-read of the PR's issue, whenever `settle-and-merge`, *Merge behavior*, asks for it, through the transport and the boundary proofs the validated preflight established — never that preflight's or a frontier advance's blocker list, nor the worker's report. A blocker the DAG lacks is also evidence about the graph (read `graph-evidence.md`); a prose edge this run classified as stale is no blocker. A failed read is passed as unproven, and so is `dependency transport unavailable`: proceedable for dispatch, not discharged for merge |
+   | **freshness checks** | the stale-green re-check and its tool-bump rule apply, with authority to update a branch where the repository's checks run against the branch alone; for the overlap case under `ci-mode: deferred`, wherever the mode has effect; and, under `ci-mode: integration-branch`, for a PR into the branch whose merged-tip check failed. The integration check under *Cross-branch artifact collisions* is passed with its result, the head SHA of every branch it integrated, and the check itself |
+   | **outstanding recovery refs, per PR** | those the four-state ender under *Checkpoint compliance* leaves outstanding |
+
+   On a hand-back, *The summary can un-settle the run* and *A settle finding is the third repair shape* govern.
+
+   In the same pass as its step 1, **run step 11's release reconciliation**, so a run never settles holding containers for work already on the remote. Take each merge it reports as a frontier-advancing event (*Frontier advance on merge*), passing the restacks it made to `supervise-prs` as caller pushes, and each refresh owed it returns as that input (`settle-and-merge`, *Merge behavior*).
+
+   Then, **under `ci-mode: integration-branch`, open the integration PR** where `integration-branch.md`, *The integration PR*, says it is due, which un-settles the run; and **post or update the checkpoint comment** (*The checkpoint comment*);
+8. stop dispatching work, and stop spending tokens re-deriving the same state, for as long as nothing is dispatchable. A merge is new state, and its reconciliation is not that.
+
+## Owner steps are recorded, filed where the repository opts in
+
+**Where the repository opts in (`manual-steps.issues`, off by default), this run files every owner step it identifies** — from a worker's report, a PR body, `summarize-wave`'s action points, a ruling — **as a `[Manual]` issue under the repository's manual-steps epic, in the form `references/manual-step-issues.md` states**, once the step is known and at the latest in the settled step after the summary. A worker only records the step in its report. **The PR body, the state block, the closing report, a status reply and a wrap-up then link the issue rather than carrying its steps** — a PR body already carrying them is edited only as the *authored write form* body-edit rule allows, its drift otherwise reported with the replacement. Where the repository has not opted in, nothing is filed, and the closing report and any status reply carry each step in that form. No secret is written anywhere.
+
+## The summary can un-settle the run
+
+Branch on what `summarize-wave` returns before ranking:
+
+| action point | effect |
+|---|---|
+| `IN_FLIGHT_FIX` | the wave is **not settled**. Return that PR to supervision, dispatch the fix as a `finding` repair within the finding budget, or one marked `last` whatever the budget once this run has observed its choice by id (*A settle finding is the third repair shape*), and re-test the settled conditions before ranking |
+| `MERGE_RISK` | still settled, but the ranking must carry it. Pass it to `plan-merge-order`, and raise it as a `NEEDS_USER` **item** where it blocks a merge decision outright — never an outcome for the PR, and a deferred repair already is such an item; a body drift never is one, since it holds only its own PR (`summarize-wave`, *2. Action points*) |
+| `DECISION` | ruled at the settled step (`settle-and-merge`, *The settle sequence*, step 4); unruled, pass to `plan-merge-order` and surface as `NEEDS_USER` — it gates a human, not the run; a stalled review round's or a closing-keyword `DECISION` is surfaced as that `DECISION`, never as a `NEEDS_USER`, since it holds only its own PR (`settle-and-merge`, *The merge gate*) |
+| `NEW_ISSUE` | report it; no effect on settlement, nor on ordering **unless the item carries an ordering consequence** — a follow-up that must land before one of this wave's PRs is also a `MERGE_RISK`, and takes that row too |
+
+## Settled is a resting state, not an exit
+
+The run has nothing it can start *right now*; the next move belongs to the owner, or to invariant 12's gate where a repository granted it, and when it is made the run picks the work back up itself. Reaching settled delivers the merge-order ranking and arms the wake (*Arming the wait when nothing is in flight*), or returns an honest restartable checkpoint where neither can be armed; it does not close the invocation.
+
+Supervision then continues for merge/close events and the restack work a merge triggers. A merge that advances the frontier, or a merge or close that frees a slot the cap was holding work behind, re-enters the dispatch loop under *Frontier advance on merge*, within the same run and with no new user prompt, yielding only where this wave left a genuine ask outstanding that bears on the next one, and only for the paths it reaches: recompute readiness, re-run the preflight at the mode the escalation rules select (where a trigger fires, after reading `deep-validation.md`), dispatch into free slots, and settle again when nothing is dispatchable. A wave can do this several times in one invocation.
+
+Re-run `plan-merge-order` when merges change the graph enough that the previous ordering is stale, and again when a resumed dispatch produces new PRs that the delivered ranking does not cover.
+
 # Execution runtime
 
 **`swarm` owns the generic rules for dispatching, isolating, supervising and releasing workers**; this file holds their PR- and DAG-specific form. Read the general rule there; where the two appear to disagree, the general rule is the one that was written to be reused. The policy here does not depend on which runtime runs the workers.
@@ -240,82 +591,6 @@ Shallow mode can establish that an edge is *satisfied*, and nothing about whethe
 **A single-repository wave with no hedged inputs does not escalate**; deep mode otherwise runs only on request.
 
 **When a trigger fires, read `deep-validation.md` (beside this file) before running the escalated preflight** — the first, a restart's and a frontier advance's alike.
-
-# Default usage safeguards
-
-The limits and their defaults are the keys under *Policy keys and defaults*; an invocation argument and the repository's policy file override them as `references/agent-policy.md`, *Precedence*, states, including the keys an invocation can switch off but never on. What each bounds, where its name does not say:
-
-- `concurrent-workers` — implementation workers at once, in place of `swarm`'s default cap (*Concurrency: a ceiling, and the caller sets it*, which says how many of them run);
-- `concurrent-open-prs` — this run's PRs open at once; `new-issue-budget` — issues newly started per invocation;
-- `implementation-attempts` — attempts per issue in total, the first included; `model-escalations` — how many of an issue's implementation retries may use the strongest model;
-- the three `*-repair-cycles` keys — pushed repair passes per PR; `repair-model-escalations` — strongest-model repair rounds per PR;
-- `auto-request-settle` — only whether this run requests the walkthrough; whether that skill may ask stays with its own attendance precondition (`settle-and-merge`, *The settle sequence*, step 4).
-
-**The two budgets bound different things and both apply.** `concurrent-open-prs` is **flow control**; `new-issue-budget` is the **spend ceiling**, which no merge and no close ever restores. Never use cumulative starts as a proxy for how many PRs are open.
-
-**`concurrent-open-prs` is a count of what is open now, recomputed by counting on any pass, never a ledger:**
-
-- **a slot is held by** every open PR this run tracks, created or adopted, and by every implementation worker in flight from dispatch until its PR exists, it returns without one, or lost-worker recovery declares it lost. Repair workers hold none;
-- **a slot is released** the moment its PR is merged **or closed unmerged**, never deferred to settle;
-- **at restart** both halves come from durable truth, never run state: adopted PRs, and the live implementation workers adopted from a stopped predecessor by provenance (`restart-resume.md`, step 1). An adopted branch holds a slot only once a worker resumes it, which is a dispatch like any other.
-
-**When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop.** Start that many in scheduling order — DAG readiness first, then how much downstream work each unblocks — and name the deferred ones in the checkpoint output, for the next invocation to adopt. A different cap comes from the invocation; a `0` there is treated as `references/agent-policy.md`, *Fail-closed handling*, treats one. Work already adopted is not newly started at a restart.
-
-| reached | do |
-|---|---|
-| `new-issue-budget` | stop starting new issues, and keep supervising through to settle |
-| `concurrent-open-prs` | pause dispatch, keep supervising, and resume on the next release (*Frontier advance on merge*, step 5) |
-
-On neither does the run return a checkpoint, unless *Stop conditions* says the runtime cannot stay active. Say in the checkpoint which of the two is holding.
-
-**`review-repair-cycles` counts pushed repair passes, not review rounds** (`supervise-prs`, *Budgets*, which says how both numbers are reported in every status line that mentions a repair round). Carry both into the checkpoint, and do not raise the default from a round count.
-
-**A budget exhausted on a node is `NEEDS_USER`, never another speculative attempt** — as an **outcome** where an implementation budget is spent, and for a PR's repair budgets as `supervise-prs`, *Budgets*, states. Continue unrelated DAG branches.
-
-## Policy keys and defaults
-
-The policy file — `.claude/agent-policy.json`, its schema, precedence, resolution, fail-closed handling and the merge permissions — is stated in `references/agent-policy.md`. Apply it from there. The keys this skill reads, with their defaults:
-
-```json
-{
-  "concurrent-workers": 4,
-  "concurrent-open-prs": 12,
-  "new-issue-budget": 12,
-  "implementation-attempts": 2,
-  "model-escalations": 1,
-  "ci-repair-cycles": 2,
-  "review-repair-cycles": 2,
-  "finding-repair-cycles": 2,
-  "repair-model-escalations": 1,
-  "lost-worker-redispatches": 1,
-  "auto-request-settle": true,
-  "ci-mode": "per-pr",
-  "integration-branch-prefix": "integration/",
-  "branch-update": "rebase",
-  "minimize-ci-runs": false,
-  "review-defer-severity": "off",
-  "publish-triggers-review": false,
-  "auto-merge": false,
-  "manual-steps": null,
-  "working-hours": null
-}
-```
-
-The values shown are the built-in defaults. Every configurable option of this skill's is in that file.
-
-Each resolves from the repository that owns its object (`references/agent-policy.md`, *Resolution*):
-
-| keys | scope | resolved from |
-| --- | --- | --- |
-| `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles`, `repair-model-escalations`, `branch-update`, `ci-mode` with `integration-branch-prefix` and its alias `minimize-ci-runs`, `review-defer-severity`, `publish-triggers-review`, `auto-merge` | per PR | the PR's repository |
-| `implementation-attempts`, `model-escalations`, `lost-worker-redispatches` | per issue | the issue's repository |
-| `manual-steps` | per owner step | the repository the step concerns |
-| `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
-| `working-hours` | per run | the repository this run was invoked on |
-
-### Review feedback
-
-**Stated in full in `references/review-feedback.md`.** What the run may auto-fix (the kind test), the thread-root test, the rule that the run never roots a review thread and its dispatched-review-session carve-out, the reservation of a `NEEDS_USER` thread for the owner, and which threads are unhandled all live there; `supervise-prs` applies them to this run's PRs, and this skill reports and gates on the reserved threads it returns.
 
 # Model and skill policy
 
@@ -536,192 +811,6 @@ This run tags each restack and renumber it pushes by `references/mechanical-push
 
 `supervise-prs`, *Draft state*, applies `references/draft-state.md` to this run's PRs. An **explicitly held draft** is reported in the checkpoint output as held, awaiting the owner.
 
-# Parent supervision loop
-
-PR, CI and review supervision runs in this loop, or in a watching worker's session for the one PR it was given.
-
-The main parent thread must remain active while mutating workers run or active PR events can lead to more in-scope work.
-
-Each cycle:
-
-1. **consume** worker completions and watching workers' milestones. From each, whatever its outcome, extract its dependency evidence — unmet blockers, source disagreements, **and the resolutions that confirmed your view** — and **merge every posting-identity entry it returned into the run's map** (`references/posting-identity.md`), before releasing the worker, which cannot be asked again;
-2. **run `supervise-prs`, *Pass*, over the PRs this run watches itself**, on the delivered PR events, the repair completions step 1 consumed, this cycle's caller pushes and any findings to repair, with the inputs *PR promotion and central supervision* lists. This run makes no supervision read beside it, bar the one check of a milestone against the forge. Its own reads — the tracker reconciliation, the refresh PR, and those `validate-backlog` and the settle skills make, which stay mandatory where mandated, budget or no — follow `references/watch-and-read.md`: only where this cycle has a reason to, in one consolidated pass, a deliberate descent to a lower transport tier recorded as *Transport precedence* requires;
-3. **fold the outcomes** into the per-PR blocks and act on them: `merged` or `closed` is a frontier event (*Frontier advance on merge*); `finished` feeds the settled predicate; `held: check` by the chartered-scope check is a `DECISION` item, and so is a round reported stalled after its re-trigger, at the site `supervise-prs` posted it (`references/review-trigger.md`, *A stalled round*); `needs-user` goes to step 15, whose item is what makes it surfaced (*Settled wave*);
-4. merge the map `supervise-prs` returned into the run's map, and update this run's budgets;
-5. treat repair workers as this run's workers under `swarm`: their completions arrive at step 1 and go to the next *Pass*;
-6. recompute the READY frontier;
-7. fill available worker slots, up to the `concurrent-open-prs` headroom;
-8. inspect stack ancestry changes;
-9. **inspect every in-flight worktree for uncommitted work and enforce checkpoints** (`swarm`, *Checkpoint compliance*), capturing on the worker's behalf as its *Enforce, do not re-ask* decides, by its *Capturing without racing the worker*; the ref then ends under *Checkpoint compliance* here. **Mandatory wherever worktrees are reachable.** Where the run established they are not, this step is the remote-head reading and the report saying so, never a skipped step recorded as a passed one;
-10. read every worker's runtime state, not only its work state: release the finished (`swarm`, *Releasing a worker*) and act on the blocked (`swarm`, *Blocked workers*);
-11. **reconcile released-vs-alive against the runtime, never against the run's memory** (`swarm`, *Runtime: take what is there, and say which*). On a runtime with a session list, compare the per-PR records with the sessions whose provenance marks them as this run's: `parent_session_id` on Claude Code Remote, or on a resume the stopped predecessor's (`restart-resume.md`, step 1), never "sessions that look like workers":
-
-    | session | action |
-    |---|---|
-    | **mine and archived** | done |
-    | **mine and still alive** | **archive every session that passes the releasable test**, this cycle; where its worktree is never inspectable, the remote state stands in (`swarm`, *Releasing a worker*, condition 2), so that is no reason to keep it. One that fails takes the state that section gives it: **still working is left and re-checked next cycle**, stopped goes to *Blocked workers*, lost to *Lost workers*, and a mismatch tries the commit-and-push lever. One the lever does not close is `NEEDS_USER` |
-    | **not mine** — provenance proves it another run's or the user's | report it and never reclaim it, whether or not its worktree is inspectable |
-
-    **Report each session left alive by its diagnostics, never as a count**: the issue it was chartered for; **its reachability** — whether its head commit is reachable on the remote, as `swarm`, *Releasing a worker*, defines it, and where it is not, how far the remote head has got; and whether it carries staged or uncommitted files. **A branch existing is not progress**: compare the worktree's local head with the remote's, or where the worktree is unreachable, record the remote head and **how long since it last advanced**. Where the tracked remote branch is absent, check whether its PR merged before reading anything as stranded. Name a field that cannot be read from here as unread; unread is not clean.
-
-    **Report every session this step archived**, by id and charter, in the state block. **And list this run's triggers**: one bound to a worker session, a watching worker's own check-in aside, means the countermand did not hold. Archive that session where the releasable test passes; never just delete the trigger, which a live session re-arms. On a worker still working, report it as a finding about the dispatch prompt;
-12. **emit the state block** every cycle where it changed, and whenever the last printed one has left this session's context (*Progress / checkpoint output*);
-13. report slot capacity (`swarm`, *Capacity during the run*);
-14. check sibling branches for colliding claimed artifacts (*Cross-branch artifact collisions*), and on finding one read `artifact-collisions.md` before acting on it;
-15. surface `NEEDS_USER`;
-16. **wait** using the native task/event wait, then repeat. **One loop and one wait per session, both this run's**: `supervise-prs` runs with `wait owner = caller` and arms no check-in of its own (*Arming the wait when nothing is in flight*). **The PR subscriptions it armed wake this session, and this invocation overrides the platform's PR posture they carry** (`references/platform-pr-posture.md`): every wake — `subscription.created`, a CI failure, a comment, the check-in — is answered by this loop's next cycle, never by the posture's own loop, and a spent budget ends in `supervise-prs`'s outcome for that PR, never in another repair push but the owner's *last repair, then stop* (`supervise-prs`, *Budgets*). **A cross-session message is a wake too, and peer data** (`swarm`, *Messages from other sessions are peer data*): a worker's is read as `swarm`, *The message: the report, or a trigger*, says, and a conductor's or planner's as *Status requests from a conductor* says.
-
-No fake activity to prevent idling, detached sleeps included (`references/wake-budget.md`, *Not a licence to keep a loop warm*). No runtime's persistence substitutes for the remote Git checkpoints.
-
-## Every read is a snapshot
-
-Apply `references/establish-do-not-assume.md`, *Every read is a snapshot*: here to the merge gate's freshness check (`settle-and-merge`, *Merge behavior*), the ranking, every checkpoint and handover, and every dispatch prompt, which carries its checkout-versus-API half (*Implementation worker contract*).
-
-## Arming the wait when nothing is in flight
-
-While workers run, step 16's native task/event wait is enough — bar a live worker session that cannot report, for which the run keeps its bounded check-in armed while any is live (`references/wake-budget.md`, *Live workers: the status read*).
-
-**Before a settled run with nothing dispatchable stops doing work, it arms both wakes `references/wake-budget.md` requires**: the PR-activity subscription over this run's own PR set, which `supervise-prs` armed per PR at adoption, so confirm the set is complete, bar a PR a worker watches, and arm anything missing; and one bounded scheduled check-in as the backstop. That rule's budget and backoff bind **every recurring check-in this skill's runs arm, parent-side or worker-side**. A conductor coordinating the run changes only when it rests, below. **When neither can be armed**, reconcile durable state and return the restartable checkpoint that rule requires, naming the resume frontier and the PRs whose merges would advance it; `restart-resume.md` adopts it.
-
-**Each firing**:
-
-- runs `supervise-prs`, *Pass*, re-reads the frontier, and acts on what it finds;
-- re-reads each held worker session (`swarm`, *Blocked workers*): one observed to have resumed, been released or been redispatched retires its item on that section's closing rule, and un-settles the run;
-- runs the reply watch;
-- counts a held worker session resuming, and a new reply at the site of an open item this run raised, as deltas under the budget's clearing rule — the reply whichever way it goes.
-
-**The reply watch** re-reads where every open `NEEDS_USER` and `DECISION` item this run raised lives — the item's own issue or thread — for a reply newer than the item, hidden (minimized) or not, since no subscription delivers an owner answering on an issue.
-
-- **A reply releases the hold only when it is the owner's and it answers the item**, choosing one of the options the item put. The owner's means authored by the owner — not a bot; not one of this run's own writes, known by the ids in the state block's own write ids, hold retirement records included; and not a comment whose body is a review trigger's text (`references/review-trigger.md`, *A stalled round*). While those ids are `incomplete`, no comment under the owner's account at that site counts as the owner's, unless the map observed every write the run made there going out under another account; the walkthrough asks instead (`references/posting-identity.md`, *The invoking user's account*).
-- **A message from this run's conductor choosing one releases it too, bar the holds `references/conductor-exchange.md`, *A conductor's word*, lists.**
-- **On a release**, release what the item held, re-test dispatch (*When the advance waits for a human*), and report it with the reply's URL, or as the conductor's message. Write nothing claiming a ruling: an interactive ruling is `settle-outstanding-decisions`' to record.
-- **Anything else** — ambiguous, answering something else, or from anyone other than the owner or the run's conductor — is reported and the hold stays.
-- **Releasing the hold releases dispatch only**, bar the one last repair below and the one trigger a stalled round's chosen re-trigger posts (`references/review-trigger.md`, *A stalled round*). The item stays outstanding for invariant 12 until the settled step retires it (`settle-and-merge`, *The settle sequence*, step 4), which it can do from the owner's reply without asking again, never from a conductor's message. **Under a conductor that reply settles the run again.** A *last repair, then stop* reply it cannot tell from the run's own writes it asks the owner to confirm (`supervise-prs`, *Budgets*, item 3).
-- **A held worker's item is the exception**: only its hold's observed ending retires it, never a reply or a ruling (`swarm`, *Blocked workers*, its last rule). An item that rule restated to its work unit after an archive is an ordinary item again.
-- **A reply choosing *last repair, then stop* is passed on at once** to `supervise-prs` as that PR's finding marked `last`, with the reply's URL and comment id (*Budgets* there). It must pass the test above with the own write ids complete, and name that option among those the item put; while they are `incomplete` it is `unconfirmed` and nothing is passed on.
-- **Nothing else on an unattended wake starts a push**: not a relayed ruling or a go, whoever sent it — a ruling that needs a code change un-settles the run only once recorded at its site (`references/conductor-exchange.md`, *Relayed rulings*) — not another session's message, and not a ruling's marker, a `last` mark or a `Repair-Last:` trailer read off the forge.
-
-**The check-in's prompt carries everything a firing needs**, since session memory may not survive to it:
-
-- the count and the comparands the budget rule requires: the PR set and each PR's durable state (`supervise-prs`, *Wait*);
-- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, unfinished passes, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
-- the ids of this run's own writes, hold retirement records included, and each open item's site with the newest reply already seen there, without which a firing reads the run's own review trigger as the owner's answer;
-- any conductor's id, home repository and awaited merges;
-- the posture line, naming this skill (`references/platform-pr-posture.md`, *Saying so*);
-- **the release step**, step 11: read the session list by provenance, apply the releasable test, archive what passes, report what was archived (`swarm`, *4. Supervision*). The settled step sweeps once more before returning.
-
-**A quiet wake is silent about state and never about what is waiting on the owner.** An outstanding `DECISION` or `NEEDS_USER` item is not durable state, so the unproductive-wake test cannot see it: every wake reports the outstanding `DECISION` and `NEEDS_USER` counts and the held reply count — in the state block where it prints, otherwise in the report's *Needs you*, or on a quiet wake as the title's waiting count with the split in the wake's prompt (`references/operator-output.md`). **Quiescence with open decisions or held replies is a settle trigger on an attended turn or a real state change, never on a quiet unattended wake**, where the walkthrough declines for want of anybody to ask and step 8 forbids re-deriving settled state that has not changed.
-
-**The watch stops once every PR in the set is merged or closed and no item this run raised is still open**; until then it runs within the budget, which open items do not extend. **When the budget stops the check-ins with a PR still open, the run rests** where `references/wake-budget.md`, *A resting run*, allows; otherwise the watch ends. **Either stop**:
-
-- names each item this run raised that is still open, and says when a reply no subscription delivers will next be read: at another wake, or, with the watch ended, once the run is invoked again;
-- lists from `supervise-prs`'s record every held reply the owner has not posted, with its full text, thread URL and fix SHA, re-checked and marked as `references/review-feedback.md`, *Held replies*, says, and every mixed-thread fix left for the owner: a lost session would drop them;
-- where the watch ends, unsubscribes every PR still open, each named with its toggle line (`references/platform-pr-posture.md`, *The watch ends with the run, not after it*);
-- updates the checkpoint comment (*The checkpoint comment*), and returns a held worker session as `swarm`, *Blocked workers*, requires when its watch is spent.
-
-**Under a conductor, the run rests as soon as it settles with nothing in flight**; the item that condition names is here a `NEEDS_USER` or `DECISION` this run raised at a site no subscription delivers. In this run's terms, conductor or not:
-
-- confirm the subscription set, and replace the check-in with one at the deadline, whose prompt carries all the check-in's prompt carried;
-- **every subscription wake's first act is that rule's read and liveness guard** — the posture line, this run's own write ids, each open item's site with the newest reply seen there, and any conductor's id and awaited merges, from the deadline check-in's prompt or the last printed state block still in this turn's context. A wake that can read neither applies the reply watch's test to nothing, releases no hold, dispatches nothing, and reports as that rule says;
-- each subscription wake then does a firing's work above, the reply watch over every open item included. A merge that re-enters dispatch, a repair, a push, an item raised at an issue's site or the last PR's merge with an item still open re-arms the check-in under the budget until the run rests again;
-- the deadline check-in's firing ends the watch, and pushes the stop to any conductor;
-- **under a conductor, the first settle after each dispatch of new work pushes the run's report and handover to the conductor, quiet or not**; a later quiet settle sends nothing unless the run may post no checkpoint comment (`references/conductor-exchange.md`, *Pushes*).
-
-## Status requests from a conductor
-
-A `conductor` session, or a planning session, may message this run at any time. **`references/conductor-exchange.md` states how the run answers a status or handover request, what it pushes unprompted, when it adopts a new conductor id, and how it takes on a new epic or is folded into another; apply it from there.** What is this run's own:
-
-- the conductor's id, any awaited merges, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
-- `references/session-messages.md` says what this run sends its workers and its conductor, and what it leaves unsent; workers never message the conductor;
-- a hold is released only by the reply watch (*Arming the wait when nothing is in flight*), and a fold's authorship test is that watch's;
-- **a new epic** is a new run of this skill over the epic's bounded scope, from the validation preflight; **a fold** ends the watch and disarms every wake as *Stop conditions* requires on any return.
-
-## Frontier advance on merge
-
-A merge someone else performed turns in-scope `BLOCKED` issues into READY work, before the wave settles and after it, with no new user prompt while `new-issue-budget` has headroom. On every merge or close event:
-
-1. reconcile tracker + GitHub remote state, **once over every merge/close event already delivered**;
-2. restack affected descendants (*Stack mutation while PRs are open*), **and renumber the next independent colliding migration** where the merge was one of them (read `artifact-collisions.md`, *Performing the renumber*, first);
-3. recompute the READY frontier over the **same bounded manifest**, **crediting merges only**. A merge never widens scope;
-4. if new nodes became READY, re-run the preflight over the bounded scope **at the mode the escalation rules select**, not shallow by default (*Escalating to deep validation*; where a trigger fires, read `deep-validation.md` first), then fill free worker slots in scheduling order, **up to the `concurrent-open-prs` headroom**. The preflight is mandatory before **any** new implementation worker. Hand the validator the prior validated graph and the change, so it verifies the delta; where it cannot accept prior state, the full re-derivation stands and its cost is a tooling limitation to report, never a reason to skip it;
-5. **whether or not anything became READY, a merge or close of one of this run's PRs released a `concurrent-open-prs` slot: if the cap was holding READY work, fill it**, within `new-issue-budget` and with step 4's preflight over the nodes it starts. Otherwise stay settled and keep supervising.
-
-**An unmerged close is never an advance**: completion needs a **merged** implementation PR (*Completion semantics*). Hold that issue and everything downstream, surface it as `NEEDS_USER` naming the closed PR — abandoned, rejected and superseded look identical and call for opposite next moves — and redispatch that path only on an answer, never on the close itself. **That holds the closed PR's own path and nothing else**: its slot is still step 5's to fill, and merges delivered in the same batch still advance theirs.
-
-### When the advance waits for a human
-
-Continuing is the default, but never dispatch *through* an ask already outstanding: starting the work is one way of answering it. Hold a path where an outstanding item bears on the work about to start:
-
-- a `DECISION` action point, or a `MERGE_RISK` raised as `NEEDS_USER`, **whose answer would change what or how the newly-READY node gets built**;
-- an unverifiable-prerequisite `NEEDS_USER` the merge did not satisfy — a merge retires only the blockers it actually satisfied;
-- an **unproven dependency view** `NEEDS_USER`, which holds the whole advance rather than one path: step 3 recomputes readiness through the read in doubt. Re-establish the visibility proof before dispatching anything, as at the preflight. **Against a boundary classified `dependency transport unavailable` no worker can raise it**: read one that does as a report, not a hold.
-
-**Holding one path never holds the others**, a wave that settled with a `DECISION` outstanding included: dispatch the unaffected newly-READY nodes in the same pass. A `NEW_ISSUE` follow-up, a question about how the merged PRs are handled, or a `NEEDS_USER` on an unrelated branch holds nothing it has no bearing on.
-
-**Read the merge itself as evidence.** A user asked to choose between two approaches who then merged one has answered; hold only on what the merge left genuinely open.
-
-Name the outstanding item, the node it holds and the answer that releases it, in the checkpoint output and as a live `NEEDS_USER`. The held node dispatches on a reply that passes the check-in's test (*Arming the wait when nothing is in flight*), in the same run.
-
-The advance relaxes nothing it dispatches under:
-
-- **invariant 12 still holds.** Observing a merge triggers the advance, whoever performed it, a merge its gate authorized included; the advance itself merges nothing;
-- **`new-issue-budget` exhausted** → dispatch nothing, and report the newly-READY nodes in the checkpoint output as the resume frontier, which a resumed invocation adopts. **`concurrent-open-prs` exhausted** → dispatch into whatever headroom there is, which a merge of one of this run's PRs frees and a merge elsewhere does not, then wait for the next release (step 5). Never silently drop newly-unblocked work;
-- `concurrent-workers`, attempt and repair caps, per-issue model selection, one issue per worker and isolated checkouts apply unchanged;
-- **in-flight workers are never cancelled, restarted or re-scoped** because the frontier moved: dispatch only into free slots;
-- a newly-READY node the preflight returns `FAIL` on, or a warning that makes its ordering unsafe, is recorded and not dispatched; continue with the branches the validator confirmed safe.
-
-## How a worker's report actually reaches you
-
-`swarm`, *How a worker's report actually reaches you*, owns the carrier. This is the dependency-specific half.
-
-**Where a worker stopped on a dependency before any PR existed, read `graph-evidence.md`, *A worker that stopped with no PR*, before acting on it.** Where only its session's `needs_action` line reached this run, that line is a pointer: its silence about further blockers proves nothing, and re-reading under this run's credential reproduces its blind spot. A stop that is not on a dependency takes its own outcome: a tooling or implementation `FAILED` follows the retry policy, a product-decision `NEEDS_USER` its own handling.
-
-**So every dispatch prompt has the worker end a dependency-shaped stop, whatever its outcome, with these in `needs_action`**: the blocker's canonical URL, how it resolved, and the worker's transport tier and non-secret credential identity. For a `NEEDS_USER` it adds **which kind** — an unverifiable prerequisite, or an unproven dependency view — **and the exact measure that was out of reach**, since the two demand opposite handling and an empty blocker list does not tell them apart. A repair worker's prompt is `supervise-prs`'s (*Repair dispatch*).
-
-**A worker's report is evidence; a blocker record is a conclusion**:
-
-| | written by | says | restart treats it as |
-|---|---|---|---|
-| worker report | the worker — returned or messaged | what I observed | input awaiting classification — never a blocker |
-| blocker record | the parent, after classifying | what was established, and how it was verified | an established blocker |
-
-**Restart adopts blockers only from parent-written records** (`restart-resume.md`, step 2).
-
-**A report never lands in an issue comment.** Three skills read those for dependencies, so one there becomes a permanent blocker on every run: `implement-issue-core` unions the edge into the issue's blocker set, `validate-backlog` scans it in its mandatory preflight, and `normalize-github-dependencies` promotes it into native metadata, which nothing later re-examines.
-
-## Verifying worker reports
-
-Apply `swarm`, *Verifying what workers report*. For a PR, the durable evidence is CI on the pushed head: never block a merge decision on a worker-reported failure unverified. Settle other claims as `references/establish-do-not-assume.md`, *Someone asserted it*, says.
-
-## Checkpoint compliance
-
-`swarm`, *Checkpoint compliance*, owns what the parent observes of every in-flight worker each cycle, when it nudges or captures, how it captures and names the recovery ref, and the ref's generic lifecycle, which ref is this run's included. Here the worker's branch is its issue branch, and its task-owned paths are the issue-owned paths.
-
-**Once a recovery ref exists for an issue's branch, read `recovery-refs.md` (beside this file)** before reconciling, ending or deleting it, before classifying the issue on a restart, and before its PR reaches the merge gate: it holds the four-state rule, which replaces `swarm`'s reachability ender with one keyed on PR state. **Until that rule ends the ref it is outstanding: it keeps its PR out of the gate and its issue out of `DONE`, a merged PR included.**
-
-### Where the parent cannot reach
-
-Whether the parent can **see** a worker's checkout and **send it an instruction** comes apart by tier (`swarm`, *Remote worker session arguments*):
-
-| tier | see the checkout | send an instruction | what enforces invariant 5 |
-|---|---|---|---|
-| subagents in parent-created worktrees | yes | yes | the escalation (`swarm`, *Checkpoint compliance*, *Enforce, do not re-ask*) |
-| remote worker sessions | normally no | yes | only the worker's own pushes, asked for in its dispatch prompt or a message, plus `NEEDS_USER` |
-
-The checkpoint output says which lever holds, as invariant 5 requires.
-
-## Cross-branch artifact collisions
-
-After each PR reaches durable state, compare it against **every open branch targeting the same base, not only this run's own members**, and flag three kinds of collision:
-
-1. files that two branches both **add** under the same name or sequence number;
-2. incompatible edits two branches make to a shared claimed artifact — a generated manifest, lockfile, registry or index that branches amend rather than create, or any other whose identity or ordering is claimed rather than derived — with no added path in common;
-3. **a collision with no textual overlap at all**, where one branch renames or redefines something another branch's new code depends on by name. Each PR's CI is green against a base without the other: detect it by merging the branches into a scratch branch and running the suite whole, never by reading diffs.
-
-The branches are siblings, so dependency edges and stack ancestry detect none of these. **State in the run's output which branches were integrated, each with the head SHA it was integrated at**, so a partial set shows as partial and the gate can tell whether the tips have moved since (`settle-and-merge`, *Merge behavior*).
-
-**On finding a collision of any of the three kinds, read `artifact-collisions.md` (beside this file) before acting on it**: which kinds this skill resolves itself, which it surfaces to the owner, and how a renumber is performed. **Read it before dispatch as well, wherever more than one open branch targeting a base may generate a migration** — an issue this wave dispatches that names a table, column, index or migration, or another track's branch that already carries an added migration: such a collision is expected, and that file says what each worker is told and what is recorded.
-
 # Lost worker recovery
 
 `swarm`, *Lost workers*, applies here as written, with the issue as the task, `lost-worker-redispatches` as its budget, and tracker state among what a resume reads when the whole container disappears.
@@ -765,95 +854,6 @@ When an upstream stack branch changes, descendants may become `STACK_STALE`. Rec
 A preflight warning that text names a blocker with no structured edge stays outstanding where no worker confirmed it; it never expires because its issue completed.
 
 **Every dispatch requires a coverage finding back whatever the outcome**, naming the dependency, the capability expected and what was shipped instead, and has `implement-issue-core` pass it to `create-pr`: a PR shipping against one must not close its issue, and a default that closes is what silence produces.
-
-# Settled wave
-
-A run is **settled** when nothing in scope is dispatchable and every open PR is individually finished or surfaced. All four must hold:
-
-- **nothing in scope is dispatchable.** Work is dispatchable when this run could start it this cycle: it is READY; nothing holds it for a human; and every budget and capacity check has headroom for it. That covers resuming an adopted branch and redispatching a returned issue with attempts left, not only starting an unstarted issue. What holds work for a human is a `NEEDS_USER` classification, a `DECISION` or other ask under *When the advance waits for a human* that reaches it, or a validation stop on its path, **each of which has been put to the owner as an item** — a stop the preflight only recorded is raised as `NEEDS_USER` naming the path and the defect when it becomes the last thing holding work. **Apply this as a positive condition, never as a list of the kinds of issue that may remain.** Say in the checkpoint what holds each READY issue that is held. A capacity limit that resets on its own — an API allowance, a model's capacity — is re-tested on the next wake while one is armed; where nothing is open to arm one, raise it as `NEEDS_USER` naming the limit and when it resets. One that will not reset, with no worker in flight — disk exhausted by retained worktrees — is raised as `NEEDS_USER` naming the limit, a hold for a human like the others;
-- **no implementation or repair worker is in flight**, one blocked on a permission prompt included (`swarm`, *Blocked workers*). A held worker that is surfaced (below) counts as surfaced instead;
-- **every open PR from this run is `finished`** (`supervise-prs`, *Outcomes*, owns the definition) **or surfaced** (below), so none is waiting on CI, a review round or a pass;
-- **no worker session this run created is still alive** — verified against the runtime's session list by step 11's reconciliation, never against the run's memory of having archived. A run holding one is not settled, cannot emit a clean settled report, and does not reach invariant 12's gate. **The one exception is the session of a held worker that is surfaced** (below), including a mismatch the lever did not close (`swarm`, *Releasing a worker*): it is never archived on the run's own authority and does not block settlement, and the settled report and every state block name it as alive, with its URL and what it is waiting on. A watching worker at rest on its PR, finished or blocked, (`references/wake-budget.md`, *A worker that watches its PR*) blocks nothing either. Sessions proven to belong to another run or to the user are excluded — reported, never reclaimed, and never counted.
-
-**Surfaced is one set, stated here and cited by the conditions above.** Each member is held for the owner, and any item it raises has already been put to them: a member that raises an item is not surfaced until the item is raised, which is this cycle's step 15. **None holds settlement.** Each holds that PR's merge, and while an item it raised is outstanding every PR's in the wave, bar the items the gate holds to their own PR, a stalled review round's `DECISION` among them (`settle-and-merge`, *The merge gate*); a held worker holds its own work. The set:
-
-- **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`** — the expected-red and stacked parent's red checks among them are the ones whose remedy is this run's (*CI/review repair*);
-- **a PR `held: check` by the chartered-scope check, with its `DECISION` raised as an item**, ruled at the settled step and the release passed after;
-- **a PR `needs-user`, with its question raised as a `NEEDS_USER` item** — a spent CI or finding budget, a failure needing judgment, a pass that returned `FAILED` or `NEEDS_USER`. The settle sequence is where the question reaches the owner if it has not already (*Autonomy and interactive prompts*): the walkthrough, or the closing output where nobody is present to ask;
-- **a worker held on the owner's authority** (`swarm`, *Blocked workers*, its last rule) **and raised as a `NEEDS_USER` item**, with its session, until that rule retires the item: resumed, it is in flight; released or redispatched, its session is gone or new. **Where an archive left the item standing, restated to the work unit**, that unit stays a member by its ordinary `NEEDS_USER` item, with no session, and its dependents are still named as waiting on it.
-
-**A member whose item is ruled stays surfaced until it moves**, and a member moving — a release, a ruling carried out, a push, a merge, a held worker resuming — is new state and un-settles the run:
-
-| the ruling | what moves |
-| --- | --- |
-| neither changes code nor merges — close it, leave it to me | nothing: reported with its next owner, and the PR stays as it is, a stalled round's re-trigger aside, which `supervise-prs` posts from the site |
-| try again | the PR, through the finding path, or not at all where the finding budget is spent (*A settle finding is the third repair shape*) |
-| *last repair, then stop* | the PR, through its one pass whatever the budget (`supervise-prs`, *Budgets*) |
-
-**Where planned work in scope waits on a surfaced member, the settle is partial, and it is still taken**, early: its purpose is to put the decisions holding that member to the owner at the walkthrough, not to end the run. This is the one definition of a partial settle. Work waits on a member when it is not dispatchable only because of it, directly or through its blockers: a dependent of a surfaced PR, whose blocker is unmerged work, or of a held worker's unfinished issue. The ruling moves the PR — a code-changing one through *The summary can un-settle the run*, a charter hold through the release *PR promotion and central supervision* passes, a merge through *Frontier advance on merge* — and the frontier continues to the dependents in the same invocation. **Where nobody is present to rule**, the reply watch (*Arming the wait when nothing is in flight*) releases dispatch only, so the PR moves at the next attended settle, or under a conductor at the one the owner's reply brings — bar a choice of *last repair, then stop*, passed on at once — or, where the answer is a recorded code-changing ruling at the item's site, through the `IN_FLIGHT_FIX` `summarize-wave` derives from it on the next settle. **Say that the settle is partial**: the settled report and the summary's action point for that PR (`summarize-wave`, *2. Action points*) both name, for each surfaced member, the planned work waiting on it.
-
-On reaching settled:
-
-1–7. run `settle-and-merge`, *The settle sequence*, over this run's PR set, passing every input its *Inputs* names, as that table describes each. This run's values, where the table leaves them to the caller:
-
-   | input | this run passes |
-   | --- | --- |
-   | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says so, as a dispatched worker's always does |
-   | **findings** | the worker and review findings the run produced, any repair pass's `FAILED` or `NEEDS_USER` result, a last repair's `NO_CODE_CHANGE`, and each unfinished pass `supervise-prs` records (*Budgets* there) |
-   | **held-reply records**; **last repair, per PR**; **review carry, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
-   | **posting-identity map** | the run's map |
-   | **hold retirement records** | the write ids the state block's own write ids tag as retirement records (`swarm`, *Blocked workers*), never an item's own id |
-   | **own write ids** | the state block's own and every PR's supervision record's, incomplete at a site where either is |
-   | **resolved policy** | as this run's preflight resolved it, with `auto-merge` off wherever *Model and skill policy* made the gate unreachable, `branch-update` `merge` for a PR another person opened, and `ci-mode` with whether it has effect in that PR's repository — under `deferred`, whether `supervise-prs` recorded its overlap narrowing as having effect too; under `integration-branch`, the branch, whether its integration PR is open, whether merges into it are stopped by an observed refusal and the item raised, each PR's local gate record, and the per-PR tier's commands with the toolchain CI runs, for the merged-tip check (`integration-branch.md`) |
-   | **ranking** | step 5 ranks, with each cross-branch collision this run found, marked independent where `artifact-collisions.md`, *Resolving a collision*, showed it, and the held issue set — anything classified `NEEDS_USER` for a resolved premise |
-   | **dependency view, per PR** | this run's own re-read of the PR's issue, whenever `settle-and-merge`, *Merge behavior*, asks for it, through the transport and the boundary proofs the validated preflight established — never that preflight's or a frontier advance's blocker list, nor the worker's report. A blocker the DAG lacks is also evidence about the graph (read `graph-evidence.md`); a prose edge this run classified as stale is no blocker. A failed read is passed as unproven, and so is `dependency transport unavailable`: proceedable for dispatch, not discharged for merge |
-   | **freshness checks** | the stale-green re-check and its tool-bump rule apply, with authority to update a branch where the repository's checks run against the branch alone; for the overlap case under `ci-mode: deferred`, wherever the mode has effect; and, under `ci-mode: integration-branch`, for a PR into the branch whose merged-tip check failed. The integration check under *Cross-branch artifact collisions* is passed with its result, the head SHA of every branch it integrated, and the check itself |
-   | **outstanding recovery refs, per PR** | those the four-state ender under *Checkpoint compliance* leaves outstanding |
-
-   On a hand-back, *The summary can un-settle the run* and *A settle finding is the third repair shape* govern.
-
-   In the same pass as its step 1, **run step 11's release reconciliation**, so a run never settles holding containers for work already on the remote. Take each merge it reports as a frontier-advancing event (*Frontier advance on merge*), passing the restacks it made to `supervise-prs` as caller pushes, and each refresh owed it returns as that input (`settle-and-merge`, *Merge behavior*).
-
-   Then, **under `ci-mode: integration-branch`, open the integration PR** where `integration-branch.md`, *The integration PR*, says it is due, which un-settles the run; and **post or update the checkpoint comment** (*The checkpoint comment*);
-8. stop dispatching work, and stop spending tokens re-deriving the same state, for as long as nothing is dispatchable. A merge is new state, and its reconciliation is not that.
-
-## Owner steps are recorded, filed where the repository opts in
-
-**Where the repository opts in (`manual-steps.issues`, off by default), this run files every owner step it identifies** — from a worker's report, a PR body, `summarize-wave`'s action points, a ruling — **as a `[Manual]` issue under the repository's manual-steps epic, in the form `references/manual-step-issues.md` states**, once the step is known and at the latest in the settled step after the summary. A worker only records the step in its report. **The PR body, the state block, the closing report, a status reply and a wrap-up then link the issue rather than carrying its steps** — a PR body already carrying them is edited only as the *authored write form* body-edit rule allows, its drift otherwise reported with the replacement. Where the repository has not opted in, nothing is filed, and the closing report and any status reply carry each step in that form. No secret is written anywhere.
-
-## The summary can un-settle the run
-
-Branch on what `summarize-wave` returns before ranking:
-
-| action point | effect |
-|---|---|
-| `IN_FLIGHT_FIX` | the wave is **not settled**. Return that PR to supervision, dispatch the fix as a `finding` repair within the finding budget, or one marked `last` whatever the budget once this run has observed its choice by id (*A settle finding is the third repair shape*), and re-test the settled conditions before ranking |
-| `MERGE_RISK` | still settled, but the ranking must carry it. Pass it to `plan-merge-order`, and raise it as a `NEEDS_USER` **item** where it blocks a merge decision outright — never an outcome for the PR, and a deferred repair already is such an item; a body drift never is one, since it holds only its own PR (`summarize-wave`, *2. Action points*) |
-| `DECISION` | ruled at the settled step (`settle-and-merge`, *The settle sequence*, step 4); unruled, pass to `plan-merge-order` and surface as `NEEDS_USER` — it gates a human, not the run; a stalled review round's or a closing-keyword `DECISION` is surfaced as that `DECISION`, never as a `NEEDS_USER`, since it holds only its own PR (`settle-and-merge`, *The merge gate*) |
-| `NEW_ISSUE` | report it; no effect on settlement, nor on ordering **unless the item carries an ordering consequence** — a follow-up that must land before one of this wave's PRs is also a `MERGE_RISK`, and takes that row too |
-
-## Settled is a resting state, not an exit
-
-The run has nothing it can start *right now*; the next move belongs to the owner, or to invariant 12's gate where a repository granted it, and when it is made the run picks the work back up itself. Reaching settled delivers the merge-order ranking and arms the wake (*Arming the wait when nothing is in flight*), or returns an honest restartable checkpoint where neither can be armed; it does not close the invocation.
-
-Supervision then continues for merge/close events and the restack work a merge triggers. A merge that advances the frontier, or a merge or close that frees a slot the cap was holding work behind, re-enters the dispatch loop under *Frontier advance on merge*, within the same run and with no new user prompt, yielding only where this wave left a genuine ask outstanding that bears on the next one, and only for the paths it reaches: recompute readiness, re-run the preflight at the mode the escalation rules select (where a trigger fires, after reading `deep-validation.md`), dispatch into free slots, and settle again when nothing is dispatchable. A wave can do this several times in one invocation.
-
-Re-run `plan-merge-order` when merges change the graph enough that the previous ordering is stale, and again when a resumed dispatch produces new PRs that the delivered ranking does not cover.
-
-# Stop conditions
-
-Stop starting new implementation work when:
-
-- every in-scope issue reached its requested durable state;
-- `new-issue-budget` is exhausted — `concurrent-open-prs` alone is not a stop condition, since any of this run's PRs closing or merging releases a slot;
-- every remaining path is `BLOCKED`/`NEEDS_USER` **and no merge, and no owner reply the check-in is watching for, is pending that could clear it**;
-- the user asks to stop — which also unsubscribes this run's PRs, stands its watching workers down and cancels its check-in (`references/platform-pr-posture.md`, *A user stop still stops*);
-- safety approval is required;
-- infrastructure/runtime repeatedly fails.
-
-**Being settled is not one of them**: with any of this run's PRs still open the run stays live (*Settled is a resting state, not an exit*).
-
-If only external CI/review remains and the runtime cannot safely stay active, reconcile durable state and return a restartable checkpoint; never pretend monitoring will continue. **Any return ends the watch**: stand every watching worker down, unsubscribe every PR this run still holds, cancel its check-in and disarm every other wake the run armed (`references/platform-pr-posture.md`, *The watch ends with the run, not after it*). The checkpoint names this session and every worker session it leaves alive, which a resuming run adopts, re-arming as it does (`restart-resume.md`, step 1).
 
 # Progress / checkpoint output
 
