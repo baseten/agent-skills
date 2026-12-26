@@ -664,6 +664,10 @@ def snapshot_builds(tmp):
         r, _ = go(edit(change))
         assert r.returncode != 0 and said + " true, false or null" in r.stderr, (said, r.stderr)
     print("ok  refresh.py: a mark is true, false or null, never text, and only a true tick drops a draft")
+    for bad in ([], "x", None):
+        r, _ = go(bad, "--needs")
+        assert r.returncode != 0 and "the snapshot is one JSON object" in r.stderr, (bad, r.stderr)
+    print("ok  refresh.py: --needs refuses a snapshot that is no object by saying so")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
