@@ -683,6 +683,12 @@ def snapshot_builds(tmp):
         p.update(status={"sha": head, "state": "success", "statuses": []})
     assert ready(same) is True
     print("ok  refresh.py: checks and statuses that name another commit than the PR's head are refused")
+    # the page finds a card again by its id as text, so a number would lose the owner's mark
+    for key in ("decisions", "drafts", "items"):
+        for bad in (7, ["a"], True):
+            r, _ = go(edit(lambda s: s.update({key: [dict(s[key][0], id=bad)]})))
+            assert r.returncode != 0 and f"{key}[0]: its id is text" in r.stderr, (key, bad, r.stderr)
+    print("ok  refresh.py: a card's id is text, as the page looks it up")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")

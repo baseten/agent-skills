@@ -151,6 +151,8 @@ def problems(snap, now=None, reads=True):
         for i, x in enumerate(objects(snap, k)):
             if checks.blank(x.get("id")):
                 out.append(f"{k}[{i}] has no id")
+            elif k != "sessions" and not isinstance(x["id"], str):  # sessions.py writes its rows' as text
+                out.append(f"{k}[{i}]: its id is text, which the page finds it by")
     out += [f'items: {x.get("id")} has no what' for x in objects(snap, "items") if checks.blank(x.get("what"))]
     out += nested_problems(snap)
     out += checks.problems(dict(content(snap), drafts=objects(snap, "drafts"),

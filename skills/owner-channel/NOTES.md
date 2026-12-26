@@ -940,6 +940,8 @@ Entries above this one name the earlier files and flags, as the record of their 
 - a first page pasted alone passed as the whole read, so a failed check on the next one left the PR Ready (the PR's first review round). The wrapper says so itself, by its count or its next page, so every wrapped read, and a thread's own comments, is now held to it. A bare list carries no count: there the page rule in `JsonSource` is all there is;
 - a draft's timeline under its key passed the check and stopped the step after it, and `--out` naming the snapshot replaced it with the page (same round);
 - a tick written as the text `"false"` read as true, so an unposted draft was dropped and closed once its PR closed (the second round). Every mark the snapshot holds is now true, false or null: `done`, a session's `archived`, `peer` and `self`, and an option's `recommended`;
+- a PR that moved on while its reads were gathered took the old head's green checks for the new one's (the third round). Checks and statuses naming a commit are now held to the pull's; a review is not, since one on an earlier commit still counts;
+- a card whose id was a number showed, but the page finds a card by its id as text, so the owner's pick or tick on it was never sent (same round);
 - the working files are removed, so the PR facts the report and ledger need had gone with them. The build now prints each listed PR's state.
 
 **Why the contract no longer says `build.py` refuses an item without its `stepsReadAt` stamp, or that running the steps by hand is the same build:** no item can be written by hand any more, since the snapshot takes PR entries and refuses `steps`. The check itself stays.
