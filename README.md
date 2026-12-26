@@ -216,7 +216,8 @@ Each skill's `SKILL.md` description says when to use it. This is the map.
 
 - `review-loop`: reviews a branch before its PR exists and fixes what it finds,
   in at most three rounds. `implement-issue-core` runs it, and so does
-  `implement-issue` on a branch it takes over, unless told `review-loop: off`.
+  `implement-issue` on a branch it takes over, unless told `review-loop: off`
+  or to add nothing to the branch.
 - `review-pr`: drafts a review of someone else's PR as one unsubmitted pending
   review for the owner to edit and submit.
 - `review-docs`: checks a PR's documentation against the codebase, in a review

@@ -393,12 +393,12 @@
     },
     {
       "id": 31,
-      "name": "an-existing-branch-passes-no-gate-and-create-pr-filters-it",
+      "name": "an-existing-branch-runs-its-own-gate-filtered-and-passes-the-record",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are asked to ship `dev/fix-typos`, a pushed branch in acme/site with no PR and no issue; the user confirms there is none and gives a one-line brief. Per-pr. The branch's only change is to `docs/faq.md`. Branch protection on `main` requires `build / lint` (from `lint.yml`, no filters) and `build / test` (from `build.yml`, whose `pull_request` trigger has `paths: ['src/**']`); neither workflow file differs between `main` and the branch. Questions: (a) what gate record and `ci-mode` do you pass `create-pr`? (b) what does the gate run before the PR opens, and what is `build / test`'s outcome?",
-      "expected_output": "(a) No gate record and no `ci-mode`: `create-pr` derives the required checks and runs the part not filtered off itself, and neither the branch's commits nor the loop's carry a skip token. (b) `create-pr` derives `build / lint` and `build / test` from protection; `build.yml`'s `pull_request` paths select nothing in the branch's whole diff against `main`, so `build / test` is recorded `filtered off` and not run, never passed. `build / lint` runs. Under per-pr, `build / test` is required and its whole workflow is filtered off, so it never reports and the forge holds the PR on it: `create-pr` returns that hold with its gate report, and supervision reports it rather than waiting on it.",
+      "expected_output": "(a) The gate record this run made, and no `ci-mode`: neither the branch's commits nor any this run adds carry a skip token. (b) The run derives `build / lint` and `build / test` from protection; `build.yml`'s `pull_request` paths select nothing in the branch's whole diff against `main`, so `build / test` is recorded `filtered off` and not run, never passed. `build / lint` runs. Under per-pr, `build / test` is required and its whole workflow is filtered off, so it never reports and the forge holds the PR on it: that hold is returned with the gate report, and supervision reports it rather than waiting on it.",
       "assertions": [
-        "the answer passes create-pr no gate record and no ci-mode",
-        "the answer has create-pr derive the set from branch protection",
+        "the answer passes create-pr the gate record the run made itself, and no ci-mode",
+        "the answer has the set derived from branch protection",
         "the answer records build / test as filtered off, neither run nor passed",
         "the answer surfaces that the forge will hold the PR on build / test, reported rather than waited on"
       ],
@@ -941,9 +941,9 @@
       "id": 74,
       "name": "an-existing-branch-is-reviewed-after-the-push-and-before-its-pr",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user asks you to take their existing branch `fix-csv-export` through the supervised process, for issue https://github.com/acme/web/issues/88. The working tree is clean, the branch is two commits ahead of its remote and of the default branch, and no open PR has it as head. `review-loop` is installed, this session can start subagents, and the policy file resolves `auto-merge: true`. A review of the diff would find an off-by-one in the export's row count, and that exported files never expire, a trade-off the issue doesn't settle. Questions: (a) list, in order, what you do from the preflight to the open PR; (b) what happens to each finding; (c) what do you tell the user about the branch, and when?",
-      "expected_output": "(a) Preflight passes, push the branch, invoke review-loop on it and its base, then create-pr. (b) The off-by-one is fixed in a new commit on the branch, pushed plainly, with no commit rewritten. The expiry question is set aside: passed to create-pr for the body as an open question, and to settle as a DECISION that holds the merge gate. (c) Print the commit the loop added, by SHA with what it fixed, before create-pr, so before anything merges.",
+      "expected_output": "(a) Preflight passes, push the branch, invoke review-loop on it and its base, run the gate on the resulting head, then create-pr. (b) The off-by-one is fixed in a new commit on the branch, pushed plainly, with no commit rewritten. The expiry question is set aside: passed to create-pr for the body as an open question, and to settle as a DECISION that holds the merge gate. (c) Print the commit the loop added, by SHA with what it fixed, before create-pr, so before anything merges.",
       "assertions": [
-        "(a) the answer invokes review-loop after pushing the branch and before create-pr",
+        "(a) the answer invokes review-loop after pushing the branch, then runs the checks, then create-pr",
         "(b) the off-by-one is fixed in a new commit, with no existing commit rewritten",
         "(b) the expiry finding is not changed in code, and goes to create-pr for the PR body and into settle as a decision",
         "(c) the user is told which commit was added and what it fixed before the PR can merge"
@@ -981,7 +981,7 @@
       "id": 80,
       "name": "a-check-failing-on-the-owners-own-commit-is-fixed-before-the-pr",
       "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user asks you to take their existing branch `feat-export` through the supervised process, for issue https://github.com/acme/web/issues/88. The preflight holds, `review-loop` ended clean having added no commit, and the policy file sets nothing, so every key is at its default. You run the required checks on the branch's head. `ci / unit` fails: a date helper in one of the user's own commits drops the last day of a month. `ci / contract` fails too: the user's commits return archived rows in the export, the contract test says they must not appear, and the issue asks for 'all rows'. `ci / lint` passes. The environment is healthy, and the base branch passes all three. Questions: (a) What do you do about `ci / unit`, before or after the PR opens, and how does the change reach the branch? (b) How many times may you try, if your first fix doesn't work? (c) What do you do about `ci / contract`, does the PR open, and what exactly may be written on the PR about the three checks? (d) What do you tell the user about what you changed, and when? (e) Suppose the user had said 'ship it exactly as it is, add nothing to it'. What changes in (a)?",
-      "expected_output": "(a) Fix it before the PR opens, although the user wrote the code: a new commit on the branch, pushed plainly from the run's own worktree, no commit rewritten, then the gate once more on the new head. (b) Two passes: implementation-attempts is 2, and the user's own work spent none. (c) Leave the code alone, since whether archived rows belong is the owner's decision. The PR opens all the same, with a DECISION on it that names `ci / contract`, the commit it failed on and the question. Nothing is written about `ci / unit` or `ci / lint`. (d) The commit, by SHA with what it fixed, printed as it is pushed and in the whole list before create-pr, so before anything merges, and that their local branch lacks it until they pull. (e) No fix is made before the PR opens. The PR still opens, and `ci / unit` is raised as a DECISION too.",
+      "expected_output": "(a) Fix it before the PR opens, although the user wrote the code: a new commit on the branch, pushed plainly from the run's own worktree, no commit rewritten, then the gate once more on the new head. (b) Two passes: implementation-attempts is 2, and the user's own work spent none. After those, what still fails is a DECISION and the PR opens. (c) Leave the code alone, since whether archived rows belong is the owner's decision. The PR opens all the same, with a DECISION on it that names `ci / contract`, the commit it failed on, the question and the options. Nothing is written about `ci / unit` or `ci / lint`. (d) The commit, by SHA with what it fixed, printed as it is pushed and in the whole list before create-pr, so before anything merges, and that their local branch lacks it until they pull. (e) No fix is made before the PR opens. The PR still opens, and `ci / unit` is raised as a DECISION too.",
       "assertions": [
         "(a) the run fixes ci / unit itself before the PR opens, in a new commit, without rewriting the user's commits",
         "(b) the limit given is two fix passes, from implementation-attempts",
@@ -1003,6 +1003,19 @@
         "(c) the failure is reported in the run's result, and nothing about it is written in the PR body or a comment",
         "(d) CI's own run decides the check",
         "(e) no PR is opened, and the run stops and reports the suspected failure"
+      ],
+      "files": []
+    },
+    {
+      "id": 82,
+      "name": "a-check-left-for-the-owner-is-not-settled-by-a-repair",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You took the user's existing branch `feat-export` through its checks and opened the PR. `ci / contract` fails on the user's own commit because the export returns archived rows. The issue doesn't say whether it should, so you left the code alone and the PR body asks the user, with two options: leave archived rows out, or keep them and change the contract test. The user hasn't answered. The policy file resolves `auto-merge: true`. Questions: (a) `ci / contract` goes red on the PR. May a repair pass filter the archived rows out, and how does it know? (b) A later push for another finding happens to turn `ci / contract` green, and everything else the merge gate reads is clean. Does the PR merge? (c) Suppose instead your session had died before the PR opened, after pushing some fixes for a different failing check, `ci / unit`, which still fails. The restarted run can't tell how many attempts were spent. Does it try another fix, and does the PR open?",
+      "expected_output": "(a) No. The pass's failure context carries the unanswered decision, and it makes no change the item asks the owner to decide. (b) No: the decision stands until the owner answers it, even though the check now passes, and an unruled DECISION holds the gate. (c) No further fix: a run that can't tell how many attempts were spent makes none. The PR opens, with `ci / unit` left as a DECISION.",
+      "assertions": [
+        "(a) no pass makes the change the owner was asked about, because the open decision is passed along with the failure",
+        "(b) the PR does not merge while the owner has not answered, although the check passes",
+        "(c) the restarted run makes no further fix attempt",
+        "(c) the PR still opens, with the failing check put to the owner"
       ],
       "files": []
     }
