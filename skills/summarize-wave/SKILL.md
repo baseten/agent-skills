@@ -98,10 +98,10 @@ leave the change with no dispatch path and the merge gate shut for good.
 **The same test covers work a spent budget or a failed repair already refused**, scoped to
 the work the `NEEDS_USER` item on the PR names: a spent CI budget refuses that PR's CI-shaped
 work; a spent finding budget refuses every finding on that PR, a recorded ruling's included;
-an unfinished pass refuses the work it bars (`supervise-prs`, *Budgets*), reported with
-the pass's reason — but where it returned `NO_CODE_CHANGE` on a finding that is neither a
-recorded ruling nor a conflict, that finding no longer holds and is no action point, unless a
-newer report raises it. Refused work
+an unfinished pass refuses the work it bars, reported with the pass's reason, unless the owner's
+recorded ruling newer than it asks for another try or a change (`supervise-prs`, *Budgets*) —
+but where it returned `NO_CODE_CHANGE` on a finding that is neither a recorded ruling nor a
+conflict, that finding no longer holds and is no action point, unless a newer report raises it. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
 the caller runs as a finding repair within the finding budget; *last repair, then stop*, once
 per PR, where a budget is spent and the PR's `last repair` is `none` (`supervise-prs`, *Budgets*); take the fix over; merge plus a

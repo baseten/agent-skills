@@ -73,7 +73,8 @@ passes and review carry passed on.
 is sent to the PR. One that does not answer by the next check-in takes *Blocked workers* or
 *Lost workers*, or is interrupted. Archive it only once *Releasing a worker*'s condition 2
 holds; otherwise it is a mismatch, and its PR is not taken over. The counters are then
-rebuilt from the PR's trailers, and the rest of its record read from the last message that carried it.
+rebuilt from the PR's trailers, and the rest of its record read from the last message that carried it, its own
+write ids as `incomplete`.
 
 **Moving a watch resets no counter and raises no cap:**
 
