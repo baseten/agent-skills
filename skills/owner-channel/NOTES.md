@@ -891,7 +891,7 @@ Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch
 
 **Why a several-answer card with a `site` drops "the run acts only on your reply" (review, round 2):** no run waits on one. It still offers every chosen text after one is posted; its `outcome` says which.
 
-**Left as it was:** `carry.py` takes the live page's answer over the build's where the live card is further along, `done` over `yours`, though its header says a ledger answer is never replaced. It did so before this change.
+**Left as it was:** `carry.py` takes the live page's answer over the build's where the live card is further along, `done` over `yours`, though its header says a ledger answer is never replaced. It did so before this change. *(Settled by #359, below: the ledger's answer and state stand.)*
 
 **Ran, 2026-12-25, Chromium, on made-up data, with the platform's `claude.use` calls stubbed:** a page built from the previous template, one single-choice card answered and saved from it and another picked but unsent, then rebuilt through `carry.py` with this one. The saved answer and the unsent pick both survived. On the new card: two ticks, the exclusive one (which cleared them), another option (which cleared it), none (no answer to send), a tick by keyboard, a reload, then two ticks sent. The comment read `(m1): Alpha; Beta (a, b)`, and a rebuild over the page it saved kept both. A single-choice line and saved answer kept their form. Run again on round 3's text, with a card rebuilt from several answers to one and back under an unsent pick: each time the pick went and the card said so.
 
@@ -900,3 +900,63 @@ Scenarios: `an-armed-watch-with-no-listing-goes-interactive`, `a-not-armed-watch
 **Eval rounds, 2026-12-25, both arms, Haiku, graded blind,** one reader per arm each time. The first ran #101, #163, #175 and #210 to #213: the new text held 27 of 28 assertions, the old 22. The old one took #210's two ids as two answers, recorded the valid half of #211, did not ask #213 as a multi-select, asked #175 for a field an answer from a page doesn't carry, and on #101 neither told the run nor resolved the thread. The new one's miss, #101's text to post on the card, was one the old arm held, so #101 was read again on both: this time the new arm held it and the old one did not, and neither gave the run's message in full, so it is the reader and not the text. The second round also ran #211 to #214 on the new text, which held all 13 assertions, and #214 on the old, which held all three, so #214 guards the rule and does not tell the two texts apart. Round 3's edits came after both rounds: #210's prompt now has the ruling recorded before its run is told, and its assertion on that order is gone, since the prompt had already told the run.
 
 Scenarios: `two-ids-on-a-multi-answer-card-record-two-rulings`, `one-unknown-id-among-two-is-asked-again`, `two-ids-on-a-single-choice-card-are-not-recorded`, `none-of-these-with-another-in-chat-is-asked-again`, `two-picks-with-a-site-are-the-owners-to-post`.
+
+## One snapshot file and one command (#359, 2026-12-26)
+
+`work-queue.md`, *Which page*, *Building it*, *Drafts to post*, *Publishing* and *Sessions to archive*; `refresh.py`, `snapshot.py`, `checks.py`, `prdata.py`, `carry.py`, `sessions.py`.
+
+**Why:** a build took four hand-written files and about eight flags, and without a signed-in `gh` a document of GitHub reads per repository. Bad input was refused one fault at a time, so a helper went round again for each. One page went ten hours stale while that went on. The steps stay as they were, since their rules are tested and merging them buys the caller nothing; what changed is what the caller writes.
+
+**On a conductor's first build after this update,** nothing on the live page needs converting. Write `snapshot.json` from the ledger and this turn's sweep, as on every later build, and pass the live page with `--live`: its saved answers, ticks, and the drafts and decisions the ledger lacks come across, as before. Leave any `state.json`, `prs.json`, notes, sessions or reads file from an earlier turn where it is: none is read. What went in them now goes here:
+
+- the PR list, the merge notes, the sessions and the reads: `prs`, `mergeNotes`, `sessions` and `reads`;
+- `owner_merges` on each note and PR: the repository once, in the top-level `owner_merges`. Written on a PR it is refused, by name;
+- the owner, team, pending-blocker and reads flags: `owner`, `teams`, `pendingBlockers` and `reads`. A layer that names the flags says the keys instead;
+- the page's title, session, row, next check-in and clear item: `page`. `updated` is no longer written, being `readAt`;
+- a hand-written session row whose tick was read: its `done`, `why` or `outcome`, on the session's own record.
+
+Entries above this one name the earlier files and flags, as the record of their day.
+
+**Why every key is written, and an unknown one refused:** a field left out was the usual cause of a wrong step on the page, and it said nothing. An empty list says the ledger has none; a missing key says nobody looked. Only `reads` may be absent, since its absence is what says the session reads through `gh`.
+
+**Why the reads are cut, and a missing field stops the build:** `pr_row` uses about fifteen of the fields a PR's reads return, and a model copying the rest is most of the work. A copy makes a new fault, though: a completed check with its conclusion left out counted as passing, and a review state in lower case as no review. So `gaps` names each field a row needs, `--needs` prints the same list before anything is fetched, and what a route has no way to read stays unread as it was. A thread's last comment is asked for only where the owner wrote it, since only there does its text decide anything.
+
+**Why `readAt` is checked, and not only the PR stamps:** `build.py` refused an old PR list, and a page listing no PR had nothing to refuse. The reads' own stamps are made as the script runs, so for a document they never showed when GitHub was read.
+
+**Why `prune.py` keeps its place before `carry.py`:** a later order was written, tried and dropped. Run after it, `prune.py` acted on ticks only the live page held, and each of two review rounds and the re-read found another way it lost a held reply's text, which a `github-issue` ledger may only name: a draft just carried back, one the snapshot held, one never posted. A guard and then printing the draft whole each left the next. So the tick that drops a draft is the snapshot's own, and one only the page holds is carried as any mark is, until its site or the owner says it was posted and the ledger closes it. The build names each one it drops, and says a tick is no proof of a post.
+
+**Why the ledger's answer and state both stand in `carry.py`:** its header said a ledger answer is never replaced, and the code replaced it where the live card was further along. *Publishing* gives a saved answer no such power, *Answers*, step 4, gives each card its state in the ledger, and `SKILL.md` lets the record win where the two disagree. So a card moved from `done` back to `yours` stays the owner's. The live page's state still wins over a build that has no answer. An exception for a build that has the answer and left the card `answered` was written, faulted twice in review for what it left unsaid, and dropped: such a card is the snapshot's to put right (*Answers*, step 4). A card the ledger reopened, its answer kept, stays open. A saved pick the ledger's answer stands over is printed, since the next publish removes it and an unsent pick is still the next owner pass's to ask about. The other reading, that `done` is final, would leave no way to reopen a card marked done too soon.
+
+**What the blind read and the first review round of this change found (2026-12-26),** beside clauses it had lost and now holds again:
+
+- a check run ending `startup_failure`, or in a word GitHub never writes, was green. The failing words are now named, and any word outside GitHub's is refused, as is a mergeable state;
+- two deleted accounts shared one name, so one's approval cleared the other's change request, whether the route gives no user or the login `ghost`. Theirs now approves nothing, and a change request of one stands;
+- a draft whose `repo` or `pr` was malformed was never read and said nothing;
+- a misspelt card key passed, so a card that takes several became one that takes one. Card keys are now checked as the rest are, on the snapshot alone: a live page's cards are carried as they are;
+- `done: null` cleared the owner's tick, and a ticked session whose run was no longer finished lost its row with the reason on it;
+- `owner_merges` matches a repository in any letter case, as GitHub does;
+- through `gh` too, a completed run counts as passing only on `success`, `neutral` or `skipped`, and a deleted account's review completes no step;
+- shapes the check let through stopped a step with a traceback, or failed after the page was written: a blocker that is no text, a null head, a team's members pasted whole. Every one-value change the check accepted was then built, 795 of them, and the three places that still failed are closed;
+- a first page pasted alone passed as the whole read, so a failed check on the next one left the PR Ready (the PR's first review round). The wrapper says so itself, by its count or its next page, so every wrapped read, and a thread's own comments, is now held to it. A bare list carries no count: there the page rule in `JsonSource` is all there is;
+- a draft's timeline under its key passed the check and stopped the step after it, and `--out` naming the snapshot replaced it with the page (same round);
+- a tick written as the text `"false"` read as true, so an unposted draft was dropped and closed once its PR closed (the second round). Every mark the snapshot holds is now true, false or null: `done`, a session's `archived`, `peer` and `self`, and an option's `recommended`;
+- a PR that moved on while its reads were gathered took the old head's green checks for the new one's (the third round). Checks and statuses naming a commit are now held to the pull's; a review is not, since one on an earlier commit still counts;
+- a card whose id was a number showed, but the page finds a card by its id as text, so the owner's pick or tick on it was never sent (same round);
+- a merged PR's reads pasted under an open one's number closed the open one, so its ticked draft could be dropped (the fourth round). Every pull, review and comment that carries its own link or number is now held to its key;
+- two options sharing an id sent the first one's label whichever the owner picked (same round). Only an open card on an interactive page is held to it, so one already answered still builds;
+- an open card's option labelled with a number stopped the whole page, and an open card with no option could not be answered (the fifth round). Building every accepted variant had not shown it, so each of 1,417 was then rendered in a browser too: only labels stopped the page, and 129 more printed an object raw. So every field the page shows as text is held to it;
+- the working files are removed, so the PR facts the report and ledger need had gone with them. The build now prints each listed PR's state.
+
+**Why the contract no longer says `build.py` refuses an item without its `stepsReadAt` stamp, or that running the steps by hand is the same build:** no item can be written by hand any more, since the snapshot takes PR entries and refuses `steps`. The check itself stays.
+
+**Why `owner_merges` is a list and needed no rule change:** the rule already covered every PR of such a repository; only the writing was per PR, so a new PR, a held draft among them, showed review steps until someone remembered the flag.
+
+**Ran, 2026-12-26:**
+
+- `scripts/test_work_queue_prdata.py`: the findings above; the example built with one command, first and over its own page; three faults of three kinds in one refusal; the short and the whole reads giving the same rows; each required field left out in turn; and every value of the example replaced by a wrong one, which found fourteen places where the check itself failed on a malformed value.
+- The previous scripts built a page from their own example, on made-up data. An answer of each kind, ticks on two drafts, an item and a session, and a draft only the page held were then saved into it as the page saves them. The new build over it kept all of them.
+- Two of this repository's pull requests, read through `gh`, and again as the same reads pasted whole into the REST document: the rows were equal.
+
+**Eval round, 2026-12-26:** the fourteen scenarios reworded or added here and #152, with `conductor` #136, both arms against main. No verdict got worse. Gained: #230 on every assertion the old text missed, and #231's setting said once. #117, #130, #138, #152 and #156 were read again on the final wording: #117, #152 and #156 had each left one thing unsaid the first time, and #130 and #138 named neither the channel nor what the `Artifact` tool can do, so a reader could fairly answer that there was no page. Both now say it. Not discriminating here: #136, one assertion missed on both arms alike, and #232, which both arms answered. In the last read of #117 the new arm wrote the missing ruling only where the option's label has one meaning, and the old arm would not write it at all.
+
+Scenarios: `a-session-without-gh-writes-one-snapshot-and-runs-one-command`, `owner-merges-is-said-once-and-covers-a-held-draft`, `a-ledger-state-stands-over-the-live-page`.

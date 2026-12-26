@@ -1,11 +1,11 @@
 """The sessions the work queue lists to archive, derived from the ledger.
 
-    python3 -I sessions.py --ledger ledger-sessions.json --state state.json
+    python3 -I sessions.py --ledger sessions.json --state state.json
 
-`ledger-sessions.json` is written each build as owner-channel, work-queue.md, *Sessions
-to archive*, says how; this adds to `state.sessions` each row it implies that the
-state lacks, and prints it. build.py and carry.py load `derive` and `missing` from
-here by path.
+The records are the snapshot's `sessions`, which owner-channel, work-queue.md, *Sessions
+to archive*, says how to write; this adds to `state.sessions` each row they imply that the
+state lacks, and prints it. build.py, carry.py and refresh.py load `derive`, `missing` and
+`problems` from here by path.
 
 A record: `id`, `title`, `as` (dispatched, adopted or reviewer) and `state` as the
 ledger records them (a run: listed at `merged`, `closed` or `failed`, the states
@@ -13,7 +13,9 @@ ledger records them (a run: listed at `merged`, `closed` or `failed`, the states
 `drafted` or `failed`); `unmet`, a list of the conditions this turn's read finds
 failing (that section names them, a reviewer's being `reviewers.md`'s, its not
 `RUNNING` among them), `[]` where none; `archived`, `peer` (a peer conductor's)
-and `self` (this session) where one is written; and optionally `links` and `why`.
+and `self` (this session) where one is written; and optionally `links` and `why`. **Once
+its tick was read** and the archive waits or failed, it also carries `outcome`, or `done`
+false with its `why`, which its row shows.
 A record whose `as` is none of the three, or one in a listed state with no `unmet`
 list, is refused: an unread condition is never taken as met, and a record is never
 dropped for a word the script does not know. The conditions a local conductor
@@ -21,7 +23,9 @@ cannot read (a cloud run's) go in `why`, not `unmet`.
 
 A record is listed when it is dispatched, adopted or a reviewer, not archived, not
 a peer's, not this session, in a listed state and with no unmet condition, so a
-row on the page is one whose tick the conductor can act on.
+row on the page is one whose tick the conductor can act on. One whose tick was read
+stays listed whatever its state or unmet conditions, until archived: its row says what
+became of the tick.
 """
 import argparse
 import json
@@ -34,14 +38,21 @@ READY_STATE = {"reviewer": ("drafted", "failed")}
 RUN_READY = ("merged", "closed", "failed", "finished")
 
 
+def ours(r):
+    return (r.get("as") in RECORDED and not r.get("archived") and not r.get("peer")
+            and not r.get("self"))
+
+
 def candidate(r):
-    kind = r.get("as")
-    return (kind in RECORDED and r.get("state") in READY_STATE.get(kind, RUN_READY)
-            and not r.get("archived") and not r.get("peer") and not r.get("self"))
+    return ours(r) and r.get("state") in READY_STATE.get(r.get("as"), RUN_READY)
+
+
+def tick_read(r):
+    return bool(r.get("outcome") or (r.get("done") is False and r.get("why")))
 
 
 def archivable(r):
-    return candidate(r) and not r.get("unmet")
+    return (candidate(r) and not r.get("unmet")) or (ours(r) and tick_read(r))
 
 
 def derive(records):
@@ -50,10 +61,12 @@ def derive(records):
         if not archivable(r):
             continue
         row = {"id": str(r["id"]), "title": r.get("title") or str(r["id"]),
-               "why": r.get("why") or ("Reviewer finished: its review is drafted or failed."
+               "why": r.get("why") or ("Its archive tick was read." if not candidate(r)
+                                       else "Reviewer finished: its review is drafted or failed."
                                        if r.get("as") == "reviewer"
                                        else "Finished: nothing of it is left open."),
                "links": r.get("links") or []}
+        row.update({k: r[k] for k in ("done", "doneAt", "outcome") if r.get(k) is not None})
         rows.append(row)
     return rows
 
@@ -64,20 +77,29 @@ def missing(st, records):
     return [r for r in derive(records) if r["id"] not in have and r["id"] not in closed]
 
 
+def problems(recs):
+    """What is wrong with the ledger's records, one string each."""
+    if not isinstance(recs, list) or any(not isinstance(r, dict) or "id" not in r for r in recs):
+        return ["the ledger's sessions are a JSON list of records, each with an id"]
+    out = []
+    unknown = [f'{r["id"]} ({r.get("as")!r})' for r in recs if r.get("as") not in RECORDED]
+    if unknown:
+        out.append("each session record's `as` is one of " + ", ".join(RECORDED)
+                   + " (work-queue.md, Sessions to archive); wrong on " + ", ".join(unknown))
+    unread = [str(r["id"]) for r in recs if candidate(r) and not isinstance(r.get("unmet"), list)]
+    if unread:
+        out.append("a finished session's record carries an `unmet` list, the conditions this "
+                   "turn's read finds failing, [] where none (work-queue.md, Sessions to "
+                   "archive); no list on " + ", ".join(unread))
+    return out
+
+
 def load(path):
     with open(path, encoding="utf-8") as f:
         recs = json.load(f)
-    if not isinstance(recs, list) or any(not isinstance(r, dict) or "id" not in r for r in recs):
-        raise SystemExit(f"{path}: the ledger's sessions are a JSON list of records, each with an id")
-    unknown = [f'{r["id"]} ({r.get("as")!r})' for r in recs if r.get("as") not in RECORDED]
-    if unknown:
-        raise SystemExit(f"{path}: each record's `as` is one of " + ", ".join(RECORDED)
-                         + " (work-queue.md, Sessions to archive); wrong on " + ", ".join(unknown))
-    unread = [str(r["id"]) for r in recs if candidate(r) and not isinstance(r.get("unmet"), list)]
-    if unread:
-        raise SystemExit(f"{path}: a finished session's record carries an `unmet` list, the "
-                         "conditions this turn's read finds failing, [] where none (work-queue.md, "
-                         "Sessions to archive); no list on " + ", ".join(unread))
+    wrong = problems(recs)
+    if wrong:
+        raise SystemExit(f"{path}: " + "; ".join(wrong))
     return recs
 
 

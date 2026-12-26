@@ -235,7 +235,7 @@ with its read time — and every output of its turn renders from it**: the repor
 owner's channel and the ledger update. Nothing is assembled from
 a later re-read or an earlier turn, bar one: noted PRs whose mergeable state read `unknown`
 are read once more before any output, and that read replaces the first in all of them. An item in one output is in every output showing
-its kind. It is written nowhere as itself.
+its kind. It is kept nowhere as itself.
 
 **An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,
 is a *Needs you* item**: mark it ready, **only where its run reported the draft as awaiting the owner's
@@ -250,7 +250,7 @@ is open, not a draft, read as having no conflict with its base and no unmet bran
 marked `owner_merges`, with no change request, no open thread, checks green, no PR it
 comes after still open, and no blocker, the owner's own unsubmitted review always one.
 **`owner_merges` is set only from the owner's own words that they merge a repository's PRs
-without approval**, and then on all of that repository's PRs, noted yet or not, dependency-bot ones
+without approval**, and then covers all of that repository's PRs, noted yet or not, dependency-bot ones
 included; it waives the approval alone and lets no session merge. **An unresolved thread counts
 as answered only where its last comment is by the owner's login and holds no `?`** — never
 one in their unsubmitted review, or while that review is unread. Ready never says a merge

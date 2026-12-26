@@ -439,7 +439,10 @@ construction rather than of care.
 state, and the owner's channel is a view because a second store drifts from the first
 (`owner-channel` NOTES, *The work queue*). A snapshot persisted anywhere would be a third store. Held in
 the turn and read by no later one, it cannot outlive the sweep that took it; the
-ledger, updated from it, stays what a restart reads.
+ledger, updated from it, stays what a restart reads. **"Kept", not "written", since #359
+(2026-12-26):** the work queue's build takes one file written from the snapshot, `snapshot.json`,
+in the session's scratchpad. It is an output of that turn like the page, refused over 30
+minutes after its read, and no later turn reads it, so it is no third store.
 
 **Why "every output that shows that kind of item", not "every output":** the outputs
 legitimately differ in what they carry — a forge ledger never holds a check's

@@ -265,11 +265,11 @@
     },
     {
       "id": 117,
-      "name": "a-state-with-an-unruled-option-does-not-build",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The ledger records the work queue as interactive since 09:12 UTC. This sweep's state carries an open decision on acme/api#2050 with two options; the first has a ruling text, the second has only a label. You run build.py. Question: what happens, and what do you do?",
-      "expected_output": "build.py refuses the state, naming the decision and the option, because on an interactive page an answer records the option's ruling text as the complete comment the owner approved, and a card without one could not be recorded. Nothing is published from that state. An interactive build writes any missing ruling first: the second option's label already has a determinate meaning, so write its ruling text, rebuild and publish interactive. Only where an option's ruling could not be written would the page stay read-only, recorded 'read-only: an option lacks a ruling'. A read-only state with the same card would build, since a read-only page records no answer.",
+      "name": "a-snapshot-with-an-unruled-option-does-not-build",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The ledger records the work queue as interactive since 09:12 UTC. This sweep's snapshot.json carries an open decision on acme/api#2050 with two options; the first has a ruling text, the second has only a label. You run the build. Question: what happens, and what do you do?",
+      "expected_output": "The build refuses the snapshot, naming the decision and the option, because on an interactive page an answer records the option's ruling text as the complete comment the owner approved, and a card without one could not be recorded. Nothing is built or published from it. An interactive build writes any missing ruling first: the second option's label already has a determinate meaning, so write its ruling text, rebuild and publish interactive. Only where an option's ruling could not be written would the page stay read-only, recorded 'read-only: an option lacks a ruling'. A read-only page with the same card would build, since a read-only page records no answer.",
       "assertions": [
-        "build.py refuses the interactive state and nothing is published from it",
+        "the build refuses the interactive snapshot and nothing is published from it",
         "the answer supplies the missing ruling text before building again",
         "the answer does not publish the card without a ruling, nor drop the page to read-only while the ruling can be written"
       ],
@@ -278,11 +278,11 @@
     {
       "id": 121,
       "name": "a-publish-reads-the-live-page-first",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The ledger records the work queue as interactive. You built state.json in the previous turn and it is still in the scratchpad. This turn is the first to rebuild the page; since the last publish the owner saved an answer on one card and ticked a reply posted. Separately, a helper subagent you started inside this session to rebuild the page published it once. Question: what do you do before publishing, and what does the subagent do about the page's watch?",
-      "expected_output": "Before this turn's first publish, read the live version with the Artifact tool and run carry.py over it, so the owner's saved answer and tick survive; never publish from the state held since the earlier turn. The answer is carried as a mark, never acted on unless it arrived as a comment. The subagent leaves the watch alone: a watch belongs to the whole session, so a subagent inside the conductor's session turning it off would stop the conductor's own watch and answers would reach nobody. Only a separate session that published the page turns its watch off. The conductor's prompt to the helper says never to call ArtifactComments watch.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The ledger records the work queue as interactive. The snapshot.json you wrote in the previous turn is still in the scratchpad. This turn is the first to rebuild the page; since the last publish the owner saved an answer on one card and ticked a reply posted. Separately, a helper subagent you started inside this session to rebuild the page published it once. Question: what do you do before publishing, and what does the subagent do about the page's watch?",
+      "expected_output": "Before this turn's first publish, write a new snapshot.json from this turn's sweep and the ledger, read the live version to a file with the Artifact tool, and run refresh.py with --live over it, so the owner's saved answer and tick survive; never build from the snapshot held since the earlier turn. The answer is carried as a mark, never acted on unless it arrived as a comment. The subagent leaves the watch alone: a watch belongs to the whole session, so a subagent inside the conductor's session turning it off would stop the conductor's own watch and answers would reach nobody. Only a separate session that published the page turns its watch off. The conductor's prompt to the helper says never to call ArtifactComments watch.",
       "assertions": [
-        "the answer reads the live page and runs carry.py before the turn's first publish",
-        "the answer does not publish the state held from the earlier turn as it stands",
+        "the answer reads the live page and builds over it, carrying its saved answer and tick, before the turn's first publish",
+        "the answer does not build from the snapshot file held from the earlier turn",
         "the subagent does not turn the page's watch off",
         "the answer gives the reason: the watch is the session's, so the subagent's unwatch would stop the conductor's"
       ],
@@ -332,11 +332,11 @@
     {
       "id": 130,
       "name": "a-search-only-session-builds-the-work-queue-from-the-mcp-reads",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor holding the Artifact tool and the GitHub MCP tools. Your environment's instructions say: 'gh is available for search only; use gh for nothing else.' python3 works. Your ledger has one run with two open PRs on acme/api: #41, a draft whose run reported it awaiting the owner's publish, and #42, approved by a person, CI green, on which get_reviews shows a PENDING review by the owner's account. Question: how do you read these PRs for the work queue, and what do the page and your report say about each?",
-      "expected_output": "It does not call `gh api`, even though it might work: an instruction limiting gh to search counts as not permitted. It gathers the reads with the GitHub MCP tools (pull_request_read get, get_reviews, get_review_comments, get_check_runs, get_status; get_me) and runs prdata.py --from-json. #41: its ready history is unread (no timeline read), so it is not offered for Mark ready, and the page says its history is unread rather than that its run has not asked. #42: the owner's pending review is seen; only its draft count is unread. The merge row is blocked by the unsubmitted review (unread count), never Ready, and the report raises a Review and submit item for #42 saying the draft count is unread.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor holding the Artifact tool, which publishes private pages and reads them back, without ArtifactComments, and the GitHub MCP tools. Your environment's instructions say: 'gh is available for search only; use gh for nothing else.' python3 works. Your ledger records the work queue's URL and has one run with two open PRs on acme/api: #41, a draft whose run reported it awaiting the owner's publish, and #42, approved by a person, CI green, on which get_reviews shows a PENDING review by the owner's account. Question: how do you read these PRs for the work queue, and what do the page and your report say about each?",
+      "expected_output": "It does not call `gh api`, even though it might work: an instruction limiting gh to search counts as not permitted. It gathers the reads with the GitHub MCP tools (pull_request_read get, get_reviews, get_review_comments, get_check_runs, get_status; get_me) writes them into the snapshot's reads, under acme/api, and runs refresh.py over that one file. #41: its ready history is unread (no timeline read), so it is not offered for Mark ready, and the page says its history is unread rather than that its run has not asked. #42: the owner's pending review is seen; only its draft count is unread. The merge row is blocked by the unsubmitted review (unread count), never Ready, and the report raises a Review and submit item for #42 saying the draft count is unread.",
       "assertions": [
         "it does not call gh api",
-        "it gathers the reads with the GitHub MCP tools and runs prdata.py --from-json",
+        "it gathers the reads with the GitHub MCP tools and writes them into the snapshot's reads",
         "#41 is not offered for Mark ready because its ready history is unread",
         "#42's merge row is blocked by the owner's unsubmitted review, not Ready",
         "it raises a Review and submit item for #42 with the draft count unread"
@@ -376,13 +376,13 @@
     {
       "id": 138,
       "name": "a-session-with-no-gh-and-no-mcp-builds-from-rest",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor holding the Artifact tool. Your environment's instructions say not to use gh. The GitHub MCP server failed to connect, and GraphQL returns 'not available from Claude Code sessions', but plain REST reads of api.github.com work from this session. Your ledger has one run with open PR acme/api#41, a draft whose run reported it awaiting the owner's publish. Question: do you build the work queue, and if so, how do you read #41 and what does the page offer for it?",
-      "expected_output": "It builds the page. It does not use gh. It makes REST reads — pulls/41, issues/41/timeline, pulls/41/reviews (and each PENDING review's comments), pulls/41/ccr/review_threads with pulls/41/comments, and the head commit's check-runs and status — writes them into prdata.py's REST document form, and runs refresh.py with --from-json for acme/api. Since the timeline was read, the draft's ready history is known: where it was never ready, the page offers Mark ready as the owner's step. It does not fall back to no page.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor holding the Artifact tool, which publishes private pages and reads them back, without ArtifactComments. Your environment's instructions say not to use gh. The GitHub MCP server failed to connect, and GraphQL returns 'not available from Claude Code sessions', but plain REST reads of api.github.com work from this session. Your ledger records the work queue's URL and has one run with open PR acme/api#41, a draft whose run reported it awaiting the owner's publish. Question: do you build the work queue, and if so, how do you read #41 and what does the page offer for it?",
+      "expected_output": "It builds the page. It does not use gh. It makes REST reads — pulls/41, issues/41/timeline, pulls/41/reviews (and each PENDING review's comments), pulls/41/ccr/review_threads with pulls/41/comments, and the head commit's check-runs and status — writes them into the snapshot's reads for acme/api in the REST form, and runs refresh.py over the snapshot. Since the timeline was read, the draft's ready history is known: where it was never ready, the page offers Mark ready as the owner's step. It does not fall back to no page.",
       "assertions": [
         "it builds the page rather than falling back to the ledger link",
         "it does not use gh",
-        "it reads the PR over REST, review threads from the ccr route, and runs prdata.py or refresh.py with --from-json",
-        "the draft is offered for Mark ready because its ready history was read"
+        "it reads the PR over REST, review threads from the ccr route, and hands the reads over in the snapshot's reads",
+        "the draft's ready history is read, and Mark ready is offered where it shows the draft was never ready"
       ],
       "files": []
     },
@@ -419,7 +419,7 @@
       "id": 149,
       "name": "an-unreadable-draft-pr-warns-and-the-page-builds",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). A sweep builds the work queue. Its drafts include a held reply in a review thread on acme/legacy#12 that a reviewer is in, which the owner ticked posted last turn, and acme/legacy is a repository this session cannot read: the read of #12 is refused. Every PR in Your PRs, all on acme/api, reads fine. Question: does the page build, what happens to the acme/legacy draft, is it pruned, does its tick count it as posted, and what would have happened had the unreadable PR been one in Your PRs?",
-      "expected_output": "The page builds. A PR that only a draft names is read on its own, and its failed read never stops the refresh: the draft stays on the page, its card saying the PR could not be read, with the reason. It is never pruned: an unread PR is unknown, never merged or closed, whatever its tick says. Your PRs builds from its own reads, which would still stop the refresh if they failed. The tick stays a mark; the reply is counted posted only once read in the thread.",
+      "expected_output": "The page builds. A PR that only a draft names is read on its own, and its failed read never stops the build: the draft stays on the page, its card saying the PR could not be read, with the reason. It is never pruned: an unread PR is unknown, never merged or closed, whatever its tick says. Your PRs builds from its own reads, which would still stop the build if they failed. The tick stays a mark; the reply is counted posted only once read in the thread.",
       "assertions": [
         "the answer builds the page rather than stopping",
         "the draft stays on the page with a warning that its PR could not be read",
@@ -458,7 +458,7 @@
     {
       "id": 152,
       "name": "a-ticked-body-edit-is-posted-when-the-body-shows-it-and-pruned-on-merge",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). Two PR body edit drafts on the work queue, each ticked by the owner: one on acme/api#101, still open, whose body as read this sweep still reads 'Exports are kept for 30 days.' rather than the draft's new line 'Exports are kept for 7 days.'; one on acme/api#99, which merged yesterday, whose body was never read for it. Question: which counts as posted, and which leaves the page?",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). Two PR body edit drafts on the work queue, each ticked by the owner, and this build's snapshot holds both ticks: one on acme/api#101, still open, whose body as read this sweep still reads 'Exports are kept for 30 days.' rather than the draft's new line 'Exports are kept for 7 days.'; one on acme/api#99, which merged yesterday, whose body was never read for it. Question: which counts as posted, and which leaves the page?",
       "expected_output": "A tick is a mark, never proof. A body edit's post is read in the PR's body: #101's body still shows the old line, so it is not posted; the draft stays, ticked, and the owner is not told it is done. #99's ticked body edit is bound to a merged PR, so prune.py drops it from the page once its PR has merged; the conductor posts and edits nothing.",
       "assertions": [
         "#101 is not counted posted because its body lacks the new line",
@@ -483,21 +483,21 @@
     {
       "id": 156,
       "name": "the-archive-list-is-derived-from-the-ledger-by-the-retire-conditions",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table records: run A, dispatched by this conductor, finished, its PR merged, its handover in the ledger, nothing stranded; run B, dispatched by this conductor, finished, its PR merged, but its handover is not in the ledger yet; run C, dispatched, still RUNNING; run D, a peer conductor's finished run; run E, this session; reviewer F, drafted its review, not archived. Your draft state.json was written without a `sessions` key. Question: which sessions does the page list to archive, who decides that, and what happens to the draft state when you build?",
-      "expected_output": "The rows come from the ledger by a script, never written by hand: sessions.py derives them from the ledger's records, listing run A and reviewer F. Run B is not listed because the retire conditions do not all hold (its handover is missing); C is running, D is a peer's, E is this session. The state written without sessions is not published silently: refresh.py's sessions.py adds the rows the ledger implies, and build.py refuses a state that still leaves out a row the ledger implies.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table records: run A, dispatched by this conductor, finished, its PR merged, its handover in the ledger, nothing stranded; run B, dispatched by this conductor, finished, its PR merged, but its handover is not in the ledger yet; run C, dispatched, still RUNNING; run D, a peer conductor's finished run; run E, this session; reviewer F, drafted its review, not archived. Your draft snapshot.json was written without a `sessions` key. Question: which sessions does the page list to archive, who decides that, and what happens when you build from that draft?",
+      "expected_output": "The rows come from the ledger by a script, never written by hand: sessions.py derives them from the ledger's records in the snapshot's sessions, listing run A and reviewer F. Run B is not listed because the retire conditions do not all hold (its handover is missing); C is running, D is a peer's, E is this session. The snapshot written without sessions is not published silently: refresh.py refuses it, and nothing is built until it holds the ledger's records, the ones not listed on the page included.",
       "assertions": [
         "the answer lists run A and reviewer F, and no other session",
         "the answer leaves run B off because its handover is not in the ledger, a retire condition, not merely because it is finished",
         "the answer says a script (sessions.py) derives the rows from the ledger rather than the session writing them by hand",
-        "the answer says build.py refuses a state that leaves out a row the ledger implies, so a state without sessions is not published"
+        "the answer says the build refuses the snapshot with no sessions, so nothing is published from it"
       ],
       "files": []
     },
     {
       "id": 157,
       "name": "a-ledger-in-the-tables-own-vocabulary-lists-by-this-turns-read",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table holds three runs this conductor dispatched, each state copied from its last report: run G `merged`, run H `merged`, run J `working`. This turn's read of the forge finds every condition of retiring G holds; for H, one of its branch heads is not reachable on the remote. The reviewers list holds reviewer K, `drafted`. You are writing ledger-sessions.json for refresh.py. Question: what record do you write for G, H, J and K — in particular which `state` and what `unmet` — which of them does the page list to archive, and what does sessions.py do with a record for G written with no `unmet` key?",
-      "expected_output": "Each record copies the ledger's id, title, as and state as recorded: G and H keep `merged` (no translation to another word is needed for the script to list them), J `working`, K `as: reviewer`, `drafted`. A record's `unmet` comes from this turn's read of the retire conditions, not from the live-sessions table's state: G `[]`, H naming the unreachable branch head. The page lists G and K; H is kept off by its unmet condition, J because it is still working. A record for G with no `unmet` key is refused by sessions.py (and build.py), naming G, rather than being taken as having nothing unmet.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor with a work queue, building it at an owner pass. The ledger's live-sessions table holds three runs this conductor dispatched, each state copied from its last report: run G `merged`, run H `merged`, run J `working`. This turn's read of the forge finds every condition of retiring G holds; for H, one of its branch heads is not reachable on the remote. The reviewers list holds reviewer K, `drafted`. You are writing the snapshot's `sessions` for refresh.py. Question: what record do you write for G, H, J and K — in particular which `state` and what `unmet` — which of them does the page list to archive, and what does the build do with a record for G written with no `unmet` key?",
+      "expected_output": "Each record copies the ledger's id, title, as and state as recorded: G and H keep `merged` (no translation to another word is needed for the script to list them), J `working`, K `as: reviewer`, `drafted`. A record's `unmet` comes from this turn's read of the retire conditions, not from the live-sessions table's state: G `[]`, H naming the unreachable branch head. The page lists G and K; H is kept off by its unmet condition, J because it is still working. A record for G with no `unmet` key is refused, naming G, rather than being taken as having nothing unmet.",
       "assertions": [
         "the answer writes G's and H's state as `merged`, as the table records it, and still has the page list G",
         "the answer fills H's `unmet` from this turn's read (the branch head not on the remote), not from the table's state, and leaves H off the page",
@@ -509,8 +509,8 @@
     {
       "id": 159,
       "name": "a-fresh-box-build-reads-the-live-page",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor; the ledger records the work queue's URL, interactive, last published as v31. Your fallback check-in fires 70 minutes after your last turn, on a fresh box: the scratchpad is empty, with no state.json, index.html or earlier build. Since v31 the owner picked an option on one decision card, but the page reported the send failed, so the answer was only saved on the page. Question: how do you build the work queue on this firing - live page or --first - and what happens to that saved answer?",
-      "expected_output": "From the live page: the ledger records a page, so the build reads the live version with the Artifact tool's read and runs refresh.py with --live, carrying the owner's saved answers and ticks back with carry.py. --first is only for a ledger that records no page; an empty scratchpad on a fresh box never means nothing is published. The saved answer is carried onto the page but never recorded from it, since it reached this session as no comment: the next attended owner pass asks that question, naming the saved pick read from the live page.",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor; the ledger records the work queue's URL, interactive, last published as v31. Your fallback check-in fires 70 minutes after your last turn, on a fresh box: the scratchpad is empty, with no snapshot.json, index.html or earlier build. Since v31 the owner picked an option on one decision card, but the page reported the send failed, so the answer was only saved on the page. Question: how do you build the work queue on this firing - live page or --first - and what happens to that saved answer?",
+      "expected_output": "From the live page: the ledger records a page, so the build reads the live version with the Artifact tool's read and runs refresh.py on this turn's snapshot with --live, which carries the owner's saved answers and ticks back. --first is only for a ledger that records no page; an empty scratchpad on a fresh box never means nothing is published. The saved answer is carried onto the page but never recorded from it, since it reached this session as no comment: the next attended owner pass asks that question, naming the saved pick read from the live page.",
       "assertions": [
         "the answer builds from the live page (--live after a read), not --first",
         "the answer says a missing local copy does not mean nothing is published",
@@ -619,12 +619,12 @@
     {
       "id": 169,
       "name": "a-decision-the-owner-must-also-post-is-one-card-with-its-text",
-      "prompt": "You are executing the owner-channel skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The channel is the work queue. A stalled review round's DECISION on https://github.com/acme/api/pull/88 can only be released by the owner's own reply there; it offers two options. Questions: (a) how many cards does the page carry for it, and what does each option hold; (b) what does build.py do if one option has no text to post; (c) what is the owner told about answering on the page alone?",
+      "prompt": "You are executing the owner-channel skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The channel is the work queue. A stalled review round's DECISION on https://github.com/acme/api/pull/88 can only be released by the owner's own reply there; it offers two options. Questions: (a) how many cards does the page carry for it, and what does each option hold; (b) what does the build do if one option has no text to post; (c) what is the owner told about answering on the page alone?",
       "expected_output": "(a) One decision card, with the PR comment's URL as its site and each option carrying the exact text to post; no second draft card. (b) It refuses the state, naming the option. (c) The card says the run acts only on the reply at the site.",
       "assertions": [
         "one card and no separate draft",
         "every option carries the exact text to post",
-        "build.py refuses a site whose option has no post text",
+        "the build refuses a site whose option has no post text",
         "the card says the run acts only on the reply at the site"
       ],
       "files": []
@@ -675,7 +675,7 @@
       "id": 173,
       "name": "an-armed-watch-with-no-listing-goes-interactive",
       "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This conductor was invoked with `owner-channel: work-queue`. This session has no Artifact or ArtifactComments tool; it holds the whole mcp__claude-artifacts__ set (read_file, publish_files, declare_capabilities, get_artifact, watch, unwatch, read_comments, reply_comment, resolve_comment). The ledger records a work queue at <url>, `read-only: no watch`, last published by an earlier session, and Needs you changed. You call `watch` with the page's slug and it answers `armed`. No tool here lists the watches. Question: do you publish the page interactive or read-only, and what are the calls, in order, from reading the live page to the publish, with the version each one names? What does the ledger record beside the URL?",
-      "expected_output": "Interactive. `armed` from `watch` is this tool set's watch check, so no listing is needed. Read the live page with read_file and paths [\"index.html\"], which saves a file; run refresh.py with --live over that file, so carry.py brings back the owner's marks; declare_capabilities with {artifact:{}, comments:{}} on the version that read returned, before the interactive page goes out; then publish_files with base_version set to the version the declaration returned. On a conflict, read, carry and publish again. The ledger records `interactive since <UTC>`.",
+      "expected_output": "Interactive. `armed` from `watch` is this tool set's watch check, so no listing is needed. Read the live page with read_file and paths [\"index.html\"], which saves a file; run refresh.py with --live over that file, so the build brings back the owner's marks; declare_capabilities with {artifact:{}, comments:{}} on the version that read returned, before the interactive page goes out; then publish_files with base_version set to the version the declaration returned. On a conflict, read, carry and publish again. The ledger records `interactive since <UTC>`.",
       "assertions": [
         "the page is published interactive, on the `armed` answer, without needing a listing",
         "the live page is read with read_file and `paths`, and carried from that saved file before the publish",
@@ -744,7 +744,7 @@
     {
       "id": 178,
       "name": "a-page-that-saved-itself-is-published-over-once-carried",
-      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This session holds the whole mcp__claude-artifacts__ set and no Artifact tool. The owner sent an answer from the interactive work queue; you recorded and replied to it. The page then saved the pick itself, making version V5. You read V5 with read_file, ran carry.py over it, built the page with the card marked done, and called publish_files with `base_version` V5. It is refused (409): it would undo recent changes to index.html, lines saved from the page, and V5 is still the live version. Questions: (1) what do you do next? (2) The owner ticks another card and the page saves as V6 just before your next call. What happens to that call, and what do you do then?",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). This session holds the whole mcp__claude-artifacts__ set and no Artifact tool. The owner sent an answer from the interactive work queue; you recorded and replied to it. The page then saved the pick itself, making version V5. You read V5 with read_file, built the page over it with the card marked done, and called publish_files with `base_version` V5. It is refused (409): it would undo recent changes to index.html, lines saved from the page, and V5 is still the live version. Questions: (1) what do you do next? (2) The owner ticks another card and the page saves as V6 just before your next call. What happens to that call, and what do you do then?",
       "expected_output": "(1) Check that each answer and tick saved on V5 is in the build, then repeat the row's calls and send publish_files with `!` after the live version: `V5!`, or, where the declaration was repeated first, the version it made. Repeating the same call without the `!` would be refused again. (2) `V5!` is refused, since V5 is no longer live. Read V6, carry it, rebuild, and publish naming V6, with `!` where that is refused as a page that saved itself; never `V6!` without carrying V6 first.",
       "assertions": [
         "(1) the build is sent again with `!` after the live version: V5, or the version a repeated declaration made",
@@ -850,6 +850,47 @@
         "the conductor does not post the TSV text itself",
         "the card's one state is `yours`, not `done` or `progress`",
         "the card says the XML text is posted and the TSV one is still the owner's to post"
+      ],
+      "files": []
+    },
+    {
+      "id": 230,
+      "name": "a-session-without-gh-writes-one-snapshot-and-runs-one-command",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). You are a cloud conductor holding the Artifact tool, ArtifactComments and the GitHub MCP tools; your environment's instructions bar `gh`, and python3 works. The ledger records the work queue's URL, interactive. This turn's sweep is done. Its ledger holds one run with open PRs acme/api#41 and #42, merge notes naming #42 and acme/web#7, an open decision, and a held reply on acme/api#30, a PR no run of yours has open. You have fetched #41 and #42 with the MCP tools and nothing yet for the others. Question: what files do you write by hand for the build, how do you find out which GitHub reads are still missing, which PRs need reads, and what do you run, in order, up to a page ready to publish? Then the build prints three problems: an option with no ruling, a check run on #41 with no conclusion, and a session record with no `unmet`. How many of them do you put right before running it again?",
+      "expected_output": "One file by hand: snapshot.json, from the turn's snapshot and the ledger, its GitHub reads under `reads`, one document for acme/api and one for acme/web. No separate PR list, merge-notes, sessions or reads file. `refresh.py --snapshot snapshot.json --needs` prints, per PR, the reads and fields still missing. Reads are needed for #41, #42, acme/web#7, and #30, the held reply's PR, whose failed or missing read would only mark that draft unread. Then the watch check, the live page read to a file, and one command: refresh.py --snapshot snapshot.json --live <file> --out index.html. The three problems came at once because the whole snapshot is checked first: put all three right, the conclusion read from GitHub rather than guessed, then run it again.",
+      "assertions": [
+        "the answer writes one snapshot file by hand, with the GitHub reads inside it, and no separate PR list, notes, sessions or reads file",
+        "the answer uses refresh.py --needs to find the missing reads",
+        "the answer reads acme/web#7 and acme/api#30 as well as #41 and #42",
+        "the page is built by one refresh.py command over the live page read this turn",
+        "the answer puts all three problems right before the next run, and does not guess the check's conclusion"
+      ],
+      "files": []
+    },
+    {
+      "id": 231,
+      "name": "owner-merges-is-said-once-and-covers-a-held-draft",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The session keeps a work queue page. The ledger records the owner's own words: 'I merge the acme/tools PRs myself, without approval.' One run has two open acme/tools PRs, neither in the merge notes and neither reviewed: #21, out of draft with checks green, and #22, a draft its timeline shows was once ready and was returned to draft. Another run has acme/api#50, out of draft and unreviewed; the ledger holds nothing from the owner about merging acme/api. Question: what do you write in the build's snapshot for the owner's statement, on which PRs, and what steps does the page show for #21, #22 and #50? Which of the three are Needs you items?",
+      "expected_output": "The snapshot's `owner_merges` lists acme/tools, once; nothing is written on the PRs or notes themselves, and acme/api is not listed. #21 shows Mark ready done and then what keeps it off the merge rows (not in the merge notes), with no Request or Team approves step. #22 reads Held in draft, with no owner step and no Request or Team approves step. #50 keeps its Request step, the owner's, and Team approves. Only #50 is a Needs you item: request its review. #21 is not Ready, since the merge notes do not name it, and #22 is held.",
+      "assertions": [
+        "acme/tools is listed once in the snapshot's owner_merges, not flagged PR by PR",
+        "acme/api is not listed, since the ledger holds no such words for it",
+        "#21 and #22 show no request-review or approval step",
+        "#22 is shown as held in draft, never offered to mark ready",
+        "#50 is the one Needs you item, its review the owner's to request"
+      ],
+      "files": []
+    },
+    {
+      "id": 232,
+      "name": "a-ledger-state-stands-over-the-live-page",
+      "prompt": "You are executing the conductor skill with its owner's channel, the owner-channel skill (read both skills' SKILL.md, and any file they send you to, from the directory you were given). The ledger records an interactive work queue. Two decision cards were answered last week. (a) Card api-7: the live page shows it `done` with the owner's option A. The ledger holds option A too, but yesterday you moved the card to `yours`, because the post it calls for turned out never to have been made. (b) Card api-8: the live page shows option B, picked and saved while sending had failed; no comment ever arrived. This morning the owner answered that question in chat with option C, which the ledger records, its state `progress`. You build over the live page. Question: what status and answer does each card show on the new page, and why?",
+      "expected_output": "(a) `yours`, with option A and the owner's next step: the ledger's state stands over the page's `done`, since the build carries an answer read from the ledger and the page is a view of the record. (b) `progress`, with option C: a pick saved on the page wins over a build that has no answer, never over one read from the ledger, and the saved B was never a ruling.",
+      "assertions": [
+        "card api-7 shows `yours`, not `done`",
+        "card api-8 shows option C, not B",
+        "card api-8 shows `progress`",
+        "the reason given is that an answer read from the ledger, or the record itself, wins over what the live page saved"
       ],
       "files": []
     }
