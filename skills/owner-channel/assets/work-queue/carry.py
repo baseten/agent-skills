@@ -15,9 +15,7 @@ saved from inside the page, nor what the conductor put there in an earlier turn.
   answered. **An answer the build carries, read from the ledger, is never replaced**:
   a pick saved without reaching the conductor may since have been confirmed
   otherwise. Nor is the state the ledger gives it: a card the live page shows done that
-  the ledger has moved back to the owner's step stays the owner's. Only a build that
-  has the answer and still calls the card answered, which no read card is, takes the
-  live page's state, and only where both hold the same pick. An answer is carried
+  the ledger has moved back to the owner's step stays the owner's. An answer is carried
   whole: a list of `choices` is never merged with the build's, so an option the owner
   left unticked is never added.
 - **The conductor's own content**: a draft, of any kind, or a decision the live
@@ -88,19 +86,19 @@ def pick(d):
     owner's own words where it names none."""
     ans = d.get("answer")
     if isinstance(ans, dict):
-        ans = ans.get("choices", ans.get("choice", ans.get("option", ans.get("note"))))
+        ans = ans.get("choices", ans.get("choice", ans.get("option", ans.get("note") or ans)))
     return sorted(map(str, ans)) if isinstance(ans, list) else ans
 
 
+left = []
 for d in st.get("decisions", []):
     old = by_id.get(str(d["id"]))
     if not old:
         continue
     ruled = d.get("answer") is not None  # read from the ledger: never replaced below
-    # nor is its state, unless the build left a read card waiting over the same pick
-    if (ORDER.get(old.get("status"), 0) > ORDER.get(d.get("status"), 0)
-            and (not ruled or (d.get("status") == "answered" and pick(d) == pick(old)))):
-        for k in ("status", "outcome", "doneAt") + (() if ruled else ("answer",)):
+    # nor is the state it gives with one
+    if not ruled and ORDER.get(old.get("status"), 0) > ORDER.get(d.get("status"), 0):
+        for k in ("status", "outcome", "doneAt", "answer"):
             if k in old:
                 d[k] = old[k]
     if old.get("answer") is not None and d.get("answer") is None:
@@ -110,10 +108,15 @@ for d in st.get("decisions", []):
         d["answer"] = old["answer"]
         if ORDER.get(d.get("status"), 0) < ORDER["answered"]:
             d["status"] = "answered"
+    if ruled and old.get("answer") is not None and pick(d) != pick(old):
+        left.append(f'{d["id"]} ({json.dumps(old["answer"], ensure_ascii=False)})')
     if not ruled or (d.get("status") == old.get("status") and pick(d) == pick(old)):
         for k in ("outcome", "doneAt"):
             if k in old and k not in d:
                 d[k] = old[k]
+if left:
+    print("saved on the live page over an answer the ledger gives, which stands: " + ", ".join(left)
+          + ". One no comment sent is for the next attended owner pass.", file=sys.stderr)
 carried = []
 for kind, label in (("decisions", "decision"), ("drafts", "draft")):
     have = {str(x["id"]) for x in st.get(kind, [])}

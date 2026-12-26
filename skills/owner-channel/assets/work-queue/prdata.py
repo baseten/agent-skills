@@ -259,6 +259,29 @@ def not_bool(entry, *fields):
     return [f"{k} as true or false" for k in fields if k in entry and not isinstance(entry[k], bool)]
 
 
+def not_text(entry, *fields):
+    """The dotted fields an entry holds as anything but text."""
+    out = []
+    for path in fields:
+        at = entry
+        for k in path.split("."):
+            at = at.get(k) if isinstance(at, dict) else None
+        if not lacks(entry, path) and (not isinstance(at, str) or not at):
+            out.append(f"{path} as text")
+    return out
+
+
+def team_gaps(doc):
+    ts = doc.get("teams")
+    if ts is None:
+        return []
+    if not isinstance(ts, dict) or any(not isinstance(t, dict) for t in ts.values()):
+        return ["teams, by slug, each: name, members"]
+    return [f'teams["{s}"]: members as a list of logins' for s, t in ts.items()
+            if t.get("members") is not None and (not isinstance(t["members"], list)
+                                                 or any(not isinstance(login_of(m), str) for m in t["members"]))]
+
+
 def rows_of(read, key):
     """A read's list, bare or under the key GitHub gives it; None where it holds neither."""
     v = read
@@ -307,7 +330,11 @@ def gaps(doc, n, owner):
         out.append(f"pull ({WANTED['pull']})")
     else:
         out += [f"pull: {f}" for f in lacks(pull, *WANTED["pull"].split(", "))
-                + not_bool(pull, "draft", "merged")]
+                + not_bool(pull, "draft", "merged") + not_text(pull, "head.sha", "html_url", "title", "base.ref")]
+        asked = pull.get("requested_teams")
+        if asked is not None and (not isinstance(asked, list) or len(dicts(asked)) != len(asked)
+                                  or any(not isinstance(t.get("slug"), str) for t in asked)):
+            out.append("pull: requested_teams as a list, each: slug, name")
         if "state" in pull and pull["state"] not in ("open", "closed"):
             out.append("pull: state as open or closed")
         if pull.get("mergeable_state") not in MERGEABLE:
@@ -317,6 +344,7 @@ def gaps(doc, n, owner):
         out.append(f"reviews ({WANTED['reviews']})")
     else:
         each("reviews", rows, lambda r: lacks(r, "state", "user.login")
+             + (not_text(r, "user.login") if r.get("user") is not None else [])
              + (["id"] if r.get("state") == "PENDING" and "id" not in r else [])
              + (["state as GitHub writes it"] if r.get("state", "PENDING") not in REVIEW_STATES else []))
     if pr.get("ccr_review_threads") is not None:
@@ -331,14 +359,14 @@ def gaps(doc, n, owner):
     if rows is None:
         out.append(f"check_runs ({WANTED['check_runs']})")
     else:
-        each("check_runs", rows, lambda r: lacks(r, "name", "status")
+        each("check_runs", rows, lambda r: lacks(r, "name", "status") + not_text(r, "name", "status")
              + ([] if r.get("status") != "completed" else ["conclusion"] if not r.get("conclusion")
                 else ["conclusion as GitHub writes it"] if r["conclusion"] not in PASSED + FAILED else []))
     rows = rows_of(pr.get("status"), "statuses")
     if rows is None:
         out.append(f"status ({WANTED['status']})")
     else:
-        each("status", rows, lambda s: lacks(s, "context", "state")
+        each("status", rows, lambda s: lacks(s, "context", "state") + not_text(s, "context")
              + (["state as GitHub writes it"] if s.get("state", "error") not in STATUS_STATES else []))
     held = pr.get("pending_review_comments")
     if held is not None and (not isinstance(held, dict) or any(
@@ -383,11 +411,9 @@ def ccr_gaps(pr, owner):
                 "comment_ids, of which only the last is used)"]
     if comments is None:
         return ["comments (each unresolved thread's last, each: id, user.login, body)"]
-    if any("id" not in c for c in comments):
-        return ["comments: id"]
     held = held_comments(pr)
     by_id = {str(c.get("id")): c for c in comments + held}
-    out = []
+    out = ["comments: id"] if any("id" not in c for c in comments) else []
     for i, t in enumerate(threads):
         got = lacks(t, "resolved") + not_bool(t, "resolved", "outdated")
         if t.get("resolved") is False:
@@ -455,7 +481,8 @@ class JsonSource:
     (`is_resolved`, `is_outdated`, `comments`), and the checks and statuses may stay under
     the `check_runs` and `statuses` keys they came in.
 
-    **A field left out stops the script by name** (`gaps`): never guessed, never zero. A
+    **A field left out stops the script by name** (`gaps`): never guessed, never zero, bar a
+    list the tool itself left out beside a `total_count` of 0, which is empty. A
     value GitHub itself gave as null, such as a mergeable state, is written null.
     **What these tools cannot read is unread instead**, and the page says so (`unread`):
     a draft's ready history (`ever_ready` null, `ever_ready_read` false: no
@@ -521,7 +548,7 @@ class JsonSource:
     def team(self, org, slug):
         t = (self.doc.get("teams") or {}).get(slug) or {}
         m = t.get("members")
-        return {"name": t.get("name"), "members": sorted(m) if m is not None else None}
+        return {"name": t.get("name"), "members": sorted(map(login_of, m)) if m is not None else None}
 
     def reviews(self, n):
         return rows_of(self._need(n, "reviews"), "reviews")
@@ -577,8 +604,8 @@ def pr_row(src, repo, n, owner, owner_reads, extra_teams):
     for r in src.reviews(n):  # chronological, so the last state per reviewer wins
         u = r.get("user") or {}
         if (r["state"] in ("APPROVED", "CHANGES_REQUESTED", "COMMENTED")
-                and not is_bot(u) and u.get("login") != author):
-            reviewed_by.add(u.get("login") or "ghost")
+                and not is_bot(u) and u.get("login") not in (None, author)):
+            reviewed_by.add(u["login"])
         if not u.get("login"):  # a deleted account: GitHub names them all "ghost"
             if r["state"] == "CHANGES_REQUESTED":
                 latest["ghost"] = (r["state"], False)
@@ -603,7 +630,7 @@ def pr_row(src, repo, n, owner, owner_reads, extra_teams):
     unresolved, answered, needs_reply = count_threads(ts, owner)
     runs, statuses = src.check_runs(n, sha), src.statuses(n, sha)
     fail = sorted({r["name"] for r in runs
-                   if r.get("conclusion") in FAILED}
+                   if r["status"] == "completed" and r.get("conclusion") not in PASSED}
                   | {s["context"] for s in statuses if s["state"] in ("failure", "error")})
     pending = sorted({r["name"] for r in runs if r["status"] != "completed"}
                      | {s["context"] for s in statuses if s["state"] == "pending"})

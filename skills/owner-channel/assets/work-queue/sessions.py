@@ -61,7 +61,8 @@ def derive(records):
         if not archivable(r):
             continue
         row = {"id": str(r["id"]), "title": r.get("title") or str(r["id"]),
-               "why": r.get("why") or ("Reviewer finished: its review is drafted or failed."
+               "why": r.get("why") or ("Its archive tick was read." if not candidate(r)
+                                       else "Reviewer finished: its review is drafted or failed."
                                        if r.get("as") == "reviewer"
                                        else "Finished: nothing of it is left open."),
                "links": r.get("links") or []}

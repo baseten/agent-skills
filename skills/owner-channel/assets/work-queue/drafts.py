@@ -87,7 +87,7 @@ def _merge_owner_marks(win, other):
         win["answer"] = other["answer"]
         if win.get("status") in (None, "open"):
             win["status"] = "answered"
-    if "done" in other and "done" not in win:
+    if other.get("done") is not None and win.get("done") is None:
         win["done"], win["doneAt"] = other["done"], other.get("doneAt")
 
 

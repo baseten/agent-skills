@@ -4,7 +4,7 @@ Not run on its own: refresh.py loads it. `problems` returns everything wrong wit
 snapshot, so one run of the build names every fault; `needs` is `refresh.py --needs`.
 The form is in refresh.py's header, the fields a read must hold in prdata.py's
 `JsonSource`, and what a decision, a draft or a session must carry in checks.py,
-drafts.py and sessions.py. An item carries its id and what.
+drafts.py and sessions.py. A decision also carries its question, and an item its what.
 
 A key this does not know is a problem, as is one left out: either is how a build
 loses what the snapshot was written to say. A list the ledger has nothing for is [].
@@ -133,6 +133,8 @@ def problems(snap, now=None, reads=True):
             for o in prdata.dicts(x.get("options")) if k == "decisions" else []:
                 out += [f'decisions: {x.get("id")}/{o.get("id")}: {f} is not one of an option\'s keys'
                         for f in o if f not in OPTION_KEYS]
+    out += [f'drafts: {x.get("id")}: repo is text' for x in objects(snap, "drafts")
+            if not isinstance(x.get("repo") or "", str)]
     if isinstance(snap.get("doneRecent"), list) and any(not isinstance(t, str) for t in snap["doneRecent"]):
         out.append("doneRecent holds an entry that is not a line of text")
     out += sessions.problems([x for x in objects(snap, "sessions") if "id" in x])
@@ -193,11 +195,15 @@ def entry_problems(key, rows, keys):
             out.append(f"{name}: team is a team's slug or name")
         if not isinstance(x.get("awaitingPublish", False), bool):
             out.append(f"{name}: awaitingPublish is true or false")
-        if not isinstance(x.get("blockers", []), list):
-            out.append(f"{name}: blockers is a list")
-        if x.get("review") is not None and not isinstance(x["review"], dict):
+        if not isinstance(x.get("blockers", []), list) or any(not isinstance(b, str) for b in x.get("blockers", [])):
+            out.append(f"{name}: blockers is a list of lines")
+        out += [f"{name}: {k} is text" for k in ("group", "note") if not isinstance(x.get(k) or "", str)]
+        rv = x.get("review")
+        if rv is not None and (not isinstance(rv, dict) or not isinstance(rv.get("label") or "", str)):
             out.append(f"{name}: review is an object: href, label, drafts")
-        for l in x["issues"] if isinstance(x.get("issues"), list) else [x["issues"]] if x.get("issues") else []:
+        if x.get("issues") is not None and not isinstance(x["issues"], list):
+            out.append(f"{name}: issues is a list")
+        for l in x["issues"] if isinstance(x.get("issues"), list) else []:
             if not isinstance(l, dict) or checks.blank(l.get("label")) or checks.blank(l.get("href")):
                 out.append(f"{name}: each of its issues carries a label and an href")
                 break
@@ -241,6 +247,7 @@ def read_problems(snap):
             continue
         if "viewer" not in reads[repo]:
             out.append(f"reads {repo}: viewer is missing: the login read as, or null")
+        out += [f"reads {repo}: {g}" for g in prdata.team_gaps(reads[repo])]
         for n in sorted(prs, key=int):
             got = prdata.gaps(reads[repo], n, snap.get("owner"))
             if got:

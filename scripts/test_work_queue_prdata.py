@@ -449,9 +449,19 @@ def snapshot_builds(tmp):
             ("a misspelt draft key", lambda s: s["drafts"][3].update(notes="x"), "notes is not one"),
             ("a misspelt item key", lambda s: s["items"][0].update(urgency="today"), "urgency is not one"),
             ("a decision with no question", lambda s: s["decisions"][0].pop("question"), "has no question"),
-            ("a ruling that is no text", lambda s: s["decisions"][0]["options"][0].update(ruling=False), "api-2011-retention/a"),
+            ("a ruling left false", lambda s: s["decisions"][0]["options"][0].update(ruling=False), "api-2011-retention/a"),
             ("a team that is no text", lambda s: s["prs"][1].update(team=7), "team is a team's slug"),
             ("a line that is no text", lambda s: s["doneRecent"].append({"t": 1}), "not a line of text"),
+            ("a blocker that is no text", lambda s: s["mergeNotes"][1].update(blockers=[7]), "list of lines"),
+            ("issues that are no list", lambda s: s["prs"][0].update(issues={"label": "x", "href": "y"}), "issues is a list"),
+            ("a draft's repo that is no text", lambda s: s["drafts"][0].update(repo=["acme/api"]), "repo is text"),
+            ("a review label that is no text", lambda s: s["prs"][0]["review"].update(label=7), "review is an object"),
+            ("a login that is no text", lambda s: s["reads"]["acme/api"]["prs"]["101"]["reviews"][0]["user"].update(
+                login=7), "user.login as text"),
+            ("a null head", lambda s: s["reads"]["acme/api"]["prs"]["101"]["pull"]["head"].update(sha=None), "head.sha as text"),
+            ("teams that are no map", lambda s: s["reads"]["acme/api"].update(teams=[]), "teams, by slug"),
+            ("a team asked with no slug", lambda s: s["reads"]["acme/api"]["prs"]["101"]["pull"].update(
+                requested_teams=["x"]), "requested_teams as a list"),
             ("a bad pattern", lambda s: s["pendingBlockers"].append("(=x"), "is no pattern"),
             ("an unread session", lambda s: s["sessions"][0].pop("unmet"), "no list on session_EXAMPLE123"),
             ("a draft with no text", lambda s: s["drafts"][0].pop("text"), "1234567890 (no text)"),
@@ -486,7 +496,7 @@ def snapshot_builds(tmp):
     r, _ = go(example(), "--live", os.path.join(tmp, "fixture.json"))
     assert r.returncode != 0 and "no state block" in r.stderr, r.stderr
 
-    # every value of the example replaced in turn by a wrong one: refused or built, never a traceback
+    # every value of the example replaced in turn by a wrong one: the check names it or passes it
     def leaves(v, at=()):
         yield at
         for k, x in (v.items() if isinstance(v, dict) else enumerate(v) if isinstance(v, list) else ()):
@@ -547,6 +557,11 @@ def snapshot_builds(tmp):
     assert held["102"]["waitsOn"] == "held" and {m["pr"]: m["ready"] for m in st["merge"]} == {"101": True, "103": False}, st
     print("ok  refresh.py: owner_merges, said once for a repository, drops the review steps of each of its"
           " PRs, a held draft's among them")
+
+    r, st = go(edit(lambda s: s["reads"]["acme/api"]["teams"]["payments"].update(
+        members=[{"login": "reviewer"}, {"login": "another"}])))
+    assert r.returncode == 0 and st["prs"][0]["steps"][2]["label"] == "Team approves", (r.stderr, st)
+    print("ok  refresh.py: a team's members pasted whole read as their logins")
 
     # copied reads: an ending GitHub never writes is refused, one that is no pass is red
     api = lambda s: s["reads"]["acme/api"]["prs"]["101"]
@@ -619,6 +634,20 @@ def in_use(tmp, go, out):
     assert "PR merged or closed: 1234567890" in r.stdout and "api-101-body" in {d["id"] for d in st["drafts"]}, r.stdout
     print("ok  refresh.py: a draft ticked only on the live page goes once its PR merged, and is named for the"
           " ledger; an unticked one stays")
+    # a reply only the page holds, its PR merged: ticked or not, its text is never dropped
+    held = dict(live, drafts=[dict(snap["drafts"][0], id="page-only", done=True, prUnread="yesterday's")],
+                decisions=[dict(live["decisions"][0], answer={"choice": "b", "note": "new"})])
+    s = example()
+    s["reads"] = snap["reads"]
+    s["decisions"][0].update(status="open", answer={"choice": "a"})
+    r, st = go(s, "--live", live_page(path, held))
+    kept = {d["id"]: d for d in st["drafts"]}
+    assert r.returncode == 0 and kept["page-only"]["done"] is True and "prUnread" not in kept["page-only"], (r.stderr, kept)
+    assert "page-only" not in st["closed"] and "acme/api#103 at 00000000" in r.stdout and "after #101" not in r.stdout, r.stdout
+    print("ok  refresh.py: a ticked reply only the live page holds outlives its PR; a merged PR holds no row behind it")
+    assert st["decisions"][0]["answer"] == {"choice": "a"} and st["decisions"][0]["status"] == "open", st["decisions"][0]
+    assert 'api-2011-retention ({"choice": "b", "note": "new"})' in r.stderr, r.stderr
+    print("ok  carry.py: a pick the ledger's answer stands over is named, never dropped in silence")
     old = {"decisions": [], "replies": [{"id": "r1", "repo": REPO, "pr": N, "who": "rev", "gist": "g", "text": "t",
                                          "url": f"https://github.com/{REPO}/pull/{N}#discussion_r1"}]}
     r, st = go(example(), "--live", live_page(path, old))
@@ -1212,13 +1241,13 @@ def main():
                 (card("done", "a", "Done."), card("yours", "a", "Post it."), ("yours", "a", "Post it.")),
                 (card("done", "a", "Done."), card("answered", "b"), ("answered", "b", None)),
                 (card("done", "a", "Done."), card("yours", "a"), ("yours", "a", None)),
-                (card("done", "a", "Done."), card("answered", "a"), ("done", "a", "Done.")),
+                (card("done", "a", "Done."), card("answered", "a"), ("answered", "a", None)),
                 (card("done", "a", "Done."), card("open", "a"), ("open", "a", None)),
                 (card("done", "a", "Done."), card("open"), ("done", "a", "Done."))):
             d = carry(was, build_has)[0]["decisions"][0]
             assert (d["status"], d["answer"]["choice"], d.get("outcome")) == want, (d, want)
         print("ok  carry.py: a live page's done card never replaces an answer the ledger gives, nor moves on a"
-              " state the ledger gives with it; a build that lost either still gets the page's")
+              " state the ledger gives with it; a build with no answer still gets the page's")
         for label, item in (("no done", {"repo": REPO, "pr": "7", "steps": [{"label": "Merge"}],
                                           "stepsReadAt": "2026-11-19T09:00:00Z"}),
                             ("no stamp", {"repo": REPO, "pr": "7", "steps": [{"label": "Merge", "done": False}]})):

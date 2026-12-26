@@ -19,12 +19,12 @@ reading through `gh` leaves out:
     page             title, naming the workstream; session, this session's link; interactive
                      and readonlyReason, the row chosen; nextCheckin; and refresh: null, or
                      the standing clear item (ready, reason, session, prompt)
-    prs              every open PR of a run in this ledger (prsteps.py's header), and one
-                     that merged or closed since the last build, for its *Done recently* line
+    prs              every open PR of a run in this ledger (prsteps.py's header); one
+                     merged since the last build stays in it once, for its *Done recently* line
     mergeNotes       the owner's order and blockers (mergeq.py's header)
     sessions         a record per run and reviewer of the ledger (sessions.py's header)
     decisions        id, question, status, options (id, label, recommended, ruling, post,
-                     exclusive) and what checks.py names; area, context and links show on it
+                     exclusive) and what checks.py names; area, context, links and doneAt show on it
     drafts           drafts.py's header
     items            id and what; kind, urg, why, links and group show on it
     doneRecent       the *Done recently* lines, each text
@@ -41,22 +41,22 @@ wanted of each, and any other problem on stderr.
 The PRs read are exactly the ones the build shows: each in `prs`, each the merge notes
 name, `after` included, and each PR-bound draft's (drafts.py), bar a draft carry.py
 brings back from the live page, which it names for the ledger. **A draft bound to no
-PR, whatever its site, is never read from GitHub**, and never stops the build. Repositories
+PR, whatever its site, is never read from GitHub**, so no read of it stops the build. Repositories
 are read through `gh api`, or, where the snapshot holds `reads`, as a session that may not
 use `gh` writes, each from its document and never through `gh`: one missing for a PR in `prs` or the merge notes is a problem like any other.
 
 **A PR that only a draft names is read on its own, and a failed read never stops
 the build** (owner's ruling, 2026-11-27): the draft is kept, stamped `prUnread`
 with the reason, which the page shows as a warning, and prune.py, finding no read
-of its PR, never prunes it; every other draft's `prUnread` is cleared. So is a PR that only a note's `after` names: unread, it blocks
+of its PR, never prunes it; one whose PR was read loses any earlier stamp. So is a PR that only a note's `after` names: unread, it blocks
 the row that comes after it. The PRs the page lists itself still fail closed. Then,
 over that one read: prdata.py -> mergeq.py -> prsteps.py -> sessions.py -> carry.py
 (unless --first) -> prune.py -> build.py. Any step that fails stops the build, naming it,
-and no page is written. What build.py alone refuses is a card the live page brought back:
-write it into the snapshot, corrected.
+and no page is written. What build.py alone refuses comes of the live page, a card it
+brought back or an answer that no longer fits: put it right in the snapshot.
 
-It prints the page's path, each open PR the page lists as the page shows it, for the
-turn's other outputs, each open PR the merge notes name and mergeq.py withheld
+It prints the page's path, the state of each open PR the page lists, for the turn's
+other outputs, each open PR the merge notes name and mergeq.py withheld
 from the merge rows with its reason, each row whose mergeable state GitHub had not
 computed, each draft prune.py dropped, and what changed against the live page: the merge
 rows, PR items, decisions, drafts, items and sessions added or dropped, and the merge
@@ -151,12 +151,17 @@ def build(snap, a, old, work):
         return path
 
     rows, unread = read_prs(snap, put)
+    read = {(r["repo"], r["pr"]) for r in rows}
+
+    def stamp(ds):
+        for d in ds:
+            key = (d.get("repo"), str(d.get("pr")))
+            d.pop("prUnread", None)
+            if drafts.pr_bound(d) and key not in read:
+                d["prUnread"] = unread.get(key, "only the live page holds this draft, so its PR was not read")
     st = snapshot.content(snap)
-    for d in st["drafts"]:
-        d.pop("prUnread", None)
-        why = unread.get((d.get("repo"), str(d.get("pr")))) if drafts.pr_bound(d) else None
-        if why:
-            d["prUnread"] = why
+    own = {str(d.get("id")) for d in st["drafts"]}
+    stamp(st["drafts"])
     drafted = {(d.get("repo"), str(d.get("pr"))) for d in st["drafts"] if drafts.pr_bound(d)}
     after = {(n["repo"], str(n["after"])) for n in snap["mergeNotes"] if n.get("after")}
     for said, named in (("drafts kept with their PR unread: ", drafted),
@@ -176,8 +181,13 @@ def build(snap, a, old, work):
     run("sessions.py", "--ledger", ledger, "--state", state)
     if a.live:
         run("carry.py", "--live", a.live, "--state", state, "--sessions", ledger)
-    # after carry.py: a tick saved on the live page is what prunes a posted draft
-    run("prune.py", "--state", state, "--prdata", prd)
+        st = load(state)
+        stamp(st["drafts"])
+        put("state", st)
+    # after carry.py: a tick saved on the live page is what prunes a posted draft, but never
+    # one carry.py has just brought back, whose text only that page may hold
+    run("prune.py", "--state", state, "--prdata", prd,
+        *(x for d in load(state)["drafts"] if str(d["id"]) not in own for x in ("--keep", str(d["id"]))))
     run("build.py", "--state", state, "--template", os.path.join(HERE, "template.html"),
         "--out", a.out, "--sessions", ledger)
 
@@ -186,9 +196,10 @@ def build(snap, a, old, work):
     print(f"page: {os.path.abspath(a.out)}")
     print(f"read: {len(rows)} PRs in {len(repos)} repositories"
           + ("" if snapshot.documents(snap) is None else ", from the snapshot's reads"))
+    shown = {(r["repo"], r["pr"]) for r in new["merge"]}
     for r in new["merge"]:
         waits = r["blockers"] + [{"threads": "open threads", "ci": f'CI {r["ci"]}'}[k] for k in r["auto"]]
-        if not r["ready"] and r["after"]:
+        if (r["repo"], r["after"]) in shown:
             waits.append(f'after #{r["after"]}')
         print(f'{r["repo"]}#{r["pr"]} at {r["sha"]}: ' + ("Ready" if r["ready"] else "; ".join(waits)))
     for r in new["prs"]:
