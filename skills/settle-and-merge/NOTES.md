@@ -28,6 +28,8 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## The settle sequence
 
+**Why an answer whose pass pushed nothing is not sent again, whatever that pass returned (#381):** step 4 named only `NO_CODE_CHANGE`. Since #381 a "try again" on a red check can return `FAILED` with nothing pushed and no cycle spent, so under a conductor each settle would have read the same answer and sent the same repair again, with no budget to stop it (the fresh read on that change). The item stays outstanding, and a newer answer is a new ruling. The *findings* row names the failed result for the same reason: an unpushed pass leaves nothing on the branch for the summary to read. Scenarios: #62, #72.
+
 **The removed decision docket (why the unattended decline's aggregation loss is accepted):** a second durable record written to close that gap is the decision docket this skill already carried and removed — it needed an in-place rewrite `permissions.json` cannot perform and stopped an unattended session on the prompt `backlog-orchestrator`'s step 8 forbids. Re-deriving a lost aggregate costs one summary; the record that would have prevented it cost four review findings and could not run.
 
 **Why a code-changing ruling must not become a ranking constraint (the step-3 defect one step later):** choosing the other side of a decision a worker already implemented creates actionable work *after* step 3 processed the action points. Translating it into a ranking constraint would leave an orchestrator-owned fix undispatched and rank a PR that is not finished — the exact defect the `IN_FLIGHT_FIX` row guards against, arriving one step later.

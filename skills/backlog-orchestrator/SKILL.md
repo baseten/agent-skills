@@ -522,7 +522,7 @@ The settled report names the refresh PR as the owner's merge to make, with any r
 
 - a pushed repair un-settles the run as any change does; `NO_CODE_CHANGE` changes nothing;
 - `needs-user` is surfaced like any other, and **that finding is never handed back again on a later settle**: its `NEEDS_USER` item now carries it, as a `DECISION` for the owner;
-- **an owner's ruling to lift the budget or try again on a `needs-user` PR**, CI-, review- or finding-shaped, is new evidence: a code-changing ruling that takes this path within `finding-repair-cycles`. Where that budget is itself spent, the ruling cannot move the PR on this run's authority, *last repair, then stop* aside, which moves it once whatever the budget. The settled report says so, and names the re-invocation that would: this manifest with `finding-repair-cycles` raised for that PR, on a PR not final (`supervise-prs`, *Budgets*).
+- **an owner's ruling to lift the budget or try again on a `needs-user` PR**, CI-, review- or finding-shaped, is new evidence for one pass: a code-changing ruling that takes this path within `finding-repair-cycles`. Where that budget is itself spent, the ruling cannot move the PR on this run's authority, *last repair, then stop* aside, which moves it once whatever the budget. The settled report says so, and names the re-invocation that would: this manifest with `finding-repair-cycles` raised for that PR, on a PR not final (`supervise-prs`, *Budgets*).
 
 **A thread reserved for the owner is not a source of an `IN_FLIGHT_FIX` where nothing can dispatch it**: a deferred repair is reported and holds the gate, never re-dispatched under the finding budget (`summarize-wave`, *Action points*), its PR's *last repair, then stop* aside. **A thread carrying a recorded code-changing ruling does belong here**; after a restart this is its only dispatch.
 
@@ -799,7 +799,7 @@ On reaching settled:
    | input | this run passes |
    | --- | --- |
    | **PR set and scope** | the manifest/scope and this run's PRs, which may be none, where every issue blocked before creating one. `created` where this run's record holds the PR's number from a worker's `create-pr` result, never an adopted one; `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says so, as a dispatched worker's always does |
-   | **findings** | the worker and review findings the run produced |
+   | **findings** | the worker and review findings the run produced, and any repair pass's `FAILED` or `NEEDS_USER` result |
    | **held-reply records**; **last repair, per PR**; **review carry, per PR** | as `supervise-prs`'s record holds them, the held and mixed-thread records both, each held reply with its full text |
    | **posting-identity map** | the run's map |
    | **hold retirement records** | the write ids the state block's own write ids tag as retirement records (`swarm`, *Blocked workers*), never an item's own id |
