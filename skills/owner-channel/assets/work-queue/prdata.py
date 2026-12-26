@@ -498,8 +498,8 @@ class JsonSource:
     the `check_runs` and `statuses` keys they came in.
 
     **A field left out stops the script by name** (`gaps`): never guessed, never zero, bar a
-    list the tool itself left out beside a `total_count` of 0, which is empty. So does a
-    read whose own count is above its list, or whose `pageInfo` names a next page. A
+    list the tool itself left out beside a `total_count` of 0, which is empty. A
+    read whose own count is above its list, or whose `pageInfo` names a next page, stops it too. A
     value GitHub itself gave as null, such as a mergeable state, is written null.
     **What these tools cannot read is unread instead**, and the page says so (`unread`):
     a draft's ready history (`ever_ready` null, `ever_ready_read` false: no
