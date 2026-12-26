@@ -32,7 +32,6 @@ Everything that differs between callers arrives as an input, passed as a value: 
 | **caller pushes**, per pass | heads the caller pushed to a supervised branch since the last pass, each tagged `mechanical` or `substantive` by `references/mechanical-pushes.md`, with the head it replaced, and any added test files the base no longer collects; the branches the caller holds **locked** because it is mutating them or about to; and each **refresh owed** — a PR the caller would otherwise bring onto its base itself, or, passed as standing, any PR a *Pass* reads `dirty` (*Review feedback*) | none |
 | **releases**, per pass | PRs held by a head check that the caller releases, with what it decided. The released head is adopted as a head move (*Head moves*); a caller that decided against it reverts separately, as a caller push | none |
 | **findings to repair** | settle-time findings on a supervised PR, verbatim with their durable site: an `IN_FLIGHT_FIX` action point, or a recorded ruling that requires the PR's code to change — marked `last` where it is the owner's choice of *last repair, then stop*, with the choice's URL and the id the caller observed it by (*Budgets*) | none |
-| **checks left for the owner**, per PR | each check the caller stopped trying to fix before the PR opened, with its unanswered `DECISION` (*CI failure*) | none |
 | **merge-method observation**, per repository | a squash or merge the forge refused for its method, as the merging skill reported it to the caller (*Deferred CI*) | none observed |
 | **wait owner** | `self`, with anything the caller wants its check-in's prompt to carry, or `caller` | `self` |
 | **monitoring cap** | a wall-clock bound on this skill's own loop | none |
@@ -115,7 +114,6 @@ A PR that takes a `return to caller` or a terminal outcome takes no further step
 
 Filter the event first: one naming a commit other than the current head, or a failure that is only a run a newer one superseded, is not a CI failure of this PR — no cycle, no dispatch, no comment, whatever the wake asks (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*). Attribute an actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
 
-- **Left for the owner** (*Inputs*), whatever it is attributed to → dispatch nothing for it; the PR's outcome is `needs-user`, naming its `DECISION`.
 - **This PR's:**
   - `repair dispatch` is `none` → report it; the PR's outcome is `unrepaired`;
   - CI budget remains, the PR is not final and no unfinished pass bars the failure (*Budgets*) → dispatch one `repair-pr` pass with `repair type = ci`, the failure context, the remaining budget and the map (*Repair dispatch*);
@@ -309,7 +307,7 @@ Per PR, one of:
 - **`held: check`** — a head check held it. No dispatch and no adoption on that branch until the caller passes a release;
 - **`returned`** — a head check's `return to caller` fired, with its result, or an escalated pass is the caller's to dispatch, with its evidence;
 - **`unrepaired`** — `repair dispatch` is `none` and a red check is this PR's, a round is unhandled, or a local gate is owed;
-- **`needs-user`** — a CI or finding budget is spent, offering *last repair, then stop* while its `last repair` is `none` (*Budgets*); a CI failure or finding needs judgment, or a red check was left for the owner; a conflict's pass pushed nothing (*Finding repairs*); a pass returned `FAILED` or `NEEDS_USER`, carrying the pass's own result; or a gate run left no result after its retry, or with none where an environment failure sent it remote (*Integration-branch CI*, step 3). A reserved thread is an item, never this outcome;
+- **`needs-user`** — a CI or finding budget is spent, offering *last repair, then stop* while its `last repair` is `none` (*Budgets*); a CI failure or finding needs judgment; a conflict's pass pushed nothing (*Finding repairs*); a pass returned `FAILED` or `NEEDS_USER`, carrying the pass's own result; or a gate run left no result after its retry, or with none where an environment failure sent it remote (*Integration-branch CI*, step 3). A reserved thread is an item, never this outcome;
 - **`merged`** / **`closed`** — observed, whoever did it;
 - **`cannot-watch`** — nothing could be armed.
 
