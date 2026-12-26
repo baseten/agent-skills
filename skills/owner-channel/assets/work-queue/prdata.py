@@ -233,6 +233,7 @@ WANTED = {
     "status": "every commit status on the head, each: context, state",
 }
 REST_ONLY = ("timeline", "pending_review_comments", "ccr_review_threads", "comments")
+LIST_KEY = {"status": "statuses"}  # where a read's list sits under another name than the read's
 REVIEW_STATES = ("APPROVED", "CHANGES_REQUESTED", "COMMENTED", "DISMISSED", "PENDING")
 STATUS_STATES = ("success", "pending", "failure", "error")
 # a check that ended any other way than these is no pass
@@ -291,6 +292,16 @@ def rows_of(read, key):
     return v if isinstance(v, list) and all(isinstance(x, dict) for x in v) else None
 
 
+def cut_short(read, key):
+    """Whether a read says itself that its list is not whole: by its count, or by a further page."""
+    if not isinstance(read, dict):
+        return False
+    page = read.get("pageInfo")
+    counts = [read[k] for k in ("total_count", "totalCount") if type(read.get(k)) is int]
+    return (any(c > len(read.get(key) or []) for c in counts)
+            or isinstance(page, dict) and page.get("hasNextPage") is True)
+
+
 def dicts(v):
     """The objects of a list, whatever else was written there."""
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
@@ -326,6 +337,8 @@ def gaps(doc, n, owner):
                 seen.setdefault(f, []).append(str(i + 1))
         out.extend(f"{name}: {f} (entry {', '.join(at)})" for f, at in seen.items())
 
+    out += [f"{k}: every page, since what it holds says more was left out" for k in pr
+            if rows_of(pr[k], LIST_KEY.get(k, k)) is not None and cut_short(pr[k], LIST_KEY.get(k, k))]
     pull = pr.get("pull")
     if not isinstance(pull, dict):
         out.append(f"pull ({WANTED['pull']})")
@@ -397,6 +410,8 @@ def thread_gaps(t, owner):
         last = (dicts(t.get("comments")) or [{"author": None}])[-1]
         if "comments" in t and dicts(t["comments"]) != t["comments"]:
             got.append("comments as a list of them")
+        elif "comments" in t and cut_short(t, "comments"):
+            got.append("its comments: every page, since the thread counts more")
         if "author" not in last and "user" not in last:
             got.append("the last comment's author")
         elif author_of(last) == owner and not isinstance(last.get("body"), str):
@@ -483,7 +498,8 @@ class JsonSource:
     the `check_runs` and `statuses` keys they came in.
 
     **A field left out stops the script by name** (`gaps`): never guessed, never zero, bar a
-    list the tool itself left out beside a `total_count` of 0, which is empty. A
+    list the tool itself left out beside a `total_count` of 0, which is empty. So does a
+    read whose own count is above its list, or whose `pageInfo` names a next page. A
     value GitHub itself gave as null, such as a mergeable state, is written null.
     **What these tools cannot read is unread instead**, and the page says so (`unread`):
     a draft's ready history (`ever_ready` null, `ever_ready_read` false: no

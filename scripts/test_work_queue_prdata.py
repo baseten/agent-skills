@@ -602,6 +602,21 @@ def snapshot_builds(tmp):
         {"id": 8 + i, "state": s, "user": {"login": "ghost"}} for i, s in enumerate(("CHANGES_REQUESTED", "APPROVED")))
     assert ready(ghost) is None, "a login of ghost is one deleted account"
     print("ok  refresh.py: a check that ended badly is never green, and a deleted account's review never makes a PR Ready")
+    # a read GitHub paged and only one page of which was copied is refused, whichever read it is
+    for key, read in (("check_runs", "check_runs"), ("status", "statuses"), ("reviews", "reviews"),
+                      ("review_threads", "review_threads")):
+        for more in ({"total_count": 9}, {"totalCount": 9}, {"pageInfo": {"hasNextPage": True}}):
+            s = edit(lambda s: api(s).update({key: dict({read: api(s)[key]}, **more)}))
+            r, _ = go(s)
+            assert r.returncode != 0 and f"{key}: every page" in r.stderr, (key, more, r.stderr)
+            assert any(f"{key}: every page" in l for l in mod.needs(s)), (key, more, mod.needs(s))
+        full = lambda p: p.update({key: {read: p[key], "total_count": len(p[key]), "pageInfo": {"hasNextPage": False}}})
+        assert ready(full) is True, key
+    cut = {"is_resolved": False, "is_outdated": False, "comments": [{"author": "owner", "body": "Done."}]}
+    r, _ = go(edit(lambda s: api(s).update(review_threads=[dict(cut, total_count=2)])))
+    assert r.returncode != 0 and "its comments: every page" in r.stderr, r.stderr
+    assert ready(lambda p: p.update(review_threads=[dict(cut, total_count=1)])) is True
+    print("ok  refresh.py: a read whose own count or next page says more was left out is refused, by name")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
