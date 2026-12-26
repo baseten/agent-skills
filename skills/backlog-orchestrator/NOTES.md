@@ -16,7 +16,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **What the line leaves to others:** a session's other running skills are the plugin's reminder's to name (`hooks/after-compaction.sh`), since this file can speak only for itself. After a clear nothing of this file is left to read, so there the line binds only a session that has it again.
 
-**Read from top to bottom, the loop now comes before the preflight.** Invariant 7 and *Frontier advance on merge* still allow no dispatch before one, and the issue asked for no summary of later sections.
+**Read from top to bottom, the loop now comes before the preflight.** Invariant 7 and *Frontier advance on merge* still allow no dispatch before one, and the issue asked for no summary of later sections. A run that holds only the first part has invariant 7 but not `new-issue-budget`, which loop step 7 does not name: that is a gap the order leaves open, put to the owner rather than filled here.
 
 Scenarios 170 to 173. The last three are also worth asking of a reader who holds only the first 5,000 tokens, which is what a compacted run holds.
 
