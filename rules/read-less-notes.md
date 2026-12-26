@@ -19,4 +19,6 @@ the audience is a person editing the rule, who has this checkout.
 
 **What it leaves to other rules:** a subagent's conclusion is a claim like any other, so whatever is posted from it needs a read first (the *establish, do not assume* shared rule).
 
+**Why it has no fallback for a session that can't start a subagent:** the first bullet is the fallback, and a line saying so costs words in every copy.
+
 **Where the pointers sit:** in the first few thousand tokens of `implement-issue-core`, `repair-pr` and `supervise-prs`, because only about the first 5,000 tokens of a skill come back by themselves after a compaction. Why `swarm` pastes the bullets instead is in `skills/swarm/NOTES.md`, *Countermanding the worker's ambient supervision posture*.

@@ -218,7 +218,7 @@ command-line session on a person's own machine does the same wasn't tried.
 
 **Why the returned-result side says to message no session (#379):** a subagent holds the parent's send tool and the platform's instruction to message the session that created this one, so its message reads as the parent's own. `review-loop/NOTES.md`, *Each round*, has the incident. The other two sides send by design.
 
-**Why the template pastes the reading rule's bullets, and three skills are exempt (#403):** a worker can't open this run's `references/`, so a path would reach nobody, and a summary is where a limit gets dropped. A worker running `implement-issue-core`, `repair-pr` or `supervise-prs` already has a pointer to the rule near the top of its skill, where a compaction keeps it, so pasting it too would only add to the context the rule exists to shrink.
+**Why the template pastes the reading rule's bullets, and two skills are exempt (#403):** a worker in a remote session can't open this run's `references/`, so a path would not reach it, and one template serves every tier; a summary is where a limit gets dropped. A worker running `implement-issue-core` or `repair-pr` already has a pointer to the rule near the top of its skill, where a compaction keeps it, so pasting it too would only add to the context the rule exists to shrink. `supervise-prs` cites the rule as well and is not exempt: a worker that watches its PR loads it only once the PR is open, after the code is written and the tests are run.
 
 ## How a worker's report actually reaches you
 
