@@ -40,7 +40,7 @@
     "implementation-attempts": {
       "type": "integer",
       "default": 2,
-      "description": "Attempts per issue before it goes to the owner. Read by: backlog-orchestrator, implement-issue.",
+      "description": "Attempts per issue before it goes to the owner. On an existing branch implement-issue takes over, it counts only the run's own passes at a failing check. Read by: backlog-orchestrator, implement-issue.",
       "x-read-by": [
         "backlog-orchestrator",
         "implement-issue"

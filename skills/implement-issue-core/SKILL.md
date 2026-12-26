@@ -173,7 +173,7 @@ Implement only the issue scope; run required local checks.
 
 Invoke `create-pr` with:
 
-- **the gate: the derived check set, each check's outcome — including `not locally runnable` or `filtered off` where that is the honest one, or that it failed for the environment, with the error — with the head and toolchain it ran at, and where the set came from** — protection or ruleset, or the workflow fallback with its unproven marker. `create-pr` returns the gate report from this and cannot construct it from data it was never given;
+- **the gate: the derived check set, each check's outcome — including `not locally runnable` or `filtered off` where that is the honest one, or lost to the environment, with the error — with the head and toolchain it ran at, and where the set came from** — protection or ruleset, or the workflow fallback with its unproven marker. `create-pr` returns the gate report from this and cannot construct it from data it was never given;
 - canonical full issue URL; exact required base; tracker identity when useful; draft/full preference and merge grant when supplied; `charter` when passed;
 - **any coverage finding this implementation carried** — a declared dependency satisfied on paper whose capability was absent, and the acceptance criteria left unmet. `create-pr` decides the linkage form from this and cannot decide correctly unseen: the default is a closing keyword, so silence auto-closes an issue you knowingly did not finish (NOTES);
 - **each decision `review-loop` set aside**, for the body to state in one line as an open question: the body outlives this session, and the settle steps read it;

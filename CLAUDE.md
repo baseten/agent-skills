@@ -67,7 +67,7 @@ evals (`<skill>#<id>`).
    (`supervise-prs`, *Budgets*).
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*; `swarm`, *A worker that watches its PR*; `rules/agent-policy.md`, *Branch updates*; `conductor`, `dispatch-prompt.md`. supervise-prs#25 #26 #55 #57,
    backlog-orchestrator#67, repair-pr#16 #17 #18 #25 #26 #27, supervise-prs#61 #73 #96 #98 #102 #103 #104 #107 #108 #109 #110, backlog-orchestrator#96,
-   repair-pr#20 #21 #23, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69 #73, merge-stack#13, implement-issue-core#26,
+   repair-pr#20 #21 #23, settle-and-merge#46 #47 #48, implement-issue#40 #53 #68 #69 #73 #82, merge-stack#13, implement-issue-core#26,
    supervise-prs#128 #129 #130 #131 #132 #133 #134 #137 #139 #140 #141 #142 #160 #161, backlog-orchestrator#140, summarize-wave#20, ship-branch#2, summarize-wave#12 #13 #14, swarm#56 #59.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, under a resolved merge
    opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement. Its title is reworded on the same terms, for a closing keyword only.
@@ -77,7 +77,7 @@ evals (`<skill>#<id>`).
    create-pr#11 #22, resolve-pr-comment#17, supervise-prs#85 #120, swarm#27 #28 #29 #50,
    backlog-orchestrator#92 #93 #94 #97 #130, settle-and-merge#35 #37 #38, conductor#24 #32 #186, owner-channel#64, walk-owner-steps#6, implement-issue#80 #81.
 8. **Merges are opt-in, through the one gate, failing closed.** `settle-and-merge`, *The
-   merge gate*; `rules/agent-policy.md`. backlog-orchestrator#0 #2 #148, conductor#125 #160, owner-channel#122 #163, implement-issue#64 #70. Under a conductor, the owner's
+   merge gate*; `rules/agent-policy.md`. backlog-orchestrator#0 #2 #148, conductor#125 #160, owner-channel#122 #163, implement-issue#64 #70 #82. Under a conductor, the owner's
    own answer at an item's site clears that item alone for the gate, and a conductor's message clears none
    (`settle-and-merge`, *The settle sequence*, step 4). settle-and-merge#56 #57 #58 #59 #60 #61 #62 #63 #64 #72 #75, backlog-orchestrator#157 #158. The gate reads review on the current
    head: a publish changes no head and is inert unless the repository's own configuration (policy file,
