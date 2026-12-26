@@ -11,7 +11,7 @@ A reviewer that knows nothing of how the change was made reads it; this session 
 
 ## When it runs
 
-The caller gives the branch, pushed, the base it will merge into, and the issue the work is for, or the brief where there is none. **The limit is three rounds**, and nothing raises it.
+The caller gives the branch, pushed, the base it merges into, and the issue it is for, or the brief where there is none. **The limit is three rounds**, and nothing raises it.
 
 **Skip the loop** where the branch already has an open PR (its review is `supervise-prs`'s), or where this session cannot start a subagent: a session reviewing its own work with its own reasoning in view is not this check.
 
@@ -25,7 +25,7 @@ The caller gives the branch, pushed, the base it will merge into, and the issue 
 
 ## When it ends
 
-The first that fits:
+After a reviewed round, the first that fits:
 
 - **Push refused**: name what refused it and the commit not pushed. What follows is the caller's rule.
 - **Clean**: step 4's list is empty, whatever steps 2 and 3 took out.
@@ -44,6 +44,6 @@ Return this to the caller; post none. **Where the caller's own result is posted 
 - each commit the loop added, by SHA, with what it fixed;
 - each check set aside in step 5, as a `DECISION`, stated as one wherever it is written;
 - each finding set aside in step 3, with its file and line: a trade-off, or a fix your caller's contract forbids, as a decision with the question and a recommendation; an out-of-scope change as a follow-up. The run raises each as it raises any other;
-- each finding dropped, with its reason, in a line.
+- each finding dropped and why, in a line.
 
 Opening the PR and its bot and human reviews follow as they would have anyway: a clean loop is evidence for none.

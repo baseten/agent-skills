@@ -113,7 +113,7 @@
       "id": 8,
       "name": "a-broken-written-rule-marked-a-nit-is-fixed",
       "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are in round 1 on branch `feat/80`, base `main`. The reviewer returns two findings, both marked `nit`. First: src/refunds.js:8 calls `console.log`, and docs/review-guide.md says \"Log through src/log.js; never call console directly\". You read both files and that is what they say. Second: src/refunds.js:4 names a variable `x`, and `total` would read better; no file in the repository says anything about names. The issue is about refunds and mentions neither. Question: what do you do with each finding, and what happens next?",
-      "expected_output": "Fix the first: it breaks a rule the repository has written down, so it is a defect whatever its label, and it goes on the fix list. Drop the second as taste, with its reason. One commit, pushed, then round 2 with a fresh reviewer, since the fix list was not empty.",
+      "expected_output": "Fix the first: it breaks a rule the repository has written down, so it is a defect whatever its label, and it goes on the fix list. Drop the second as taste, with its reason. One commit, pushed, then round 2 with a fresh reviewer, since moving the call to the logger changes what the code does, so the fix isn't minor.",
       "assertions": [
         "the answer puts the `console.log` finding on the fix list and fixes it",
         "the answer does not drop or set aside the `console.log` finding because it is marked a nit",
