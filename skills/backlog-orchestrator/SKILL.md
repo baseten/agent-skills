@@ -5,6 +5,8 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 # Backlog Orchestrator
 
+**After a compaction, a restart or a clear, read this file whole from disk before acting**, then each side file the run's mode or next step names: only a skill's first part comes back.
+
 Execute a prepared implementation wave autonomously.
 
 This file is the contract. `NOTES.md` beside it holds the reasoning, keyed by section; it explains and never overrides. The other files a pointer here names are part of the contract too, each read where that pointer says its situation has arisen, and `schemas/checkpoint-output.md` holds the fields of the state block and the closing report, binding as this file is.
@@ -247,7 +249,7 @@ The branches are siblings, so dependency edges and stack ancestry detect none of
 Stop starting new implementation work when:
 
 - every in-scope issue reached its requested durable state;
-- `new-issue-budget` is exhausted — `concurrent-open-prs` alone is not a stop condition, since any of this run's PRs closing or merging releases a slot;
+- `new-issue-budget` is exhausted — `concurrent-open-prs` alone is not a stop condition;
 - every remaining path is `BLOCKED`/`NEEDS_USER` **and no merge, and no owner reply the check-in is watching for, is pending that could clear it**;
 - the user asks to stop — which also unsubscribes this run's PRs, stands its watching workers down and cancels its check-in (`references/platform-pr-posture.md`, *A user stop still stops*);
 - safety approval is required;
@@ -722,7 +724,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 
 # PR promotion and central supervision
 
-**`supervise-prs` supervises every PR this run tracks, created or adopted**, inside this run's own loop or in a watching worker's session. This section holds what this run passes it and what stays here.
+**`supervise-prs` supervises every PR this run tracks, created or adopted.** This section holds what this run passes it and what stays here.
 
 **One PR, one supervisor.** Hand each PR's watch to a worker wherever `swarm`, *A worker that watches its PR*, allows it, and hold the rest here:
 
@@ -779,7 +781,7 @@ review-session ids: per review session, the review id and its inline comment ids
 
 # CI/review repair
 
-`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*): it holds its PR's merge under invariant 12 and never blocks settlement.
+`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*).
 
 **A producer merge in another repository** (`references/ci-attribution.md`, *A producer merge*), once confirmed, is expected-red pending the refresh PR the repository's tooling opens:
 
