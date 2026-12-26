@@ -34,7 +34,7 @@ STATUSES = ("open", "answered", "progress", "yours", "done")
 
 
 def blank(v):
-    return not str(v if v is not None else "").strip()
+    return not str(v or "").strip()
 
 
 def misnamed(d):

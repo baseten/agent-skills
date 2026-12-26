@@ -193,4 +193,4 @@ st["prs"] = items
 st["doneRecent"] = done_recent
 json.dump(st, open(a.state, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if missing:
-    raise SystemExit("no prdata for " + ", ".join(missing) + ": read them in the sweep first")
+    raise SystemExit("no prdata for " + ", ".join(missing) + ": build with refresh.py, which reads them")

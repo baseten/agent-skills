@@ -11,9 +11,9 @@ unread, or plain REST reads, where neither `gh` nor the MCP tools are available
 The document's form, down to the fewest fields it may hold, is at `JsonSource` below.
 refresh.py hands it one document per repository, the snapshot's `reads`.
 
-Run as part of the sweep: its output is that sweep's snapshot of these PRs
-(conductor, *The status snapshot*), and mergeq.py and prsteps.py render from it
-rather than reading GitHub again. Any read that fails stops the script: a count it
+Run as part of the sweep: its output is that sweep's read of these PRs (conductor,
+*The status snapshot*), and mergeq.py and prsteps.py render from it rather than
+reading GitHub again. Any read that fails stops the script: a count it
 could not read is never written as zero. Two reads are the exceptions, each
 written as unread rather than stopping: the owner's pending review (below), and a
 team's membership (`teams[slug].members` null), which the token may not see.
@@ -54,7 +54,8 @@ script.
 `ever_ready` is then null, and prsteps.py offers that draft no "Mark ready".
 
 A review counts as a bot's where its user's type is Bot or, where the type is not
-given (the MCP tools omit it), its login ends in [bot].
+given (the MCP tools omit it), its login ends in [bot]. A deleted account's approval
+counts as nobody's, and its change request stands: which account wrote which is unread.
 """
 import argparse
 import datetime
@@ -223,15 +224,20 @@ class GhSource:
 # the fields pr_row uses of each read: what `gaps` names, and `refresh.py --needs` prints
 WANTED = {
     "pull": "head.sha, html_url, title, base.ref, draft, state, merged, mergeable_state, user.login",
-    "reviews": "every review, oldest first, each: id, state, user.login",
+    "reviews": "every review, oldest first, each: id, state, user.login, and user.type where given",
     "review_threads": "every thread, each: resolved; and where it is not, outdated, last_author, "
-                      "and last_body whole where the owner wrote it",
+                      "and last_body whole where the owner wrote it; over REST, ccr_review_threads and "
+                      "comments in its place",
     "check_runs": "every run on the head, each: name, status, conclusion once completed",
     "status": "every commit status on the head, each: context, state",
 }
 REST_ONLY = ("timeline", "pending_review_comments", "ccr_review_threads", "comments")
 REVIEW_STATES = ("APPROVED", "CHANGES_REQUESTED", "COMMENTED", "DISMISSED", "PENDING")
 STATUS_STATES = ("success", "pending", "failure", "error")
+# a check that ended any other way than these is no pass
+PASSED = ("success", "neutral", "skipped")
+FAILED = ("failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale")
+MERGEABLE = (None, "clean", "dirty", "unknown", "blocked", "behind", "unstable", "has_hooks", "draft")
 
 
 def lacks(entry, *fields):
@@ -255,7 +261,9 @@ def not_bool(entry, *fields):
 
 def rows_of(read, key):
     """A read's list, bare or under the key GitHub gives it; None where it holds neither."""
-    v = read.get(key) if isinstance(read, dict) else read
+    v = read
+    if isinstance(read, dict):  # a tool may leave an empty list out beside its count
+        v = read.get(key, [] if read.get("total_count") == 0 else None)
     return v if isinstance(v, list) and all(isinstance(x, dict) for x in v) else None
 
 
@@ -302,6 +310,8 @@ def gaps(doc, n, owner):
                 + not_bool(pull, "draft", "merged")]
         if "state" in pull and pull["state"] not in ("open", "closed"):
             out.append("pull: state as open or closed")
+        if pull.get("mergeable_state") not in MERGEABLE:
+            out.append("pull: mergeable_state as GitHub writes it")
     rows = rows_of(pr.get("reviews"), "reviews")
     if rows is None:
         out.append(f"reviews ({WANTED['reviews']})")
@@ -322,7 +332,8 @@ def gaps(doc, n, owner):
         out.append(f"check_runs ({WANTED['check_runs']})")
     else:
         each("check_runs", rows, lambda r: lacks(r, "name", "status")
-             + (["conclusion"] if r.get("status") == "completed" and not r.get("conclusion") else []))
+             + ([] if r.get("status") != "completed" else ["conclusion"] if not r.get("conclusion")
+                else ["conclusion as GitHub writes it"] if r["conclusion"] not in PASSED + FAILED else []))
     rows = rows_of(pr.get("status"), "statuses")
     if rows is None:
         out.append(f"status ({WANTED['status']})")
@@ -372,6 +383,8 @@ def ccr_gaps(pr, owner):
                 "comment_ids, of which only the last is used)"]
     if comments is None:
         return ["comments (each unresolved thread's last, each: id, user.login, body)"]
+    if any("id" not in c for c in comments):
+        return ["comments: id"]
     held = held_comments(pr)
     by_id = {str(c.get("id")): c for c in comments + held}
     out = []
@@ -402,6 +415,9 @@ def unread(doc, n, owner):
     out = []
     if pull.get("requested_teams") is None:
         out.append("pull: requested_teams, each: slug, name (REST)")
+    known = doc.get("teams") if isinstance(doc.get("teams"), dict) else {}
+    out += [f'teams["{t.get("slug")}"], requested on it: name, members (REST)'
+            for t in dicts(pull.get("requested_teams")) if str(t.get("slug")) not in known]
     if pull.get("draft") is not False and pr.get("timeline") is None:
         out.append("timeline, where the PR is a draft: every event, each: event (REST)")
     held = pr.get("pending_review_comments")
@@ -426,7 +442,7 @@ class JsonSource:
                  "mergeable_state": "clean", "user": {"login": ...}},
                                                 # pull_request_read get
         "reviews": [{"id": 1, "state": "APPROVED", "user": {"login": ...}}],
-                                                # get_reviews, oldest first; `type` where given
+                                                # get_reviews, oldest first; the user's `type` where given
         "review_threads": [{"resolved": true},
                            {"resolved": false, "outdated": false, "last_author": LOGIN,
                             "last_body": ...}], # get_review_comments
@@ -449,7 +465,8 @@ class JsonSource:
     `owner_pending_drafts` null, `owner_pending_review` its id), since its
     comments have no read and thread comments carry no state. Each thread whose
     last comment is the owner's is then counted held in that review: neither open
-    nor answered. A team missing from `teams` has null name and members. `status` is
+    nor answered. So it is in `review_threads` even with that review's comments read, unless
+    they are none: only `ccr_review_threads` says which comment a thread ends in. A team missing from `teams` has null name and members. `status` is
     never one of these: an external check (a visual-diff service, a deploy preview) may
     report only there.
 
@@ -515,9 +532,11 @@ class JsonSource:
 
     def threads(self, n, pending_comments):
         if self._pr(n).get("ccr_review_threads") is not None:  # the REST route
-            by_id = {c["id"]: c for c in rows_of(self._need(n, "comments"), "comments")}
-            return ccr_rows(rows_of(self._pr(n)["ccr_review_threads"], "ccr_review_threads"),
-                            by_id, pending_comments, lambda cid: {})
+            # ids as text, as `gaps` matched them: a copied one may be either
+            by_id = {str(c["id"]): c for c in rows_of(self._need(n, "comments"), "comments")}
+            ts = [dict(t, comment_ids=[str(i) for i in t.get("comment_ids") or []])
+                  for t in rows_of(self._pr(n)["ccr_review_threads"], "ccr_review_threads")]
+            return ccr_rows(ts, by_id, {str(k): c for k, c in pending_comments.items()}, lambda cid: {})
         out = []
         for t in rows_of(self._need(n, "review_threads"), "review_threads"):
             if "is_resolved" in t:  # as the tool returned it
@@ -560,8 +579,11 @@ def pr_row(src, repo, n, owner, owner_reads, extra_teams):
         if (r["state"] in ("APPROVED", "CHANGES_REQUESTED", "COMMENTED")
                 and not is_bot(u) and u.get("login") != author):
             reviewed_by.add(u.get("login") or "ghost")
-        if r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
-            latest[u.get("login") or "ghost"] = (r["state"], is_bot(u))  # GitHub's deleted account
+        if not u.get("login"):  # a deleted account: GitHub names them all "ghost"
+            if r["state"] == "CHANGES_REQUESTED":
+                latest["ghost"] = (r["state"], False)
+        elif r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            latest[u["login"]] = (r["state"], is_bot(u))
         elif r["state"] == "PENDING":
             cs = src.review_comments(n, r["id"])
             pending_comments.update({c["id"]: c for c in cs or []})
@@ -581,7 +603,7 @@ def pr_row(src, repo, n, owner, owner_reads, extra_teams):
     unresolved, answered, needs_reply = count_threads(ts, owner)
     runs, statuses = src.check_runs(n, sha), src.statuses(n, sha)
     fail = sorted({r["name"] for r in runs
-                   if r.get("conclusion") in ("failure", "timed_out", "cancelled", "action_required")}
+                   if r.get("conclusion") in FAILED}
                   | {s["context"] for s in statuses if s["state"] in ("failure", "error")})
     pending = sorted({r["name"] for r in runs if r["status"] != "completed"}
                      | {s["context"] for s in statuses if s["state"] == "pending"})

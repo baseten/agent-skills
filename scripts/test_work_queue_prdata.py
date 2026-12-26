@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run owner-channel's work-queue prdata.py and mergeq.py against a stubbed `gh`,
-and build.py and prsteps.py against fake states.
+and its other steps against fake states.
 
     python3 -I scripts/test_work_queue_prdata.py
 
@@ -11,8 +11,8 @@ scripts run unchanged. The fixture is the shape reported from a live run
 ids appear in the thread listing but 404 on pulls/comments/{id}. Each case
 asserts what the scripts emit, and that every other failed read still stops.
 
-refresh.py is run on snapshot.example.json and on snapshots with faults, over no page and
-over pages already in use (#359).
+refresh.py, with snapshot.py and checks.py under it, is run on snapshot.example.json and on
+snapshots with faults, over no page and over pages already in use (#359).
 
 prdata.py's --from-json route is run on the GitHub MCP tools' reads, in the shapes
 they returned live (2026-11-20), including what they cannot read, and on the same
@@ -443,6 +443,15 @@ def snapshot_builds(tmp):
             ("a misspelt PR key", lambda s: s["prs"][2].update(awaiting_publish=True), "awaiting_publish is not one"),
             ("the merge setting on one PR", lambda s: s["prs"][0].update(owner_merges=True), "once per repository"),
             ("a PR twice", lambda s: s["prs"].append(dict(s["prs"][0])), "listed twice"),
+            ("a session twice", lambda s: s["sessions"].append(dict(s["sessions"][0])), "session_EXAMPLE123 is listed twice"),
+            ("a misspelt card key", lambda s: s["decisions"][1].update(multiselect=True), "multiselect is not one"),
+            ("a misspelt option key", lambda s: s["decisions"][0]["options"][0].update(rulings="x"), "rulings is not one"),
+            ("a misspelt draft key", lambda s: s["drafts"][3].update(notes="x"), "notes is not one"),
+            ("a misspelt item key", lambda s: s["items"][0].update(urgency="today"), "urgency is not one"),
+            ("a decision with no question", lambda s: s["decisions"][0].pop("question"), "has no question"),
+            ("a ruling that is no text", lambda s: s["decisions"][0]["options"][0].update(ruling=False), "api-2011-retention/a"),
+            ("a team that is no text", lambda s: s["prs"][1].update(team=7), "team is a team's slug"),
+            ("a line that is no text", lambda s: s["doneRecent"].append({"t": 1}), "not a line of text"),
             ("a bad pattern", lambda s: s["pendingBlockers"].append("(=x"), "is no pattern"),
             ("an unread session", lambda s: s["sessions"][0].pop("unmet"), "no list on session_EXAMPLE123"),
             ("a draft with no text", lambda s: s["drafts"][0].pop("text"), "1234567890 (no text)"),
@@ -456,6 +465,19 @@ def snapshot_builds(tmp):
         r, st = go(edit(change))
         assert r.returncode != 0 and said in r.stderr and "1 problem in" in r.stderr, (label, r.stderr)
     print("ok  refresh.py refuses a key left out, unknown or malformed, each by name")
+    r, _ = go(edit(lambda s: (s["decisions"][0].update(options="a"), s["items"][0].update(links=7),
+                              s["drafts"][0].pop("text"), s["decisions"][1].pop("status"))))
+    assert "4 problems" in r.stderr and "no text" in r.stderr and "status None" in r.stderr, r.stderr
+    print("ok  refresh.py: a card it cannot walk hides no other card's fault")
+    for change in (lambda d: d.update(pr="#101"), lambda d: d.update(repo="api")):
+        r, st = go(edit(lambda s: (change(s["drafts"][0]), s["closed"].append(77))))
+        assert r.returncode == 0 and "name no PR" in st["drafts"][0]["prUnread"], (r.stderr, st)
+        assert "decisions open: 2" in r.stdout and "dropped, ticked" not in r.stdout, r.stdout
+    print("ok  refresh.py: a draft whose repo or pr names no PR stays, its card saying so; a numeric closed id is read")
+    r, _ = go(example())
+    assert "acme/api#101 at 00000000: Ready\n" in r.stdout and "acme/api#102: next, Team approves" in r.stdout, r.stdout
+    assert "acme/api#103 at 00000000: UI Tests: snapshots to accept; Waiting on" in r.stdout, r.stdout
+    print("ok  refresh.py prints each listed PR's state, for the outputs that outlive its working files")
     r, st = go(edit(lambda s: s.update(prs=[], mergeNotes=[], drafts=[], reads={}, readAt=now(31))))
     assert r.returncode != 0 and "within 30 minutes" in r.stderr, r.stderr
     r, st = go(edit(lambda s: s.update(prs=[], mergeNotes=[], drafts=[], reads={}, readAt=now(29))))
@@ -506,7 +528,7 @@ def snapshot_builds(tmp):
     assert said['prs["103"]'][0] == "pull: merged", said
     assert [x.split(" (")[0] for x in said['prs["12"]']][:5] == ["pull", "reviews", "review_threads", "check_runs", "status"], said
     assert any(k.startswith('prs["4"]') and "builds without it" in k for k in said), said
-    assert not [x for x in said['prs["101"]'] if not x.startswith("where the route has it")], said
+    assert not [x for x in said['prs["101"]: complete'] if not x.startswith("where the route has it")], said
     print("ok  refresh.py --needs prints, per PR, the reads and fields still missing, and builds nothing")
 
     # the owner's setting, once per repository, reaches noted and unnoted PRs, held drafts included
@@ -525,6 +547,36 @@ def snapshot_builds(tmp):
     assert held["102"]["waitsOn"] == "held" and {m["pr"]: m["ready"] for m in st["merge"]} == {"101": True, "103": False}, st
     print("ok  refresh.py: owner_merges, said once for a repository, drops the review steps of each of its"
           " PRs, a held draft's among them")
+
+    # copied reads: an ending GitHub never writes is refused, one that is no pass is red
+    api = lambda s: s["reads"]["acme/api"]["prs"]["101"]
+    for change, said in ((lambda p: p["check_runs"][0].update(conclusion="FAILURE"), "conclusion as GitHub writes it"),
+                         (lambda p: p["pull"].update(mergeable_state="CONFLICTING"), "mergeable_state as GitHub")):
+        r, st = go(edit(lambda s: change(api(s))))
+        assert r.returncode != 0 and said in r.stderr, r.stderr
+    def ready(change):
+        r, st = go(edit(lambda s: change(api(s))))
+        assert r.returncode == 0, r.stderr
+        return {m["pr"]: m["ready"] for m in st["merge"]}.get("101")
+    assert ready(lambda p: p["check_runs"][0].update(conclusion="startup_failure")) is False
+    assert ready(lambda p: p.update(status={"state": "pending", "total_count": 0})) is True
+    gone = lambda *states: lambda p: p.update(
+        reviews=p["reviews"] * keep + [{"id": 8 + i, "state": s, "user": None} for i, s in enumerate(states)])
+    keep = 0
+    assert ready(gone("APPROVED")) is None  # nobody's approval: withheld
+    keep = 1
+    assert ready(gone("CHANGES_REQUESTED", "APPROVED")) is None and ready(gone("APPROVED")) is True
+    print("ok  refresh.py: a check that ended badly is never green, and a deleted account's review never makes a PR Ready")
+    def rest(cid, listed):
+        def change(p):
+            p.pop("review_threads")
+            p["ccr_review_threads"] = [{"resolved": False, "outdated": False, "comment_ids": [cid]}]
+            p["comments"] = [dict({"user": {"login": "owner"}, "body": "Done."}, **listed)]
+        return change
+    assert ready(rest(5, {"id": "5"})) is True and ready(rest("5", {"id": 5})) is True
+    r, _ = go(edit(lambda s: rest(5, {})(api(s))))
+    assert r.returncode != 0 and "comments: id" in r.stderr and "Traceback" not in r.stderr, r.stderr
+    print("ok  refresh.py: a thread's comment is found whether its id was copied as a number or as text")
 
     in_use(tmp, go, out)
 
@@ -556,6 +608,11 @@ def in_use(tmp, go, out):
     assert "decision gone" in r.stderr and "draft only-here" in r.stderr, r.stderr
     print("ok  refresh.py over a page in use: saved answers of both kinds, ticks and the page's own drafts"
           " and decisions all survive")
+    s = example()
+    s["drafts"][0]["done"] = s["sessions"][0]["done"] = None
+    r, st = go(s, "--live", path)
+    assert r.returncode == 0 and st["drafts"][0]["done"] is True and st["sessions"][0]["done"] is True, (r.stderr, st)
+    print("ok  carry.py: a null done in the snapshot never clears the owner's tick")
     snap["reads"]["acme/api"]["prs"]["101"]["pull"].update(merged=True, state="closed")
     r, st = go(snap, "--live", path)
     assert r.returncode == 0 and "1234567890" not in {str(d["id"]) for d in st["drafts"]}, r.stderr
@@ -569,12 +626,13 @@ def in_use(tmp, go, out):
     print("ok  refresh.py: a live page carrying only replies brings them back as drafts")
     # a tick the conductor read keeps its row, with what became of it
     for rec, want in (({"done": False, "why": "Archive refused."}, "Archive refused."),
+                      ({"done": False, "why": "It is running again.", "state": "RUNNING"}, "It is running again."),
                       ({"outcome": "Archiving."}, "Finished: nothing of it is left open.")):
         s = example()
         s["sessions"][0].update(rec, unmet=["a report is unsent"])
         r, st = go(s, "--live", live_page(path, live))
         row = {x["id"]: x for x in st["sessions"]}["session_EXAMPLE123"]
-        assert r.returncode == 0 and row["why"] == want and all(row[k] == v for k, v in rec.items()), (row, r.stderr)
+        assert r.returncode == 0 and row["why"] == want and all(row[k] == v for k, v in rec.items() if k != "state"), (row, r.stderr)
     print("ok  sessions.py keeps a ticked row whose archive waits or failed, saying so")
 
 
@@ -1155,6 +1213,7 @@ def main():
                 (card("done", "a", "Done."), card("answered", "b"), ("answered", "b", None)),
                 (card("done", "a", "Done."), card("yours", "a"), ("yours", "a", None)),
                 (card("done", "a", "Done."), card("answered", "a"), ("done", "a", "Done.")),
+                (card("done", "a", "Done."), card("open", "a"), ("open", "a", None)),
                 (card("done", "a", "Done."), card("open"), ("done", "a", "Done."))):
             d = carry(was, build_has)[0]["decisions"][0]
             assert (d["status"], d["answer"]["choice"], d.get("outcome")) == want, (d, want)
@@ -1326,7 +1385,7 @@ def main():
                       os.path.join(tmp, "prune-state.json")])
         assert r.returncode == 0 and "t1" not in [x["id"] for x in json.load(
             open(os.path.join(tmp, "prune-state.json")))["drafts"]], (r.stderr,)
-        print("ok  prune.py lists what it pruned under closed, so carry.py does not bring it back from the live page")
+        print("ok  prune.py lists what it pruned under closed, so a later build brings no copy back from a live page")
         print("ok  prune.py drops a posted review-thread reply or body edit once its PR merged, keeps an"
               " unposted one, never prunes a Notion or Slack draft on a PR's state, and drops what closed lists")
         got = prune({"replies": [{"id": "r1", "repo": REPO, "pr": "7", "done": True},

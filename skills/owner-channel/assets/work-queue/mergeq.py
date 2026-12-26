@@ -1,6 +1,6 @@
 """Build the merge rows of the work queue's "Your PRs" section into state.json.
 
-    python3 -I mergeq.py --state state.json --notes merge-notes.json --prdata prdata.json \
+    python3 -I mergeq.py --state state.json --notes notes.json --prdata prdata.json \
         [--pending-blocker 'REGEX=Text shown as a blocker'] ...
 
 Reads the sweep's prdata.json, never GitHub. A row is listed only while its PR is
@@ -113,4 +113,4 @@ unread = [f'{r["repo"]}#{r["pr"]}' for r in rows if "Mergeability unread" in r["
 if unread:
     print("mergeability unread, build once more before publishing: " + ", ".join(unread))
 if missing:
-    raise SystemExit("no prdata for " + ", ".join(missing) + ": read them in the sweep first")
+    raise SystemExit("no prdata for " + ", ".join(missing) + ": build with refresh.py, which reads them")

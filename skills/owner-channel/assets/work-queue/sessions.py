@@ -1,6 +1,6 @@
 """The sessions the work queue lists to archive, derived from the ledger.
 
-    python3 -I sessions.py --ledger ledger-sessions.json --state state.json
+    python3 -I sessions.py --ledger sessions.json --state state.json
 
 The records are the snapshot's `sessions`, which owner-channel, work-queue.md, *Sessions
 to archive*, says how to write; this adds to `state.sessions` each row they imply that the
@@ -24,7 +24,8 @@ cannot read (a cloud run's) go in `why`, not `unmet`.
 A record is listed when it is dispatched, adopted or a reviewer, not archived, not
 a peer's, not this session, in a listed state and with no unmet condition, so a
 row on the page is one whose tick the conductor can act on. One whose tick was read
-stays listed with an unmet condition: its row says what became of the tick.
+stays listed whatever its state or unmet conditions, until archived: its row says what
+became of the tick.
 """
 import argparse
 import json
@@ -37,10 +38,13 @@ READY_STATE = {"reviewer": ("drafted", "failed")}
 RUN_READY = ("merged", "closed", "failed", "finished")
 
 
+def ours(r):
+    return (r.get("as") in RECORDED and not r.get("archived") and not r.get("peer")
+            and not r.get("self"))
+
+
 def candidate(r):
-    kind = r.get("as")
-    return (kind in RECORDED and r.get("state") in READY_STATE.get(kind, RUN_READY)
-            and not r.get("archived") and not r.get("peer") and not r.get("self"))
+    return ours(r) and r.get("state") in READY_STATE.get(r.get("as"), RUN_READY)
 
 
 def tick_read(r):
@@ -48,7 +52,7 @@ def tick_read(r):
 
 
 def archivable(r):
-    return candidate(r) and (not r.get("unmet") or tick_read(r))
+    return (candidate(r) and not r.get("unmet")) or (ours(r) and tick_read(r))
 
 
 def derive(records):
@@ -61,7 +65,7 @@ def derive(records):
                                        if r.get("as") == "reviewer"
                                        else "Finished: nothing of it is left open."),
                "links": r.get("links") or []}
-        row.update({k: r[k] for k in ("done", "doneAt", "outcome") if k in r})
+        row.update({k: r[k] for k in ("done", "doneAt", "outcome") if r.get(k) is not None})
         rows.append(row)
     return rows
 

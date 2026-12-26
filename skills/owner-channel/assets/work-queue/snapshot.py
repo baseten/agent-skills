@@ -4,7 +4,7 @@ Not run on its own: refresh.py loads it. `problems` returns everything wrong wit
 snapshot, so one run of the build names every fault; `needs` is `refresh.py --needs`.
 The form is in refresh.py's header, the fields a read must hold in prdata.py's
 `JsonSource`, and what a decision, a draft or a session must carry in checks.py,
-drafts.py and sessions.py.
+drafts.py and sessions.py. An item carries its id and what.
 
 A key this does not know is a problem, as is one left out: either is how a build
 loses what the snapshot was written to say. A list the ledger has nothing for is [].
@@ -37,6 +37,13 @@ PR_KEYS = ("repo", "pr", "team", "session", "awaitingPublish", "review", "issues
 NOTE_KEYS = ("repo", "pr", "after", "blockers", "group", "note")
 SESSION_KEYS = ("id", "title", "as", "state", "unmet", "archived", "peer", "self", "links",
                 "why", "done", "doneAt", "outcome")
+# of the cards: what template.html shows, and what the page and the ledger save on one
+DECISION_KEYS = ("id", "area", "question", "context", "links", "options", "multiSelect", "site",
+                 "status", "answer", "outcome", "doneAt")
+OPTION_KEYS = ("id", "label", "recommended", "ruling", "post", "exclusive")
+DRAFT_KEYS = ("id", "kind", "label", "gist", "text", "repo", "pr", "url", "old", "who", "note",
+              "threadId", "done", "doneAt", "prUnread")
+ITEM_KEYS = ("id", "kind", "urg", "what", "why", "links", "group", "done", "doneAt")
 REPO = re.compile(r"^[^/\s]+/[^/\s]+$")
 
 
@@ -118,14 +125,27 @@ def problems(snap, now=None, reads=True):
                     out.append(f"{k}: {x!r} is no pattern ({e})")
     for k, keys in (("prs", PR_KEYS), ("mergeNotes", NOTE_KEYS), ("sessions", SESSION_KEYS)):
         out += entry_problems(k, objects(snap, k), keys)
+    for k, keys in (("decisions", DECISION_KEYS), ("drafts", DRAFT_KEYS), ("items", ITEM_KEYS)):
+        for x in objects(snap, k):
+            out += [f'{k}: {x.get("id")}: {f} is not one of its keys' for f in x if f not in keys]
+            if k == "decisions" and checks.blank(x.get("question")):
+                out.append(f'decisions: {x.get("id")} has no question')
+            for o in prdata.dicts(x.get("options")) if k == "decisions" else []:
+                out += [f'decisions: {x.get("id")}/{o.get("id")}: {f} is not one of an option\'s keys'
+                        for f in o if f not in OPTION_KEYS]
+    if isinstance(snap.get("doneRecent"), list) and any(not isinstance(t, str) for t in snap["doneRecent"]):
+        out.append("doneRecent holds an entry that is not a line of text")
     out += sessions.problems([x for x in objects(snap, "sessions") if "id" in x])
+    named = [str(x["id"]) for x in objects(snap, "sessions") if "id" in x]
+    out += [f"sessions: {i} is listed twice" for i in sorted({i for i in named if named.count(i) > 1})]
     for k in ("sessions", "decisions", "drafts", "items"):
         for i, x in enumerate(objects(snap, k)):
             if checks.blank(x.get("id")):
                 out.append(f"{k}[{i}] has no id")
     out += [f'items: {x.get("id")} has no what' for x in objects(snap, "items") if checks.blank(x.get("what"))]
-    out += nested_problems(snap) or checks.problems(
-        dict(content(snap), decisions=objects(snap, "decisions"), drafts=objects(snap, "drafts")))
+    out += nested_problems(snap)
+    out += checks.problems(dict(content(snap), drafts=objects(snap, "drafts"),
+                                decisions=[walkable(d) for d in objects(snap, "decisions")]))
     if reads and "reads" in snap and snap["reads"] is not None:
         out += read_problems(snap)
     return out
@@ -169,6 +189,8 @@ def entry_problems(key, rows, keys):
             seen.add((x["repo"], str(x["pr"])))
         if x.get("after") and not names_pr(dict(x, repo="a/b"), "after"):
             out.append(f"{name}: after is a PR's number")
+        if x.get("team") is not None and not isinstance(x["team"], str):
+            out.append(f"{name}: team is a team's slug or name")
         if not isinstance(x.get("awaitingPublish", False), bool):
             out.append(f"{name}: awaitingPublish is true or false")
         if not isinstance(x.get("blockers", []), list):
@@ -190,6 +212,15 @@ def nested_problems(snap):
             for x in objects(snap, k)
             if x.get(f) is not None and (not isinstance(x[f], list)
                                          or any(not isinstance(o, dict) for o in x[f]))]
+
+
+def walkable(d):
+    """A decision checks.py can walk: options it cannot are left out, with the answer that
+    names them, since nested_problems has reported them."""
+    v = d.get("options")
+    if v is None or (isinstance(v, list) and all(isinstance(o, dict) for o in v)):
+        return d
+    return {k: x for k, x in d.items() if k not in ("options", "answer", "multiSelect")}
 
 
 def documents(snap):
@@ -237,7 +268,7 @@ def needs(snap):
             pr = doc["prs"].get(n) if isinstance(doc.get("prs"), dict) else None
             short = {**doc, "prs": {n: pr if isinstance(pr, dict) else {}}}
             lines = ["    " + g for g in prdata.gaps(short, n, snap.get("owner"))]
-            lines += ["    where the route has it: " + u for u in prdata.unread(short, n, snap.get("owner"))]
             out.append(f'  prs["{n}"]{kept}' + ("" if lines else ": complete"))
             out += lines
+            out += ["    where the route has it: " + u for u in prdata.unread(short, n, snap.get("owner"))]
     return out or ["no PR to read: the snapshot names none"]

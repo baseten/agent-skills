@@ -923,15 +923,26 @@ Entries above this one name the earlier files and flags, as the record of their 
 
 **Why `readAt` is checked, and not only the PR stamps:** `build.py` refused an old PR list, and a page listing no PR had nothing to refuse. The reads' own stamps are made as the script runs, so for a document they never showed when GitHub was read.
 
-**Why `prune.py` now runs after `carry.py`:** it drops a ticked reply once its PR merges, and the tick is saved on the live page alone. Conductors had been starting from the live page's state, which held the tick; a snapshot written from the ledger does not, so in the old order no ticked draft would ever have gone. The build names each one it drops, since the snapshot is never rewritten and the ledger has to hear of it.
+**Why `prune.py` now runs after `carry.py`:** it drops a ticked reply once its PR merges, and the tick is saved on the live page alone. Conductors had been starting from the live page's state, which held the tick; a snapshot written from the ledger does not, so in the old order no ticked draft would ever have gone. The build names each one it drops, since the snapshot is never rewritten. A tick is still no proof of a post, so the line sends the conductor to the draft's site before the ledger closes it: one never posted stays in the ledger and comes back on the next build, unticked.
 
-**Why the ledger's answer and state both stand in `carry.py`:** its header said a ledger answer is never replaced, and the code replaced it where the live card was further along. *Publishing* gives a saved answer no such power, *Answers*, step 4, gives each card its state in the ledger, and `SKILL.md` lets the record win where the two disagree. So a card moved from `done` back to `yours` stays the owner's. The live page's state still wins over a build that has no answer, and over one that has the same answer and left the card waiting, which *Answers* says a read card never is: there the build lost something, and nothing on the ledger's side is contradicted. The other reading, that `done` is final, would leave no way to reopen a card marked done too soon.
+**Why the ledger's answer and state both stand in `carry.py`:** its header said a ledger answer is never replaced, and the code replaced it where the live card was further along. *Publishing* gives a saved answer no such power, *Answers*, step 4, gives each card its state in the ledger, and `SKILL.md` lets the record win where the two disagree. So a card moved from `done` back to `yours` stays the owner's. The live page's state still wins over a build that has no answer, and over one that has the same answer and left the card `answered`, which *Answers* says a read card never is: there the build lost something, and nothing on the ledger's side is contradicted. A card the ledger reopened, its answer kept, stays open. The other reading, that `done` is final, would leave no way to reopen a card marked done too soon.
+
+**What the blind read and the first review round of this change found (2026-12-26),** beside clauses it had lost and now holds again:
+
+- a check run ending `startup_failure`, or in a word GitHub never writes, was green. The failing words are now named, and any word outside GitHub's is refused, as is a mergeable state;
+- two deleted accounts shared one name, so one's approval cleared the other's change request. Theirs now approves nothing, and a change request of one stands;
+- a draft whose `repo` or `pr` was malformed was never read and said nothing;
+- a misspelt card key passed, so a card that takes several became one that takes one. Card keys are now checked as the rest are, on the snapshot alone: a live page's cards are carried as they are;
+- `done: null` cleared the owner's tick, and a ticked session whose run was no longer finished lost its row with the reason on it;
+- the working files are removed, so the PR facts the report and ledger need had gone with them. The build now prints each listed PR's state.
+
+**Why the contract no longer says `build.py` refuses an item without its `stepsReadAt` stamp, or that running the steps by hand is the same build:** no item can be written by hand any more, since the snapshot takes PR entries and refuses `steps`. The check itself stays.
 
 **Why `owner_merges` is a list and needed no rule change:** the rule already covered every PR of such a repository; only the writing was per PR, so a new PR, a held draft among them, showed review steps until someone remembered the flag.
 
 **Ran, 2026-12-26:**
 
-- `scripts/test_work_queue_prdata.py`: the example built with one command, first and over its own page; three faults of three kinds in one refusal; the short and the whole reads giving the same rows; each required field left out in turn; and every value of the example replaced by a wrong one, which found fourteen places where the check itself failed on a malformed value.
+- `scripts/test_work_queue_prdata.py`: the findings above; the example built with one command, first and over its own page; three faults of three kinds in one refusal; the short and the whole reads giving the same rows; each required field left out in turn; and every value of the example replaced by a wrong one, which found fourteen places where the check itself failed on a malformed value.
 - The previous scripts built a page from their own example, on made-up data. An answer of each kind, ticks on two drafts, an item and a session, and a draft only the page held were then saved into it as the page saves them. The new build over it kept all of them.
 - Two of this repository's pull requests, read through `gh`, and again as the same reads pasted whole into the REST document: the rows were equal.
 

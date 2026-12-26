@@ -4,12 +4,13 @@
     python3 -I refresh.py --snapshot snapshot.json --needs
 
 `--live` is the live page, read to a file this turn; `--first` is for a conductor whose
-ledger records no page. snapshot.example.json shows the whole snapshot, on made-up data.
+ledger records no page. snapshot.example.json shows a snapshot, on made-up data.
 Every key is written, [] or null where there is nothing, but `reads`, which a session
 reading through `gh` leaves out:
 
     readAt           when this turn's sweep read the ledger and the forge, UTC; the page's
-                     "Read ..." time. One over 30 minutes old is refused
+                     "Read ..." time, kept on a re-run of that turn. One over 30 minutes
+                     old, or over 5 ahead, is refused
     owner            the owner's GitHub login
     teams            slugs whose membership the PR steps check beside the requested teams
     owner_merges     each repository whose PRs the ledger records, in the owner's own words,
@@ -18,11 +19,15 @@ reading through `gh` leaves out:
     page             title, naming the workstream; session, this session's link; interactive
                      and readonlyReason, the row chosen; nextCheckin; and refresh: null, or
                      the standing clear item (ready, reason, session, prompt)
-    prs              every open PR of a run in this ledger (prsteps.py's header)
+    prs              every open PR of a run in this ledger (prsteps.py's header), and one
+                     that merged or closed since the last build, for its *Done recently* line
     mergeNotes       the owner's order and blockers (mergeq.py's header)
     sessions         a record per run and reviewer of the ledger (sessions.py's header)
-    decisions, drafts, items   the cards (checks.py and drafts.py)
-    doneRecent       lines of text
+    decisions        id, question, status, options (id, label, recommended, ruling, post,
+                     exclusive) and what checks.py names; area, context and links show on it
+    drafts           drafts.py's header
+    items            id and what; kind, urg, why, links and group show on it
+    doneRecent       the *Done recently* lines, each text
     closed           ids the ledger shows finished: a draft posted, a decision acted on,
                      a session archived
     reads            by repository, the GitHub reads made without `gh` (prdata.py, JsonSource)
@@ -36,20 +41,22 @@ wanted of each, and any other problem on stderr.
 The PRs read are exactly the ones the build shows: each in `prs`, each the merge notes
 name, `after` included, and each PR-bound draft's (drafts.py), bar a draft carry.py
 brings back from the live page, which it names for the ledger. **A draft bound to no
-PR, such as a Notion or Slack one, is never read from GitHub.** Repositories are read
-through `gh api`, or, where the snapshot holds `reads`, each from its document and never
-through `gh`: one missing for a PR in `prs` or the merge notes is a problem like any other.
+PR, whatever its site, is never read from GitHub**, and never stops the build. Repositories
+are read through `gh api`, or, where the snapshot holds `reads`, as a session that may not
+use `gh` writes, each from its document and never through `gh`: one missing for a PR in `prs` or the merge notes is a problem like any other.
 
 **A PR that only a draft names is read on its own, and a failed read never stops
 the build** (owner's ruling, 2026-11-27): the draft is kept, stamped `prUnread`
 with the reason, which the page shows as a warning, and prune.py, finding no read
-of its PR, never prunes it. So is a PR that only a note's `after` names: unread, it blocks
+of its PR, never prunes it; every other draft's `prUnread` is cleared. So is a PR that only a note's `after` names: unread, it blocks
 the row that comes after it. The PRs the page lists itself still fail closed. Then,
 over that one read: prdata.py -> mergeq.py -> prsteps.py -> sessions.py -> carry.py
 (unless --first) -> prune.py -> build.py. Any step that fails stops the build, naming it,
-and no page is written.
+and no page is written. What build.py alone refuses is a card the live page brought back:
+write it into the snapshot, corrected.
 
-It prints the page's path, each open PR the merge notes name and mergeq.py withheld
+It prints the page's path, each open PR the page lists as the page shows it, for the
+turn's other outputs, each open PR the merge notes name and mergeq.py withheld
 from the merge rows with its reason, each row whose mergeable state GitHub had not
 computed, each draft prune.py dropped, and what changed against the live page: the merge
 rows, PR items, decisions, drafts, items and sessions added or dropped, and the merge
@@ -130,6 +137,9 @@ def read_prs(snap, put):
             unread[(repo, pr)] = (r.stderr.strip().splitlines() or [f"exit {r.returncode}"])[-1][:200]
             continue
         rows += json.loads(r.stdout)
+    for d in snapshot.objects(snap, "drafts"):
+        if drafts.pr_bound(d) and not snapshot.names_pr(d):
+            unread[(d.get("repo"), str(d.get("pr")))] = "its repo and pr name no PR"
     return rows, unread
 
 
@@ -151,7 +161,7 @@ def build(snap, a, old, work):
     after = {(n["repo"], str(n["after"])) for n in snap["mergeNotes"] if n.get("after")}
     for said, named in (("drafts kept with their PR unread: ", drafted),
                         ("rows blocked by an unread PR they come after: ", after)):
-        lost = [f"{r}#{n} ({w})" for (r, n), w in sorted(unread.items()) if (r, n) in named]
+        lost = [f"{r}#{n} ({w})" for (r, n), w in sorted(unread.items(), key=str) if (r, n) in named]
         if lost:
             print(said + ", ".join(lost), file=sys.stderr)
 
@@ -176,11 +186,20 @@ def build(snap, a, old, work):
     print(f"page: {os.path.abspath(a.out)}")
     print(f"read: {len(rows)} PRs in {len(repos)} repositories"
           + ("" if snapshot.documents(snap) is None else ", from the snapshot's reads"))
+    for r in new["merge"]:
+        waits = r["blockers"] + [{"threads": "open threads", "ci": f'CI {r["ci"]}'}[k] for k in r["auto"]]
+        if not r["ready"] and r["after"]:
+            waits.append(f'after #{r["after"]}')
+        print(f'{r["repo"]}#{r["pr"]} at {r["sha"]}: ' + ("Ready" if r["ready"] else "; ".join(waits)))
+    for r in new["prs"]:
+        nxt = next((s["label"] for s in r["steps"] if not s["done"]), "")
+        print(f'{r["repo"]}#{r["pr"]}: next, {nxt} (waits on: {r["waitsOn"]})')
     print(withheld, end="")
-    pruned = [i for i in new["closed"] if i not in {str(c) for c in snap["closed"]}]
+    known = {str(c) for c in snap["closed"]}
+    pruned = [str(i) for i in new["closed"] if str(i) not in known]
     if pruned:
         print("dropped, ticked posted and their PR merged or closed: " + ", ".join(pruned)
-              + ". Record each in the ledger as closed")
+              + ". A tick is no proof of a post: read each at its site before the ledger closes it")
     for key in ("merge", "prs", "decisions", "drafts", "items", "sessions"):
         added, dropped = ids(new, key) - ids(old, key), ids(old, key) - ids(new, key)
         if added or dropped:
