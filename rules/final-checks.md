@@ -96,7 +96,7 @@ says nothing about the code.
 
 ## After an environment failure
 
-**The stop below is only for a run about to open its own PR.** On an open PR, or at an `integration-branch` full-tier checkpoint, a failure nobody has confirmed as the environment's counts as a code failure (`references/ci-attribution.md`, *The environment hypothesis*).
+**The stop below is only for a run about to open its own PR.** On an open PR, or at an `integration-branch` full-tier checkpoint, a failure nobody has confirmed as the environment's counts as a code failure (`references/ci-attribution.md`, *The environment hypothesis*); at that mode's preflight, `backlog-orchestrator`'s `integration-branch.md`, *The gate, in two tiers*, decides.
 
 **A mass failure across files with nothing in common is an environment hypothesis before it is a code one** — `references/ci-attribution.md`, *The environment hypothesis*, states the test, and it applies to a local run exactly as to a CI check: the tell is in the error rather than the assertion, so check the infrastructure precondition before reading a single test, and the signature raises the hypothesis without settling it, so confirm it independently — the service's own health, or whether the default branch fails the same way — where you can. **Where you cannot confirm it either way, stop and say so** — report the suspected environment failure with the error, its breadth, and what you could not check, and never re-run it in hope. Thrashing against a healthy codebase and returning a bare `FAILED` on one are the two outcomes this exists to prevent, and both look like a verdict.
 

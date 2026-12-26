@@ -23,7 +23,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
-      "budget": 3652,
+      "budget": 3730,
       "target": 1500
     },
     "skills/backlog-orchestrator/recovery-refs.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7474,
+      "budget": 7442,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -115,7 +115,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10671,
+      "budget": 10608,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
@@ -247,7 +247,7 @@
       "target": 1500
     },
     "rules/final-checks.md": {
-      "budget": 1736,
+      "budget": 1748,
       "target": 1500
     },
     "rules/linear-mechanics.md": {
