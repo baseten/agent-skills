@@ -218,6 +218,8 @@ command-line session on a person's own machine does the same wasn't tried.
 
 **Why the returned-result side says to message no session (#379):** a subagent holds the parent's send tool and the platform's instruction to message the session that created this one, so its message reads as the parent's own. `review-loop/NOTES.md`, *Each round*, has the incident. The other two sides send by design.
 
+**Why the template pastes the reading rule's bullets, and three skills are exempt (#403):** a worker can't open this run's `references/`, so a path would reach nobody, and a summary is where a limit gets dropped. A worker running `implement-issue-core`, `repair-pr` or `supervise-prs` already has a pointer to the rule near the top of its skill, where a compaction keeps it, so pasting it too would only add to the context the rule exists to shrink.
+
 ## How a worker's report actually reaches you
 
 **Why the template says "no progress or an acknowledgement" (owner's brief, 2026-12-25, #394):** a worker's message is cheap for the worker and wakes a parent with a far larger context. The rule is `rules/session-messages.md`'s, but a worker does not load this skill, so the send clause states it in the prompt. Scenario: `a-worker-sends-no-progress-and-no-acknowledgement`.
