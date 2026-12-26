@@ -34,7 +34,7 @@ in the same words as a real one.
 
 ## Each round
 
-**Why a fix gets the repository's own further check before it is pushed (#378):** some repositories ask for a second look at certain changes, such as a re-read of a changed rule. A run makes that check and then starts the loop, whose fixes change the same text afterwards with nothing asking for it again. It is one general sentence because the loop runs in every repository. A check that can't be run is set aside as a decision because that route already reaches the PR body, the settle and the gate, and a line in the report reached nobody (the fresh read).
+**Why a fix gets the repository's own further check before it is pushed (#378):** some repositories ask for a second look at certain changes, such as a re-read of a changed rule. A run makes that check and then starts the loop, whose fixes change the same text afterwards with nothing asking for it again. It is one general sentence because the loop runs in every repository. A check that can't be run is set aside as a decision because that route reaches the PR body, the settle and the gate; reported only, it reached nobody, and an opted-in repository could merge without a check it requires. The `authored-write-form` rule lets such an item name the unrun check it holds on.
 
 **Why the reviewer gets no earlier findings.** Given the last list, a reviewer
 checks that list. Given only the diff, it reads the new head. The cost is a

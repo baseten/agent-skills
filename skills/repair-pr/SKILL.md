@@ -42,7 +42,7 @@ This file is the contract; the reasoning behind its rules lives in `NOTES.md` be
 2. determine whether the failure is attributable to this PR, per check, by `references/ci-attribution.md` — where the failure is a mass one across unrelated files, test the environment before the code, and **an *unconfirmed* environment hypothesis is not by itself grounds for step 3**, as that rule states. Step 3's other grounds are untouched: a flaky failure has no environment hypothesis to confirm, a pre-existing unrelated one needs none, and a stacked parent's is confirmed on the parent's commit;
 3. unrelated/external/flaky/the stacked parent's with no justified code change → report that, naming any parent, with any packages the run never reached as not run; change nothing;
 
-**Where step 3 doesn't apply and the log and diff don't show the cause, confirm it by an observation** (a value inspected, a changed file reverted) before editing, trying none an earlier pass ruled out (*Inputs*) unless the code has changed since or that evidence was wrong; where it stays unproven, undo that failure's edits and return `FAILED`, naming each explanation tried and what ruled it out; with no other repair, push nothing and consume no cycle.
+**Where step 3 doesn't apply and the log and diff don't show the cause, confirm it by an observation** (a value inspected, a changed file reverted) before editing, trying none an earlier pass ruled out (*Inputs*) unless what ruled it out was wrong or no longer holds; where it stays unproven, undo that failure's edits and return `FAILED`, naming each explanation tried and what ruled it out; with no other repair, push nothing and consume no cycle.
 
 4. otherwise make one coherent targeted repair. **Where the repair adds or changes a test, run the checklist in `references/a-passing-test-is-not-a-verified-fix.md` against it, the time rule included** — a repair is the case the checklist is written for, since the fix and its test are written in the same pass and fail-first is satisfied trivially;
 5. run the smallest relevant local verification;
@@ -96,7 +96,7 @@ Return:
 
 - PR URL; canonical issue URL where there is one; repair type;
 - outcome: `REPAIRED` | `NO_CODE_CHANGE` | `FAILED` | `NEEDS_USER`;
-- branch/base; old head SHA; new remote head SHA if changed, with any edit or commit left unpushed, or that none is; a supplied base refresh, made or returned unmade, with why;
+- branch/base; old head SHA; new remote head SHA if changed; any edit or commit left unpushed, or that none is; a supplied base refresh, made or returned unmade, with why;
 - repair cycle consumed: yes/no;
 - checks run, here and never in a reply, comment or the PR body (`references/authored-write-form.md`); review threads resolved/replied when relevant;
 - **every held-reply item**, its full text included, forwarded verbatim from `resolve-pr-comment` (*Replies held for the owner*), and every *fix pushed — thread left for you* entry, its `html_url` never rebuilt: the caller records each and holds the merge gate on the thread;

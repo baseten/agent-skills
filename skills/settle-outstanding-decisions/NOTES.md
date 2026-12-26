@@ -18,7 +18,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## What qualifies / Owner action items
 
-**Why a ruling whose pass ended unfinished is asked again (#378, the fresh read):** the summary raises it as a `DECISION`, and the already-ruled test would have declined it, leaving an item that held the gate and that nobody could be asked about.
+**Why a ruling whose pass ended unfinished is asked again (#378, the fresh read):** the summary raises it as a `DECISION`, and the already-ruled test would have declined it, leaving an item that held the gate and that nobody could be asked about. Run on its own, this skill holds no run record, so it can't see such a pass; the settle that ended with it has already reported the item.
 
 **Why the bar is trust-shaped:** an owner asked to ratify things the run could have decided itself stops reading the questions, and then the one that mattered gets a skimmed answer. The same failure drives the action-item segregation: a non-choice put through a question prompt ("create the token / don't") teaches the owner the prompt is padding.
 
