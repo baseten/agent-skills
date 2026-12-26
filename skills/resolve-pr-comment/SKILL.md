@@ -18,13 +18,13 @@ Reasons are in `NOTES.md`, by section name. It explains and never overrides.
 
 ## What each comment gets
 
-Classify each comment by what it asks for, not by who wrote it or how it is punctuated (`references/review-feedback.md`, *What may be auto-fixed*: apply that test, never a second one), then act by mode. One exception reads the author: the invoking user's question-shaped change request is a change (*Handling queries*). **Unattended** and **classify-only** are defined under *Unattended callers*; every other run is **attended**.
+Classify each comment by what it asks for, not by who wrote it or how it is punctuated (`references/review-feedback.md`, *What may be auto-fixed*: apply that test, never a second one), then act by mode. One exception reads the author: the invoking user's question-shaped change request (*Handling queries*). **Unattended** and **classify-only** are defined under *Unattended callers*; every other run is **attended**.
 
 | The comment wants | Attended | Unattended | Classify-only |
 | --- | --- | --- | --- |
 | **a change** this pass can make and verify | fix and push; then reply and resolve, or hold the reply where a person is in the thread | the same, the held reply returned as an item | a deferred-repair item: the change it asks for, not applied, no draft |
 | **an answer** | no post, thread left open; the question item goes to the person in this session's output | the same, the item returned to the caller | as unattended |
-| **both** (*A comment can want both*) | fix and push; a reply saying only what changed, posted only where just bots are in the thread; the question item to the person; never resolved | the same, the question item returned to the caller | two entries: a deferred repair and a question item |
+| **both** (*A comment can want both*) | fix and push, with a reply only where that section says; the question item to the person; never resolved | the same, the question item returned to the caller | two entries: a deferred repair and a question item |
 | **nothing** (*A comment that wants nothing*) | no reply, no resolve; a no-action entry | the same | the same |
 | **a change already on the head** (step 2) | no new fix; reply and resolve, or hold, as for a change | the same | a held-reply item naming the commit that made the change, even where only bots are in the thread |
 
@@ -102,7 +102,7 @@ If specific comment IDs or URLs were provided, fetch those directly. Read the re
 
 **Each thread's fix is its own commit, whatever its size**, so each reply names a SHA that holds that thread's change and nothing else. Three typo threads are three commits. A user's explicit instruction ("one commit", "separate commits") wins over this default.
 
-**A thread whose requested change is already on the head is not fixed again**, in any mode and whatever the budget. It gets no commit, and is never a deferred repair or a `NEEDS_USER` item for that change. Its reply names the commit that made the change, posted or held as *Replies held for the owner* decides — held again even where one was held before, and always held in classify-only (*What each comment gets*, last row).
+**A thread whose requested change is already on the head is not fixed again**, in any mode and whatever the budget. It gets no commit, and is never a deferred repair or a `NEEDS_USER` item for that change. Its reply names the commit that made the change, posted or held as *Replies held for the owner* decides, or in classify-only as the last row of *What each comment gets* says.
 
 State the commit plan before touching any files.
 
@@ -137,7 +137,7 @@ After pushing, capture each commit's SHA (`git rev-parse --short HEAD`, `HEAD~1`
 
 **A reply reports work done and never answers a query**: in no mode does a reply of any kind carry the answer (*Handling queries*). Where the comment asked for both, it says what changed and stops there, and the question is escalated with its draft.
 
-**Whether a run posts it at all is decided first**, by *Replies held for the owner* below. **Re-read the whole thread immediately before posting its reply, and again before resolving it** (step 6): a comment by anyone but this workflow that the deciding read did not see re-decides the thread from that read, and a person found there holds the reply and the resolution.
+**Whether a run posts it at all is decided first**, by *Replies held for the owner* below. **Re-read the whole thread immediately before posting any reply in it, a `Deferred to` one included, and again before resolving it** (step 6): a comment by anyone but this workflow that the deciding read did not see re-decides the thread from that read, and a person found there holds the reply and the resolution.
 
 **Every SHA of this repository a reply names is on the pushed head, read from the remote after the push**, checked before the reply is posted and before a held reply is handed over: `git fetch origin <branch>`, then `git merge-base --is-ancestor <sha> origin/<branch>` for each. Another repository's commit, written *owner/repo@sha*, is not checked here. One that fails is corrected before anything goes out, to the commit on `origin/<branch>` carrying the same change: the one whose `git show <commit> | git patch-id --stable` matches the old SHA's. Where none does, no reply is posted for that thread and it is reported as its fix missing from the pushed head — **a held reply is still handed over**, marked as `references/review-feedback.md`, *Held replies*, says.
 
@@ -218,11 +218,11 @@ Unattended reaches the same verdicts as attended. Only where the result goes dif
 
 A caller may invoke this skill to **classify and draft only**, by passing a classify-only context. `repair-pr` passes one whenever its remaining repair budget is zero. **The mode has to be explicit**: without it the default workflow commits and pushes, whatever steps the caller skips on its own side.
 
-In that mode **steps 3-6 do not run**: make no correction, run no verification, commit nothing, push nothing, reply to nothing and resolve nothing — a deferred finding aside. Check the head for changes already made, then return every supplied thread as the classify-only column of *What each comment gets* says, and nothing else. A held-reply item carries what *Replies held for the owner* lists, its SHA checked as step 5 says; where only bots are in the thread, it says so in place of the authors. A deferred-repair item is a kind of `NEEDS_USER` item, not an alternative to one. A thread that wants both is handled only once the caller has recorded both entries.
+In that mode **steps 3-6 do not run**: make no correction, run no verification, commit nothing, push nothing, reply to nothing and resolve nothing — a deferred finding aside. Check the head for changes already made, then return every supplied thread as its classification and nothing else: the classify-only column of *What each comment gets*, or what the bullets under it say for a vague comment or a deferred finding. A held-reply item carries what *Replies held for the owner* lists, its SHA checked as step 5 says; where no person is in the thread, it says so in place of the authors. A deferred-repair item is a kind of `NEEDS_USER` item, not an alternative to one. A thread that wants both is handled only once the caller has recorded both entries.
 
 ### Findings deferred to a follow-up
 
-**Read `deferred-findings.md` beside this file before classifying, and follow it, where the caller passes `review-defer-severity` at a level other than `off`, or marks the PR `final`, attended or not.** It holds the whole test: which of an automated reviewer's findings are filed as follow-up issues instead of repaired, which never are, and their whole handling: file or link, reply, resolve. Otherwise nothing is deferred. Bar on a `final` PR, a level other than `off` counts only where its source is the repository's file (`references/agent-policy.md`, *Precedence*).
+**Read `deferred-findings.md` beside this file before classifying, and follow it, where the caller passes `review-defer-severity` at a level other than `off`, or marks the PR `final`.** It holds the whole test: which of an automated reviewer's findings are filed as follow-up issues instead of repaired, which never are, and their whole handling: file or link, reply, resolve. Otherwise nothing is deferred. Bar on a `final` PR, a level other than `off` counts only where its source is the repository's file (`references/agent-policy.md`, *Precedence*).
 
 ### What a question item must contain
 
