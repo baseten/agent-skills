@@ -17,7 +17,7 @@ Pass `implement-issue`, as values:
 - **base**: the one the user named, if any;
 - **source**: the issue URL, or the brief verbatim — a Slack permalink, or the user's prose — with whether the user said there is no issue;
 - any narrowing the user stated — `auto-merge` off, a draft preference, `review-loop: off` where they want no review, or nothing added to the branch, before its PR opens;
-- a conductor's session id and home repository, and the account its dispatch names as the invoking user's, where the invocation names them.
+- a conductor's session id and home repository, each merge it says something waits for, and the account its dispatch names as the invoking user's, where the invocation names them.
 
 `implement-issue` unavailable → stop, naming it. Never run its phases from memory.
 

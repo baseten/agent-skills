@@ -74,7 +74,8 @@ archives it on claude.ai.
 
 **A local conductor's cloud run** is listed among the runs ready to retire
 (`SKILL.md`, *6. Dispatch*, *Retire a finished run*) only once every condition the
-forge and its last state block show holds, and is offered for the owner to archive
+forge and its last state block show holds, its merged PR standing in for a final status
+line unread here, and is offered for the owner to archive
 on claude.ai: the option says its `RUNNING`, live-worker and uncommitted-work
 conditions are unread here, and that the owner archives it only once claude.ai
 shows it idle with nothing uncommitted or unpushed.

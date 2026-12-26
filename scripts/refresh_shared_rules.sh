@@ -32,7 +32,7 @@ RULES="authored-write-form absence-is-not-a-verdict prose-review-round-budget
   repair-rounds mechanical-pushes review-trigger ci-and-review-verdicts
   ci-attribution watch-and-read wake-budget platform-pr-posture
   manual-step-issues conductor-exchange operator-output linear-mechanics
-  run-start node-and-pnpm-upgrades field-feedback final-checks"
+  run-start node-and-pnpm-upgrades field-feedback final-checks session-messages"
 
 # Each list names only the skills that APPLY the rule, and every one of them
 # must cite it in its own SKILL.md (check_shared_rules.py). A rule that cites
@@ -122,6 +122,9 @@ NODE_AND_PNPM_UPGRADES="upgrade-npm-dependency npm-upgrade-orchestrator"
 # pushes, conductor-id adoption, new work and folds, and relayed rulings; and the
 # channel a conductor takes the owner's answers through.
 CONDUCTOR_EXCHANGE="backlog-orchestrator implement-issue conductor owner-channel"
+
+# Skills whose session messages the session that started it, or one it started.
+SESSION_MESSAGES="conductor backlog-orchestrator implement-issue swarm"
 
 # Skills that print a report or a question to the owner in their own chat: the
 # orchestration skills, the settle steps they run, the channel a conductor puts its

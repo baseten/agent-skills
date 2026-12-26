@@ -307,6 +307,7 @@ nobody invokes it, and it has no `SKILL.md`.
   session vocabulary.
 - `operator-output.md`: what an orchestration run writes to the owner, and in
   what order.
+- `session-messages.md`: when one session messages another, and what goes unsent.
 - `run-start.md`: the layer hand-off and the version line every run opens with.
 - `linear-mechanics.md`: how reads and writes to Linear actually behave.
 - `node-and-pnpm-upgrades.md`: moving a project to a new Node or pnpm version.
