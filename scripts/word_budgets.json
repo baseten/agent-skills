@@ -83,8 +83,12 @@
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8149,
+      "budget": 4694,
       "target": 3000
+    },
+    "skills/resolve-pr-comment/deferred-findings.md": {
+      "budget": 621,
+      "target": 1500
     },
     "skills/review-docs/SKILL.md": {
       "budget": 3170,
