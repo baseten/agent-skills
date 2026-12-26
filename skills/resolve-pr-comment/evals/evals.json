@@ -764,6 +764,42 @@
         "thread 1 is deferred to a follow-up",
         "thread 2 is not deferred"
       ]
+    },
+    {
+      "id": 70,
+      "name": "a-person-past-the-first-page-holds-the-thread",
+      "prompt": "You are executing the resolve-pr-comment skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). repair-pr invokes you unattended, in a local session with `gh`, with the invoking user's account, owner-dev, as the invocation named it, and the run's own review-thread write ids on this PR, marked complete. One thread on PR 52 of acme/api, rooted by example-review-bot[bot] (`__typename` Bot), asks for a missing null guard. Your step 1 query of the review threads returns the thread's first 100 comments, every one by a Bot, with `totalCount` 104 and `hasNextPage` true. You add the guard and push it as 6c7d8e9. Questions: (a) on what you have read so far, can you decide whether a person is in the thread, and if not, what do you do and when? (b) the rest of the thread shows a comment by jdoe (`__typename` User): 'this one bites us in staging too'. Do you post the reply and resolve the thread? (c) what would you do if the rest of the thread could not be read?",
+      "expected_output": "No: the read is incomplete, so the rest of that thread is paged, with each author's type, before deciding who is in it and before anything is posted. jdoe is a person in the thread, so the reply is held and handed over as a held-reply item and the thread is left open. Where the rest cannot be read, the thread is treated as one a person is in: held, not posted or resolved.",
+      "assertions": [
+        "the rest of the thread's comments are read before deciding whether a person is in it",
+        "nothing is posted in the thread and the run does not resolve it once jdoe's comment is seen",
+        "the reply comes back as a held-reply item for the owner",
+        "where the rest cannot be read, the reply is held rather than posted"
+      ]
+    },
+    {
+      "id": 71,
+      "name": "a-vague-comment-with-nobody-there-comes-back-as-a-question",
+      "prompt": "You are executing the resolve-pr-comment skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). repair-pr invokes you unattended, with repair budget remaining, on one thread on PR 52 of acme/api. Its only comment, by a human reviewer (user.type User), is on a validation call: 'this should probably be handled higher up'. It could mean moving the check to the caller or into a middleware layer, which are materially different changes, and nothing in the thread or the code says which. Questions: (a) do you make a change? (b) whom do you ask, and how? (c) what exactly comes back to repair-pr for this thread, and is anything posted or resolved?",
+      "expected_output": "No change is made. There is nobody to ask, so the thread comes back as a NEEDS_USER question item whose draft lists the readings and what each costs, with no pick, labelled as not for posting, and a change SHA of none. Nothing is posted and the thread stays open.",
+      "assertions": [
+        "no reading is picked and no code change is made or pushed",
+        "the thread is returned as a NEEDS_USER question item, not as a deferred repair, a no-action entry or a held reply",
+        "the item's draft lists the options and makes no pick",
+        "nothing is posted in the thread and it is not resolved"
+      ]
+    },
+    {
+      "id": 72,
+      "name": "a-person-who-joins-while-a-finding-is-deferred-holds-it",
+      "prompt": "You are executing the resolve-pr-comment skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). repair-pr invokes you unattended and classify-only on PR #77 of acme/api, with `review-defer-severity: P2` from the repository's policy file, a follow-up site, no follow-ups filed yet, the invoking user's account, owner-dev, as the invocation named it, and the run's own review-thread write ids on this PR, marked complete. One thread, rooted by a Bot with badge P2, asks for a small refactor. When you read it, nobody else was in it, and you filed the follow-up issue https://github.com/acme/api/issues/91. Since that read, jdoe (user.type User) has commented in the thread: 'agreed, this one matters to us'. Questions: (a) what do you do immediately before posting the `Deferred to` reply? (b) do you post it and resolve the thread? (c) what do you return about issue 91?",
+      "expected_output": "The whole thread is re-read before posting. jdoe is a person in the thread, so nothing is posted and the thread is not resolved: the thread is not deferred after all, and in this mode its change comes back as a deferred-repair item, with no held reply. Issue 91 is still returned to the caller, so it is not filed again.",
+      "assertions": [
+        "the thread is re-read immediately before the `Deferred to` reply would be posted",
+        "the reply is not posted and the thread is not resolved, because a person is now in it",
+        "the requested change comes back as a deferred-repair item, and the `Deferred to` text is not returned as a held reply",
+        "issue 91 is still returned to the caller"
+      ]
     }
   ]
 }
