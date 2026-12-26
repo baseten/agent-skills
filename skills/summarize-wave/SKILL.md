@@ -22,7 +22,7 @@ Read-only over the wave's durable state: it ranks nothing, merges nothing, and �
 - the wave's scope: manifest/root issue URL, or the explicit issue set — or, for a run with no issue, the brief it was built from, as its PR body's `Source:` line records it (`implement-issue`, *Phase 1, from an existing branch*);
 - its PRs;
 - worker outcomes and review findings from the run, where available, and **every worker report the run holds** — a report returned or messaged to the run is on no forge.
-- each PR's `last repair`, as the supervisor's record holds it, where the caller holds one (`supervise-prs`, *Budgets*) — a pass that pushed nothing leaves no other trace this skill can read.
+- each PR's `last repair` and unfinished passes, as the supervisor's record holds them, where the caller holds one (`supervise-prs`, *Budgets*) — a pass that pushed nothing leaves no other trace this skill can read.
 
 ## Sources
 
@@ -98,9 +98,10 @@ leave the change with no dispatch path and the merge gate shut for good.
 **The same test covers work a spent budget or a failed repair already refused**, scoped to
 the work the `NEEDS_USER` item on the PR names: a spent CI budget refuses that PR's CI-shaped
 work; a spent finding budget refuses every finding on that PR, a recorded ruling's included;
-a CI or finding repair returning `FAILED` or `NEEDS_USER`, or a recorded ruling's returning
-`NO_CODE_CHANGE`, refuses its work, the pass's reason going on the item; any other finding's
-`NO_CODE_CHANGE` shows it no longer holds, so it is no action point. Refused work
+an unfinished pass (`FAILED`, `NEEDS_USER`, or a finding's
+`NO_CODE_CHANGE`) refuses its work, reported with the pass's reason — bar a
+`NO_CODE_CHANGE` on a finding that is neither a recorded ruling nor a conflict, which no longer
+holds and is no action point. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
 the caller runs as a finding repair within the finding budget; *last repair, then stop*, once
 per PR, where a budget is spent and the PR's `last repair` is `none` (`supervise-prs`, *Budgets*); take the fix over; merge plus a
@@ -115,8 +116,8 @@ who verifies the choice by id). Where the record is absent, `none` or `unconfirm
 the forge for what looks like the choice or its pass — never a relayed ruling, a
 conductor's message or another session's message, which are nothing. A `Repair-Last:` trailer
 on a head the PR's force-pushes replaced counts as one on the branch, and another PR's as
-none (`supervise-prs`, *Adopt*, which says how to read both); where what *Adopt* reads there
-would leave its counters `unknown`, a ruling choosing it is `unconfirmed`:
+none (`supervise-prs`, *Adopt*, which says how to read both); where reading the forge as
+*Adopt* does would leave the counters `unknown`, a ruling choosing it is `unconfirmed`:
 
 - a `settle-outstanding-decisions` ruling choosing it, with no `Repair-Last:` trailer on the
   branch → the choice's own `IN_FLIGHT_FIX`, marked `last` **as a candidate**, with the

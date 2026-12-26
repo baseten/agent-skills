@@ -467,7 +467,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | budgets, `ci-mode`, `review-defer-severity`, `branch-update` | per PR, as this run's preflight resolved them, with their source. `branch-update` is `merge` for a PR another person opened, an adopted one included |
 | — with `ci-mode` | whether its effect was established; under `integration-branch`, also the branch, the per-PR gate tier (`integration-branch.md`) and each PR's worker gate record: the gate report its worker returned or messaged, with the sender's id, or the gate-note ref step 5 assigned it, as *Worker gate records* there accepts it |
 | — with `review-defer-severity` | the issue's parent as follow-up site, or the issue where it has none, and the follow-ups already filed for that PR, from the last printed state block |
-| counters | 0 on the first pass over a PR this run created; otherwise those in `supervise-prs`'s last returned record for it, with its `last repair` (*Budgets* there) and review carry, from the last printed state block |
+| counters | 0 on the first pass over a PR this run created; otherwise those in `supervise-prs`'s last returned record for it, with its unfinished passes, `last repair` (*Budgets* there) and review carry, from the last printed state block |
 | posting-identity map | the run's whole map; merge back the one it returns (`references/posting-identity.md`) |
 | review routing and trigger state | as each worker's `create-pr` left it, with the trigger comment's id its report carried; `deferred` where this run deferred review (*Implementation worker contract*); a convention dispatched review sessions perform as performed by the `caller`, with the ids *Review and repair sessions* records |
 | repair dispatch | `swarm`, with whether a worker's return value reaches this run on the selected tier, this session's id and any model hold on repair |
@@ -520,7 +520,7 @@ The settled report names the refresh PR as the owner's merge to make, with any r
 
 **On an `IN_FLIGHT_FIX` action point from `summarize-wave`, or a ruling that requires code to change**, neither of which has a failing check or a reviewer's thread behind it, hand it to `supervise-prs` as a finding to repair, verbatim, with the run's map. That is `repair-pr`'s `finding` type, one bounded pass like the others. Where it is a choice of *last repair, then stop*, mark it `last`, with the choice's URL and the id this run observed it by: the write id its walkthrough returned for the ruling, or the reply's comment id (*Budgets* there, which dispatches nothing on a mark without one). Merge the map it returns, then re-test the settled conditions before ranking anything (*The summary can un-settle the run*):
 
-- a pushed repair un-settles the run as any change does; `NO_CODE_CHANGE` changes nothing;
+- a pushed repair un-settles the run as any change does; `NO_CODE_CHANGE` changes nothing, and that finding is not handed back either;
 - `needs-user` is surfaced like any other, and **that finding is never handed back again on a later settle**: its `NEEDS_USER` item now carries it, as a `DECISION` for the owner;
 - **an owner's ruling to lift the budget or try again on a `needs-user` PR**, CI-, review- or finding-shaped, is new evidence for one pass: a code-changing ruling that takes this path within `finding-repair-cycles`. Where that budget is itself spent, the ruling cannot move the PR on this run's authority, *last repair, then stop* aside, which moves it once whatever the budget. The settled report says so, and names the re-invocation that would: this manifest with `finding-repair-cycles` raised for that PR, on a PR not final (`supervise-prs`, *Budgets*).
 
@@ -604,7 +604,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 **The check-in's prompt carries everything a firing needs**, since session memory may not survive to it:
 
 - the count and the comparands the budget rule requires: the PR set and each PR's durable state (`supervise-prs`, *Wait*);
-- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
+- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, unfinished passes, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
 - the ids of this run's own writes, hold retirement records included, and each open item's site with the newest reply already seen there, without which a firing reads the run's own review trigger as the owner's answer;
 - any conductor's id, home repository and awaited merges;
 - the posture line, naming this skill (`references/platform-pr-posture.md`, *Saying so*);

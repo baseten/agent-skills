@@ -301,7 +301,7 @@ the contrary.
   a final message that says so and carries the report.
     swarm report · <worker session name>
     outcome: <your terminal outcome>
-    pr: <URL | none> · head: <pushed <sha> | pushed nothing, found <sha>>
+    pr: <URL | none> · head: <pushed <sha> | pushed nothing, found <sha>> · left unpushed: <nothing | what>
     record: <this message | your gate-note ref>
     notes push: <accepted | refused, with the error it gave>
     blockers: <canonical URLs | none>
