@@ -14,6 +14,7 @@ This file is the contract; the reasoning behind its rules lives in `NOTES.md` be
 - PR URL; canonical issue URL where there is one; repository; dedicated checkout/worktree for the PR branch;
 - repair type: `ci`, `review` or `finding`;
 - the evidence matching the type, and evidence means the artifact rather than its absence (`references/absence-is-not-a-verdict.md`): exact failure logs/check summaries for `ci`; review thread(s) for `review`, each marked where its root is one the caller's own review session posted (`references/review-feedback.md`, *The thread-root test*), passed through to `resolve-pr-comment`; for `finding`, the settle-time finding verbatim — a `summarize-wave` `IN_FLIGHT_FIX` action point, or a recorded walkthrough ruling that requires this PR's code to change — with the durable site it lives at;
+- for `ci` and `finding`, each explanation earlier passes on the same failure ruled out, with what ruled it out; absent → none known;
 - remaining repair-cycle budget;
 - `last` or `final`, where the caller marks the PR so (`supervise-prs`, *Budgets*, *Last repair, then stop*): `last` adds a trailer (*Recovery / checkpointing*); `final`, passed with a budget of zero, is passed through to `resolve-pr-comment` (*Findings deferred to a follow-up* there); absent → neither;
 - for `review`, the invoking user's account where the invocation names it and the write ids of the run's own review-thread comments on this PR, with whether that set is complete (`references/posting-identity.md`, *The invoking user's account*), both passed through to `resolve-pr-comment` (*Replies held for the owner* there); absent → no account, and an incomplete id set;
@@ -41,7 +42,7 @@ This file is the contract; the reasoning behind its rules lives in `NOTES.md` be
 2. determine whether the failure is attributable to this PR, per check, by `references/ci-attribution.md` — where the failure is a mass one across unrelated files, test the environment before the code, and **an *unconfirmed* environment hypothesis is not by itself grounds for step 3**, as that rule states. Step 3's other grounds are untouched: a flaky failure has no environment hypothesis to confirm, a pre-existing unrelated one needs none, and a stacked parent's is confirmed on the parent's commit;
 3. unrelated/external/flaky/the stacked parent's with no justified code change → report that, naming any parent, with any packages the run never reached as not run; change nothing;
 
-**Where step 3 doesn't apply and the log and diff don't show the cause, confirm it by an observation** (a value inspected, a changed file reverted) before editing; where it stays unproven, undo that failure's edits and return `FAILED`, naming each explanation tried and what ruled it out; with no other repair, push nothing and consume no cycle.
+**Where step 3 doesn't apply and the log and diff don't show the cause, confirm it by an observation** (a value inspected, a changed file reverted) before editing, trying none an earlier pass ruled out (*Inputs*) unless what ruled it out has changed; where it stays unproven, undo that failure's edits and return `FAILED`, naming each explanation tried and what ruled it out; with no other repair, push nothing and consume no cycle.
 
 4. otherwise make one coherent targeted repair. **Where the repair adds or changes a test, run the checklist in `references/a-passing-test-is-not-a-verified-fix.md` against it, the time rule included** — a repair is the case the checklist is written for, since the fix and its test are written in the same pass and fail-first is satisfied trivially;
 5. run the smallest relevant local verification;
@@ -95,7 +96,7 @@ Return:
 
 - PR URL; canonical issue URL where there is one; repair type;
 - outcome: `REPAIRED` | `NO_CODE_CHANGE` | `FAILED` | `NEEDS_USER`;
-- branch/base; old head SHA; new remote head SHA if changed; a supplied base refresh, made or returned unmade, with why;
+- branch/base; old head SHA; new remote head SHA if changed, and otherwise whether any edit or commit is left that the remote lacks; a supplied base refresh, made or returned unmade, with why;
 - repair cycle consumed: yes/no;
 - checks run, here and never in a reply, comment or the PR body (`references/authored-write-form.md`); review threads resolved/replied when relevant;
 - **every held-reply item**, its full text included, forwarded verbatim from `resolve-pr-comment` (*Replies held for the owner*), and every *fix pushed — thread left for you* entry, its `html_url` never rebuilt: the caller records each and holds the merge gate on the thread;

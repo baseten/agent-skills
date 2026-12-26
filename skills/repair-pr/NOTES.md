@@ -27,7 +27,9 @@ The note on why the infrastructure tell raises the hypothesis rather than settli
 
 **Why it opens with step 3 (the fresh read on PR #375):** the paragraph follows step 3's "change nothing" and said nothing about which failures it covers, so a flaky or external one whose log explains nothing met both that report and `FAILED`. Step 3 keeps those. The same read found *Recovery*'s exception hanging off "nothing is resolved", where it read as leave to reply or resolve; it now sits on the push it narrows.
 
-**What ends it, since no cycle is spent:** the outcome, not the budget. `supervise-prs`, *Outcomes*, makes the PR `needs-user`, which is terminal, so nothing is dispatched again without new input; and `summarize-wave`, *2. Action points*, classes the refused work a `DECISION`, so a settle doesn't hand the same red check back. **This holds while the supervisor's record does.** After a restart, `supervise-prs`, *Adopt*, rebuilds cycles from the trailers, and a pass that pushed nothing left none, so each restart can dispatch one more pass on the same check. Any unpushed `FAILED` or `NEEDS_USER` already had that gap.
+**What ends it, since no cycle is spent:** the outcome, not the budget. `supervise-prs`, *Outcomes*, makes the PR `needs-user`, which is terminal, so nothing is dispatched again without new input; and `summarize-wave`, *2. Action points*, classes the refused work a `DECISION`, so a settle doesn't hand the same red check back. **This holds while the supervisor's record does.** Since #378 the record keeps such a pass as an unfinished one, and the caller or the check-in's prompt carries it across a restart; a rebuild with neither can still dispatch one more (`supervise-prs/NOTES.md`, *Budgets*).
+
+**Why a pass is given what earlier passes ruled out (#378):** an owner's "try again" starts a fresh pass that knows none of it, and would test the same explanations first.
 
 ## Finding repair
 
@@ -43,7 +45,7 @@ The `finding` type exists because `summarize-wave` can derive an `IN_FLIGHT_FIX`
 
 **Why a cause that isn't this PR's returns `FAILED` here, where a `ci` pass only reports it:** the owner asked for a repair and none can be made, so they need to hear why. An earlier wording sent the pass through *CI repair*'s step 3, which names no outcome. `NO_CODE_CHANGE`, the natural reading, tells `supervise-prs` the finding no longer holds, and outside a conductor the next settle would have sent the same ruling again without spending a cycle (the re-check and review-loop round 2 both found it).
 
-**What ends such a pass, since it spends no cycle:** the same as for `ci` (*CI repair* above), gap after a restart included. `supervise-prs`, *Finding repairs*, makes the PR `needs-user`, `summarize-wave` classes the work a `DECISION`, and under a conductor `settle-and-merge`, step 4, doesn't send the answered "try again" a second time.
+**What ends such a pass, since it spends no cycle:** the same as for `ci` (*CI repair* above). `supervise-prs`, *Finding repairs*, makes the PR `needs-user`, `summarize-wave` classes the work a `DECISION`, and under a conductor `settle-and-merge`, step 4, doesn't send the answered "try again" a second time.
 
 ## Review repair
 

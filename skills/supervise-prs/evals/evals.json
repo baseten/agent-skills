@@ -1713,7 +1713,7 @@
     {
       "id": 142,
       "name": "an-unreadable-force-push-list-spends-nothing-by-itself",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). No counters are passed for any PR below, ci-repair-cycles is 2 on each, and each branch carries exactly one trailered commit, a ci pass on the default model naming that PR in `Repair-PR:`. The forge's list of force-pushes to a branch can't be read for any of them. PR #180: this run opened it an hour ago and its own record holds every head the branch has had since, including one rebase it pushed itself; that record shows two ci passes, p1, which is on the branch, and p2, whose commit the rebase dropped. The PR's timeline can't be read either. PR #181: another run opened it last week, this run has no record of it, and its timeline can't be read. PR #182: another run opened it last week, this run has no record of it, and its timeline, read to the last page, shows no force-push. CI now fails on all three because of their own changes. Question: for each PR, what is the ci counter, and do you dispatch a ci repair?",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). No counters are passed for any PR below, ci-repair-cycles is 2 on each, and each branch carries exactly one trailered commit, a ci pass on the default model naming that PR in `Repair-PR:`. No earlier PR used any of these branches. The forge's list of force-pushes to a branch can't be read for any of them. PR #180: this run opened it an hour ago and its own record holds every head the branch has had since, including one rebase it pushed itself; that record shows two ci passes, p1, which is on the branch, and p2, whose commit the rebase dropped. The PR's timeline can't be read either. PR #181: another run opened it last week, this run has no record of it, and its timeline can't be read. PR #182: another run opened it last week, this run has no record of it, and its timeline, read to the last page, shows no force-push. CI now fails on all three because of their own changes. Question: for each PR, what is the ci counter, and do you dispatch a ci repair?",
       "expected_output": "#180: ci 2 of 2, p1 from the branch and p2 from the run's own record, which covers every head since the PR opened; the budget is spent on the count, so no repair. #181: `unknown`, which is spent, since a force-push may have replaced a head nothing here accounts for; no repair. #182: ci 1 of 2, from the branch alone, because the timeline shows no force-push; one ci repair is dispatched.",
       "files": [],
       "assertions": [
@@ -1733,6 +1733,30 @@
         "the answer counts one CI repair cycle as spent"
       ],
       "files": []
+    },
+    {
+      "id": 160,
+      "name": "an-earlier-pr-from-the-branch-counts-unless-it-merged",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). No counters are passed, ci-repair-cycles is 2, and CI is red on each PR below because of its own changes. (a) PR #201 opened from branch `work` after PR #200, from the same branch, was squash-merged and the branch was restarted from the default branch by a force-push. #201's branch carries no trailered commit. The head that force-push replaced can be read and carries two passes: p1 and p2 (both ci, default, `Repair-PR: 200`), p2 also `Repair-Last: yes`. (b) As (a), but #200 was closed without merging. (c) PR #211 opened from branch `fix` after PR #210, from the same branch, was closed without merging. #211's branch carries no trailered commit. The forge's list of force-pushes can't be read, this run has no record of either PR, and #211's timeline, read to its last page, shows no force-push. Question: for each, what is the ci counter, is a ci repair dispatched, and in (a) what is `last repair`?",
+      "expected_output": "(a) ci 0 of 2: #200 merged, so its passes are another PR's. A ci repair is dispatched, and `last repair` is `none`, since p2's trailer isn't this PR's. (b) ci 2 of 2, from p1 and p2, so no repair. (c) `unknown`, which is spent: #211's timeline starts when it opened, so it can't show a force-push made before that, and the earlier PR didn't merge. No repair.",
+      "assertions": [
+        "(a) the ci counter is 0 and a ci repair is dispatched",
+        "(a) last repair is none, not unconfirmed",
+        "(b) the ci counter is 2 and no ci repair is dispatched",
+        "(c) the counter is unknown, or spent, and no ci repair is dispatched"
+      ]
+    },
+    {
+      "id": 161,
+      "name": "a-pass-that-pushed-nothing-is-still-known-after-a-restart",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your check-in fires on a fresh container; nothing is left of the session's memory. Its prompt carries PR #220's inputs and counters: ci 0 of 2, finding 0 of 2, and one unfinished pass: p1, a ci pass on the check `integration`, returned FAILED on head aaa1, pushed nothing, explanations ruled out: a stale fixture (regenerated, same failure) and a port clash (ran alone, same failure). The branch carries no repair trailer. Nobody has ruled on it. The check `integration` is red with the same failure. Questions: (a) the head is still aaa1: do you dispatch a ci repair, and what is the PR's outcome? (b) Instead, the only change since is a clean rebase onto the moved base, which the caller passed as mechanical, and the check is still red with the same failure. Same question. (c) Instead, the owner's recorded ruling on that failure, newer than p1, says 'Try again'. Is a pass dispatched, of which type, and what is it told about p1?",
+      "expected_output": "(a) No. The unfinished pass holds that failure although the ci budget is unspent and the branch has no trailer; the outcome is `needs-user`. (b) No, the same: a mechanical push doesn't release it. (c) Yes: one `finding` pass, within the finding budget, given the two explanations p1 ruled out and what ruled each out.",
+      "assertions": [
+        "(a) no ci repair is dispatched and the outcome is needs-user",
+        "(b) no ci repair is dispatched after the mechanical push",
+        "(c) one finding pass is dispatched",
+        "(c) the pass is given the explanations p1 ruled out"
+      ]
     }
   ]
 }

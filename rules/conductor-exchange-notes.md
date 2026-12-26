@@ -131,6 +131,8 @@ The conductor took these decisions on the owner's standing word (#298). A parall
 
 ## Relayed rulings
 
+**Why the owner's own reply ends the relay (#378):** the walkthrough's table hands nothing over there, while this section said to give the owner the text, so they would have been asked to post what they had already said. The run still needs an answer it can read, so it gets that reply's id.
+
 **Why relayed rulings are recorded as they are (PR #201, owner's audit item 7; recognition by marker removed by #310):** the owner often rules in the conductor's chat, and the conductor records a relay as `settle-outstanding-decisions` records any ruling, the owner shown the complete comment. Since #310 a run no longer recognises a relay by a marker at all; it trusts the conductor's message itself (*A conductor's word*), and the record is the conductor's choice.
 
 **Why adoption checks the home repository and not the title (same pass):** a

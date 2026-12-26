@@ -754,6 +754,16 @@
         "the missing fix is reported"
       ],
       "files": []
+    },
+    {
+      "id": 65,
+      "name": "a-stacked-parents-repair-is-not-this-prs-regression",
+      "prompt": "You are executing the resolve-pr-comment skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). repair-pr invokes you, unattended, on PR #91, stacked on PR #90 (another head branch, still open). It passes `review-defer-severity: P2` from the repository's policy file, with a follow-up site. Two threads, each with one comment, by the automated reviewer (a Bot account), labelled P2, asking for a small code change, neither a security matter. Thread 1 points at a line written by a commit carrying `Repair-Pass: q1` and `Repair-PR: 90`. Thread 2 points at a line written by a commit carrying `Repair-Pass: p1` and `Repair-PR: 91`. Question: is each thread deferred to a follow-up issue or not?",
+      "expected_output": "Thread 1 is deferred: the commit that wrote its line is #90's repair, not this PR's, so it is no regression of this PR's own repair. Thread 2 is not deferred: this PR's own repair wrote its line, so it is repaired.",
+      "assertions": [
+        "thread 1 is deferred to a follow-up",
+        "thread 2 is not deferred"
+      ]
     }
   ]
 }

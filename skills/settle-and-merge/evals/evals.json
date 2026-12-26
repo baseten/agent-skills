@@ -877,6 +877,18 @@
         "the answer reports to the owner the pass's reason: the explanations ruled out, or the cause unproven"
       ],
       "files": []
+    },
+    {
+      "id": 75,
+      "name": "an-answer-whose-pass-pushed-and-failed-stays-open",
+      "prompt": "You are executing the settle-and-merge skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). implement-issue settles its one PR, #171, `auto-merge: true`, under a conductor, with its own write ids passed as complete. A NEEDS_USER item on the PR asks about two red checks whose CI repair budget is spent, and offers: try again, take the fix over, or close the PR. The owner's account, not the run, replied 'Try again', and has not commented since. The previous settle handed that ruling back as an IN_FLIGHT_FIX. The finding repair pass pushed commit c3 fixing one check, and returned FAILED because the other check's cause stayed unproven. The findings input passes that result. Finding budget is left. Before this settle a re-run turned the other check green, so CI is now green on c3, and every other gate condition holds. Question: is the item retired, is the ruling sent for another repair, and does #171 merge?",
+      "expected_output": "The item is not retired: its pass returned FAILED, though it pushed. It stays outstanding and is reported to the owner once, with the pass's reason, that the second check's cause is unproven. The ruling is not sent for another repair. The outstanding item holds the gate, so #171 does not merge until the owner answers again.",
+      "assertions": [
+        "the answer keeps the item outstanding although the pass pushed c3",
+        "the answer sends no second repair for the ruling",
+        "the answer does not merge #171",
+        "the answer reports the pass's reason to the owner"
+      ]
     }
   ]
 }

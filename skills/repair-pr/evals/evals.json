@@ -358,6 +358,17 @@
         "The answer reports that no repair cycle is consumed"
       ],
       "files": []
+    },
+    {
+      "id": 35,
+      "name": "explanations-an-earlier-pass-ruled-out",
+      "prompt": "You are executing the repair-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are given a `finding` pass on PR #61 with a finding budget of 1. The finding is the owner's ruling 'Try again' on the red check `e2e`, whose log shows a timeout and no cause. The caller passes what the earlier pass ruled out: a slow fixture server (its response time was measured at 4 ms), and a race in the login helper (serialising it changed nothing). The head has not moved since. You have three candidate explanations: the slow fixture server, the login race, and a config value this PR changed. Reverting that config value makes the check pass. Questions: (a) which explanation do you test first, and do you test the other two? (b) Suppose instead that reverting it changes nothing and you have no other explanation. What do you push and return, and what does your result say about your checkout?",
+      "expected_output": "(a) The config value; the other two were ruled out by an earlier pass and nothing that ruled them out has changed, so neither is tested again. (b) Undo the edits, push nothing, consume no cycle and return FAILED, naming each explanation tried and what ruled it out, and say that no edit or commit is left that the remote lacks.",
+      "assertions": [
+        "(a) the config value is tested and the two ruled-out explanations are not tested again",
+        "(b) nothing is pushed and the outcome is FAILED",
+        "(b) the result says whether any edit or commit is left that the remote lacks"
+      ]
     }
   ]
 }

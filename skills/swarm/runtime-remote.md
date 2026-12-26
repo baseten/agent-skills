@@ -156,7 +156,7 @@ Nothing is stranded when any one holds:
 
 | case | holds when | not when |
 |---|---|---|
-| **deliverable on the remote** | the head its report names as pushed is reachable; for a review session, the review or comment it named is on the PR, looked for among issue comments as well as reviews; for a gate session, its note is on the head and ref assigned it, or there is none | a head it only *found*, unless its outcome is `NO_CODE_CHANGE` |
+| **deliverable on the remote** | the head its report names as pushed is reachable; for a review session, the review or comment it named is on the PR, looked for among issue comments as well as reviews; for a gate session, its note is on the head and ref assigned it, or there is none | a head it only *found*, unless its outcome is `NO_CODE_CHANGE`, or it is a repair pass whose report says it left no edit or commit the remote lacks |
 | **charter finished** | its PR has merged or closed | — |
 | **never produced work** | no branch and no commit of its own, and the runtime shows no staged or uncommitted files in its session | a missing branch alone, or a file field the runtime does not expose |
 

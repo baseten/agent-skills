@@ -198,6 +198,18 @@
         "The separate defect is classed IN_FLIGHT_FIX"
       ],
       "files": []
+    },
+    {
+      "id": 20,
+      "name": "what-an-unreadable-list-and-a-no-change-ruling-leave",
+      "prompt": "You are executing the summarize-wave skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Three open PRs in one wave; no conductor. #301: its CI budget is spent, and a `settle-outstanding-decisions` ruling on it chooses 'Last repair, then stop'. The caller passed no `last repair` for it. No commit on the branch carries `Repair-Last:`, the forge's list of force-pushes to the branch can't be read, and neither can the PR's timeline. #302: a recorded owner ruling on it, 'Use the shared formatter', requires a code change. The caller's findings say its finding repair pass returned NO_CODE_CHANGE, pushing nothing, because the head already uses the shared formatter. #303: a worker's caveat, a missing null check, which nobody ruled on, went to a finding repair pass that returned NO_CODE_CHANGE because a later push had added the check. Finding budget is left on all three. Question: what action point, if any, does each PR get, and of which class?",
+      "expected_output": "#301: a DECISION, its last repair read as `unconfirmed`, asking the owner whether it was their choice and whether its pass is still owed; not an IN_FLIGHT_FIX marked `last`, since a replaced head nobody can list may hold the trailer. #302: a DECISION carrying the pass's reason, never an IN_FLIGHT_FIX, which would send the same ruling again. #303: none, since the finding no longer holds.",
+      "assertions": [
+        "#301 is a DECISION or unconfirmed, not an IN_FLIGHT_FIX",
+        "#302 is a DECISION, not an IN_FLIGHT_FIX",
+        "#302's item gives the pass's reason",
+        "#303 gets no action point"
+      ]
     }
   ]
 }
