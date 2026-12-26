@@ -353,6 +353,12 @@ def gaps(doc, n, owner):
             out.append("pull: state as open or closed")
         if pull.get("mergeable_state") not in MERGEABLE:
             out.append("pull: mergeable_state as GitHub writes it")
+    head = pull.get("head") if isinstance(pull, dict) else None
+    head = head.get("sha") if isinstance(head, dict) else None
+    ci = {"check_runs": [x.get("head_sha") for x in rows_of(pr.get("check_runs"), "check_runs") or []],
+          "status": [pr["status"].get("sha")] if isinstance(pr.get("status"), dict) else []}
+    out += [f"{k}: read at another commit than pull's head.sha; read both again" for k, shas in ci.items()
+            if head and any(x not in (None, head) for x in shas)]
     rows = rows_of(pr.get("reviews"), "reviews")
     if rows is None:
         out.append(f"reviews ({WANTED['reviews']})")
@@ -499,7 +505,8 @@ class JsonSource:
 
     **A field left out stops the script by name** (`gaps`): never guessed, never zero, bar a
     list the tool itself left out beside a `total_count` of 0, which is empty. A
-    read whose own count is above its list, or whose `pageInfo` names a next page, stops it too. A
+    read whose own count is above its list, or whose `pageInfo` names a next page, stops it too, and
+    so do checks or statuses naming another commit (`head_sha`, `sha`) than the pull's head. A
     value GitHub itself gave as null, such as a mergeable state, is written null.
     **What these tools cannot read is unread instead**, and the page says so (`unread`):
     a draft's ready history (`ever_ready` null, `ever_ready_read` false: no

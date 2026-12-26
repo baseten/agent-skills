@@ -668,6 +668,21 @@ def snapshot_builds(tmp):
         r, _ = go(bad, "--needs")
         assert r.returncode != 0 and "the snapshot is one JSON object" in r.stderr, (bad, r.stderr)
     print("ok  refresh.py: --needs refuses a snapshot that is no object by saying so")
+    # CI read at a commit the PR has moved on from says nothing of its head
+    for change, said in (
+            (lambda p: p["check_runs"][0].update(head_sha="a" * 40), "check_runs: read at another commit"),
+            (lambda p: p.update(status={"sha": "a" * 40, "state": "success", "statuses": []}),
+             "status: read at another commit")):
+        s = edit(lambda s: change(api(s)))
+        r, _ = go(s)
+        assert r.returncode != 0 and said in r.stderr, (said, r.stderr)
+        assert any(said in l for l in mod.needs(s)), (said, mod.needs(s))
+    def same(p):
+        head = p["pull"]["head"]["sha"]
+        p["check_runs"][0].update(head_sha=head)
+        p.update(status={"sha": head, "state": "success", "statuses": []})
+    assert ready(same) is True
+    print("ok  refresh.py: checks and statuses that name another commit than the PR's head are refused")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
