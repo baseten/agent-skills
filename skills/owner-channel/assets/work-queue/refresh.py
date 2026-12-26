@@ -20,12 +20,12 @@ reading through `gh` leaves out:
                      and readonlyReason, the row chosen; nextCheckin; and refresh: null, or
                      the standing clear item (ready, reason, session, prompt)
     prs              every open PR of a run in this ledger (prsteps.py's header); one
-                     merged since the last build stays in it once, for its *Done recently* line
+                     merged or closed since the last build stays in it once, for *Done recently*
     mergeNotes       the owner's order and blockers (mergeq.py's header)
     sessions         a record per run and reviewer of the ledger (sessions.py's header)
     decisions        id, question, status, options (id, label, recommended, ruling, post,
                      exclusive) and what checks.py names; area, context, links and doneAt show on it
-    drafts           drafts.py's header
+    drafts           drafts.py's header; `done` true only where its posted tick was read
     items            id and what; kind, urg, why, links and group show on it
     doneRecent       the *Done recently* lines, each text
     closed           ids the ledger shows finished: a draft posted, a decision acted on,
@@ -50,15 +50,16 @@ the build** (owner's ruling, 2026-11-27): the draft is kept, stamped `prUnread`
 with the reason, which the page shows as a warning, and prune.py, finding no read
 of its PR, never prunes it; one whose PR was read loses any earlier stamp. So is a PR that only a note's `after` names: unread, it blocks
 the row that comes after it. The PRs the page lists itself still fail closed. Then,
-over that one read: prdata.py -> mergeq.py -> prsteps.py -> sessions.py -> carry.py
-(unless --first) -> prune.py -> build.py. Any step that fails stops the build, naming it,
-and no page is written. What build.py alone refuses comes of the live page, a card it
-brought back or an answer that no longer fits: put it right in the snapshot.
+over that one read: prdata.py -> mergeq.py -> prsteps.py -> prune.py -> sessions.py
+-> carry.py (unless --first) -> build.py. Any step that fails stops the build, naming it,
+and no page is written. What build.py alone refuses comes of the live page: a card it
+brought back, corrected in the snapshot, or an answer its card no longer fits, for which
+the message says what to do.
 
 It prints the page's path, the state of each open PR the page lists, for the turn's
 other outputs, each open PR the merge notes name and mergeq.py withheld
 from the merge rows with its reason, each row whose mergeable state GitHub had not
-computed, each draft prune.py dropped, whole, and what changed against the live page: the merge
+computed, each draft prune.py dropped, and what changed against the live page: the merge
 rows, PR items, decisions, drafts, items and sessions added or dropped, and the merge
 rows now Ready, and the open decisions it rendered (`decisions open: N`). carry.py's own
 lines (what it carried back) pass through on stderr; each is read back into the ledger
@@ -160,7 +161,6 @@ def build(snap, a, old, work):
             if drafts.pr_bound(d) and key not in read:
                 d["prUnread"] = unread.get(key, "only the live page holds this draft, so its PR was not read")
     st = snapshot.content(snap)
-    own = {str(d.get("id")) for d in st["drafts"]}
     stamp(st["drafts"])
     drafted = {(d.get("repo"), str(d.get("pr"))) for d in st["drafts"] if drafts.pr_bound(d)}
     after = {(n["repo"], str(n["after"])) for n in snap["mergeNotes"] if n.get("after")}
@@ -178,17 +178,13 @@ def build(snap, a, old, work):
     withheld = run("mergeq.py", "--state", state, "--notes", put("notes", flagged["mergeNotes"]),
                    "--prdata", prd, *blockers)
     run("prsteps.py", "--state", state, "--prs", put("prs", flagged["prs"]), "--prdata", prd)
+    run("prune.py", "--state", state, "--prdata", prd)
     run("sessions.py", "--ledger", ledger, "--state", state)
     if a.live:
         run("carry.py", "--live", a.live, "--state", state, "--sessions", ledger)
         st = load(state)
         stamp(st["drafts"])
         put("state", st)
-    before = load(state)["drafts"]
-    # after carry.py: a tick saved on the live page is what prunes a posted draft, but never
-    # one carry.py has just brought back, whose text only that page may hold
-    run("prune.py", "--state", state, "--prdata", prd,
-        *(f'--keep={d["id"]}' for d in load(state)["drafts"] if str(d["id"]) not in own))
     run("build.py", "--state", state, "--template", os.path.join(HERE, "template.html"),
         "--out", a.out, "--sessions", ledger)
 
@@ -211,12 +207,7 @@ def build(snap, a, old, work):
     pruned = [str(i) for i in new["closed"] if str(i) not in known]
     if pruned:
         print("dropped, ticked posted and their PR merged or closed: " + ", ".join(pruned)
-              + ". A tick is no proof of a post: read each at its site before the ledger closes it, "
-              "and put one never posted back in the next snapshot, unticked. Each whole, since the "
-              "ledger may only name it:")
-        for d in before:
-            if str(d["id"]) in pruned:
-                print("  " + json.dumps(d, ensure_ascii=False))
+              + ". A tick is no proof of a post: read each at its site before the ledger closes it")
     for key in ("merge", "prs", "decisions", "drafts", "items", "sessions"):
         added, dropped = ids(new, key) - ids(old, key), ids(old, key) - ids(new, key)
         if added or dropped:

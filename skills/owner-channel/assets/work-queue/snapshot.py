@@ -4,7 +4,7 @@ Not run on its own: refresh.py loads it. `problems` returns everything wrong wit
 snapshot, so one run of the build names every fault; `needs` is `refresh.py --needs`.
 The form is in refresh.py's header, the fields a read must hold in prdata.py's
 `JsonSource`, and what a decision, a draft or a session must carry in checks.py,
-drafts.py and sessions.py. A decision also carries its question, and an item its what.
+drafts.py and sessions.py. A decision also carries its question, and an item its id and what.
 
 A key this does not know is a problem, as is one left out: either is how a build
 loses what the snapshot was written to say. A list the ledger has nothing for is [].
@@ -234,6 +234,10 @@ def documents(snap):
     return snap.get("reads")
 
 
+def viewer_read(doc):
+    return "viewer" in doc and (doc["viewer"] is None or isinstance(prdata.login_of(doc["viewer"]), str))
+
+
 def read_problems(snap):
     reads = documents(snap)
     if not isinstance(reads, dict) or any(not isinstance(d, dict) or not isinstance(d.get("prs", {}), dict)
@@ -245,10 +249,8 @@ def read_problems(snap):
             out.append(f"reads has no document for {repo}, and with any document no repository "
                        "is read through gh")
             continue
-        if "viewer" not in reads[repo]:
-            out.append(f"reads {repo}: viewer is missing: the login read as, or null")
-        elif reads[repo]["viewer"] is not None and not isinstance(prdata.login_of(reads[repo]["viewer"]), str):
-            out.append(f"reads {repo}: viewer is the login read as, or null")
+        if not viewer_read(reads[repo]):
+            out.append(f"reads {repo}: viewer is missing or no login: the login read as, or null")
         out += [f"reads {repo}: {g}" for g in prdata.team_gaps(reads[repo])]
         for n in sorted(prs, key=int):
             got = prdata.gaps(reads[repo], n, snap.get("owner"))
@@ -266,7 +268,7 @@ def needs(snap):
     for repo in sorted(set(repos) | {r for r, _ in only}):
         doc = reads.get(repo) if isinstance(reads.get(repo), dict) else {}
         out.append(f'reads["{repo}"]')
-        if "viewer" not in doc:
+        if not viewer_read(doc):
             out.append("  viewer: the login the reads are made as, or null")
         out += ["  " + g for g in prdata.team_gaps(doc)]
         for slug in snap["teams"] if isinstance(snap.get("teams"), list) else []:

@@ -96,11 +96,11 @@ header, and runs
 python3 -I <this skill>/assets/work-queue/refresh.py --snapshot snapshot.json (--live <file> | --first) --out index.html
 ```
 
-**It prints every problem at once**, building nothing while one stands. It
+**It prints every problem in the snapshot at once**, building nothing while one stands. It
 reads, as part of the sweep's read (`conductor`, *1. Sweep*, step 6, whose read of a run's PR
 reads its reviews too) and never twice bar that re-run (*The status snapshot* there), every open
 PR of a run in this ledger, every PR the merge notes name, `after` included, and every
-PR-bound draft's. It prints each PR's state, which
+PR-bound draft's. It prints each listed PR's state, which
 the turn's other outputs take, what changed and `decisions open: N`. The other scripts are its
 steps, never a way past one. The working files sit in this session's scratchpad: none is a record,
 and no restart prompt names one.
@@ -214,8 +214,8 @@ attended owner pass puts every such tick to the owner as one question naming the
 drafts, and their answer, written to the ledger with their words, counts each
 posted, unverified at its site. The next build omits a posted draft and lists its
 id under `closed`.
-The build also drops a ticked review-thread reply or body edit once its PR merges
-or closes, never one only the live page holds, printing it whole; no other draft leaves on a PR's state. **A draft whose PR cannot be
+The build also drops a review-thread reply or body edit ticked in the snapshot once its PR merges
+or closes, naming it; no other draft leaves on a PR's state. **A draft whose PR cannot be
 read never stops the build**: it stays, never pruned, its card saying the PR could
 not be read, and the rest of the page builds; the PRs "Your PRs" lists still fail
 closed. **The page offers no thread resolution**, and nothing on it asks this skill to
@@ -325,7 +325,7 @@ it (*Publishing*), never from a local copy.
 dispatched or adopted, or a reviewer — **that are not archived and are finished**: a
 run *finished* (`conductor`, *4. Owner pass*, step 1) meeting every condition of *Retire a
 finished run* there; a reviewer `drafted` or `failed`. Never this session, one
-`RUNNING` unless its tick was read (below), or one the ledger does not record, a peer conductor's included.
+`RUNNING`, or one the ledger does not record, a peer conductor's included.
 **`sessions.py` derives the rows** from the snapshot's `sessions`: a record per
 run row and reviewer (`conductor`, *7. Ledger*), its `id`, `title`, `as` (`dispatched`,
 `adopted`, `reviewer`) and `state` as recorded, its `unmet`: what of the above this

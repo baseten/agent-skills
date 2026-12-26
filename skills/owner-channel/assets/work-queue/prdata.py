@@ -55,7 +55,8 @@ script.
 
 A review counts as a bot's where its user's type is Bot or, where the type is not
 given (the MCP tools omit it), its login ends in [bot]. A deleted account's approval
-counts as nobody's, and its change request stands: which account wrote which is unread.
+counts as nobody's and its review completes no step, while its change request stands:
+which account wrote which is unread.
 """
 import argparse
 import datetime
@@ -669,7 +670,8 @@ def main():
         prs = a.prs or list(src.doc.get("prs") or {})
         if not prs:
             sys.exit("--from-json: the document names no PR")
-        wrong = [f"PR {n} lacks: " + "; ".join(g) for n in prs for g in [gaps(src.doc, n, a.owner)] if g]
+        wrong = team_gaps(src.doc) + [f"PR {n} lacks: " + "; ".join(g) for n in prs
+                                      for g in [gaps(src.doc, n, a.owner)] if g]
         if wrong:
             sys.exit("--from-json: " + " | ".join(wrong))
     else:

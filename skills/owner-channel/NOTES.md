@@ -629,9 +629,7 @@ draft the live page holds and the build lacks, so a ticked reply pruned on its
 merged PR came straight back; this held for `replies` since `carry.py` began
 carrying the conductor's half. Listing the pruned ids under `closed` stops that,
 and the printed ids are read back into the ledger. `scripts/test_work_queue_prdata.py`
-reproduces it: prune, then carry over a live page still holding the draft. (Since #359
-`prune.py` runs after `carry.py`; the listing now keeps the next build's carry from
-bringing it back.)
+reproduces it: prune, then carry over a live page still holding the draft.
 
 **Why a tick is checked only where the site can be read:** the page is a view, and
 a tick a convenience the conductor never acts on (*The work queue*). A review
@@ -925,7 +923,7 @@ Entries above this one name the earlier files and flags, as the record of their 
 
 **Why `readAt` is checked, and not only the PR stamps:** `build.py` refused an old PR list, and a page listing no PR had nothing to refuse. The reads' own stamps are made as the script runs, so for a document they never showed when GitHub was read.
 
-**Why `prune.py` now runs after `carry.py`:** it drops a ticked reply once its PR merges, and the tick is saved on the live page alone. Conductors had been starting from the live page's state, which held the tick; a snapshot written from the ledger does not, so in the old order no ticked draft would ever have gone. The build prints each one it drops whole, since the snapshot is never rewritten and a `github-issue` ledger may only name it (third review round: the text was gone with the page). Pruning on the snapshot's own ticks alone was weighed and left: *Drafts to post* already dropped any ticked one, and #152 pins it. A tick is still no proof of a post, so the line sends the conductor to the draft's site before the ledger closes it: one never posted stays in the ledger and comes back on the next build, unticked. **A draft `carry.py` has just brought back is never pruned:** a `github-issue` ledger only names a held reply, so the live page may hold the one copy of its text, and a tick would have dropped it for good. The old order never pruned one either.
+**Why `prune.py` keeps its place before `carry.py`:** a later order was written, tried and dropped. Run after it, `prune.py` acted on ticks only the live page held, and each of two review rounds and the re-read found another way it lost a held reply's text, which a `github-issue` ledger may only name: a draft just carried back, one the snapshot held, one never posted. A guard and then printing the draft whole each left the next. So the tick that drops a draft is the snapshot's own, and one only the page holds is carried as any mark is, until its site or the owner says it was posted and the ledger closes it. The build names each one it drops, and says a tick is no proof of a post.
 
 **Why the ledger's answer and state both stand in `carry.py`:** its header said a ledger answer is never replaced, and the code replaced it where the live card was further along. *Publishing* gives a saved answer no such power, *Answers*, step 4, gives each card its state in the ledger, and `SKILL.md` lets the record win where the two disagree. So a card moved from `done` back to `yours` stays the owner's. The live page's state still wins over a build that has no answer. An exception for a build that has the answer and left the card `answered` was written, faulted twice in review for what it left unsaid, and dropped: such a card is the snapshot's to put right (*Answers*, step 4). A card the ledger reopened, its answer kept, stays open. A saved pick the ledger's answer stands over is printed, since the next publish removes it and an unsent pick is still the next owner pass's to ask about. The other reading, that `done` is final, would leave no way to reopen a card marked done too soon.
 

@@ -90,6 +90,12 @@ def pick(d):
     return sorted(map(str, ans)) if isinstance(ans, list) else ans
 
 
+def said(d):
+    """The pick with the owner's note beside it."""
+    ans = d.get("answer")
+    return pick(d), (ans.get("note") or None) if isinstance(ans, dict) else None
+
+
 left = []
 for d in st.get("decisions", []):
     old = by_id.get(str(d["id"]))
@@ -108,15 +114,15 @@ for d in st.get("decisions", []):
         d["answer"] = old["answer"]
         if ORDER.get(d.get("status"), 0) < ORDER["answered"]:
             d["status"] = "answered"
-    if ruled and old.get("answer") is not None and pick(d) != pick(old):
+    if ruled and old.get("answer") is not None and said(d) != said(old):
         left.append(f'{d["id"]} ({json.dumps(old["answer"], ensure_ascii=False)})')
     if not ruled or (d.get("status") == old.get("status") and pick(d) == pick(old)):
         for k in ("outcome", "doneAt"):
             if k in old and k not in d:
                 d[k] = old[k]
 if left:
-    print("saved on the live page over an answer the ledger gives, which stands: " + ", ".join(left)
-          + ". One no comment sent is for the next attended owner pass.", file=sys.stderr)
+    print("the live page's answer differs from the ledger's, which stands: " + ", ".join(left)
+          + ". One the owner saved and no comment sent is for the next attended owner pass, and leaves the page at this publish.", file=sys.stderr)
 carried = []
 for kind, label in (("decisions", "decision"), ("drafts", "draft")):
     have = {str(x["id"]) for x in st.get(kind, [])}
