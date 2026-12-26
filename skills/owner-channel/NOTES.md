@@ -944,6 +944,7 @@ Entries above this one name the earlier files and flags, as the record of their 
 - a card whose id was a number showed, but the page finds a card by its id as text, so the owner's pick or tick on it was never sent (same round);
 - a merged PR's reads pasted under an open one's number closed the open one, so its ticked draft could be dropped (the fourth round). Every pull, review and comment that carries its own link or number is now held to its key;
 - two options sharing an id sent the first one's label whichever the owner picked (same round). Only an open card on an interactive page is held to it, so one already answered still builds;
+- an open card's option labelled with a number stopped the whole page, and an open card with no option could not be answered (the fifth round). Building every accepted variant had not shown it, so each of 1,417 was then rendered in a browser too: only labels stopped the page, and 129 more printed an object raw. So every field the page shows as text is held to it;
 - the working files are removed, so the PR facts the report and ledger need had gone with them. The build now prints each listed PR's state.
 
 **Why the contract no longer says `build.py` refuses an item without its `stepsReadAt` stamp, or that running the steps by hand is the same build:** no item can be written by hand any more, since the snapshot takes PR entries and refuses `steps`. The check itself stays.

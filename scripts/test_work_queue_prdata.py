@@ -743,6 +743,16 @@ def snapshot_builds(tmp):
         r, _ = go(edit(lambda s: s["decisions"][0]["options"][0].update(label=blank)))
         assert r.returncode != 0 and "options each carry a label" in r.stderr, (blank, r.stderr)
     print("ok  refresh.py: every field the page shows as text is text, and an open card's options have labels")
+    # an open card with nothing to pick could never be answered on the page
+    for options_ in ([], None):
+        r, _ = go(edit(lambda s: s["decisions"][0].update(options=options_)))
+        assert r.returncode != 0 and "has no option to pick" in r.stderr, (options_, r.stderr)
+    r, _ = go(edit(lambda s: s["decisions"][0].pop("options")))
+    assert r.returncode != 0 and "has no option to pick" in r.stderr, r.stderr
+    r, _ = go(edit(lambda s: (s["decisions"][0].update(status="done", outcome="Recorded."),
+                              s["decisions"][0].pop("options"))))
+    assert r.returncode == 0, "a card no longer open keeps building: " + r.stderr
+    print("ok  refresh.py: an open card on an interactive page has an option to pick")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
