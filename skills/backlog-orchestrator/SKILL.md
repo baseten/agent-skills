@@ -5,7 +5,7 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 # Backlog Orchestrator
 
-**After a compaction, a restart or a clear, read this file whole from disk before acting**, then each side file the run's mode or next step names: only a skill's first part comes back.
+**After a compaction, a restart or a clear, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's `ci-mode` or next step names: only a skill's first part comes back.
 
 Execute a prepared implementation wave autonomously.
 
@@ -433,11 +433,11 @@ Report the tier selected and, on tier 2, which lever invariant 5 rests on. `runt
 
 **This run's session-name prefix is `bo`** — `bo/<run-id>: <issue>`, for example `bo/a41f: api#348` — under `swarm`'s naming rule, which says why a sweep never matches on the name. **This session's own title is `Orchestrator: <repo> · <epic or run>`**, set at startup where the session has `set_session_title` and is not already titled so, and again when it takes on a new epic (`references/conductor-exchange.md`, *The run's title*). Both are for finding a session, never for deciding what is this run's.
 
-`swarm`, *Remote worker session arguments*, owns the rest of what a worker session is created with and checked against, and whether its checkout is reachable, which the rest of this document divides on.
+`swarm`, *Remote worker session arguments*, owns the rest of what a worker session is created with and checked against, and whether its checkout is reachable.
 
 ### Review and repair sessions
 
-Where dispatched sessions, rather than a trigger comment, perform a repository's review or repair — or, under `ci-mode: integration-branch`, a gate runs in one — they are workers like any other: `swarm`'s countermand, report requirement and releasable test apply, and step 11 reconciles them.
+Where dispatched sessions, rather than a trigger comment, perform a repository's review or repair — or, under `ci-mode: integration-branch`, a gate runs in one — they are workers like any other: `swarm`'s countermand, report requirement and releasable test apply, and loop step 11 reconciles them.
 
 | session | dispatched by, with | what it may push |
 |---|---|---|
@@ -724,14 +724,14 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 
 # PR promotion and central supervision
 
-**`supervise-prs` supervises every PR this run tracks, created or adopted.** This section holds what this run passes it and what stays here.
+**`supervise-prs` supervises every PR this run tracks, created or adopted.**
 
 **One PR, one supervisor.** Hand each PR's watch to a worker wherever `swarm`, *A worker that watches its PR*, allows it, and hold the rest here:
 
 | the watch goes to | then |
 |---|---|
 | **a worker** | it runs `supervise-prs`, reports milestones, and is released when the watch ends; an opener that does not keep the watch is released at `PR_OPEN` (`swarm`'s `watching-worker.md`, *Who holds it*). The PR **stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**; its per-PR record is the one the last milestone carried, checked against the forge. Send the worker the messages `swarm`'s `watching-worker.md` lists, and stand it down before anything else touches the PR (*Standing down* there), a renumber (`artifact-collisions.md`) and a merge-gate branch update included |
-| **this run** | release the implementation worker at `PR_OPEN` (`swarm`, *Releasing a worker*), adopt the PR, arm its subscription and run `supervise-prs` in this loop |
+| **this run** | release the implementation worker at `PR_OPEN` (`swarm`, *Releasing a worker*), adopt the PR, arm its subscription and run `supervise-prs` in the parent loop |
 
 **Only a `repair-pr` pass that `supervise-prs` dispatches repairs a PR** (`references/platform-pr-posture.md`, *The override*). A worker given no watch never supervises its PR and is never resumed to repair it.
 
@@ -781,7 +781,7 @@ review-session ids: per review session, the review id and its inline comment ids
 
 # CI/review repair
 
-`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*).
+`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*): it holds its PR's merge under invariant 12 and never blocks settlement.
 
 **A producer merge in another repository** (`references/ci-attribution.md`, *A producer merge*), once confirmed, is expected-red pending the refresh PR the repository's tooling opens:
 
