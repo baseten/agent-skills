@@ -11,4 +11,8 @@ the audience is a person editing the rule, who has this checkout.
 
 **Why the survey is of code:** a supervising run makes its own reads of PRs and issues, and never dispatches an agent to make one (the *watch and read* shared rule, *Reading on a change signal*). That rule also says when a log or a diff is worth opening at all; this one says how much of it to read then.
 
+**What the fresh read corrected (2026-12-26, #403):** the first text sent output to "a file", and one left in the checkout makes a worker's tree dirty or gets swept into a commit. It called any check unread whose exit status the reader had not seen, which a worker's gate record never shows, so it now covers a check the session runs itself. It read only the status and the failures, which misses a suite that skipped what it couldn't reach, and the packages a runner that stops at the first failure never got to: hence the summary. And it listed too little to read whole, leaving a long instructions file or shared rule to be searched.
+
+**What it leaves to other rules:** a subagent's conclusion is a claim like any other, so whatever is posted from it needs a read first (the *establish, do not assume* shared rule).
+
 **Where the pointers sit:** in the first few thousand tokens of `implement-issue-core`, `repair-pr` and `supervise-prs`, because only about the first 5,000 tokens of a skill come back by themselves after a compaction. A `swarm` worker may load none of the three, so its dispatch prompt carries the bullets themselves: it can't open the orchestrating run's `references/`.
