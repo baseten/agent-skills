@@ -33,7 +33,7 @@ Everything that differs between callers arrives as an input, passed as a value: 
 | **releases**, per pass | PRs held by a head check that the caller releases, with what it decided. The released head is adopted as a head move (*Head moves*); a caller that decided against it reverts separately, as a caller push | none |
 | **findings to repair** | settle-time findings on a supervised PR, verbatim with their durable site: an `IN_FLIGHT_FIX` action point, or a recorded ruling that requires the PR's code to change — marked `last` where it is the owner's choice of *last repair, then stop*, with the choice's URL and the id the caller observed it by (*Budgets*) | none |
 | **merge-method observation**, per repository | a squash or merge the forge refused for its method, as the merging skill reported it to the caller (*Deferred CI*) | none observed |
-| **wait owner** | `self` or `caller` | `self` |
+| **wait owner** | `self`, with anything the caller wants its check-in's prompt to carry, or `caller` | `self` |
 | **monitoring cap** | a wall-clock bound on this skill's own loop | none |
 | **working hours** | the resolved `working-hours` (`references/wake-budget.md`, *Working hours*) | none |
 | **return on** | `every-pass`, `any-terminal` or `all-terminal` (*Outcomes*) | `every-pass` where the caller owns the wait; `all-terminal` where this skill does |
@@ -276,7 +276,7 @@ Chosen:
 
 The subscription is armed per PR at *Adopt*, whoever owns the wait, and every wake is answered by *Pass*.
 
-**`wait owner = self`.** This skill runs its own loop: *Pass*, wait, *Pass*. A pass in flight is the next event; otherwise arm the wake `references/wake-budget.md` requires. Every emission, and the check-in's prompt, carries the posture line naming this skill (`references/platform-pr-posture.md`, *Saying so*; *Answering a wake*). The durable state each wake compares is every PR's head, CI conclusions, submitted reviews, review-thread set and each thread's resolved state, mergeability, review rounds with the pushes each carried across, and tracker status where the caller reports it. The loop ends when:
+**`wait owner = self`.** This skill runs its own loop: *Pass*, wait, *Pass*. A pass in flight is the next event; otherwise arm the wake `references/wake-budget.md` requires. Every emission, and the check-in's prompt, carries the posture line naming this skill (`references/platform-pr-posture.md`, *Saying so*; *Answering a wake*). The prompt also carries the *Inputs* as resolved, the counters, this run's own write ids and anything its caller gives it to carry. The durable state each wake compares is every PR's head, CI conclusions, submitted reviews, review-thread set and each thread's resolved state, mergeability, review rounds with the pushes each carried across, and tracker status where the caller reports it. The loop ends when:
 
 - `return on` is met, the `monitoring cap` elapses, or the wake budget is spent with no rest available, reported as that rule requires, every still-open PR named; otherwise a spent budget rests the loop, still subscribed, to its deadline (*A resting run* there);
 - neither a subscription nor a scheduler can be armed: return that rule's restartable checkpoint with the outcome `cannot-watch`;

@@ -9,7 +9,7 @@ hold** (step 4), and the **mismatch hold** (`runtime-remote.md`, *A mismatch*).
 
 **The parent keeps watching the worker**, on the caller's bounded check-in where it has one
 (`backlog-orchestrator`, *Arming the wait when nothing is in flight*), else its own under
-`references/wake-budget.md`, whose hourly status read covers a held worker. **When that
+`references/wake-budget.md`, whose status read covers a held worker. **When that
 bound is spent, return a restartable checkpoint** naming each held session as alive, with
 its URL, the literal tool string of a permission hold, and that it is never archived on the
 run's authority, so the owner or the next invocation picks it up from there. Its item stays

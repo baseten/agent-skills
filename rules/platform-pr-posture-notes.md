@@ -34,6 +34,8 @@ Added in #154, from a field report on an `implement-issue` run in a Claude Code 
 
 ## Answering a wake
 
+**Why a wake that needs nothing gets one line (the owner's ruling of 2026-12-25, #394):** in one sample, 29% of orchestrators' later turns only read a notification and replied, most often to a successful preview build, a review result or a subscription confirmation. `subscribe_pr_activity` has no way to leave those out, and unsubscribing would lose the merges and reviews it delivers, so the saving is in the answer.
+
 **Why `subscription.created` is answered by the reconciling read:** the arming already owes one read of the PR, and the first wake is the natural moment for it. Answering it any other way — acting on what the posture says to look at — replaces the skill's actionability test with the posture's triage on the very first event.
 
 **Why the check-in prompt carries the override:** the check-in is the one wake whose text the run writes. After a compaction the session has only that prompt and whatever the platform's next wake says, and a posture read with no counter-statement beside it is the one the session follows.
