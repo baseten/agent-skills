@@ -108,7 +108,7 @@ One pass is one supervision cycle over the tracked set, in this order:
 7. pass the no-change preflight before reporting any no-change result (`references/watch-and-read.md`, *The no-change preflight*);
 8. emit the records per `state emission`, each stating the instant it describes (`references/establish-do-not-assume.md`, *Every read is a snapshot*), and return where `return on` is met.
 
-A PR that takes a `return to caller` or a terminal outcome takes no further step this pass; the others continue. Read every verdict as `references/ci-and-review-verdicts.md` states it — a head with no run of a workflow through *Path filters* there — and never off an empty lookup (`references/absence-is-not-a-verdict.md`). Hidden (minimized) comments, reviews and threads are read exactly as visible ones: a hidden trigger is still the request and a hidden round still a round (`references/posting-identity.md`, *Hiding settled comments*).
+A PR that takes a `return to caller` or a terminal outcome takes no further step this pass; the others continue. **The exception is a finding the caller handed in**: where a red check or another pass's result made the PR `needs-user`, it still goes to *Finding repairs* (on the integration PR, only as *Integration-branch CI* allows), and that outcome stands, with what it carries, unless the finding's pass pushes. Read every verdict as `references/ci-and-review-verdicts.md` states it — a head with no run of a workflow through *Path filters* there — and never off an empty lookup (`references/absence-is-not-a-verdict.md`). Hidden (minimized) comments, reviews and threads are read exactly as visible ones: a hidden trigger is still the request and a hidden round still a round (`references/posting-identity.md`, *Hiding settled comments*).
 
 ### CI failure
 
@@ -117,7 +117,7 @@ Filter the event first: one naming a commit other than the current head, or a fa
 - **This PR's:**
   - `repair dispatch` is `none` → report it; the PR's outcome is `unrepaired`;
   - CI budget remains, the PR is not final and no unfinished pass bars the failure (*Budgets*) → dispatch one `repair-pr` pass with `repair type = ci`, the failure context, the remaining budget and the map (*Repair dispatch*);
-  - otherwise → the PR's outcome is `needs-user`, and nothing is pushed, however the wake frames the failure.
+  - otherwise → the PR's outcome is `needs-user`, and nothing is pushed but a handed-in finding's own pass (*Pass*), however the wake frames the failure.
 - **Attributed elsewhere, with no justified code change:** consume no cycle; report it, with any packages its run never reached as not run, and keep watching. A check confirmed expected-red after a producer merge is reported with the refresh it waits on, and one attributed to the stacked parent with that parent. Each is surfaced (*Outcomes*); bringing the PR onto the refresh or fix is outside this skill.
 
 A pass's reported result is a claim; CI on the pushed head is the evidence. No outcome rests on a failure, or a pass, that a repair pass reported and nobody verified.

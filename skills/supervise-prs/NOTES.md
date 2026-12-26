@@ -93,6 +93,8 @@ Each is a clause that says what a rule does to the next action, which is the kin
 
 ## CI failure
 
+**Why a handed-in finding outlives a `needs-user` from the same pass (#378, review round 1):** a pass reads CI before findings, and a terminal outcome ends the PR's pass. So on a check still red, with its budget spent or an unfinished pass barring it, the owner's "try again" or *last repair, then stop* stopped at the CI step and never reached *Finding repairs*. The rule sits in *Pass*, where the stop is, since every handed-in finding met it and not only a barred check's. The earlier outcome stands unless the pass pushes: a `NO_CODE_CHANGE` names no outcome, and the red check still needs its answer. The integration PR keeps its strict budgets.
+
 **Why the head filter comes before step 1 (#154):** two failure wakes arrived for a commit that was no longer the head, whose end-to-end step had failed on purpose with "shards result: cancelled" because concurrency cancelled the superseded run. Read as failures of this PR, each would have drawn a repair pass against code that was already replaced, spent a cycle and — under the platform's posture — a comment. Retrieving context, attributing and budgeting all come after the filter because each of them is a cost the event did not earn. The filter itself is `rules/ci-and-review-verdicts.md`'s, since every skill that reads a verdict needs it.
 
 ## Deferred CI
