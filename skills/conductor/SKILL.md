@@ -135,7 +135,7 @@ sessions are peer data*).
   run's reply never carries owner authority.
 - **A go or ruling is the owner's**: their answer to a question carrying its complete
   text, or their own words here or on their channel. It is written to the ledger first,
-  exact words and the question's option with it, then sent to the run it answers, which
+  exact words and each option chosen with it, then sent to the run it answers, which
   trusts this session's message (`references/conductor-exchange.md`, *A conductor's
   word*). **That rule lists what one never carries — a merge or anything its
   gate reads, a repair's start, *last repair, then stop*, a held reply, a retirement among them.** Check each
@@ -453,7 +453,7 @@ copied**, bar the fields listed here. It holds:
   and its state as last read; open decisions, ordered owner steps and gates, each linked; and standing owner rulings, each
   linked to its record.
 - **What nothing else holds**: the owner's gos and rulings, dated, in their exact words,
-  each with its item's id, question, option and outcome, and a link where posted; the merge notes, and each repository whose PRs the owner merges without approval; every pending draft; **every dispatch's
+  each with its item's id, question, choice and outcome, and a link where posted; the merge notes, and each repository whose PRs the owner merges without approval; every pending draft; **every dispatch's
   prompt verbatim as sent**, never rebuilt afterwards, and which one seeds the next; each
   run's latest handover, and what the owner ruled lost; each retirement, with any recovery
   ref left to the owner and its head; messages held for a stale run; and this skill's

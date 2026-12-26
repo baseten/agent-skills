@@ -88,8 +88,10 @@ ol.steps li.next { color: var(--fg); font-weight: 600; } ol.steps li.next::befor
 .opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .opt .dot { flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--muted); }
 .opt[aria-checked="true"] .dot { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2px var(--surface); }
+.opt[role="checkbox"] .dot { border-radius: 4px; }
 .ruling { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
 .rec { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ship); margin-left: 6px; white-space: nowrap; }
+.rec.alone { color: var(--muted); }
 details.note summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 details.note textarea { margin-top: 6px; width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 56px; resize: vertical; }
 .clear { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; justify-self: start; }
@@ -179,7 +181,12 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
     if (!ticks.hasOwnProperty(nk)) ticks[nk] = ticks[k];
     delete ticks[k];
   });
-  Object.keys(picks).forEach(function (id) { var d = find(state.decisions, id); if (!d || d.status !== 'open') delete picks[id]; });
+  Object.keys(picks).forEach(function (id) {
+    var d = find(state.decisions, id);
+    if (!d || d.status !== 'open') { delete picks[id]; return; }
+    dropStale(d, picks[id]);
+  });
+  persist(); // or a cleared pick is back, and sent, once a later rebuild fits it again
   function persist() { try { sessionStorage.setItem(KEY, JSON.stringify({ picks: picks, ticks: ticks })); } catch (e) {} }
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
@@ -226,6 +233,37 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
 
   function optLabel(d, id) { var o = find(d.options || [], id); return o ? o.label : id; }
 
+  // A card with `multiSelect` takes every option that applies: its pick and its answer hold
+  // a list, `choices`, where any other card's hold one id, `choice`.
+  function many(d) { return d.multiSelect === true; }
+  function alone(o) { return !!o && o.exclusive === true; }
+  function chosenIds(d, a) {
+    if (!a) return [];
+    if (many(d)) return Array.isArray(a.choices) ? a.choices : [];
+    return a.choice ? [a.choice] : [];
+  }
+  function fits(d, ids) {
+    return Array.isArray(ids) && ids.every(function (id, i) {
+      var o = find(d.options || [], id);
+      return o && ids.indexOf(id) === i && (!alone(o) || ids.length === 1);
+    });
+  }
+  // A rebuild can change a card under a pick held here. A list that no longer fits, or a pick in
+  // the other form, goes whole: the card says so and the note stays. One choice is not checked
+  // against the options, here or in build.py.
+  function dropStale(d, p) {
+    var list = p.choices || [];
+    if (many(d) ? !p.choice && fits(d, list) : !list.length) return;
+    delete p.choice; delete p.choices; p.dropped = true;
+  }
+  // Tick or untick one option, in the card's order. An exclusive option and any other clear each other.
+  function tickOption(d, ids, o) {
+    if (ids.indexOf(o.id) >= 0) return ids.filter(function (id) { return id !== o.id; });
+    return (d.options || []).filter(function (x) {
+      return x.id === o.id || (ids.indexOf(x.id) >= 0 && !alone(o) && !alone(x));
+    }).map(function (x) { return x.id; });
+  }
+
   function isDone(kind, obj) {
     var key = kind + ':' + obj.id;
     return ticks.hasOwnProperty(key) ? ticks[key] : !!obj.done;
@@ -237,20 +275,24 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
   }
 
   function decisionCard(d) {
-    var pick = picks[d.id];
-    var cls = 'card' + (d.status === 'answered' ? ' answered' : d.status === 'progress' ? ' progress' : d.status === 'yours' ? ' yours' : d.status === 'done' ? ' done' : '') + (pick && pick.choice ? ' picked' : '');
+    var pick = picks[d.id], multi = many(d), picked = chosenIds(d, pick);
+    var cls = 'card' + (d.status === 'answered' ? ' answered' : d.status === 'progress' ? ' progress' : d.status === 'yours' ? ' yours' : d.status === 'done' ? ' done' : '') + (picked.length ? ' picked' : '');
     var kids = [h('div', { class: 'area', text: d.area }), h('h3', { text: d.question })];
     if (d.context) kids.push(h('p', { class: 'ctx' }, rich(d.context)));
     var lr = linkRow(d.links); if (lr) kids.push(lr);
     if (d.status === 'open' && !INTERACTIVE) {
-      kids.push(h('ul', { class: 'blockers' }, (d.options || []).map(function (o) { return h('li', null, [o.label, o.recommended ? h('span', { class: 'rec', text: 'Recommended' }) : null]); })));
+      kids.push(h('ul', { class: 'blockers' }, (d.options || []).map(function (o) { return h('li', null, [o.label, o.recommended ? h('span', { class: 'rec', text: 'Recommended' }) : null, multi && alone(o) ? h('span', { class: 'rec alone', text: 'On its own' }) : null]); })));
+      if (multi) kids.push(h('div', { class: 'why', text: 'More than one can be chosen.' }));
       kids.push(h('div', { class: 'status', text: 'Answer this in the conductor session.' }));
     } else if (d.status === 'open') {
       var editable = mode === 'ready' && !sending;
-      kids.push(h('div', { class: 'opts', role: 'radiogroup', 'aria-label': d.question }, (d.options || []).map(function (o) {
-        return h('button', { type: 'button', class: 'opt', role: 'radio', 'aria-checked': pick && pick.choice === o.id ? 'true' : 'false', disabled: !editable,
-          onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], { choice: o.id }); persist(); render(); } },
+      var said = [pick && pick.dropped && !picked.length ? 'This question changed, so your earlier pick was cleared.' : '', multi ? 'Tick every one that applies.' : ''].filter(Boolean).join(' ');
+      if (said) kids.push(h('div', { class: 'why', text: said }));
+      kids.push(h('div', { class: 'opts', role: multi ? 'group' : 'radiogroup', 'aria-label': d.question }, (d.options || []).map(function (o) {
+        return h('button', { type: 'button', class: 'opt', id: multi ? 'opt-' + d.id + '-' + o.id : null, role: multi ? 'checkbox' : 'radio', 'aria-checked': picked.indexOf(o.id) >= 0 ? 'true' : 'false', disabled: !editable,
+          onclick: function () { picks[d.id] = Object.assign({}, picks[d.id], multi ? { choices: tickOption(d, chosenIds(d, picks[d.id]), o), dropped: false } : { choice: o.id, dropped: false }); persist(); render(); } },
           [h('span', { class: 'dot' }), h('span', null, [o.label, o.recommended ? h('span', { class: 'rec', text: 'Recommended' }) : null,
+            multi && alone(o) ? h('span', { class: 'rec alone', text: 'On its own' }) : null,
             o.ruling ? h('span', { class: 'ruling', text: 'Recorded as: ' + o.ruling }) : null])]);
       })));
       var ta = h('textarea', { id: 'note-' + d.id, maxlength: '600', placeholder: 'Quoted under the ruling when it is recorded', disabled: !editable,
@@ -260,10 +302,12 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       if (pick && pick.noteOpen) det.open = true;
       det.addEventListener('toggle', function () { picks[d.id] = Object.assign({}, picks[d.id], { noteOpen: det.open }); persist(); });
       kids.push(det);
-      if (pick && pick.choice) kids.push(h('button', { type: 'button', class: 'clear', disabled: !editable, onclick: function () { delete picks[d.id]; persist(); render(); }, text: 'Clear my choice' }));
+      if (picked.length) kids.push(h('button', { type: 'button', class: 'clear', disabled: !editable, onclick: function () { delete picks[d.id]; persist(); render(); }, text: multi ? 'Clear my choices' : 'Clear my choice' }));
     } else {
       var a = d.answer || {};
-      var ans = [h('div', null, ['You chose: ', h('strong', { text: optLabel(d, a.choice) })])];
+      var ans = multi ? !chosenIds(d, a).length ? []
+        : [h('div', { text: 'You chose:' }), h('ul', { class: 'blockers' }, chosenIds(d, a).map(function (id) { return h('li', null, [h('strong', { text: optLabel(d, id) })]); }))]
+        : [h('div', null, ['You chose: ', h('strong', { text: optLabel(d, a.choice) })])];
       if (a.note) ans.push(h('div', { text: 'Note: ' + a.note }));
       ans.push(h('div', { class: 'who', text: 'Sent ' + fmt(a.at) + (a.messaged === true ? ' · sent to the conductor' : a.messaged === false ? ' · saved only; the conductor puts it to you to confirm' : '') }));
       kids.push(h('div', { class: 'answer' }, ans));
@@ -279,13 +323,13 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
     }
     // an answer the owner must also post at its site: the text, on this card and no second one
     if (d.site && ['open', 'answered', 'yours'].indexOf(d.status) >= 0) {
-      var chosen = d.status === 'open' ? pick && pick.choice : (d.answer || {}).choice;
+      var chosen = d.status === 'open' ? picked : chosenIds(d, d.answer);
       var plabel = /^https:\/\/claude\.ai\//.test(d.site) ? 'Copy, open session' : /^https:\/\/github\.com\//.test(d.site) ? 'Copy, open GitHub' : 'Copy, open site';
       // nothing chosen yet, or a read-only view: every option's text, so none is out of reach
-      (d.options || []).filter(function (o) { return o.post && (!chosen || o.id === chosen); }).forEach(function (o) {
+      (d.options || []).filter(function (o) { return o.post && (!chosen.length || chosen.indexOf(o.id) >= 0); }).forEach(function (o) {
         var pgo = h('a', { class: 'copygo', href: d.site, target: '_blank', rel: 'noopener', text: plabel,
           onclick: function () { copyQuiet(o.post, pgo, plabel, 'Opened; copy didn\u2019t work, select the text'); } });
-        kids.push(h('div', { class: 'why', text: 'To post for \u201c' + o.label + '\u201d. The run acts only on your reply at the site.' }),
+        kids.push(h('div', { class: 'why', text: 'To post for \u201c' + o.label + '\u201d. ' + (multi ? 'Sending your picks posts nothing.' : 'The run acts only on your reply at the site.') }),
           h('pre', { class: 'draft', id: 'post-' + d.id + '-' + o.id, text: o.post }), h('div', { class: 'row' }, [pgo]));
       });
     }
@@ -443,7 +487,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
   }
 
   function counts() {
-    var answers = Object.keys(picks).filter(function (id) { return picks[id] && picks[id].choice; });
+    var answers = Object.keys(picks).filter(function (id) { var d = find(state.decisions, id); return d && chosenIds(d, picks[id]).length; });
     var archives = Object.keys(ticks).filter(function (k) { return k.indexOf('session:') === 0 && ticks[k]; }).map(function (k) { return k.slice(8); });
     return { answers: answers, ticks: Object.keys(ticks), archives: archives };
   }
@@ -532,10 +576,11 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
 
   function clean(s) { return String(s || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ''); }
 
-  // Plain text under 4 KiB that always carries every answer whole: card id, option id
-  // and label. When it would be too long, prose is shortened level by level — never an
-  // answer line cut off, which the conductor could not match to its card.
-  var LEVELS = [{ q: 160, l: 160, n: 600, t: 80 }, { q: 80, l: 80, n: 200, t: 40 }, { q: 40, l: 60, n: 0, t: 0 }, { q: 0, l: 40, n: 0, t: 0 }];
+  // Plain text under 4 KiB that always carries every answer's card id and option ids whole,
+  // and its label where there is room. When it would be too long, prose is shortened level by level — never an
+  // answer line cut off, which the conductor could not match to its card. A card that takes
+  // several names every option id, together at the line's end; `m` is what each of its labels gets, nothing at the last level.
+  var LEVELS = [{ q: 160, l: 160, m: 80, n: 600, t: 80 }, { q: 80, l: 80, m: 40, n: 200, t: 40 }, { q: 40, l: 60, m: 20, n: 0, t: 0 }, { q: 0, l: 40, m: 0, n: 0, t: 0 }];
   function commentText(next, ids, at, aids) {
     aids = aids || [];
     var text = '';
@@ -545,7 +590,9 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
       ids.forEach(function (id) {
         var d = find(next.decisions, id);
         var q = L.q ? clean(d.question).slice(0, L.q) + ' ' : '';
-        var line = '- ' + q + '(' + id + '): ' + clean(optLabel(d, d.answer.choice)).slice(0, L.l) + ' (' + d.answer.choice + ')';
+        var line = '- ' + q + '(' + id + '): ' + (many(d)
+          ? (L.m ? d.answer.choices.map(function (c) { return clean(optLabel(d, c)).slice(0, L.m); }).join('; ') + ' ' : '') + '(' + d.answer.choices.join(', ') + ')'
+          : clean(optLabel(d, d.answer.choice)).slice(0, L.l) + ' (' + d.answer.choice + ')');
         if (d.answer.note) line += L.n ? '\n  Note: ' + clean(d.answer.note).slice(0, L.n) : '\n  Note: saved on the page';
         lines.push(line);
       });
@@ -582,7 +629,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-vis
     c.answers.forEach(function (id) {
       var d = find(next.decisions, id);
       d.status = 'answered';
-      d.answer = { choice: picks[id].choice, note: clean(picks[id].note || '').trim(), at: at };
+      var note = clean(picks[id].note || '').trim();
+      d.answer = many(d) ? { choices: chosenIds(d, picks[id]).slice(), note: note, at: at } : { choice: picks[id].choice, note: note, at: at };
     });
     c.ticks.forEach(function (key) {
       var kind = key.split(':')[0], id = key.slice(kind.length + 1);

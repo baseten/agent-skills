@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18289,
+      "budget": 18300,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -47,7 +47,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7035,
+      "budget": 7033,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -67,7 +67,7 @@
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
-      "budget": 1350,
+      "budget": 1470,
       "target": 3000
     },
     "skills/walk-owner-steps/SKILL.md": {
@@ -79,7 +79,7 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4027,
+      "budget": 4088,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
@@ -99,7 +99,7 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 7003,
+      "budget": 7013,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
@@ -231,7 +231,7 @@
       "target": 1500
     },
     "rules/operator-output.md": {
-      "budget": 2251,
+      "budget": 2260,
       "target": 1500
     },
     "skills/write-spec/SKILL.md": {
@@ -263,7 +263,7 @@
       "target": 1500
     },
     "skills/owner-channel/work-queue.md": {
-      "budget": 4276,
+      "budget": 4490,
       "target": 1500
     },
     "skills/owner-channel/inbox.md": {
