@@ -25,18 +25,20 @@ The caller gives the branch, pushed, the base it will merge into, and the issue 
 
 ## When it ends
 
-- **Push refused**: say what refused it, and which commit was not pushed. What follows is the caller's rule.
+The first that fits:
+
+- **Push refused**: name what refused it and the commit not pushed. What follows is the caller's rule.
 - **Clean**: step 4's list is empty, whatever steps 2 and 3 took out.
 - **Only minor**: the round's fixes, any its further check led to included, are all wording, naming or style that changes neither what the code does nor what a reader would decide, whatever their label. Can't tell → not minor. No round confirms them.
-- **Out of rounds**: round 3's fixes are pushed, and not reviewed again.
+- **Out of rounds**: round 3's fixes are pushed, not reviewed again.
 
-**A restarted session starts the loop again**, from round 1: no record is kept between sessions, and a fresh reviewer reads the same code. Once the PR is open, its body carries the decisions.
+**A restarted session starts the loop again**, from round 1: no record outlives a session, and a fresh reviewer reads the same code. Once the PR is open, its body carries the decisions.
 
-These rounds spend no implementation attempt or repair cycle, and none left over buys another.
+These rounds spend no implementation attempt or repair cycle, and none left over buys another round.
 
 ## Report
 
-Return this to the caller, and post none of it. **Where the caller's own result is posted on a PR, only what was set aside goes in it**:
+Return this to the caller; post none. **Where the caller's own result is posted on a PR, only what was set aside goes in it**:
 
 - one line: the rounds run and how it ended (`clean`, `only minor`, `out of rounds`, `push refused`, `not reviewed`, or `skipped` and why);
 - each commit the loop added, by SHA, with what it fixed;

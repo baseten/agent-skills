@@ -179,7 +179,10 @@ finding's label, because `code-review` calls some broken rules nits (*Each round
 a repository of prose rules a rewording can change a decision, so there it isn't
 minor, and doubt gets the round. The fix still gets step 5's further check where the
 repository asks for one, and what that check leads to counts too: a real fix it adds
-to the commit is one no reviewer has read.
+to the commit is one no reviewer has read. A check that can't be run doesn't hold the
+loop, and doesn't by itself buy a round either. The
+endings are read in order because a refused push, or a third round, can hold only
+minor fixes too, and the caller acts on `push refused` (the change's fresh read).
 
 **Why `supervise-prs` has no such limit (#405).** It does ask for a new review after a
 push that fixed only minor findings: such a push is substantive, and `finished` and
@@ -193,7 +196,9 @@ The caller's checks and the bot review still run on the fixed head, and the
 report says how the loop ended.
 
 **Why the limit is fixed.** "Is there anything left to say" is always yes, and
-the run whose findings keep coming is the one that would raise its own limit.
+the run whose findings keep coming is the one that would raise its own limit. The
+limit is stated once, in *When it runs*: a second "never start another round" beside
+*Out of rounds* said the same and was cut (#405).
 
 **Why a restart starts over, with no saved count.** The first version put a
 `Review-round` trailer on each fix commit and counted them back. This skill's
