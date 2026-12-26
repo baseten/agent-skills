@@ -15,8 +15,9 @@ reading through `gh` leaves out:
     owner_merges     each repository whose PRs the ledger records, in the owner's own words,
                      that they merge without approval: said once, for every PR of it
     pendingBlockers  "REGEX=Text": a pending check matching REGEX waits on a person
-    page             title, session, interactive, readonlyReason, nextCheckin, and refresh:
-                     null, or the standing clear item (ready, reason, session, prompt)
+    page             title, naming the workstream; session, this session's link; interactive
+                     and readonlyReason, the row chosen; nextCheckin; and refresh: null, or
+                     the standing clear item (ready, reason, session, prompt)
     prs              every open PR of a run in this ledger (prsteps.py's header)
     mergeNotes       the owner's order and blockers (mergeq.py's header)
     sessions         a record per run and reviewer of the ledger (sessions.py's header)

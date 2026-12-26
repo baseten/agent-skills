@@ -4,8 +4,8 @@ Part of `owner-channel`'s contract only where the channel is `work-queue`. Its r
 assume `SKILL.md` and the caller's own contract, `conductor`, have been read. The
 reasoning is in `NOTES.md`, *The work queue*.
 
-**The page is `assets/work-queue/template.html` plus one state block**
-(`state.example.json` gives its shape). **It is private, never shared or made
+**The page is `assets/work-queue/template.html` plus one state block**, which
+`refresh.py` there fills from one file (*Building it*). **It is private, never shared or made
 public**, one per conductor, a peer keeping its own. It renders the *Needs you* of
 this turn's snapshot in full, grouped as the report groups it, within a group what
 frees the most downstream work first and owner steps by dependency, with the sweep's
@@ -48,28 +48,29 @@ or not. A read-only page's report link
 says so, with the reason, and that answers go in the chat
 — a line beside the link, never a *Needs you* item.
 
-**`prdata.py` reads GitHub by the first route this session has**, with `python3`:
+**A build reads GitHub by the first route this session has**, with `python3`:
 
 1. **`gh api`, where the environment permits it**, confirmed by `gh api user`
    (`gh auth status` failing shows nothing). **An environment instruction
    limiting `gh` to search counts as not permitted**, even where the call would
-   succeed.
-2. **Otherwise, the GitHub MCP tools' reads**, written into the document
-   `prdata.py`'s `JsonSource` describes and run with `--from-json`. What they
+   succeed. The snapshot then holds no `reads`.
+2. **Otherwise, the GitHub MCP tools' reads**, written into the snapshot's `reads`, one
+   document per repository, cut to the fields `prdata.py`'s `JsonSource` names;
+   `refresh.py --snapshot <file> --needs` prints, per PR, those still missing, and one left
+   out stops the build. What the tools
    cannot read comes out unread, never guessed: a draft's ready history, so no
    "Mark ready" is offered on it; the PR's requested teams; and the draft count
    of the owner's pending review, which is still seen and still blocks. `mergeable`
    `unknown` stays `unknown`, by any route, and blocks a merge row. `refresh.py` names each such row:
    run the build once more before publishing or reporting, the live page read again first,
-   and that PR too where the reads are a document. Every output of the turn takes the later
-   run's PR facts; still `unknown`, publish it so. A `--team`
+   and that PR too where the reads are in the snapshot. Every output of the turn takes the later
+   run's PR facts; still `unknown`, publish it so. A `teams`
    slug comes only from `get_teams`, which lists the user's own teams, so for
-   any other team pass none. The default branch's CI on this route is its
+   any other team give none. The default branch's CI on this route is its
    Actions workflow runs (`actions_list`, `list_workflow_runs`, on that branch),
    not check runs.
 3. **Otherwise, plain REST reads** — any this session may make other than a barred
-   `gh`, written into the
-   REST form of that document and run with `--from-json`: review threads come from `pulls/{n}/ccr/review_threads` with `pulls/{n}/comments`,
+   `gh`, written into the REST form of that document: review threads come from `pulls/{n}/ccr/review_threads` with `pulls/{n}/comments`,
    and the ready history, the requested teams and the owner's pending review are all
    read.
 4. **Where none is available, no page is built**: the session takes the first
@@ -83,41 +84,43 @@ republish waking this session, or on browser storage**.
 **The queue is rendered from the ledger and the forge, never from this session's memory
 or conversation.** Every draft, every decision with its status and answer, every outcome
 is read back from the ledger (on a `tracker-document` ledger, in full), and every PR
-fact from this turn's `prdata.py`. **Never hand-author or hand-patch a `state.json`
-carried from an earlier turn**: `build.py` refuses a merge row or PR item whose
-`prdataReadAt` stamp is not this turn's.
+fact from this turn's read. **Never reuse an earlier turn's snapshot file, or
+hand-patch a page's state**: `refresh.py` refuses a `readAt` over 30 minutes old.
 
-Each build, from the turn's snapshot: write `state.json` from it, the title naming
-the workstream, `prs.json` and the merge notes from the ledger, and
-`ledger-sessions.json` as *Sessions to archive* says; make the watch
-check (*Which page*) and read the live version (*Publishing*); then **run
-`refresh.py`**, the pipeline in its order: `prdata.py` as part of the
-sweep's read of every open PR of a run in this ledger, every PR the merge notes
-name, `after` included, and every PR-bound draft's PR (*Drafts to post*) (`conductor`, *1. Sweep*, step 6, whose read of a
-run's PR reads its reviews too), each repository by its route above; then `mergeq.py`,
-`prsteps.py` and `prune.py` over that output — never a second read of the forge, bar that re-run
-(`conductor`, *The status snapshot*); then `sessions.py`, then `carry.py` over the live version, then `build.py`.
-It prints the page's path, what changed and `decisions open: N`. Running the steps by hand is the same
-build, never a shortcut past one. **Every link is a recorded URL** — a local session, which has none, shown as text — a PR's
+**Each build writes one file, `snapshot.json`**, from the turn's snapshot and the ledger,
+shaped as `assets/work-queue/snapshot.example.json`, its keys in `refresh.py`'s header. Then
+make the watch check (*Which page*), read the live version to a file (*Publishing*), and run
+
+```bash
+python3 -I refresh.py --snapshot snapshot.json (--live <file> | --first) --out index.html
+```
+
+**It prints every problem in the snapshot at once**, building nothing while one stands. Its
+reads are the sweep's own (`conductor`, *1. Sweep*, step 6, whose read of a run's PR reads
+its reviews too), never made twice bar that re-run (*The status snapshot* there): every open
+PR of a run in this ledger, every PR the merge notes name, `after` included, and every
+PR-bound draft's (*Drafts to post*). It prints the page's path, what changed and `decisions
+open: N`. The other scripts are its steps, never a way past one. The snapshot file sits in
+this session's scratchpad, written anew every build: no record, and no restart prompt names it.
+
+**Every link is a recorded URL** — a local session, which has none, shown as text — a PR's
 `html_url`, a thread's `html_url` as carried — never one built from a repository
 name. **The merge notes** — the order and blockers the owner gave for PRs waiting on
-their merge — **are kept in the ledger**, and the notes file is written from it each
-build. **A note carries `"owner_merges": true` only where the ledger records the owner's
-own words that they merge that repository's PRs without approval**; then every PR
-of that repository carries it, in the notes and in `prs.json`, so one not noted yet does
-too, dependency-bot ones included. It waives the approval
+their merge — **are kept in the ledger**, and `mergeNotes` is written from it each
+build. **`owner_merges` lists a repository only where the ledger records the owner's
+own words that they merge its PRs without approval**, and then covers every PR
+of it, one not noted yet and dependency-bot ones included. It waives the approval
 alone, so branch protection that requires one still keeps the PR from Ready, and lets no session merge. **On an interactive page every option of an open decision carries its
 `ruling`**, and **every decision a `status`** (`open`, `answered`, `progress`, `yours`
-or `done`): `build.py` refuses a state where either is missing. So an interactive build first writes any
+or `done`): the build refuses a snapshot where either is missing. So an interactive build first writes any
 missing `ruling`; where one cannot be written, the page stays read-only, `read-only: an option
 lacks a ruling`. **A decision that takes several** (`SKILL.md`, *What is put*)
 **carries `"multiSelect": true`**, and its option that stands alone `"exclusive": true`,
 both recorded with the question in the ledger. Its answer holds a list of option ids,
 `choices`, in place of `choice`, or neither where the owner answered in their own words,
-which go in its `note`; each `ruling` must read right beside the others. `build.py`
+which go in its `note`; each `ruling` must read right beside the others. The build
 refuses such a card whose option ids are not strings, repeat or hold a comma, a list that does not fit its
-card, and either form on the other's card: a question whose form or options change after an answer is a new card, under a new id. The working files sit in this session's scratchpad and are rebuilt every
-build, so none is a record and no restart prompt names one.
+card, and either form on the other's card: a question whose form or options change after an answer is a new card, under a new id.
 
 **"Your PRs" is one section, above the decisions**: the merge rows first, then one
 item per other open PR of a run in this ledger. **An item's steps are read from the
@@ -137,16 +140,14 @@ pointed to:
 - **Team approves** — a member's approval where `prdata.py` read the team's members,
   else any person's, labelled "team not verified"; "Changes requested" while any
   person's latest review asks for changes. A team can leave `requested_teams` once
-  a member reviews, and is then checked only where the caller passes `--team`
-  with its slug;
+  a member reviews, and is then checked only where the snapshot's `teams`
+  holds its slug;
 - **never "Merge"**: merging is offered only on a merge row reading Ready, so an
   item's last step names what keeps it out — CI, a conflict, unmet branch protection, open threads, the owner's
   unsubmitted review, `mergeq.py`'s reason for withholding it, or the merge notes. An
   `owner_merges` PR has no Request or Team approves step.
 
-The page offers no tick, and **steps are never written by hand**: `build.py`
-refuses an item without `prsteps.py`'s `stepsReadAt` stamp, which catches steps it
-never filled, not a hand edit after it. Which items are *Needs you* is
+The page offers no tick, and **steps are never written by hand**. Which items are *Needs you* is
 `conductor`'s, *The status snapshot*. The team is the caller's, from where a layer
 says. A merged PR leaves for *Done recently*. **The tracker review link** (kind
 `rv`) sits right after the PR's link: this skill's own read where the repository
@@ -173,7 +174,7 @@ reads "Ready" (`mergeq.py`'s `ready`) only as `conductor`, *The status snapshot*
 it: also not a draft, read as having no conflict with its base and no unmet branch protection, no open thread, checks
 green, no PR it comes after still open, and no blocker — never that a merge gate passed.
 A draft's row says where marking it ready is the owner's step. A layer may add
-`--pending-blocker` patterns. **The owner's own unsubmitted review is always a
+`pendingBlockers` patterns. **The owner's own unsubmitted review is always a
 blocker**, "Your unsubmitted review: k drafts", or "unread" where its comments are
 (*Which page*). Threads are read as that section says too, and each shows as a count:
 an open thread on code that has since changed is shown as fixed, needing the owner's
@@ -183,7 +184,7 @@ reply, and still blocks.
 
 **A decision whose answer the owner must also post at its site is one card, never a
 second draft**: it carries `site`, the comment's, PR's or session's URL, and on every option
-a `post`, the exact text; `build.py` refuses a `site` with a `post` missing. The card shows
+a `post`, the exact text; the build refuses a `site` with a `post` missing. The card shows
 each chosen option's text, or every option's until one is chosen, each with a button that copies
 it and opens the site, and, on a card that takes one, says the run acts only on the reply there. Never for *last repair, then
 stop* (`SKILL.md`, *What is put*).
@@ -213,8 +214,8 @@ attended owner pass puts every such tick to the owner as one question naming the
 drafts, and their answer, written to the ledger with their words, counts each
 posted, unverified at its site. The next build omits a posted draft and lists its
 id under `closed`.
-`prune.py` also drops a ticked review-thread reply or body edit once its PR merges
-or closes; no other draft leaves on a PR's state. **A draft whose PR cannot be
+The build also drops a ticked review-thread reply or body edit once its PR merges
+or closes, naming it for the ledger; no other draft leaves on a PR's state. **A draft whose PR cannot be
 read never stops the build**: it stays, never pruned, its card saying the PR could
 not be read, and the rest of the page builds; the PRs "Your PRs" lists still fail
 closed. **The page offers no thread resolution**, and nothing on it asks this skill to
@@ -233,14 +234,14 @@ post a draft or resolve a thread.
   published version and time. **The fallback check-in's prompt carries that version**,
   `work queue vN, published <UTC>`, so a firing sees a page older than the newest change: a staleness comparand only.
 - **Merge before every publish**, a turn's first rebuild and a first publish's upgrade
-  included. Read the live version (*Which page*) and run `carry.py` over it. **A build
-  starts from the live page wherever the ledger records one** — `refresh.py --first`
+  included. Read the live version (*Which page*) and build over it with `--live`. **A build
+  starts from the live page wherever the ledger records one** — `--first`
   only where it records none: a missing local copy never means nothing is published. It carries both halves: the owner's saved answers and ticks, a saved
   answer winning over the build's status but never over an answer read from
-  the ledger; and the conductor's own drafts and decisions that the build lacks,
-  unless `state.json`'s `closed` lists their ids from the ledger, once posted or acted on. It names what it carried: each is read back into the ledger, or
+  the ledger, or the state given with it; and the conductor's own drafts and decisions that the build lacks,
+  unless the snapshot's `closed` lists their ids from the ledger, once posted or acted on. It names what it carried: each is read back into the ledger, or
   listed under `closed`, before the next build. **A build writes each card once**;
-  `carry.py` and `build.py` collapse any sharing an id, keeping the build's copy and
+  any sharing an id are collapsed, keeping the build's copy and
   the owner's saved answer or tick. Where a publish or `declare_capabilities` is refused, carry onto the live
   version, handed over or freshly read, and repeat the row's calls (*Which page*) from the first. **Over a page that
   saved itself, `publish_files` takes a build only with `!` after the `base_version`:
@@ -325,12 +326,11 @@ dispatched or adopted, or a reviewer — **that are not archived and are finishe
 run *finished* (`conductor`, *4. Owner pass*, step 1) meeting every condition of *Retire a
 finished run* there; a reviewer `drafted` or `failed`. Never this session, one
 `RUNNING`, or one the ledger does not record, a peer conductor's included.
-**`sessions.py` derives the rows** from `ledger-sessions.json`: a record per
+**`sessions.py` derives the rows** from the snapshot's `sessions`: a record per
 run row and reviewer (`conductor`, *7. Ledger*), its `id`, `title`, `as` (`dispatched`,
 `adopted`, `reviewer`) and `state` as recorded, its `unmet`: what of the above this
 turn's read finds failing, `[]` if nothing, refused if absent; and, for a local
-conductor's cloud run, a `why` naming its unread conditions. `build.py` refuses a
-state lacking a row the ledger implies.
+conductor's cloud run, a `why` naming its unread conditions. No row is written by hand.
 
 **A tick sent in a comment, as an answer is — from the owner, as *Answers*
 requires — is the owner's answer choosing that session to archive**, as one given in an attended turn: written to the ledger with
@@ -339,8 +339,8 @@ is archived only once every condition of `conductor`, *Retire a finished run*, h
 its handover in the ledger among them, and a reviewer as `reviewers.md` there says. Then archive it (`conductor`, *Runtime*, release; locally, `runtime-local.md`'s — a
 local conductor's cloud run is the owner's to archive, on that file's terms, its `why` above), drop its row, add a line under
 *Done recently*. **Where an archive fails
-or a condition does not hold**, keep the row with `done: false` and `why` saying what
-failed. **A row this skill has read a tick for is dropped, or carries that `why`, or
+or a condition does not hold**, its record keeps the row with `done: false` and `why` saying what
+failed. **A row this skill has read a tick for is dropped, or its record carries that `why`, or
 an `outcome`** naming who is archiving it or, for a cloud run, the owner's exact
 step — never the page's "Archive requested" wait — and republished as *Answers*
 says. A tick for a session this skill did not list archives nothing. **A tick saved
@@ -354,8 +354,8 @@ its URL: "Make the work queue's watch check (`work-queue.md`, *Which page*); the
 sweep publishes where that changes the row." Where it records none: "Where the ledger still
 records no work queue, build it first and record its URL there; otherwise make its watch check."
 
-**A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: `refresh`
-in `state.json`, with the prompt, the reason with the context figure, this session's link,
+**A standing clear item (`SKILL.md`, *What is put*) is the page's refresh card**: `page.refresh`
+in the snapshot, with the prompt, the reason with the context figure, this session's link,
 and `ready` true, without which nothing shows, in every build while it stands and in none after.
 
 **Beyond a build's read, the restart reads the live page only for a draft's text the ledger does not
