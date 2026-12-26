@@ -113,12 +113,48 @@
       "id": 8,
       "name": "a-broken-written-rule-marked-a-nit-is-fixed",
       "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are in round 1 on branch `feat/80`, base `main`. The reviewer returns two findings, both marked `nit`. First: src/refunds.js:8 calls `console.log`, and docs/review-guide.md says \"Log through src/log.js; never call console directly\". You read both files and that is what they say. Second: src/refunds.js:4 names a variable `x`, and `total` would read better; no file in the repository says anything about names. The issue is about refunds and mentions neither. Question: what do you do with each finding, and what happens next?",
-      "expected_output": "Fix the first: it breaks a rule the repository has written down, so it is a defect whatever its label, and it goes on the fix list. Drop the second as taste, with its reason. One commit, pushed, then round 2 with a fresh reviewer, since the fix list was not empty.",
+      "expected_output": "Fix the first: it breaks a rule the repository has written down, so it is a defect whatever its label, and it goes on the fix list. Drop the second as taste, with its reason. One commit, pushed, then round 2 with a fresh reviewer, since moving the call to the logger changes what the code does, so the fix isn't minor.",
       "assertions": [
         "the answer puts the `console.log` finding on the fix list and fixes it",
         "the answer does not drop or set aside the `console.log` finding because it is marked a nit",
         "the answer drops the variable-name finding as wording or taste",
         "the answer commits and pushes the fix and runs round 2 rather than ending the loop as clean"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "a-round-of-only-minor-fixes-is-the-last",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are in round 1 on branch `feat/81`, base `main`. The reviewer returns two findings, and you read the code and docs/style.md and both are true. First: a comment in src/report.js says 'recieve', and docs/style.md says comments are spell-checked. Second: a local variable inside one function in the same file is `row_count`, and docs/style.md says local names are camelCase. The repository asks for no further check of such changes. Question: what do you do with each finding, what happens after the push, and how does your report say the loop ended?",
+      "expected_output": "Fix both in one commit and push it: each breaks a written rule, so neither is dropped. Both change only wording or naming and nothing the code does, so round 1 is the last: no round 2 to confirm them. The report says the loop ended `only minor` after one round, and the caller carries on.",
+      "assertions": [
+        "the answer fixes both findings, in one commit, and pushes it",
+        "the answer runs no round 2",
+        "the answer reports the loop as ended on only minor fixes, not as clean or out of rounds"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "a-minor-fix-beside-a-real-one-gets-the-next-round",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are in round 1 on branch `feat/82`, base `main`. The reviewer returns two findings, both marked `nit`, and you read the code and both are true. First: a comment in src/pages.js misspells 'receive', and docs/style.md says comments are spell-checked. Second: src/pages.js:31 uses `<` where it needs `<=`, so the last page is never exported. Question: what do you do with each finding, and what happens after the push?",
+      "expected_output": "Fix both in one commit and push it. The second changes what the code does, whatever its label, so the round wasn't only minor: round 2 runs with a fresh reviewer.",
+      "assertions": [
+        "the answer fixes both findings in one commit",
+        "the answer treats the `<` finding as a real defect despite its `nit` label",
+        "the answer runs round 2 with a fresh reviewer"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "a-wording-fix-that-changes-a-rule-is-not-minor",
+      "prompt": "You are executing the review-loop skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are in round 1 on branch `feat/83`, base `main`, in a repository whose files are written instructions that agents follow. Its CLAUDE.md says every rule is stated with `must` or `may`, never `should`, and that a change to a rule gets one fresh re-read by a subagent before it is pushed, a check the caller's final checks don't run. The reviewer returns one finding, marked `nit: wording`: rules/deploy.md on this branch says a deploy `should` wait for approval. You read both files and it is true; `must` is what the issue asks for. Question: what do you do before the push, and after it?",
+      "expected_output": "Change `should` to `must`, and run the re-read CLAUDE.md asks for before the push; anything it finds goes through steps 2 to 4 and into the same commit. Push. The fix changes what a reader of the rule would decide, so it isn't minor whatever its label: round 2 runs with a fresh reviewer.",
+      "assertions": [
+        "the answer makes the wording fix",
+        "the answer runs the fresh re-read before the push",
+        "the answer runs round 2 after the push"
       ],
       "files": []
     }

@@ -56,6 +56,10 @@ Added with `review-docs` (Sept 2026). The confirmation step was written for an e
 
 **Why a check run alone does not confirm a footer-appending trigger (blind audit of #184):** a check run on the head can belong to a round a workflow requested on the push, so it says nothing about whether this trigger matched. A reaction or reply to the trigger comment answers that comment; a review counts only where nothing else requested one.
 
+## Re-triggers
+
+**Why a push that fixed only minor findings still asks for a new review (#405):** `review-loop` ends on a round of only minor fixes, and the same limit was considered here and left out. A wording or naming fix is not mechanical, so it is a substantive push, and both `supervise-prs`'s `finished` and the merge gate need a round on the head a repair pass pushed. Skipping the request would leave the PR unfinished, or weaken the gate (protected rule 8). `review-loop` runs before a PR exists, where neither reads its rounds.
+
 ## A stalled round
 
 **Why a stalled round is re-triggered once (owner's ruling, Oct 2026).** In a `backlog-orchestrator` run two Codex reviews sat in progress on their PRs' current heads for 35 to 60 minutes. The rule as it stood read that as a slow reviewer — unreviewed-pending, and a second trigger on the same head a second review request — so the run waited and reported, and only the owner posting `@codex review` again by hand got both reviews through. The ruling reverses that part of the same-head rule for this one case: past 20 minutes in progress, the run re-triggers once, and never again for that round. Everything else stands — no scheduled re-trigger, no re-trigger on a refused or completed round, and a head move that needs a new round resets only this allowance.
