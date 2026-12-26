@@ -172,6 +172,21 @@ neither caller passed it on.
 the run, but a branch whose fixes didn't reach the remote isn't one it can call
 clean. What to do about it differs by caller, so the caller says.
 
+**Why a round of only minor fixes is the last (#405).** In one sample, 4 of 18
+review rounds followed a round that had found nothing or only nits, and none of the
+four found anything that mattered. Minor is judged by what the fix changes, not by the
+finding's label, because `code-review` calls some broken rules nits (*Each round*). In
+a repository of prose rules a rewording can change a decision, so there it isn't
+minor, and doubt gets the round. The fix still gets step 5's further check where the
+repository asks for one, and what that check leads to counts too: a real fix it adds
+to the commit is one no reviewer has read.
+
+**Why `supervise-prs` has no such limit (#405).** It does ask for a new review after a
+push that fixed only minor findings: such a push is substantive, and `finished` and
+the merge gate both need a round on the head a repair pass pushed. Skipping it would
+leave the PR unfinished or weaken that gate. Its rounds are bounded by the repair
+budget instead.
+
 **Why the last round's fixes go unreviewed.** The alternative is to find defects
 in the last round and leave them in, which is worse for the people reading next.
 The caller's checks and the bot review still run on the fixed head, and the
