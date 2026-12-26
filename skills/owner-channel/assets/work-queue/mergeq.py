@@ -5,13 +5,15 @@
 
 Reads the sweep's prdata.json, never GitHub. A row is listed only while its PR is
 open, has no outstanding change request, and is approved by a person or its note
-carries `"owner_merges": true`: the owner said they merge that repository's PRs
-without approval (work-queue.md, Building it). The flag waives the approval and
+carries `"owner_merges": true`, which refresh.py writes for a repository the snapshot's
+`owner_merges` lists: the owner said they merge its PRs without approval (work-queue.md,
+Building it). The flag waives the approval and
 nothing else. Every other open PR a note names is withheld: printed with its reason,
 and written to the state's `mergeWithheld` for prsteps.py. A draft, a conflict with
 the base, branch protection GitHub reports as unmet (`blocked`, or `behind` where the
 branch must be up to date) and a mergeable state it has not computed are blockers. `after` and
-the other blockers come from the owner's merge notes; only open threads block, and
+the other blockers come from the owner's merge notes, the snapshot's `mergeNotes`, each
+`repo`, `pr` and optionally `after`, `blockers`, `group` and `note`; only open threads block, and
 threads prdata.py read as answered, or as fixed and needing a reply, show as counts; `--pending-blocker` turns a
 pending check whose name matches REGEX into a named blocker, for a check that
 waits on a person rather than on CI. The owner's own unsubmitted review, which

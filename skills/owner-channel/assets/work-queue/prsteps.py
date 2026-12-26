@@ -2,12 +2,11 @@
 
     python3 -I prsteps.py --state state.json --prs prs.json --prdata prdata.json
 
-Run after mergeq.py. prs.json lists each open PR of a run in this ledger, written
-from the ledger each build:
+Run after mergeq.py. prs.json is the snapshot's `prs` (refresh.py), each open PR of a run
+in this ledger:
 
     [{"repo": "acme/api", "pr": "101", "team": "payments",
       "session": "https://claude.ai/code/session_...", "awaitingPublish": false,
-      "owner_merges": false,
       "review": {"href": "https://...", "label": "Tracker review", "drafts": 2},
       "issues": [{"label": "#2011", "href": "https://github.com/acme/api/issues/2011"}]}]
 
@@ -46,8 +45,8 @@ Each item's steps are read from the sweep's prdata.json, never ticked on the pag
   in the merge notes.
 
 A PR whose entry or note carries `"owner_merges": true` gets no Request or Team approves
-step: nobody's approval is waited for. The entry carries it for every PR of a repository
-the owner merges without approval, so one not in the merge notes yet asks for no review
+step: nobody's approval is waited for. refresh.py writes it on every PR of a repository
+the snapshot's `owner_merges` lists, so one not in the merge notes yet asks for no review
 either. mergeq.py withholds a PR whose note carries it only for a change request.
 
 `waitsOn` is "owner" where the next step is the owner's (mark ready, request the
@@ -149,7 +148,7 @@ for e in json.load(open(a.prs, encoding="utf-8")):
         rows[key]["blockers"] = [says if b == "Draft" else b for b in rows[key]["blockers"]]
         continue
     held_back = withheld.get(key)
-    # the repository's setting: on the entry whether or not the PR is noted yet
+    # the repository's setting, which refresh.py writes on the entry, noted yet or not
     owner_merges = e.get("owner_merges") is True or bool(held_back and held_back["owner_merges"])
     team = e.get("team")
     wanted = (team or "").strip().lower()
