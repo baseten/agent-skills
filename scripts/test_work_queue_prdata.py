@@ -712,6 +712,21 @@ def snapshot_builds(tmp):
     assert ready(lambda p: (p["pull"].update(number=101, html_url="https://github.com/Acme/API/pull/101"),
                             p["reviews"][0].update(html_url="https://github.com/acme/api/pull/101#pullrequestreview-1"))) is True
     print("ok  refresh.py: reads that name another PR than the one they are filed under are refused")
+    # the page names the option picked by the first that carries its id
+    def options(ids):
+        def change(s):
+            d = {k: v for k, v in s["decisions"][0].items() if k not in ("answer", "multiSelect", "site")}
+            opts = [dict({"label": f"L{i}", "ruling": "r"}, **({} if x is None else {"id": x})) for i, x in enumerate(ids)]
+            s["decisions"] = [dict(d, status="open", options=opts)]
+        return change
+    for ids in (["a", "a"], ["a", None], ["a", " "], ["1", 1]):
+        r, _ = go(edit(options(ids)))
+        assert r.returncode != 0 and "need each its own id" in r.stderr, (ids, r.stderr)
+    r, _ = go(edit(options(["a", "b"])))
+    assert r.returncode == 0, r.stderr
+    r, _ = go(edit(lambda s: (options(["a", "a"])(s), s["decisions"][0].update(status="done", outcome="Recorded."))))
+    assert r.returncode == 0, "a card no longer open keeps building: " + r.stderr
+    print("ok  refresh.py: an open card's options each have their own id")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")

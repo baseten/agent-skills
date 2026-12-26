@@ -147,6 +147,11 @@ def problems(snap, now=None, reads=True):
     out += sessions.problems([x for x in objects(snap, "sessions") if "id" in x])
     named = [str(x["id"]) for x in objects(snap, "sessions") if "id" in x]
     out += [f"sessions: {i} is listed twice" for i in sorted({i for i in named if named.count(i) > 1})]
+    if isinstance(snap.get("page"), dict) and snap["page"].get("interactive") is True:
+        for x in objects(snap, "decisions"):
+            ids = [o.get("id") for o in prdata.dicts(x.get("options"))]
+            if x.get("status") == "open" and (any(checks.blank(i) for i in ids) or len({str(i) for i in ids}) != len(ids)):
+                out.append(f'decisions: {x.get("id")}: its options need each its own id, which the pick is sent by')
     for k in ("sessions", "decisions", "drafts", "items"):
         for i, x in enumerate(objects(snap, k)):
             if checks.blank(x.get("id")):

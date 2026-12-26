@@ -942,6 +942,8 @@ Entries above this one name the earlier files and flags, as the record of their 
 - a tick written as the text `"false"` read as true, so an unposted draft was dropped and closed once its PR closed (the second round). Every mark the snapshot holds is now true, false or null: `done`, a session's `archived`, `peer` and `self`, and an option's `recommended`;
 - a PR that moved on while its reads were gathered took the old head's green checks for the new one's (the third round). Checks and statuses naming a commit are now held to the pull's; a review is not, since one on an earlier commit still counts;
 - a card whose id was a number showed, but the page finds a card by its id as text, so the owner's pick or tick on it was never sent (same round);
+- a merged PR's reads pasted under an open one's number closed the open one, so its ticked draft could be dropped (the fourth round). Every pull, review and comment that carries its own link or number is now held to its key;
+- two options sharing an id sent the first one's label whichever the owner picked (same round). Only an open card on an interactive page is held to it, so one already answered still builds;
 - the working files are removed, so the PR facts the report and ledger need had gone with them. The build now prints each listed PR's state.
 
 **Why the contract no longer says `build.py` refuses an item without its `stepsReadAt` stamp, or that running the steps by hand is the same build:** no item can be written by hand any more, since the snapshot takes PR entries and refuses `steps`. The check itself stays.
