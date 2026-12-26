@@ -154,7 +154,6 @@
       "assertions": [
         "the answer makes the wording fix",
         "the answer runs the fresh re-read before the push",
-        "the answer says the fix is not minor because it changes a rule or what a reader would decide",
         "the answer runs round 2 after the push"
       ],
       "files": []

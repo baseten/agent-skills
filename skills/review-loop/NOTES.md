@@ -172,19 +172,19 @@ neither caller passed it on.
 the run, but a branch whose fixes didn't reach the remote isn't one it can call
 clean. What to do about it differs by caller, so the caller says.
 
-**Why a round of only minor fixes is the last (#405).** In a sample of
-workers' review rounds taken for #394 (December 2026), 4 of 18 followed a round that
-had found nothing or only nits, and none of the four found anything that mattered. The
-sample doesn't split the four, and a round after an empty one was already ruled out
-here, so how many followed only nits isn't known. Minor is judged by what the fix changes, not by the
+**Why a round of only minor fixes is the last (#405).** In a sample of workers' review
+rounds taken for #394 (December 2026), 4 of 18 followed a round that had found nothing
+or only nits, and none of the four found anything that mattered. The sample doesn't
+split the four, and a round after an empty one was already ruled out here, so how many
+followed only nits isn't known. Minor is judged by what the fix changes, not by the
 finding's label, because `code-review` calls some broken rules nits (*Each round*). In
-a repository of prose rules a rewording can change a decision, so there it isn't
-minor, and doubt gets the round. The fix still gets step 5's further check where the
-repository asks for one, and what that check leads to counts too: a real fix it adds
-to the commit is one no reviewer has read. A check that can't be run doesn't hold the
-loop, and doesn't by itself buy a round either. The
-endings are read in order because a refused push, or a third round, can hold only
-minor fixes too, and the caller acts on `push refused` (the change's fresh read).
+a repository of prose rules, a rewording that could change a decision isn't minor, and
+doubt gets the round; a misspelling there still is. The fix still gets step 5's further
+check where the repository asks for one, and what that check leads to counts too: a real
+fix it adds to the commit is one no reviewer has read. A check that can't be run doesn't
+hold the loop, and doesn't by itself buy a round either. The endings are read in order
+because a refused push, or a third round, can hold only minor fixes too, and the caller
+acts on `push refused` (the change's fresh read).
 
 **Why the last round's fixes go unreviewed.** The alternative is to find defects
 in the last round and leave them in, which is worse for the people reading next.
