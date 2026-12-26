@@ -628,6 +628,19 @@ def snapshot_builds(tmp):
     assert drafted(lambda p: p.update(timeline={"timeline": events})) == bare, bare
     assert drafted(lambda p: p.pop("timeline")) != bare
     print("ok  refresh.py: a draft's timeline reads the same bare or under its key")
+    # the page is never written over the snapshot, by its own name or another
+    held = os.path.join(tmp, "kept.json")
+    for name, link in (("kept.json", None), ("soft.json", os.symlink), ("hard.json", os.link)):
+        with open(held, "w") as f:
+            json.dump(example(), f)
+        was, to = open(held).read(), os.path.join(tmp, name)
+        if link:
+            link(held, to)
+        r = run(tmp, [sys.executable, "-I", os.path.join(WQ, "refresh.py"), "--snapshot", held, "--first",
+                      "--out", to], env={"PATH": "/nonexistent"})
+        assert r.returncode != 0 and "is the snapshot itself" in r.stderr, (name, r.stderr)
+        assert open(held).read() == was, name
+    print("ok  refresh.py: --out naming the snapshot, through a link too, is refused and leaves it whole")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")

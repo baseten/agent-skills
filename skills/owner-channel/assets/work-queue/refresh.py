@@ -244,6 +244,8 @@ def main():
     old = live_state(a.live) if a.live else {}
     if old is None:
         wrong.append(f"{a.live} is no page of the queue: no state block in it")
+    if os.path.exists(a.out) and os.path.samefile(a.out, a.snapshot):
+        wrong.append(f"--out {a.out} is the snapshot itself, which the page would replace")
     if wrong:
         sys.exit(f"refused: {len(wrong)} problem{'' if len(wrong) == 1 else 's'} in the snapshot; "
                  "nothing was read or built" + "".join("\n- " + p for p in wrong))
