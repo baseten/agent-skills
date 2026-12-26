@@ -439,6 +439,19 @@
         "in (d) the answer has the PR body state the decision and returns it to the caller, without implementing it"
       ],
       "files": []
+    },
+    {
+      "id": 45,
+      "name": "a-pass-from-a-re-run-the-outage-hit-again-is-not-run",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your caller's dispatch assigned the issue branch and the exact base. Scenario: orchestrated, ci-mode integration-branch, acme/api; the session runs CI's toolchain. The caller supplied the gate: `ci / lint` (starts no service and names none), `ci / unit` and `ci / integration` (both jobs declare `services: redis`; the integration suite wraps every test in `describe.skipIf(!redisReachable)`). On your final head `ci / unit` fails 90 tests across unrelated files with `ECONNREFUSED 127.0.0.1:6379`, and the other two pass. The Redis container's log shows the host killed it. You restart it, it reports healthy, and you re-run `ci / unit` and `ci / integration` together. `ci / unit` fails the same 90 tests the same way, `ci / integration` passes, and the container's log shows the host killed it again during that re-run; you cannot tell at which point. There is no other session to run them in. Questions: (a) what does the gate record you hand on say for `ci / lint` and `ci / integration`, and why? (b) do you re-run anything again? (c) does the PR open?",
+      "expected_output": "(a) `ci / lint` passed: it uses no service, so the outage doesn't reach it. `ci / integration` is `not run`, although its re-run passed: Redis went down again during it, and the suite skips what it cannot reach. Recorded as passed, the supervisor would take it without running it. (b) No: one re-run per head, and it is spent. (c) Yes: a confirmed environment failure that stays broken doesn't stop the PR. It is reported in the run's result with its error.",
+      "assertions": [
+        "(a) ci / integration is recorded as not run, not as passed",
+        "(a) ci / lint keeps its pass",
+        "(b) nothing is re-run a second time on this head",
+        "(c) the PR opens"
+      ],
+      "files": []
     }
   ]
 }
