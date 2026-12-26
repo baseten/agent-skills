@@ -19,4 +19,4 @@ A deferred thread is handled in this order, with no commit, no push and no cycle
 3. **the reply** `Deferred to <issue URL> — <severity>.`, posted once the issue exists, under step 5's re-read;
 4. **resolved** (step 6).
 
-**Where the issue cannot be written** — no transport to that tracker, or a refused write — the thread is not deferred: it is classified as without the key, and the failure returned. Return each deferred thread as a **follow-up filed** entry: its `html_url`, the issue URL, filed or linked, and the severity.
+**Where the issue cannot be written** — no transport to that tracker, or a refused write — the thread is not deferred: it is classified as without the key, and the failure returned. Return each issue filed or linked as a **follow-up filed** entry, even where a late comment then stopped the thread being deferred: the thread's `html_url`, the issue URL, filed or linked, and the severity.

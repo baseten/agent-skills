@@ -78,7 +78,7 @@ query($endCursor: String) {
 }'
 ```
 
-**Read a targeted thread to its last comment before deciding who is in it.** Where its comments report `hasNextPage`, page that thread on its own. Where a targeted comment is on no thread's first page, page the threads that report `hasNextPage` the same way, newest first, until it is found:
+**Read a targeted thread to its last comment before deciding who is in it.** Where its comments report `hasNextPage`, or fewer came back than the thread's total, page that thread on its own. Where a targeted comment is on no thread's first page, page the threads that report `hasNextPage` the same way, newest first, until it is found:
 
 ```bash
 gh api graphql --paginate -f query='
@@ -256,7 +256,7 @@ The draft is material for a person, **never posted by this skill, on any path**.
 
 - If a comment is vague or has multiple valid interpretations, ask before making any code changes.
 - If the fix requires understanding broader context (e.g., a refactor or design decision), summarize the options and let the user decide.
-- **With nobody there to ask — unattended or classify-only — change nothing for that comment** and return it as a `NEEDS_USER` question item, a decision-only draft listing the readings or options.
+- **With nobody there to ask — unattended or classify-only — change nothing for a comment that is vague or has several valid readings**, and return it as a `NEEDS_USER` question item, its decision-only draft listing them. A finding `deferred-findings.md` defers is deferred instead, and a bounded refactor the comment itself specifies is a change like any other.
 
 ## Handling queries
 
