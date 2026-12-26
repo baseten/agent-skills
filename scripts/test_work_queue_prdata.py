@@ -567,7 +567,8 @@ def snapshot_builds(tmp):
 
     r, was = go(edit(lambda s: None))
     r, st = go(edit(lambda s: s["reads"]["acme/api"].update(viewer={"login": s["reads"]["acme/api"]["viewer"]})))
-    assert r.returncode == 0 and st["merge"] == was["merge"], (r.stderr, st["merge"])
+    untimed = lambda st: [{k: v for k, v in m.items() if k != "prdataReadAt"} for m in st["merge"]]
+    assert r.returncode == 0 and untimed(st) == untimed(was), (r.stderr, st["merge"])
     print("ok  refresh.py: a viewer pasted whole reads as its login")
     s = edit(lambda s: s["reads"]["acme/api"]["teams"]["payments"].update(members="reviewer"))
     assert any("members as a list" in l for l in mod.needs(s)), mod.needs(s)
