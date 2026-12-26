@@ -44,6 +44,8 @@ OPTION_KEYS = ("id", "label", "recommended", "ruling", "post", "exclusive")
 DRAFT_KEYS = ("id", "kind", "label", "gist", "text", "repo", "pr", "url", "old", "who", "note",
               "threadId", "done", "doneAt", "prUnread")
 ITEM_KEYS = ("id", "kind", "urg", "what", "why", "links", "group", "done", "doneAt")
+# the marks each kind of entry holds: as text, "false" would read as true
+MARKS = {"drafts": ("done",), "items": ("done",), "sessions": ("done", "archived", "peer", "self")}
 REPO = re.compile(r"^[^/\s]+/[^/\s]+$")
 
 
@@ -133,6 +135,11 @@ def problems(snap, now=None, reads=True):
             for o in prdata.dicts(x.get("options")) if k == "decisions" else []:
                 out += [f'decisions: {x.get("id")}/{o.get("id")}: {f} is not one of an option\'s keys'
                         for f in o if f not in OPTION_KEYS]
+    marked = [(f'{k}: {x.get("id")}', x, fs) for k, fs in MARKS.items() for x in objects(snap, k)]
+    marked += [(f'decisions: {x.get("id")}/{o.get("id")}', o, ("recommended",))
+               for x in objects(snap, "decisions") for o in prdata.dicts(x.get("options"))]
+    out += [f"{name}: {f} is true, false or null" for name, x, fs in marked for f in fs
+            if x.get(f) is not None and not isinstance(x[f], bool)]
     out += [f'drafts: {x.get("id")}: repo is text' for x in objects(snap, "drafts")
             if not isinstance(x.get("repo") or "", str)]
     if isinstance(snap.get("doneRecent"), list) and any(not isinstance(t, str) for t in snap["doneRecent"]):

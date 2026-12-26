@@ -641,6 +641,29 @@ def snapshot_builds(tmp):
         assert r.returncode != 0 and "is the snapshot itself" in r.stderr, (name, r.stderr)
         assert open(held).read() == was, name
     print("ok  refresh.py: --out naming the snapshot, through a link too, is refused and leaves it whole")
+    # a mark written as text would read as true: "false" on an unposted draft would drop it
+    held = {"id": "d-tick", "kind": "pr-thread", "label": "Reply", "gist": "g", "text": "t", "repo": "acme/api",
+            "pr": "101", "url": "https://github.com/acme/api/pull/101#discussion_r1"}
+    def ticked(done):
+        def change(s):
+            s["drafts"] = [dict(held, done=done)]
+            api(s)["pull"].update(state="closed")
+        return go(edit(change))
+    r, _ = ticked("false")
+    assert r.returncode != 0 and "drafts: d-tick: done is true, false or null" in r.stderr, r.stderr
+    for done, kept in ((False, ["d-tick"]), (None, ["d-tick"]), (True, [])):
+        r, st = ticked(done)
+        assert r.returncode == 0 and [d["id"] for d in st["drafts"]] == kept, (done, r.stderr)
+    for change, said in (
+            (lambda s: s["items"].append({"id": "i9", "what": "w", "done": "false"}), "items: i9: done is"),
+            (lambda s: s["sessions"][0].update(done=0), ": done is"),
+            (lambda s: s["sessions"][0].update(archived="false"), ": archived is"),
+            (lambda s: s["sessions"][0].update(peer="no"), ": peer is"),
+            (lambda s: s["sessions"][0].update({"self": "no"}), ": self is"),
+            (lambda s: s["decisions"][0]["options"][0].update(recommended="false"), ": recommended is")):
+        r, _ = go(edit(change))
+        assert r.returncode != 0 and said + " true, false or null" in r.stderr, (said, r.stderr)
+    print("ok  refresh.py: a mark is true, false or null, never text, and only a true tick drops a draft")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
