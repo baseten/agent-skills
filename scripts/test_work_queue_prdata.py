@@ -727,6 +727,22 @@ def snapshot_builds(tmp):
     r, _ = go(edit(lambda s: (options(["a", "a"])(s), s["decisions"][0].update(status="done", outcome="Recorded."))))
     assert r.returncode == 0, "a card no longer open keeps building: " + r.stderr
     print("ok  refresh.py: an open card's options each have their own id")
+    # what the page shows as text is text: an open card's numeric label stopped the whole page
+    for path in (("decisions", 0, "options", 0, "label"), ("decisions", 0, "options", 0, "ruling"),
+                 ("decisions", 0, "question"), ("decisions", 0, "links", 0, "label"), ("drafts", 0, "gist"),
+                 ("items", 0, "what"), ("sessions", 0, "title"), ("mergeNotes", 0, "note"), ("page", "title"),
+                 ("page", "nextCheckin"), ("page", "refresh", "reason"), ("prs", 0, "issues", 0, "label")):
+        for bad in (7, {}, ["x"]):
+            def change(s):
+                for k in path[:-1]:
+                    s = s[k]
+                s[path[-1]] = bad
+            r, _ = go(edit(change))
+            assert r.returncode != 0 and f"{path[-1]} is text" in r.stderr, (path, bad, r.stderr)
+    for blank in ("", None):
+        r, _ = go(edit(lambda s: s["decisions"][0]["options"][0].update(label=blank)))
+        assert r.returncode != 0 and "options each carry a label" in r.stderr, (blank, r.stderr)
+    print("ok  refresh.py: every field the page shows as text is text, and an open card's options have labels")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")

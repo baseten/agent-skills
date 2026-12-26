@@ -46,6 +46,13 @@ DRAFT_KEYS = ("id", "kind", "label", "gist", "text", "repo", "pr", "url", "old",
 ITEM_KEYS = ("id", "kind", "urg", "what", "why", "links", "group", "done", "doneAt")
 # the marks each kind of entry holds: as text, "false" would read as true
 MARKS = {"drafts": ("done",), "items": ("done",), "sessions": ("done", "archived", "peer", "self")}
+# what the page shows of each kind of entry, all of it text; of its links and options too
+LINK_TEXT, OPTION_TEXT = ("k", "label", "href"), ("label", "ruling", "post")
+SHOWN = {"decisions": ("area", "question", "context", "site", "outcome", "doneAt"),
+         "drafts": ("kind", "label", "gist", "text", "repo", "url", "old", "who", "note", "doneAt"),
+         "items": ("kind", "urg", "what", "why", "group", "doneAt"),
+         "sessions": ("title", "why", "outcome", "doneAt"), "mergeNotes": ("group", "note"), "prs": ("session",)}
+PAGE_TEXT = ("title", "session", "readonlyReason", "nextCheckin")
 REPO = re.compile(r"^[^/\s]+/[^/\s]+$")
 
 
@@ -140,8 +147,9 @@ def problems(snap, now=None, reads=True):
                for x in objects(snap, "decisions") for o in prdata.dicts(x.get("options"))]
     out += [f"{name}: {f} is true, false or null" for name, x, fs in marked for f in fs
             if x.get(f) is not None and not isinstance(x[f], bool)]
-    out += [f'drafts: {x.get("id")}: repo is text' for x in objects(snap, "drafts")
-            if not isinstance(x.get("repo") or "", str)]
+    out += text_problems(snap)
+    out += [f'decisions: {x.get("id")} is open, and its options each carry a label' for x in objects(snap, "decisions")
+            if x.get("status") == "open" and any(checks.blank(o.get("label")) for o in prdata.dicts(x.get("options")))]
     if isinstance(snap.get("doneRecent"), list) and any(not isinstance(t, str) for t in snap["doneRecent"]):
         out.append("doneRecent holds an entry that is not a line of text")
     out += sessions.problems([x for x in objects(snap, "sessions") if "id" in x])
@@ -164,6 +172,27 @@ def problems(snap, now=None, reads=True):
                                 decisions=[walkable(d) for d in objects(snap, "decisions")]))
     if reads and "reads" in snap and snap["reads"] is not None:
         out += read_problems(snap)
+    return out
+
+
+def not_text(x, fields):
+    # false shows as nothing, and is named already where the field is owed
+    return [f"{f} is text" for f in fields
+            if x.get(f) is not None and x[f] is not False and not isinstance(x[f], str)]
+
+
+def text_problems(snap):
+    """The fields the page shows that hold anything but text: it would print them raw, or stop."""
+    page = snap.get("page") if isinstance(snap.get("page"), dict) else {}
+    out = ["page." + g for g in not_text(page, PAGE_TEXT)]
+    if isinstance(page.get("refresh"), dict):
+        out += ["page.refresh: " + g for g in not_text(page["refresh"], ("reason", "prompt"))]
+    for k, fields in SHOWN.items():
+        for x in objects(snap, k):
+            name = f"{k}: " + str(x.get("id") if "id" in x else f'{x.get("repo")}#{x.get("pr")}')
+            out += [f"{name}: {g}" for g in not_text(x, fields)]
+            for part, of in (("links", LINK_TEXT), ("options", OPTION_TEXT), ("issues", LINK_TEXT)):
+                out += [f"{name}: {part}: {g}" for y in prdata.dicts(x.get(part)) for g in not_text(y, of)]
     return out
 
 
@@ -211,9 +240,8 @@ def entry_problems(key, rows, keys):
             out.append(f"{name}: awaitingPublish is true or false")
         if not isinstance(x.get("blockers", []), list) or any(not isinstance(b, str) for b in x.get("blockers", [])):
             out.append(f"{name}: blockers is a list of lines")
-        out += [f"{name}: {k} is text" for k in ("group", "note") if not isinstance(x.get(k) or "", str)]
         rv = x.get("review")
-        if rv is not None and (not isinstance(rv, dict) or not isinstance(rv.get("label") or "", str)):
+        if rv is not None and (not isinstance(rv, dict) or not_text(rv, ("label", "href"))):
             out.append(f"{name}: review is an object: href, label, drafts")
         if x.get("issues") is not None and not isinstance(x["issues"], list):
             out.append(f"{name}: issues is a list")
