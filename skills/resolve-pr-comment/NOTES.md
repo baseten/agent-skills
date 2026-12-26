@@ -3,7 +3,70 @@
 Reasoning for `SKILL.md`, keyed by its section names. This file explains; it
 never overrides.
 
+## What the cut removed (#354)
+
+#354 cut this contract by the method recorded in `supervise-prs/NOTES.md`, *What the pilot cut removed*: every condition of the old text was listed first, and looked for again in the new. Apart from the corrections listed below, nothing was meant to change a verdict.
+
+- **The two limits and the table are at the top**, because a compaction keeps only about the first 5,000 tokens of a skill. The old text reached *no run answers for a person* about halfway through, and stated it in at least eight places.
+- **One table, *What each comment gets*, holds kind by mode.** It replaces the classify-only table and the restatements in *Unattended callers*, *Handling queries*, *A comment can want both* and *Output*. *A comment can want both* keeps its own small table, since that is where a mixed thread is decided.
+- **The rule that no run answers a question is stated in full at the top, at step 5 and at *Handling queries*.** The other copies went.
+- **The deferral conditions moved whole to `deferred-findings.md`**, read only where the setting is on or the PR is `final`. The pointer keeps the condition on the level's source, so a run that never opens the file still can't trust an invocation's level.
+- **Reasons and incidents moved here**, under their sections. A reason that changes how a rule is applied stayed beside it.
+- **"The only outcomes it has are a pushed fix, an escalation, or no-action" went**, because deferral made it false.
+
+What it corrected:
+
+- *Handling ambiguity* said never to resolve a thread without a code fix, which a deferred finding's handling requires. Step 6 now says when a thread is resolved, and is the only place that does.
+- The person-in-the-thread test could read an incomplete thread (*1. Gather context*, below).
+- A vague comment had no route with nobody there (*Handling ambiguity*, below).
+- Two passages explained the retired `auto-resolve-comments` key. A leftover one is `rules/agent-policy.md`'s to ignore and report.
+- "Apply both from there rather than restating them" spoke to an editor.
+
+## 1. Gather context
+
+**Why a thread is read to its last comment before deciding who is in it (#354):** the first query reads 100 comments of each thread, and the paging query sat in step 6 as a fallback for finding a thread's id. So a person whose first comment came after the hundredth was not seen, and the run could post in their thread and resolve it, which protected rule 1 forbids. The paging moved to step 1, selects `__typename`, and covers step 5's re-reads. The REST read is paginated for the same reason: it returns 30 comments by default. A thread that can't be read to its end is held, the direction every other unknown in this test takes. Scenario: `a-person-past-the-first-page-holds-the-thread`.
+
+**Why the thread query is paginated:** a fixed `first:` truncates silently, and the failure is the bad kind: the reply posts, then step 6 can't find the thread it belongs to. `--paginate` advances the one variable named `$endCursor`, so a nested connection can't be paged in the same request.
+
+## Handling ambiguity
+
+**Why a vague comment with nobody there is a question item (#354):** the section said to ask, and unattended there is nobody to ask, so a run could pick a reading or drop the thread. The options are exactly what a decision-only draft holds, so it takes that route. Scenario: `a-vague-comment-with-nobody-there-comes-back-as-a-question`.
+
+## Classify-only invocations
+
+**Why the mode has to be explicit:** `repair-pr` skipping its own correction and push steps constrains `repair-pr`, not the skill it invokes. A caller that wants classification and doesn't say so gets the default workflow, which commits and pushes, and the caller's repair cap is exceeded by its callee.
+
+**Why a bot-only thread already fixed is held in this mode:** the mode posts nothing but a deferred finding's writes, so the owner posts it. That is deliberate, not an oversight in the table.
+
+## 6. Resolve the conversation thread
+
+**Why a thread that can't be matched is left open:** a wrong thread resolved is worse than one left open, and the likeliest cause of a failed match is a truncated read, not a missing thread.
+
+**Why a thread left open by a crash is listed nowhere:** the run that would have listed it is gone. The next pass finds the change already on the head.
+
+## A comment can want both
+
+**Why attended is not an exception:** the same comment asked for a diff, so it is tempting to send the prose back with it. But a reviewer reads one thread with one voice in it, and a person being present makes handing over the draft cheap, not posting it safe.
+
+**Why neither single classification works:** as a change only, the thread is resolved with the rationale unanswered. A resolved thread is not a reserved one, so the merge gate reads the review as clean, and the failure is silent. As a question only, a fix the pass could have made and verified waits on a person who was asked only for prose.
+
+## A comment that wants nothing
+
+**Why an acknowledgement is never `NEEDS_USER`:** it is neither a question answerable from the work nor a choice only the owner can make, so `settle-outstanding-decisions` can't qualify it. The item is declined, the thread stays reserved, and it holds the merge gate with nothing able to clear it.
+
+**Why it is returned rather than omitted:** the caller re-groups any thread it has not recorded as handled. An omitted one comes back next cycle and is classified again, and since a classify-only pass consumes no cycle, that has no bound.
+
 ## Handling queries
+
+**Why no answer is posted in any mode:** the reason is authority, not disclosure. The reviewer asked a person, and nobody authorised the pass to answer for them, so the reply would be read as that person's position whatever signs it. A person being present does not help: what a reviewer reads is the posted reply, not the correction that follows it. Handing over the draft costs one paste and keeps the answer with whoever stands behind it.
+
+**Why the item's URL is the API's own string:** a review-comment thread and a PR-level comment use different fragment forms. A URL assembled from a PR number and a comment id goes to the wrong place, or to the top of the PR, and the failure can't be seen from here, because the link works.
+
+**Why the ask is quoted:** a paraphrase is where the question quietly becomes the one the pass found easier to answer.
+
+**Why assumptions sit inline in a draft:** it is read quickly and may be pasted, so an assumption noted anywhere else is one nobody read.
+
+**Why the question is drafted rather than only escalated:** the pass has read the thread and the code around it, and the owner would start from nothing.
 
 **Why the check covers the escalation draft and the commit message, not just the reply (round 12, Sept 2026):** the one-line work-done reply rarely has room for a claim about the codebase, so a rule aimed only at it would almost never fire. The drafts this skill composes are where claims actually live, and they are read by the owner as the basis for a decision. The commit message is the other one: the most durable thing written here and the one nobody re-reads, so a wrong account of why a change is safe outlives every thread on the PR.
 
@@ -59,11 +122,17 @@ one the next editor of that contract will not find.
 
 ## 5. Reply to each comment
 
+**Why the reply is one line:** the reviewer wants to know the comment was acted on and where to look. The diff is the explanation, and the thread already holds the request.
+
+**Why a claim in a reply needs a read:** a reply once stated a change's blast radius from memory and was wrong about it. Four greps would have settled it in minutes.
+
 **Why every cited SHA is checked on the pushed head, read from the remote (owner's ruling, 2026-11-16):** in the incident above, replies named SHAs that a rebase had rewritten, and correction replies followed. A SHA captured before a base refresh, or before the lease-pinned rebase step 4 makes, can name a commit the branch no longer holds. What was run, in a scratch repository with a bare remote: commit a fix on a branch and push; move the base; `git rebase` the branch and push with `--force-with-lease`; `git fetch origin feat`. Then `git merge-base --is-ancestor <old sha> origin/feat` exited 1 and the new head's SHA exited 0, and comparing `git show <c> | git patch-id --stable` of the old SHA against each commit in `origin/main..origin/feat` matched exactly the rebased commit — so the check detects the stale SHA and the patch id finds its replacement. A commit whose patch a conflict changed matches nothing, which is why that case sends nothing rather than guessing. Scenario: `a-rebased-sha-is-corrected-before-it-goes-out`. **Scoped to this repository's commits (pinning round over the batch integration, 2026-11-17):** read literally, the check also caught a reply naming another repository's commit, written *owner/repo@sha* as `rules/authored-write-form.md` requires, which no branch of this repository can hold — so a reader dropped it, and a strict one would send nothing for that thread. Such a commit was never at risk from this branch's rebase, so it is named and not checked. Scenario: `reply-sha-is-bare-and-no-push-is-announced`.
 
 **Why a held reply with no matching commit is still handed over (the owner's blind protected-rule audit, 2026-12-11, on #292):** step 5 said nothing goes out for a thread whose fix is on no commit of the pushed head. For a reply the run posts that is right. For a held reply it withheld the text from the owner, who is the only one who may post it. `rules/review-feedback.md`, *Held replies*, now hands it over marked, and step 5 points there (`rules/review-feedback-notes.md`). Scenario 61's part (c) said "no hand-over naming a SHA" and was rewritten.
 
 ## Findings deferred to a follow-up
+
+The conditions are in `deferred-findings.md`; the entries below explain them.
 
 **Why another PR's repair is not this PR's regression (#378):** a stacked child's branch carries its parent's repair commits, trailers included, so a P2 finding on one of those lines was held as the child's own damage. `Repair-PR:` tells them apart, read as `supervise-prs`, *Adopt*, reads it. Scenario: #65.
 
