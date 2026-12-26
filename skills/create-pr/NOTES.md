@@ -84,6 +84,13 @@ fallback "where that reading is not at hand, nothing is filtered off" went,
 because the reading is bundled; filters that can't be read still mean the check
 runs. The reasons are in `rules/final-checks-notes.md`.
 
+**Why this skill fixes no failing check, and asks about one (#395):** it has no
+attempt budget, and on a direct call the branch may be one the person is still
+working on. It said nothing about a check that failed, so a reader could open the
+PR over it in silence. A direct call already waits for the person to confirm the
+title and body, so the failure is put to them there. A caller that does fix them
+passes its record, and by then has decided the PR opens.
+
 **Why the output carries an environment failure (#383, the fresh read):** the
 shared rule tells its reader to stop and report one that can't be confirmed, and
 to report one that comes back after its re-run. This skill gained both with the

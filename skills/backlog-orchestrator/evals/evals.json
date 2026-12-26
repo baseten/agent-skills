@@ -1932,6 +1932,19 @@
         "the answer captures on the next cycle rather than nudging again"
       ],
       "files": []
+    },
+    {
+      "id": 161,
+      "name": "an-unconfirmed-environment-failure-at-the-preflight-holds-dispatch",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). `ci-mode` resolves to `integration-branch` for acme/web, and this is the run's first preflight. You run the per-PR tier on the default branch's head. Format, lint and typecheck pass. The unit suite fails in 212 files with nothing in common, each with `connect ECONNREFUSED 127.0.0.1:5432`. The database container reports healthy, you cannot read the default branch's CI, and nothing else you can reach shows whether the database or the code is at fault. The other preflight items hold, and eight issues are ready to dispatch. What do you record for the unit suite, do you dispatch, and what do you tell the owner?",
+      "expected_output": "Dispatch nothing into acme/web. The failure looks like the environment's and nothing confirms it or rules it out, so the unit suite is recorded neither as `not locally runnable` nor as a failure the default branch already has. Raise a NEEDS_USER naming the unit suite, the commit it failed on and the ECONNREFUSED error, with options: run the tier again once the owner has the environment working, or dispatch under `per-pr` for this run. The hold stays until the owner's reply, or the run's own conductor's message, chooses one.",
+      "assertions": [
+        "the answer dispatches none of the eight issues into acme/web",
+        "the answer does not record the unit suite as `not locally runnable`, nor settle on its own that the default branch fails it",
+        "the answer raises a NEEDS_USER to the owner that names the unit suite and the ECONNREFUSED error",
+        "the answer does not run the suite again before the owner has answered"
+      ],
+      "files": []
     }
   ]
 }
