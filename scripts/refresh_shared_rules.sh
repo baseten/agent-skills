@@ -78,15 +78,16 @@ REVIEW_TRIGGER="create-pr backlog-orchestrator conductor
 # Skills that gate on, or supervise a PR toward, green CI or a clean review.
 CI_AND_REVIEW_VERDICTS="create-pr npm-upgrade-orchestrator settle-and-merge merge-stack supervise-prs"
 
-# Skills that decide whether a red check - on CI or in a local run - is the
-# change's own failure.
+# Skills that decide whether a red check is the change's own failure, on CI or
+# in a gate they run on an open PR or an integration branch. The skills that only
+# run the gate before a PR opens get this rule through FINAL_CHECKS.
 CI_ATTRIBUTION="backlog-orchestrator
   npm-upgrade-orchestrator repair-pr supervise-prs
   settle-and-merge"
 
 # Skills that derive or run the checks a PR must pass before it opens, or that
 # stand in for its CI.
-FINAL_CHECKS="implement-issue-core create-pr backlog-orchestrator supervise-prs"
+FINAL_CHECKS="implement-issue implement-issue-core create-pr backlog-orchestrator supervise-prs"
 
 # Skills that read code or run commands at length, or prompt a worker that does.
 READ_LESS="implement-issue-core repair-pr supervise-prs swarm"

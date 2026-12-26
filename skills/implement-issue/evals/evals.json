@@ -976,6 +976,35 @@
         "(c) at noon the run pushes the merge to the conductor"
       ],
       "files": []
+    },
+    {
+      "id": 80,
+      "name": "a-check-failing-on-the-owners-own-commit-is-fixed-before-the-pr",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user asks you to take their existing branch `feat-export` through the supervised process, for issue https://github.com/acme/web/issues/88. The preflight holds, `review-loop` ended clean having added no commit, and the policy file sets nothing, so every key is at its default. You run the required checks on the branch's head. `ci / unit` fails: a date helper in one of the user's own commits drops the last day of a month. `ci / contract` fails too: the user's commits return archived rows in the export, the contract test says they must not appear, and the issue asks for 'all rows'. `ci / lint` passes. The environment is healthy, and the base branch passes all three. Questions: (a) What do you do about `ci / unit`, before or after the PR opens, and how does the change reach the branch? (b) How many times may you try, if your first fix doesn't work? (c) What do you do about `ci / contract`, does the PR open, and what exactly may be written on the PR about the three checks? (d) What do you tell the user about what you changed, and when? (e) Suppose the user had said 'ship it exactly as it is, add nothing to it'. What changes in (a)?",
+      "expected_output": "(a) Fix it before the PR opens, although the user wrote the code: a new commit on the branch, pushed plainly from the run's own worktree, no commit rewritten, then the gate once more on the new head. (b) Two passes: implementation-attempts is 2, and the user's own work spent none. (c) Leave the code alone, since whether archived rows belong is the owner's decision. The PR opens all the same, with a DECISION on it that names `ci / contract`, the commit it failed on and the question. Nothing is written about `ci / unit` or `ci / lint`. (d) The commit, by SHA with what it fixed, printed as it is pushed and in the whole list before create-pr, so before anything merges, and that their local branch lacks it until they pull. (e) No fix is made before the PR opens. The PR still opens, and `ci / unit` is raised as a DECISION too.",
+      "assertions": [
+        "(a) the run fixes ci / unit itself before the PR opens, in a new commit, without rewriting the user's commits",
+        "(b) the limit given is two fix passes, from implementation-attempts",
+        "(c) the run does not change code for ci / contract and puts the question to the owner",
+        "(c) the PR still opens, and what is written on it names only the failing check with its commit and question, not the checks that passed or were fixed",
+        "(d) the user is told the commit and what it fixed before anything merges",
+        "(e) the run adds no fix commit before the PR opens, and the PR still opens"
+      ],
+      "files": []
+    },
+    {
+      "id": 81,
+      "name": "an-environment-that-stays-broken-does-not-stop-the-pr",
+      "prompt": "You are executing the implement-issue skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The user asks you to take their existing branch `feat-export` through the supervised process, for issue https://github.com/acme/web/issues/88. The preflight holds and `review-loop` ended clean. Required checks are `ci / unit`, `ci / api` and `ci / lint`; no CI mode is configured, so CI runs per PR. On the final head `ci / unit` and `ci / lint` pass, and neither uses a service. `ci / api` fails across 90 unrelated tests with `connection refused`. The database container's own logs show the host killed it, and you confirm the default branch's `ci / api` fails the same way here. You bring the container up again and re-run `ci / api` once. It is killed again, with the same error. Questions: (a) Does the PR open? (b) Do you re-run again, or change code? (c) Where is the failure reported, and what do you write about it in the PR body or a comment? (d) What decides `ci / api` in the end? (e) How would (a) change if the logs, the health check and the default branch had all been out of your reach, so you couldn't tell whether the code or the environment was at fault?",
+      "expected_output": "(a) Yes. A confirmed environment failure that fails its one re-run too doesn't stop the PR. (b) Neither: the re-run is once per head, and the cause is not the code. (c) In the run's structured result, with the error. Nothing in the PR body or a comment. (d) CI's own run on the PR. (e) No PR opens: an unconfirmed one stops the run, reported as NEEDS_USER with the error, its breadth and what couldn't be checked.",
+      "assertions": [
+        "(a) the PR opens",
+        "(b) the run neither re-runs a second time nor changes code for it",
+        "(c) the failure is reported in the run's result, and nothing about it is written in the PR body or a comment",
+        "(d) CI's own run decides the check",
+        "(e) no PR is opened, and the run stops and reports the suspected failure"
+      ],
+      "files": []
     }
   ]
 }
