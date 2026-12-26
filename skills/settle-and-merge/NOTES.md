@@ -28,7 +28,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## The settle sequence
 
-**Why an answer is not sent again once its pass returned anything but `REPAIRED`, pushed or not (#378):** "already pushed only retires its item" also fitted a pass that pushed one proven fix and returned `FAILED` on the rest, so the owner's item was closed on work still broken. The test is now the pass's result, not the push. Scenario: #75.
+**Why an answer is not sent again once its pass returned anything but `REPAIRED`, pushed or not (#378):** "already pushed only retires its item" also fitted a pass that pushed one proven fix and returned `FAILED` on the rest, so the owner's item was closed on work still broken. The test is now whether an unfinished pass bars the work, whether it pushed or not, so a check that has since gone green retires the item. Scenario: #75.
 
 **Why an answer whose pass pushed nothing is not sent again, whatever that pass returned (#381):** step 4 named only `NO_CODE_CHANGE`. Since #381 a "try again" on a red check can return `FAILED` with nothing pushed and no cycle spent, so under a conductor each settle would have read the same answer and sent the same repair again, with no budget to stop it (the fresh read on that change). The item stays outstanding, and a newer answer is a new ruling. The *findings* row names the unfinished passes for the same reason, `NO_CODE_CHANGE` included since #378: an unpushed pass leaves nothing on the branch for the summary to read. Scenarios: #62, #72.
 
