@@ -5,7 +5,7 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 # Backlog Orchestrator
 
-**After a compaction, a restart or a clear, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's `ci-mode` or next step names: only a skill's first part comes back.
+**After a compaction, a restart or a clear, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names: only a skill's first part comes back.
 
 Execute a prepared implementation wave autonomously.
 
@@ -731,7 +731,7 @@ Every dispatch prompt requires `implement-issue-core`'s durability duties: push 
 | the watch goes to | then |
 |---|---|
 | **a worker** | it runs `supervise-prs`, reports milestones, and is released when the watch ends; an opener that does not keep the watch is released at `PR_OPEN` (`swarm`'s `watching-worker.md`, *Who holds it*). The PR **stays in this run's frontier, settle and merge gate, and out of its `supervise-prs` set**; its per-PR record is the one the last milestone carried, checked against the forge. Send the worker the messages `swarm`'s `watching-worker.md` lists, and stand it down before anything else touches the PR (*Standing down* there), a renumber (`artifact-collisions.md`) and a merge-gate branch update included |
-| **this run** | release the implementation worker at `PR_OPEN` (`swarm`, *Releasing a worker*), adopt the PR, arm its subscription and run `supervise-prs` in the parent loop |
+| **this run** | release the implementation worker at `PR_OPEN` (`swarm`, *Releasing a worker*), adopt the PR, arm its subscription and run `supervise-prs` in the *Parent supervision loop* |
 
 **Only a `repair-pr` pass that `supervise-prs` dispatches repairs a PR** (`references/platform-pr-posture.md`, *The override*). A worker given no watch never supervises its PR and is never resumed to repair it.
 
