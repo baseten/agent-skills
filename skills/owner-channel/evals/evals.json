@@ -382,7 +382,7 @@
         "it builds the page rather than falling back to the ledger link",
         "it does not use gh",
         "it reads the PR over REST, review threads from the ccr route, and hands the reads over in the snapshot's reads",
-        "the draft is offered for Mark ready because its ready history was read"
+        "the draft's ready history is read, and Mark ready is offered where it shows the draft was never ready"
       ],
       "files": []
     },
