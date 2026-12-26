@@ -80,11 +80,11 @@ A reviewer reading an audit that lists only findings cannot distinguish a thorou
 
 Round twenty-nine walked that as an axis rather than a preference, and found the general form: **an obligation on the report, stated only at the phase that produces it, is dropped by an agent writing the report from *Report*.** That section reads as an exhaustive list — "state what changed, what was audited and cleared, every behavioural difference and its classification…" — so an agent composing from it has no reason to go looking for requirements stated elsewhere.
 
-This is the restatement `CLAUDE.md` says to keep rather than collapse, and the distinction is worth stating precisely because the same file says to prefer collapsing. *Report* is a **decision point**, not a summary: it is where an agent decides what the report contains. A rule needed at two decision points belongs at both and they are changed together.
+Restating those obligations in *Report* is the kind of restatement `CLAUDE.md` says to keep rather than collapse, and the distinction is worth stating precisely because the same file says to prefer collapsing. *Report* is a **decision point**, not a summary: it is where an agent decides what the report contains. A rule needed at two decision points belongs at both and they are changed together.
 
 **The list in *Report* is not closed.** What holds it together is the property stated there — an obligation stated only where it arises goes missing — so a new report obligation is tested against that property and added. An obligation restated there keeps its qualifiers: a base commit without "repeat if the base has moved" and "a handoff result, never a merge-time one" is the false pass the record exists to prevent, wearing the record's name.
 
-A docs page diverging from the published artifact is reported at both places research happens — the worker's *Research*, per package, and the orchestrator's triage, which reads every candidate before any worker exists.
+From round thirty-one: a docs page diverging from the published artifact is reported at both places research happens — the worker's *Research*, per package, and the orchestrator's triage, which reads every candidate before any worker exists.
 
 ## Why shape-based changes get a scanning test rather than a search
 
