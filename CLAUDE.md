@@ -105,7 +105,7 @@ evals (`<skill>#<id>`).
    follow-up issue, never one a person is in (`resolve-pr-comment`, *Findings deferred to a follow-up*, `deferred-findings.md`);
    what a PR whose owner chose *last repair, then stop* defers, and what it never does, is
    `supervise-prs`, *Budgets*, item 2.
-   resolve-pr-comment#52 #53 #54 #65, implement-issue#22, supervise-prs#128. A head with no run is read through
+   resolve-pr-comment#52 #53 #54 #65 #72, implement-issue#22, supervise-prs#128. A head with no run is read through
    path filters, failing closed (`rules/ci-and-review-verdicts.md`, *Path filters*).
    supervise-prs#58 #59 #62 #63 #64, settle-and-merge#19, implement-issue-core#18 #19 #21. An unproven dependency view holds it, as does an unavailable
    blocker in it; the caller's own read of the issue's native blocked-by list, made for each settle, proves the issue's

@@ -30,9 +30,21 @@ What it corrected:
 
 **Why the thread query is paginated:** a fixed `first:` truncates silently, and the failure is the bad kind: the reply posts, then step 6 can't find the thread it belongs to. `--paginate` advances the one variable named `$endCursor`, so a nested connection can't be paged in the same request.
 
+## What a question item must contain
+
+**Why the item's URL is the API's own string:** a review-comment thread and a PR-level comment use different fragment forms. A URL assembled from a PR number and a comment id goes to the wrong place, or to the top of the PR, and the failure can't be seen from here, because the link works.
+
+**Why the ask is quoted:** a paraphrase is where the question quietly becomes the one the pass found easier to answer.
+
+## The draft reply
+
+**Why assumptions sit inline in a draft:** it is read quickly and may be pasted, so an assumption noted anywhere else is one nobody read.
+
+**Why the question is drafted rather than only escalated:** the pass has read the thread and the code around it, and the owner would start from nothing.
+
 ## Handling ambiguity
 
-**Why a vague comment with nobody there is a question item (#354):** the section said to ask, and unattended there is nobody to ask, so a run could pick a reading or drop the thread. The options are exactly what a decision-only draft holds, so it takes that route. A first wording also caught a bounded refactor the kind test repairs, so that is named as neither kind. Two later wordings, one adding a vague comment to the shared kind table and one letting a vague finding be deferred, each contradicted the rest of the corpus, which defers only a *repairable* finding (branch review and re-read, 2026-12-26). A vague comment is not a change the pass can make and verify, so the shared table already excludes it and needs no row for it, and a vague finding waits for the owner instead of being filed. Scenario: `a-vague-comment-with-nobody-there-comes-back-as-a-question`.
+**Why a vague comment with nobody there is a question item (#354):** the section said to ask, and unattended there is nobody to ask, so a run could pick a reading or drop the thread. The options are exactly what a decision-only draft holds, so it takes that route. A first wording also caught a bounded refactor the kind test repairs, so that is named as neither kind. Two later wordings, one adding a vague comment to the shared kind table and one letting a vague finding be deferred, each contradicted the rest of the corpus, which defers only a *repairable* finding (branch review and re-read, 2026-12-26). A vague comment is not a change the pass can make and verify, so the shared table already excludes it and needs no row for it, and a vague finding waits for the owner instead of being filed. So does one whose fix needs a design decision, by the same test. Scenario: `a-vague-comment-with-nobody-there-comes-back-as-a-question`.
 
 ## Classify-only invocations
 
@@ -61,14 +73,6 @@ What it corrected:
 ## Handling queries
 
 **Why no answer is posted in any mode:** the reason is authority, not disclosure. The reviewer asked a person, and nobody authorised the pass to answer for them, so the reply would be read as that person's position whatever signs it. A person being present does not help: what a reviewer reads is the posted reply, not the correction that follows it. Handing over the draft costs one paste and keeps the answer with whoever stands behind it.
-
-**Why the item's URL is the API's own string:** a review-comment thread and a PR-level comment use different fragment forms. A URL assembled from a PR number and a comment id goes to the wrong place, or to the top of the PR, and the failure can't be seen from here, because the link works.
-
-**Why the ask is quoted:** a paraphrase is where the question quietly becomes the one the pass found easier to answer.
-
-**Why assumptions sit inline in a draft:** it is read quickly and may be pasted, so an assumption noted anywhere else is one nobody read.
-
-**Why the question is drafted rather than only escalated:** the pass has read the thread and the code around it, and the owner would start from nothing.
 
 **Why the check covers the escalation draft and the commit message, not just the reply (round 12, Sept 2026):** the one-line work-done reply rarely has room for a claim about the codebase, so a rule aimed only at it would almost never fire. The drafts this skill composes are where claims actually live, and they are read by the owner as the basis for a decision. The commit message is the other one: the most durable thing written here and the one nobody re-reads, so a wrong account of why a change is safe outlives every thread on the PR.
 
@@ -136,7 +140,7 @@ one the next editor of that contract will not find.
 
 The conditions are in `deferred-findings.md`; the entries below explain them.
 
-**Why step 5's re-read covers the `Deferred to` reply (#354):** a deferred thread skips step 5's fix reply, so nothing re-read it. Filing the issue takes time, and a person who commented meanwhile would have been posted over and their thread resolved, which protected rule 1 forbids. The first wording gave deferral its own re-read with its own consequences, and the re-check found it disagreeing with step 5 on whose comment counts, what it re-decides and the run's own writes. One re-read rule, at step 5, has none of those. A person who turned up holds the `Deferred to` reply as they hold any other: the finding is already filed, and the owner posts the reply and resolves. A version where the late comment ended the deferral left one finding both filed and repaired, and needed a new field in two other skills. The filed issue is returned either way, or the caller would file it again, and `supervise-prs` no longer calls every follow-up's thread resolved. Scenario: `a-person-who-joins-while-a-finding-is-deferred-holds-it`.
+**Why step 5's re-read covers the `Deferred to` reply (#354):** a deferred thread skips step 5's fix reply, so nothing re-read it. Filing the issue takes time, and a person who commented meanwhile would have been posted over and their thread resolved, which protected rule 1 forbids. The first wording gave deferral its own re-read with its own consequences, and the re-check found it disagreeing with step 5 on whose comment counts, what it re-decides and the run's own writes. One re-read rule, at step 5, has none of those. **A thread a person has joined was never deferred**, so it gets the item it would have had without the key. Holding the `Deferred to` reply instead was tried and dropped: a held reply without a fix is a state every document that lists held replies would have had to learn, where this way a deferred thread is always a resolved one, as they all say. The cost is that a finding can be both filed and repaired. The filed issue is returned either way, so the owner can see that, and the caller doesn't file it again. Scenario: `a-person-who-joins-while-a-finding-is-deferred-holds-it`.
 
 **Why another PR's repair is not this PR's regression (#378):** a stacked child's branch carries its parent's repair commits, trailers included, so a P2 finding on one of those lines was held as the child's own damage. `Repair-PR:` tells them apart, read as `supervise-prs`, *Adopt*, reads it. Scenario: #65.
 
