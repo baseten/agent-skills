@@ -88,7 +88,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Why `review-loop` runs before the gate, and can't block (#306):** its fixes move the head, so a gate run first would run twice. It is a sanity check with the bot and human reviews still to come (the owner's ruling on that issue), so a session without the skill, or a finding that needs a decision, still opens the PR. A refused push is different (#382): the gate would pass on a local head the PR doesn't have.
 
-**Why a failure a loop fix caused is fixed like any other (#383):** no rule said so, and a run asked. It followed from what was here: the loop's commits are on this run's own branch, made to finish this issue, so what they break is in scope, and the budget and the one more gate run already cover it. The entry from an existing branch is different, and is not settled by this: core never runs there.
+**Why a failure a loop fix caused is fixed like any other (#383):** no rule said so, and a run asked. It followed from what was here: the loop's commits are on this run's own branch, made to finish this issue, so what they break is in scope, and the budget and the one more gate run already cover it. Core never runs on an existing branch: there the owner ruled the same for any failing check, theirs included (`implement-issue/NOTES.md`, *Phase 1, from an existing branch*).
 
 ## Step 6 — create and verify PR
 

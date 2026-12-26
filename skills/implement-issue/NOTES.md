@@ -63,6 +63,13 @@ This skill is deliberately a one-issue orchestrator that composes primitives rat
 - **The loop works in a detached worktree of the run's own** (review-loop rounds 1 to 3): this entry made no commits before, and `ship-branch` accepts a branch that isn't the current one. Drafts that worked in the owner's checkout needed a rule for switching it, one for a branch checked out elsewhere, which git refuses to check out twice, and one for taking an unpushed commit back off, where the obvious command discards the owner's uncommitted edits. A detached checkout needs none of them. The cost is that the owner's local branch is behind until they pull, so they are told.
 - **The remote head is read again before `create-pr`** (review-loop round 2; a shape finding: the local, remote and reviewed heads can differ in several ways when the loop ends). A refused push shows only some of them: a clean loop pushes nothing, so commits the owner pushed meanwhile would have gone into the PR unseen, and a push refused for another reason would have left the gate running on a head the PR didn't have. It settles, unlike a preflight stop, since the loop may already have findings to raise.
 
+**Why a failing check is fixed before the PR opens, whoever wrote the code (#395, the owner's ruling of 2026-12-25):** no rule said what a check failing on the owner's own commit was. `create-pr` ran the checks and had nothing to fix one with, and the only commits this entry allowed were the loop's. The owner ruled it is treated like any other code: new commits, within the usual attempt limit, each told before anything merges.
+
+- **This skill runs the gate now, and `create-pr` takes its record**, as it takes core's. The fixes need a budget and the owner's list of commits, and both are here.
+- **The attempts count fixes only.** The limit exists to stop a run trying again and again, and the owner's commits were not one of its tries.
+- **What still fails goes on the PR as a `DECISION`**, because that is the only form in which a write may name a failed check (`rules/authored-write-form.md`), and because it is a question: the owner may want it fixed another way, or not at all. It ends when the check passes, since a question about a failure that is gone would hold a merge for nothing.
+- **`review-loop: off` and "add nothing" are different.** The first turns down a review. The second turns down every commit, so it stops the check fixes too, and `ship-branch` passes it on its own.
+
 **Why the issue-less confirmation is asked once rather than inferred from the invocation:** `create-pr` refuses an orphan PR unless the user confirms there is no issue. A user who forgot to paste the issue URL looks identical to one who has none, and the question costs one answer from someone who is present.
 
 ## Phase 2 — supervision boundary
@@ -95,6 +102,8 @@ The note on why the platform's own auto-merge is called out moved to `supervise-
 | its base is another open PR's branch | rebased with `--onto` from the parent's old head (`repair-pr`, *Recovery / checkpointing*); that head not established, `needs-user` |
 | other open PRs are based on it | reported with its old and new heads, never restacked: this run owns one PR |
 | at rest | seen at the next wake (Completion) |
+
+**Why the text that hands over to `supervise-prs` was left alone (#388):** two one-shot test runs polled CI themselves and never loaded the supervising skills, because the instructions added to their prompts told them to poll. Ordinary dispatched runs supervised and settled as written.
 
 ## Review feedback
 

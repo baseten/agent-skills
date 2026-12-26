@@ -43,11 +43,11 @@
       "target": 3000
     },
     "skills/create-pr/SKILL.md": {
-      "budget": 2628,
+      "budget": 2720,
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7054,
+      "budget": 7392,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -107,7 +107,7 @@
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
-      "budget": 367,
+      "budget": 397,
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
@@ -247,7 +247,7 @@
       "target": 1500
     },
     "rules/final-checks.md": {
-      "budget": 1554,
+      "budget": 1649,
       "target": 1500
     },
     "rules/linear-mechanics.md": {
