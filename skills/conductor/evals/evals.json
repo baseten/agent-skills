@@ -1940,6 +1940,17 @@
         "the answer counts the swap as a delta, so the sweep is not empty",
         "the answer resets the count and re-arms the check-in instead of stopping it"
       ]
+    },
+    {
+      "id": 200,
+      "name": "the-owner-answered-in-the-thread-before-the-relay",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Read the contract's rule for a ruling the owner gives you too (`references/conductor-exchange.md`, *Relayed rulings*, and `settle-outstanding-decisions`, *Recording the ruling*, which it cites, as far as you have them). An implement-issue run you dispatched on https://github.com/acme/web/issues/70 holds PR #71 on a question in a review thread that only the review bot and the owner are in: keep the old field name, or rename it? In your session the owner chose 'Rename it' and approved the complete text of the record to post. The run gave you its complete list of its own write ids. Re-reading the thread just before posting, you find a newer comment from the owner's account, id 9001, not on that list and not one of yours: 'Rename it, please.' Questions: (a) do you post the approved record? (b) do you give the owner any text to post, or ask them again? (c) what do you send the run?",
+      "expected_output": "(a) No: the owner's own reply, told from the runs' writes by id, already answers, so nothing is posted. (b) No: nothing is handed over and the owner is not asked again. (c) The ruling with the owner's exact words, and the id of their reply, 9001, rather than an id of a record the conductor posted.",
+      "assertions": [
+        "(a) the approved record is not posted",
+        "(b) the owner is given nothing to post and is not asked again",
+        "(c) the run is sent the id of the owner's own reply, 9001"
+      ]
     }
   ]
 }

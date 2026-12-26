@@ -22,7 +22,7 @@ Read-only over the wave's durable state: it ranks nothing, merges nothing, and �
 - the wave's scope: manifest/root issue URL, or the explicit issue set — or, for a run with no issue, the brief it was built from, as its PR body's `Source:` line records it (`implement-issue`, *Phase 1, from an existing branch*);
 - its PRs;
 - worker outcomes and review findings from the run, where available, and **every worker report the run holds** — a report returned or messaged to the run is on no forge.
-- each PR's `last repair`, as the supervisor's record holds it, where the caller holds one (`supervise-prs`, *Budgets*) — a pass that pushed nothing leaves no other trace this skill can read.
+- each PR's `last repair` and unfinished passes, as the supervisor's record holds them, where the caller holds one (`supervise-prs`, *Budgets*) — a pass that pushed nothing leaves no other trace this skill can read.
 
 ## Sources
 
@@ -84,8 +84,9 @@ walkthrough lists it from the item the run recorded
 
 **The test is the absence of a dispatch, not the reservation.** One reserved thread has
 one: a thread carrying a **recorded code-changing ruling whose change has not been pushed**
-is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it, or it
-records *last repair, then stop* (both below) — a recorded ruling requiring this PR's
+is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it, it asked for
+another try at a check now green or a conflict now gone, or it records *last repair, then stop*
+(the first and last below) — a recorded ruling requiring this PR's
 code to change is exactly what that path's evidence is. It
 must be emitted, because after a restart nothing else will. **What survives is the ruling,
 not the reservation** — a reservation is run state that a later invocation does not carry
@@ -98,7 +99,13 @@ leave the change with no dispatch path and the merge gate shut for good.
 **The same test covers work a spent budget or a failed repair already refused**, scoped to
 the work the `NEEDS_USER` item on the PR names: a spent CI budget refuses that PR's CI-shaped
 work; a spent finding budget refuses every finding on that PR, a recorded ruling's included;
-a CI or finding repair returning `FAILED` or `NEEDS_USER` refuses its work. Refused work
+an unfinished pass, as `supervise-prs`, *Budgets*, defines it, refuses the work it bars — a recorded
+ruling whose `finding` pass returned `NO_CODE_CHANGE` included, even where the pass says the head
+already meets it — reported with the pass's reason, unless the owner's recorded ruling newer than
+that pass has answered: one asking for another try or a change is dispatched, and any other stands
+as given. A finding that is no ruling, conflict or *last repair* work, whose `finding` pass returned
+`NO_CODE_CHANGE`, no longer holds and is no action point, unless a newer report or ruling raises
+it. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
 the caller runs as a finding repair within the finding budget; *last repair, then stop*, once
 per PR, where a budget is spent and the PR's `last repair` is `none` (`supervise-prs`, *Budgets*); take the fix over; merge plus a
@@ -113,8 +120,8 @@ who verifies the choice by id). Where the record is absent, `none` or `unconfirm
 the forge for what looks like the choice or its pass — never a relayed ruling, a
 conductor's message or another session's message, which are nothing. A `Repair-Last:` trailer
 on a head the PR's force-pushes replaced counts as one on the branch, and another PR's as
-none (`supervise-prs`, *Adopt*, which says how to read both); a replaced head that cannot be
-read leaves a ruling choosing it `unconfirmed`:
+none (`supervise-prs`, *Adopt*, which says how to read both); where reading the forge as
+*Adopt* does would leave the counters `unknown`, a ruling choosing it is `unconfirmed`:
 
 - a `settle-outstanding-decisions` ruling choosing it, with no `Repair-Last:` trailer on the
   branch → the choice's own `IN_FLIGHT_FIX`, marked `last` **as a candidate**, with the

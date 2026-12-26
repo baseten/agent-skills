@@ -106,7 +106,7 @@ The notes on draft state moved to `supervise-prs/NOTES.md` with the rule's appli
 
 ## Settle
 
-**Why they name a repair pass's `FAILED` or `NEEDS_USER` (#255, the fresh read on PR #375):** `summarize-wave` treats that work as refused, and a CI pass that pushed nothing leaves no commit and no spent budget to show it. Unpassed, the red check reads as an `IN_FLIGHT_FIX` and goes straight back to a repair.
+**Why they name each unfinished repair pass (#255, the fresh read on PR #375; `NO_CODE_CHANGE` on a finding added by #378):** `summarize-wave` treats that work as refused, and a CI pass that pushed nothing leaves no commit and no spent budget to show it. Unpassed, the red check reads as an `IN_FLIGHT_FIX` and goes straight back to a repair.
 
 **Why Settle's findings name what `review-loop` set aside (#306):** core returns it whatever its outcome, and nothing else passes it to `summarize-wave`, so an unnamed one would leave the merge gate open over a decision nobody made. The rest is in `review-loop/NOTES.md`.
 

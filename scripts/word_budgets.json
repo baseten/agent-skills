@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18300,
+      "budget": 18342,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -31,11 +31,11 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1484,
+      "budget": 1486,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
-      "budget": 2775,
+      "budget": 2777,
       "target": 1500
     },
     "skills/conductor/SKILL.md": {
@@ -47,11 +47,11 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7033,
+      "budget": 7054,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 5266,
+      "budget": 5265,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -79,11 +79,11 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4088,
+      "budget": 4141,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
-      "budget": 8138,
+      "budget": 8149,
       "target": 3000
     },
     "skills/review-docs/SKILL.md": {
@@ -91,7 +91,7 @@
       "target": 3000
     },
     "skills/review-loop/SKILL.md": {
-      "budget": 944,
+      "budget": 1047,
       "target": 3000
     },
     "skills/review-skill/SKILL.md": {
@@ -99,11 +99,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 7013,
+      "budget": 7087,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 6497,
+      "budget": 6528,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -111,15 +111,15 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2823,
+      "budget": 2935,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10264,
+      "budget": 10608,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 6047,
+      "budget": 6053,
       "target": 8000
     },
     "skills/swarm/capture.md": {
@@ -131,11 +131,11 @@
       "target": 1500
     },
     "skills/swarm/runtime-remote.md": {
-      "budget": 1594,
+      "budget": 1619,
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 851,
+      "budget": 878,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -183,7 +183,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3928,
+      "budget": 3995,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -279,7 +279,7 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1518,
+      "budget": 1540,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {

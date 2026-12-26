@@ -54,7 +54,8 @@ only, from durable state:
 2. every issue in your set: its PR, or frontier with its dispatch order, held
    and by what (an item's link, never a check's outcome), deferred and by which
    budget or gate, excluded and why, or done; each drift note with its issue;
-3. every budget and cap, with its usage;
+3. every budget and cap, with its usage, and per PR the work barred from another
+   repair pass until the owner answers, with when the last pass on it returned;
 4. every open item, with its site: owner decisions, held replies (full text,
    thread link, and fix SHA re-checked on the pushed head, or "fix SHA to
    confirm before posting" where none matches), review notes asking a person to check something,
