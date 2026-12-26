@@ -84,8 +84,9 @@ walkthrough lists it from the item the run recorded
 
 **The test is the absence of a dispatch, not the reservation.** One reserved thread has
 one: a thread carrying a **recorded code-changing ruling whose change has not been pushed**
-is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it, or it
-records *last repair, then stop* (both below) — a recorded ruling requiring this PR's
+is `IN_FLIGHT_FIX`, and the finding path takes it — unless that path already refused it, it asked for
+another try at a check now green or a conflict now gone, or it records *last repair, then stop*
+(the first and last below) — a recorded ruling requiring this PR's
 code to change is exactly what that path's evidence is. It
 must be emitted, because after a restart nothing else will. **What survives is the ruling,
 not the reservation** — a reservation is run state that a later invocation does not carry
@@ -99,7 +100,8 @@ leave the change with no dispatch path and the merge gate shut for good.
 the work the `NEEDS_USER` item on the PR names: a spent CI budget refuses that PR's CI-shaped
 work; a spent finding budget refuses every finding on that PR, a recorded ruling's included;
 an unfinished pass refuses the work it bars, reported with the pass's reason, unless the owner's
-recorded ruling newer than it asks for another try or a change (`supervise-prs`, *Budgets*) —
+recorded ruling newer than that pass has answered: one asking for another try or a change is
+dispatched (`supervise-prs`, *Budgets*), and any other stands as given —
 but where it returned `NO_CODE_CHANGE` on a finding that is neither a recorded ruling nor a
 conflict, that finding no longer holds and is no action point, unless a newer report raises it. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which
