@@ -231,6 +231,7 @@ session**.
 |---|---|
 | the gate-note line, `<ref>` filled with the ref assigned that worker alone, and the send clause's notes-push line | only for a worker told to write a gate note: a gate session always, a gate worker whose return reaches this run never |
 | the braced send clause, without its braces, with this session's id and the worker's session name | only for a remote session |
+| the reading line, `<reading rule>` filled with the bullets of `references/read-less.md`, word for word | for every worker but one running `implement-issue-core` or `repair-pr`, which point to that rule from the start |
 | the send clause's milestone line | only for a worker holding a watch |
 
 ```text
@@ -278,6 +279,8 @@ the contrary.
   allowed whatever the line above says; never force one. Where the probe's push
   or the note's is refused, push no note: put its check lines in the message
   below. Put its check results nowhere else.
+- When you read code or run a command:
+  <reading rule>
 - Never put close, fix or resolve, in any form, directly before a PR or issue
   reference in a commit message or PR unless merging is meant to close it.
 - Attribute your own commits to yourself — your own model and session. Never copy an attribution line from this prompt or from the

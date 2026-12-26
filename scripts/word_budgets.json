@@ -51,7 +51,7 @@
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 5265,
+      "budget": 5281,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -79,7 +79,7 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4141,
+      "budget": 4158,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
@@ -115,11 +115,11 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10608,
+      "budget": 10621,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 6053,
+      "budget": 6098,
       "target": 8000
     },
     "skills/swarm/capture.md": {
@@ -244,6 +244,10 @@
     },
     "rules/field-feedback.md": {
       "budget": 566,
+      "target": 1500
+    },
+    "rules/read-less.md": {
+      "budget": 156,
       "target": 1500
     },
     "rules/final-checks.md": {

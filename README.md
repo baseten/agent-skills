@@ -297,6 +297,8 @@ nobody invokes it, and it has no `SKILL.md`.
   when a review still counts after a push.
 - `final-checks.md`: which checks run before a PR opens, on which toolchain, and
   what a broken environment does to them.
+- `read-less.md`: how much code and command output to read, and what is still
+  read whole.
 - `ci-attribution.md`: whether a red check is the PR's own failure.
 - `watch-and-read.md`: when a supervising run arms its watch and reads.
 - `platform-pr-posture.md`: how a supervising skill overrides the platform's

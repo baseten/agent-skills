@@ -32,7 +32,7 @@ RULES="authored-write-form absence-is-not-a-verdict prose-review-round-budget
   repair-rounds mechanical-pushes review-trigger ci-and-review-verdicts
   ci-attribution watch-and-read wake-budget platform-pr-posture
   manual-step-issues conductor-exchange operator-output linear-mechanics
-  run-start node-and-pnpm-upgrades field-feedback final-checks session-messages"
+  run-start node-and-pnpm-upgrades field-feedback final-checks session-messages read-less"
 
 # Each list names only the skills that APPLY the rule, and every one of them
 # must cite it in its own SKILL.md (check_shared_rules.py). A rule that cites
@@ -87,6 +87,9 @@ CI_ATTRIBUTION="backlog-orchestrator
 # Skills that derive or run the checks a PR must pass before it opens, or that
 # stand in for its CI.
 FINAL_CHECKS="implement-issue-core create-pr backlog-orchestrator supervise-prs"
+
+# Skills that read code or run commands at length, or prompt a worker that does.
+READ_LESS="implement-issue-core repair-pr supervise-prs swarm"
 
 # Skills that supervise what they track: arm its watch, report no-change
 # results, and read its state within the credential's allowances.
