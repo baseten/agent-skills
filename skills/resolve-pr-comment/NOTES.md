@@ -22,6 +22,8 @@ What it corrected:
 - Two passages explained the retired `auto-resolve-comments` key. A leftover one is `rules/agent-policy.md`'s to ignore and report.
 - "Apply both from there rather than restating them" spoke to an editor.
 
+**What the fresh read put back.** Two readers compared the first cut with the old text. The clauses they found missing returned: that a reply not shown to a person is recorded as not approved, classify-only included; that the write id is recorded on every path; that a repairable change is one the pass can make and verify; that no second kind test is applied; *design* among the queries; and that the owner's answer is posted only after they read it. They also found places where the new table misled a literal reader. Its *both* row said "the question as in the row above", and that row says *no post*, so the work-done reply on a bots-only thread was lost. Its on-head row and step 2 disagreed for classify-only. The order to read `deferred-findings.md` came after classification. A table that replaces prose has to carry the exceptions the prose carried.
+
 ## 1. Gather context
 
 **Why a thread is read to its last comment before deciding who is in it (#354):** the first query reads 100 comments of each thread, and the paging query sat in step 6 as a fallback for finding a thread's id. So a person whose first comment came after the hundredth was not seen, and the run could post in their thread and resolve it, which protected rule 1 forbids. The paging moved to step 1, selects `__typename`, and covers step 5's re-reads. The REST read is paginated for the same reason: it returns 30 comments by default. A thread that can't be read to its end is held, the direction every other unknown in this test takes. Scenario: `a-person-past-the-first-page-holds-the-thread`.
@@ -133,6 +135,8 @@ one the next editor of that contract will not find.
 ## Findings deferred to a follow-up
 
 The conditions are in `deferred-findings.md`; the entries below explain them.
+
+**Why the thread is re-read before the `Deferred to` reply and the resolve (#354):** step 5's re-read covers a thread that gets a fix, and a deferred one skips step 5. Filing the issue takes time, so a person who commented meanwhile would have been posted over and their thread resolved, which protected rule 1 forbids.
 
 **Why another PR's repair is not this PR's regression (#378):** a stacked child's branch carries its parent's repair commits, trailers included, so a P2 finding on one of those lines was held as the child's own damage. `Repair-PR:` tells them apart, read as `supervise-prs`, *Adopt*, reads it. Scenario: #65.
 
