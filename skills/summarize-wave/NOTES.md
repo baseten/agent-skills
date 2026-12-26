@@ -21,7 +21,7 @@ Durable evidence, not the orchestrator's recollection, because a restarted sessi
 
 **Why a ruling is `unconfirmed` wherever *Adopt* would read `unknown` (#378):** the text named a replaced head that can't be read, but not a list of them that can't. Either may hide a `Repair-Last:` trailer, so the test is *Adopt*'s own. Scenario: #20.
 
-**Why a ruling's `NO_CODE_CHANGE` is refused work and any other finding's is dropped (#378):** a ruling whose change is unpushed reads as an `IN_FLIGHT_FIX`, so with no conductor each settle would have sent it again, spending no cycle. The owner asked for a change and none was made, so they hear why. A finding nobody ruled on, and which no longer holds, needs nobody.
+**Why a ruling's `NO_CODE_CHANGE` is refused work and any other finding's is dropped (#378):** a ruling whose change is unpushed reads as an `IN_FLIGHT_FIX`, so with no conductor each settle would have sent it again, spending no cycle. The owner asked for a change and none was made, so they hear why. A finding nobody ruled on, and which no longer holds, needs nobody. The outcomes are listed there and not only by pointer: with the pointer alone, the scenario's reader gave the ruled PR no action point, since the pass had said the head already met the ruling. Scenario: #20.
 
 **Why a CI pass that returned `FAILED` or `NEEDS_USER` refuses its work, as a finding pass does (#255):** `repair-pr` returns `FAILED` with nothing pushed where a CI failure's cause stays unproven, and that spends no cycle, so the CI budget never refuses the red check. Read as `IN_FLIGHT_FIX`, it would go back to a repair at the next settle with nothing new to go on. It is a `DECISION` until the owner rules.
 
