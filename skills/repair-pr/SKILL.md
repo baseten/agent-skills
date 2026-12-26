@@ -9,6 +9,8 @@ Perform one bounded, targeted repair pass on an existing PR, then return durable
 
 This file is the contract; the reasoning behind its rules lives in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
 
+**How much of a file or a command's output to read, in every repair type, is `references/read-less.md`'s.**
+
 ## Inputs
 
 - PR URL; canonical issue URL where there is one; repository; dedicated checkout/worktree for the PR branch;

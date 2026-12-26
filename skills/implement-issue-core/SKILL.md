@@ -41,6 +41,8 @@ This file is the contract. The reasoning behind each rule — incident history, 
 
 ## 1. Read issue + repository context
 
+**How much of a file or a command's output to read, in every step, is `references/read-less.md`'s.**
+
 Read the issue title/body and relevant comments, tracker-native parent/dependency metadata, repository `CLAUDE.md`/`AGENTS.md`, relevant specs/docs, and existing implementation patterns.
 
 Return `BLOCKED`/`NEEDS_USER` rather than guessing when scope is materially underspecified, the supplied base is invalid, or a destructive/product decision needs approval — and `BLOCKED_EXTERNAL` where the absent work is an external prerequisite outside the authorized set, per step 2.

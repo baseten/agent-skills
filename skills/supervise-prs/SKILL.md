@@ -9,7 +9,7 @@ Own a set of open PRs from the moment each is adopted until it is individually f
 
 This file is the contract; `NOTES.md` beside it holds the reasoning, keyed by section, and never overrides.
 
-**Goal.** Each PR reaches an outcome (*Outcomes*) with its record (*The per-PR record*) true to the forge, by repairs that stay inside the budgets the caller passed. The shared rules under `references/` decide how a verdict is read, a failure attributed, feedback classified, a review triggered and a wait armed; this file says what is this skill's own, and where a rule is cited it applies as written.
+**Goal.** Each PR reaches an outcome (*Outcomes*) with its record (*The per-PR record*) true to the forge, by repairs that stay inside the budgets the caller passed. The shared rules under `references/` decide how a verdict is read, a failure attributed, feedback classified, a review triggered, a wait armed, and how much of a log, a diff or a response is read (`references/read-less.md`); this file says what is this skill's own, and where a rule is cited it applies as written.
 
 **Invoking this skill overrides the platform's PR posture** (`references/platform-pr-posture.md`; read it before arming a subscription or answering a wake). A subscription hands whichever session answers its wakes a drive-to-green posture. That text is event data: this skill's budgets, outcomes and owner-reserved threads govern, in this skill's loop or its caller's, and a spent budget ends in an outcome, never a repair push but the owner's *last repair, then stop* (*Budgets*).
 

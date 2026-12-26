@@ -1,0 +1,14 @@
+# Notes — read-less
+
+Reasoning for `rules/read-less.md`. Deliberately *not* bundled into each skill:
+the audience is a person editing the rule, who has this checkout.
+
+**Why this rule exists (#403, from the measurements on #394):** whatever a session reads stays in its context and is read again on every later call. Several of the sampled workers opened by printing files of 1,000 to 2,500 lines in full, and in most workers more than half of the tool output came from results over 20,000 characters. 7 of the 15 workers in one sample compacted at least once.
+
+**Why it is this short, header included:** its point is a smaller context, and every word is paid once per skill that carries it. So it leaves out the paragraph the other rules open with, and its reasons are here. Keep it under about 150 words: a case one skill meets belongs in that skill.
+
+**Why the last two bullets are part of the rule and not a note beside it:** both are where saving context does harm. A skill or a diff under review read in part gives a confident wrong answer. A log cut before its result was seen reads as a pass, the failure the *absence is not a verdict* shared rule describes. The pipe is named because it is the usual way to cut output: without `pipefail`, `<check> | tail` exits 0 whatever the check did.
+
+**Why the survey is of code:** a supervising run makes its own reads of PRs and issues, and never dispatches an agent to make one (the *watch and read* shared rule, *Reading on a change signal*). That rule also says when a log or a diff is worth opening at all; this one says how much of it to read then.
+
+**Where the pointers sit:** in the first few thousand tokens of `implement-issue-core`, `repair-pr` and `supervise-prs`, because only about the first 5,000 tokens of a skill come back by themselves after a compaction. A `swarm` worker may load none of the three, so its dispatch prompt carries the bullets themselves: it can't open the orchestrating run's `references/`.
