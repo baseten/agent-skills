@@ -560,7 +560,7 @@ class JsonSource:
         return p
 
     def timeline(self, n):
-        return self._pr(n).get("timeline")  # absent on the MCP route: unread
+        return rows_of(self._pr(n).get("timeline"), "timeline")  # absent on the MCP route: unread, None
 
     def team(self, org, slug):
         t = (self.doc.get("teams") or {}).get(slug) or {}

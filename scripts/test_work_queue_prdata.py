@@ -617,6 +617,17 @@ def snapshot_builds(tmp):
     assert r.returncode != 0 and "its comments: every page" in r.stderr, r.stderr
     assert ready(lambda p: p.update(review_threads=[dict(cut, total_count=1)])) is True
     print("ok  refresh.py: a read whose own count or next page says more was left out is refused, by name")
+    # a draft's timeline reads the same bare or under its key, and an absent one stays unread
+    tool = lambda s: s["reads"]["acme/tools"]["prs"]["12"]
+    def drafted(change):
+        r, st = go(edit(lambda s: change(tool(s))))
+        assert r.returncode == 0, r.stderr
+        return next(p["steps"] for p in st["prs"] if p["pr"] == "12")
+    events = [{"event": "ready_for_review"}, {"event": "convert_to_draft"}]
+    bare = drafted(lambda p: p.update(timeline=events))
+    assert drafted(lambda p: p.update(timeline={"timeline": events})) == bare, bare
+    assert drafted(lambda p: p.pop("timeline")) != bare
+    print("ok  refresh.py: a draft's timeline reads the same bare or under its key")
     def rest(cid, listed):
         def change(p):
             p.pop("review_threads")
