@@ -234,7 +234,7 @@ with its read time — and every output of its turn renders from it**: the repor
 owner's channel, the ledger update and the check-in's prompt. Nothing is assembled from
 a later re-read or an earlier turn, bar one: noted PRs whose mergeable state read `unknown`
 are read once more before any output, and that read replaces the first in all of them. An item in one output is in every output showing
-its kind. It is written nowhere as itself.
+its kind. It is written nowhere as itself: a channel's build file is one of its outputs.
 
 **An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,
 is a *Needs you* item**: mark it ready, **only where its run reported the draft as awaiting the owner's
