@@ -629,7 +629,9 @@ draft the live page holds and the build lacks, so a ticked reply pruned on its
 merged PR came straight back; this held for `replies` since `carry.py` began
 carrying the conductor's half. Listing the pruned ids under `closed` stops that,
 and the printed ids are read back into the ledger. `scripts/test_work_queue_prdata.py`
-reproduces it: prune, then carry over a live page still holding the draft.
+reproduces it: prune, then carry over a live page still holding the draft. (Since #359
+`prune.py` runs after `carry.py`; the listing now keeps the next build's carry from
+bringing it back.)
 
 **Why a tick is checked only where the site can be read:** the page is a view, and
 a tick a convenience the conductor never acts on (*The work queue*). A review
@@ -923,17 +925,18 @@ Entries above this one name the earlier files and flags, as the record of their 
 
 **Why `readAt` is checked, and not only the PR stamps:** `build.py` refused an old PR list, and a page listing no PR had nothing to refuse. The reads' own stamps are made as the script runs, so for a document they never showed when GitHub was read.
 
-**Why `prune.py` now runs after `carry.py`:** it drops a ticked reply once its PR merges, and the tick is saved on the live page alone. Conductors had been starting from the live page's state, which held the tick; a snapshot written from the ledger does not, so in the old order no ticked draft would ever have gone. The build names each one it drops, since the snapshot is never rewritten. A tick is still no proof of a post, so the line sends the conductor to the draft's site before the ledger closes it: one never posted stays in the ledger and comes back on the next build, unticked. **A draft `carry.py` has just brought back is never pruned:** a `github-issue` ledger only names a held reply, so the live page may hold the one copy of its text, and a tick would have dropped it for good. The old order never pruned one either.
+**Why `prune.py` now runs after `carry.py`:** it drops a ticked reply once its PR merges, and the tick is saved on the live page alone. Conductors had been starting from the live page's state, which held the tick; a snapshot written from the ledger does not, so in the old order no ticked draft would ever have gone. The build prints each one it drops whole, since the snapshot is never rewritten and a `github-issue` ledger may only name it (third review round: the text was gone with the page). Pruning on the snapshot's own ticks alone was weighed and left: *Drafts to post* already dropped any ticked one, and #152 pins it. A tick is still no proof of a post, so the line sends the conductor to the draft's site before the ledger closes it: one never posted stays in the ledger and comes back on the next build, unticked. **A draft `carry.py` has just brought back is never pruned:** a `github-issue` ledger only names a held reply, so the live page may hold the one copy of its text, and a tick would have dropped it for good. The old order never pruned one either.
 
 **Why the ledger's answer and state both stand in `carry.py`:** its header said a ledger answer is never replaced, and the code replaced it where the live card was further along. *Publishing* gives a saved answer no such power, *Answers*, step 4, gives each card its state in the ledger, and `SKILL.md` lets the record win where the two disagree. So a card moved from `done` back to `yours` stays the owner's. The live page's state still wins over a build that has no answer. An exception for a build that has the answer and left the card `answered` was written, faulted twice in review for what it left unsaid, and dropped: such a card is the snapshot's to put right (*Answers*, step 4). A card the ledger reopened, its answer kept, stays open. A saved pick the ledger's answer stands over is printed, since the next publish removes it and an unsent pick is still the next owner pass's to ask about. The other reading, that `done` is final, would leave no way to reopen a card marked done too soon.
 
 **What the blind read and the first review round of this change found (2026-12-26),** beside clauses it had lost and now holds again:
 
 - a check run ending `startup_failure`, or in a word GitHub never writes, was green. The failing words are now named, and any word outside GitHub's is refused, as is a mergeable state;
-- two deleted accounts shared one name, so one's approval cleared the other's change request. Theirs now approves nothing, and a change request of one stands;
+- two deleted accounts shared one name, so one's approval cleared the other's change request, whether the route gives no user or the login `ghost`. Theirs now approves nothing, and a change request of one stands;
 - a draft whose `repo` or `pr` was malformed was never read and said nothing;
 - a misspelt card key passed, so a card that takes several became one that takes one. Card keys are now checked as the rest are, on the snapshot alone: a live page's cards are carried as they are;
 - `done: null` cleared the owner's tick, and a ticked session whose run was no longer finished lost its row with the reason on it;
+- `owner_merges` matches a repository in any letter case, as GitHub does;
 - through `gh` too, a completed run counts as passing only on `success`, `neutral` or `skipped`, and a deleted account's review completes no step;
 - shapes the check let through stopped a step with a traceback, or failed after the page was written: a blocker that is no text, a null head, a team's members pasted whole. Every one-value change the check accepted was then built, 795 of them, and the three places that still failed are closed;
 - the working files are removed, so the PR facts the report and ledger need had gone with them. The build now prints each listed PR's state.

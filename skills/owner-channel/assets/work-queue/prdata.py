@@ -535,7 +535,7 @@ class JsonSource:
         return self._pr(n)[key]  # `gaps` has shown it is there
 
     def viewer(self):
-        return self.doc.get("viewer")
+        return login_of(self.doc.get("viewer"))
 
     def pull(self, n):
         p = dict(self._need(n, "pull"))
@@ -604,9 +604,9 @@ def pr_row(src, repo, n, owner, owner_reads, extra_teams):
     for r in src.reviews(n):  # chronological, so the last state per reviewer wins
         u = r.get("user") or {}
         if (r["state"] in ("APPROVED", "CHANGES_REQUESTED", "COMMENTED")
-                and not is_bot(u) and u.get("login") not in (None, author)):
+                and not is_bot(u) and u.get("login") not in (None, "", "ghost", author)):
             reviewed_by.add(u["login"])
-        if not u.get("login"):  # a deleted account: GitHub names them all "ghost"
+        if u.get("login") in (None, "", "ghost"):  # a deleted account: GitHub names them all "ghost"
             if r["state"] == "CHANGES_REQUESTED":
                 latest["ghost"] = (r["state"], False)
         elif r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
@@ -664,7 +664,7 @@ def main():
     ap.add_argument("prs", nargs="*")
     a = ap.parse_args()
     if a.from_json:
-        with (sys.stdin if a.from_json == "-" else open(a.from_json)) as f:
+        with (sys.stdin if a.from_json == "-" else open(a.from_json, encoding="utf-8")) as f:
             src = JsonSource(json.load(f))
         prs = a.prs or list(src.doc.get("prs") or {})
         if not prs:

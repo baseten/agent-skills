@@ -63,7 +63,7 @@ def misanswered(d):
     got = ans["choices"]
     if not isinstance(got, list) or not got:
         return "choices is not a list of option ids"
-    options = {o.get("id"): o for o in d.get("options") or []}
+    options = {o["id"]: o for o in d.get("options") or [] if isinstance(o.get("id"), str)}
     unknown = [str(c) for c in got if not isinstance(c, str) or c not in options]
     if unknown:
         return "no option " + ", ".join(unknown)

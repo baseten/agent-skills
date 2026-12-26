@@ -247,6 +247,8 @@ def read_problems(snap):
             continue
         if "viewer" not in reads[repo]:
             out.append(f"reads {repo}: viewer is missing: the login read as, or null")
+        elif reads[repo]["viewer"] is not None and not isinstance(prdata.login_of(reads[repo]["viewer"]), str):
+            out.append(f"reads {repo}: viewer is the login read as, or null")
         out += [f"reads {repo}: {g}" for g in prdata.team_gaps(reads[repo])]
         for n in sorted(prs, key=int):
             got = prdata.gaps(reads[repo], n, snap.get("owner"))
@@ -266,6 +268,7 @@ def needs(snap):
         out.append(f'reads["{repo}"]')
         if "viewer" not in doc:
             out.append("  viewer: the login the reads are made as, or null")
+        out += ["  " + g for g in prdata.team_gaps(doc)]
         for slug in snap["teams"] if isinstance(snap.get("teams"), list) else []:
             if str(slug) not in (doc["teams"] if isinstance(doc.get("teams"), dict) else {}):
                 out.append(f'  teams["{slug}"]: name, members; without it an approval reads "team not verified"')

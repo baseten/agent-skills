@@ -58,7 +58,7 @@ brought back or an answer that no longer fits: put it right in the snapshot.
 It prints the page's path, the state of each open PR the page lists, for the turn's
 other outputs, each open PR the merge notes name and mergeq.py withheld
 from the merge rows with its reason, each row whose mergeable state GitHub had not
-computed, each draft prune.py dropped, and what changed against the live page: the merge
+computed, each draft prune.py dropped, whole, and what changed against the live page: the merge
 rows, PR items, decisions, drafts, items and sessions added or dropped, and the merge
 rows now Ready, and the open decisions it rendered (`decisions open: N`). carry.py's own
 lines (what it carried back) pass through on stderr; each is read back into the ledger
@@ -171,8 +171,8 @@ def build(snap, a, old, work):
             print(said + ", ".join(lost), file=sys.stderr)
 
     # the owner's setting, said once per repository, on each of its PRs
-    mine = set(snap["owner_merges"])
-    flagged = {k: [dict(x, owner_merges=x["repo"] in mine) for x in snap[k]] for k in ("prs", "mergeNotes")}
+    mine = {r.lower() for r in snap["owner_merges"]}
+    flagged = {k: [dict(x, owner_merges=x["repo"].lower() in mine) for x in snap[k]] for k in ("prs", "mergeNotes")}
     state, prd, ledger = put("state", st), put("prdata", rows), put("sessions", snap["sessions"])
     blockers = [x for b in snap["pendingBlockers"] for x in ("--pending-blocker", b)]
     withheld = run("mergeq.py", "--state", state, "--notes", put("notes", flagged["mergeNotes"]),
@@ -184,10 +184,11 @@ def build(snap, a, old, work):
         st = load(state)
         stamp(st["drafts"])
         put("state", st)
+    before = load(state)["drafts"]
     # after carry.py: a tick saved on the live page is what prunes a posted draft, but never
     # one carry.py has just brought back, whose text only that page may hold
     run("prune.py", "--state", state, "--prdata", prd,
-        *(x for d in load(state)["drafts"] if str(d["id"]) not in own for x in ("--keep", str(d["id"]))))
+        *(f'--keep={d["id"]}' for d in load(state)["drafts"] if str(d["id"]) not in own))
     run("build.py", "--state", state, "--template", os.path.join(HERE, "template.html"),
         "--out", a.out, "--sessions", ledger)
 
@@ -210,7 +211,12 @@ def build(snap, a, old, work):
     pruned = [str(i) for i in new["closed"] if str(i) not in known]
     if pruned:
         print("dropped, ticked posted and their PR merged or closed: " + ", ".join(pruned)
-              + ". A tick is no proof of a post: read each at its site before the ledger closes it")
+              + ". A tick is no proof of a post: read each at its site before the ledger closes it, "
+              "and put one never posted back in the next snapshot, unticked. Each whole, since the "
+              "ledger may only name it:")
+        for d in before:
+            if str(d["id"]) in pruned:
+                print("  " + json.dumps(d, ensure_ascii=False))
     for key in ("merge", "prs", "decisions", "drafts", "items", "sessions"):
         added, dropped = ids(new, key) - ids(old, key), ids(old, key) - ids(new, key)
         if added or dropped:
