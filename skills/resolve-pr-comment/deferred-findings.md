@@ -16,7 +16,7 @@ A deferred thread is handled in this order, with no commit, no push and no cycle
 
 1. **linked, not filed again**, where the caller's follow-ups already hold one for the same reviewer's finding at the same location — a re-raise on a newer head;
 2. otherwise **one follow-up issue is filed as a sub-issue of the follow-up site**, in its tracker — never as a blocker of anything: a one-line title, and a body carrying the finding verbatim, the thread URL, the PR and the severity (`references/authored-write-form.md`). Filing it is the repository's own authority, given by the key, or on a `final` PR the owner's, for a finding at P2 or lower; no other run step opens a tracker issue;
-3. **the reply** `Deferred to <issue URL> — <severity>.`, posted once the issue exists;
-4. **resolved** (step 6).
+3. **the reply** `Deferred to <issue URL> — <severity>.`, posted once the issue exists, after re-reading the whole thread as step 5 says: where a person or the invoking user has written there since the deciding read, nothing is posted or resolved, the thread is classified as without the key, and the filed issue is still returned;
+4. **resolved** (step 6), after the same re-read.
 
 **Where the issue cannot be written** — no transport to that tracker, or a refused write — the thread is not deferred: it is classified as without the key, and the failure returned. Return each deferred thread as a **follow-up filed** entry: its `html_url`, the issue URL, filed or linked, and the severity.
