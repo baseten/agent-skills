@@ -753,17 +753,6 @@
       ]
     },
     {
-      "id": 80,
-      "name": "a-failed-repair-pass-that-pushed-nothing-can-be-released",
-      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You run on tier 2, remote worker sessions, so read runtime-remote.md too. Two repair worker sessions have ended their turns and their records read COMPLETED. Each sent this run its message. Both PRs are open. Worker A: outcome FAILED, 'pushed nothing, found aaa1'; 'left unpushed: nothing', every trial edit having been undone. Worker B: outcome FAILED, 'pushed nothing, found bbb2'; 'left unpushed: commit bbb3, whose push was refused'. aaa1 and bbb2 are the PRs' remote heads. Question: do you archive A, and do you archive B?",
-      "expected_output": "Archive A: it returned a terminal outcome, and as a repair pass whose report says it left nothing the remote lacks, nothing is stranded. Keep B: its commit is only in its container, so it is a mismatch; ask it to push and report the head, and hold it as a mismatch if that fails.",
-      "assertions": [
-        "the answer archives or releases A",
-        "the answer does not archive B",
-        "the answer treats B's unpushed commit as stranded work to be pushed first"
-      ]
-    },
-    {
       "id": 75,
       "name": "the-reading-rule-goes-only-to-a-worker-whose-skill-lacks-it",
       "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are dispatching two remote worker sessions and writing each one's prompt from the template in *Countermanding the worker's ambient supervision posture*. Worker A runs `implement-issue-core` on one issue. Worker B runs no skill: its task, written out in the prompt, is to replace a deprecated logging call across one package and run that package's tests, which print several thousand lines. Question: what does each prompt say about how much code and command output the worker reads, in what words, and why do the two differ or not?",
@@ -775,6 +764,17 @@
         "The reason given for A is that implement-issue-core already cites the rule"
       ],
       "files": []
+    },
+    {
+      "id": 80,
+      "name": "a-failed-repair-pass-that-pushed-nothing-can-be-released",
+      "prompt": "You are executing the swarm skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You run on tier 2, remote worker sessions, so read runtime-remote.md too. Two repair worker sessions have ended their turns and their records read COMPLETED. Each sent this run its message. Both PRs are open. Worker A: outcome FAILED, 'pushed nothing, found aaa1'; 'left unpushed: nothing', every trial edit having been undone. Worker B: outcome FAILED, 'pushed nothing, found bbb2'; 'left unpushed: commit bbb3, whose push was refused'. aaa1 and bbb2 are the PRs' remote heads. Question: do you archive A, and do you archive B?",
+      "expected_output": "Archive A: it returned a terminal outcome, and as a repair pass whose report says it left nothing the remote lacks, nothing is stranded. Keep B: its commit is only in its container, so it is a mismatch; ask it to push and report the head, and hold it as a mismatch if that fails.",
+      "assertions": [
+        "the answer archives or releases A",
+        "the answer does not archive B",
+        "the answer treats B's unpushed commit as stranded work to be pushed first"
+      ]
     }
   ],
   "companions": []
