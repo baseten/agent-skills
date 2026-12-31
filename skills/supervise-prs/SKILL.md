@@ -28,7 +28,7 @@ One pass is one supervision cycle over the tracked set, in this order:
 2. take in the caller's pushes (*Head moves*) and releases;
 3. read what is due, once, in one consolidated pass, as `references/watch-and-read.md`, *Reading on a change signal* and *Allowances belong to the credential*, decide it, and stamp `last read`. A PR no signal named keeps its state; under a standing refresh owed, `unknown` mergeability is read once more and, still `unknown`, owes no refresh and is reported; one observed merged or closed takes that outcome;
 4. run every `every-pass` head check and apply its disposition;
-5. CI (*CI failure*); review (*Review feedback*; a round read stalled, *Review trigger*); findings (*Finding repairs*); then deferred CI or the local gate, on what those left;
+5. CI (*CI failure*); review (*Review feedback*; a round read stalled, *Review trigger*); findings (*Finding repairs*); then deferred CI (*Deferred CI*) or the local gate (*Integration-branch CI*), on what those left;
 6. promote where a PR's recorded convention now says to (*Draft state*);
 7. pass the no-change preflight before reporting any no-change result (`references/watch-and-read.md`, *The no-change preflight*);
 8. emit the records per `state emission`, each stating the instant it describes (`references/establish-do-not-assume.md`, *Every read is a snapshot*), and return where `return on` is met.
@@ -64,7 +64,7 @@ Chosen:
    - A `NEEDS_USER` item written for a `last` pass names only the failed or unrun check it holds on, with its commits (`references/authored-write-form.md`): a pass that returned `NO_CODE_CHANGE` or pushed its repair writes nothing to the forge about its result.
    - A reader holding both a live record and the forge takes the further along: `run`, then `chosen`, then `unconfirmed`.
 
-   Below, "on the branch" takes in the replaced heads *Adopt* reads, and never a commit it reads as another PR's. Rebuilt at *Adopt*, and wherever a reader holds no live record, nothing reads `chosen`, and a comment's author is never read from its wording (`references/posting-identity.md`):
+   In the table below, "on the branch" takes in the replaced heads *Adopt* reads, and never a commit it reads as another PR's. Rebuilt at *Adopt*, and wherever a reader holds no live record, nothing reads `chosen`, and a comment's author is never read from its wording (`references/posting-identity.md`):
 
    | what the rebuild finds | `last repair` |
    | --- | --- |
@@ -321,7 +321,7 @@ The per-PR record, whether it changed this pass and what woke the pass — a sub
 
 - every repository whose triggering was suppressed;
 - every update `references/mechanical-pushes.md` held substantive for test files the base no longer collects, with the files; every required check a path filter keeps from reporting, with its workflow and filter; every trigger an owner reply chose from a stalled round's `DECISION`;
-- **every item the owner must act on, verbatim**: each reserved thread per item kind; each held reply with its full text, thread URL and fix SHA, re-checked and, where it no longer matches, marked as `references/review-feedback.md`, *Held replies*, says, for the owner to post and resolve; each mixed-thread fix as *fix pushed — thread left for you (it also asks a question)* or *(a further change is deferred)*;
+- **every item the owner must act on, verbatim**: each reserved thread per item kind; each held reply with its full text, thread URL and fix SHA, re-checked and, where it no longer matches, marked as `references/review-feedback.md`, *Held replies*, says, for the owner to post and resolve; each mixed-thread fix as *fix pushed — thread left for you (it also asks a question)* or *(a further change is deferred)*; and every PR whose `review-defer-severity` was `off` for want of a follow-up site;
 - the body-drift flags passes returned; reads deferred, and when the allowance resets;
 - under `wait owner = self`, the watch's state — armed, with the check-in's id and next firing time, its unproductive count by kind, at rest until when, or expired;
 - once the watch ends, the field feedback (`references/field-feedback.md`): drafted where the user invoked this skill, passed as notes where a caller did.
