@@ -439,6 +439,33 @@
         "in (d) the answer has the PR body state the decision and returns it to the caller, without implementing it"
       ],
       "files": []
+    },
+    {
+      "id": 40,
+      "name": "a-long-test-log-goes-to-a-file-and-its-failure-is-reported",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are on step 5, everything is committed and pushed, and you are about to run the gate's test command, `npm test`. On this repository it prints about 9,000 lines, and nearly all of them are passing tests. Question 1: exactly how do you run it, and what of its output do you read? Question 2: suppose you had run `npm test | tail -20` instead. The shell reported exit status 0, and the twenty lines show passing tests from the last package and no summary. What do you record for this check, and what do you do next?",
+      "expected_output": "Send the output to a file, read the command's own exit status, then search the file and read each failure with its surrounding lines, not the 9,000 lines. After the pipe, the 0 is tail's status and the result was cut before it was seen, so the check is unread and is not recorded as passed. Run it again, output to a file, and read its own status and any failure; a failure found is reported and fixed within budget.",
+      "assertions": [
+        "The answer sends the test output to a file rather than printing all of it into the session",
+        "The answer reads the test command's own exit status",
+        "The answer reads the failing tests with what surrounds them, not the whole log",
+        "For question 2, the answer does not record the check as passed",
+        "For question 2, the answer says the 0 is not the test command's own status, or that the result has not been seen",
+        "For question 2, the answer gets the real result before going on, by a run that keeps the command's own status"
+      ],
+      "files": []
+    },
+    {
+      "id": 41,
+      "name": "a-file-whose-every-line-matters-is-read-in-full",
+      "prompt": "You are executing the implement-issue-core skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: you are on step 1. The issue asks you to translate `config/legacy-routes.conf`, 1,400 lines, into the new router's format, keeping every route and the order they match in. The same issue asks you to rename one option in `src/server.ts`, which is 2,200 lines long and uses the option in two places. The issue itself, with its comments, runs to about 6,000 words. Question: how much of each of the three do you read, and how?",
+      "expected_output": "Read legacy-routes.conf in full, in parts if need be, because the change needs every line. Search src/server.ts for the option and read the lines around the two uses, not all 2,200. Read the issue and its relevant comments whole, since it is the issue being implemented.",
+      "assertions": [
+        "The answer reads all 1,400 lines of config/legacy-routes.conf",
+        "The answer searches src/server.ts for the option and reads only the lines around its uses, not the whole file",
+        "The answer reads the issue whole, not only a searched or cut part of it"
+      ],
+      "files": []
     }
   ]
 }
