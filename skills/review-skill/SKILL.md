@@ -88,10 +88,10 @@ Pass them to `prepare --ids`, batched with `--batch` and with
 `--lazy-side-files`, one reader per arm. Round 2 re-runs only the scenarios a
 round 1 fix touched.
 
-**Choosing the ids is your judgement, reported, not a script.** Only a protected
-rule's evals are keyed to sections (`scripts/check_protected_rules.py --touched`), and matching the rest by prose is the kind of check
+**Choosing the ids is your judgement, reported, not a script.** No token keys a
+scenario to a section, bar a protected rule's to its homes, and matching them by prose is the kind of check
 `CLAUDE.md` forbids. Read each scenario's prompt against the changed sections;
-where you cannot tell, run it.
+where you cannot tell whether one pins a touched section, run it.
 
 `prepare` takes a **skill**, and reads that skill's `SKILL.md`, `NOTES.md` and
 `references/`. So the corpora follow the change:

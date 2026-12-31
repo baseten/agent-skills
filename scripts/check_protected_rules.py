@@ -2,7 +2,7 @@
 """Check scripts/protected_rules.json, and say which rules a change touches.
 
     python3 scripts/check_protected_rules.py                        # the check
-    python3 scripts/check_protected_rules.py --touched origin/main  # the ids to run
+    python3 scripts/check_protected_rules.py --touched origin/main  # the homes a change touches
 
 The file lists, for each protected rule in CLAUDE.md, the homes that govern it
 and the eval scenarios that pin it. An entry with a `condition` is one of a
@@ -185,7 +185,8 @@ def touched(entries: list[dict], ref: str) -> int:
             total.setdefault(skill, set()).update(ids)
     if total:
         print(f"{sum(map(len, total.values()))} scenarios in {len(total)} skills. "
-              "The whole round starts only on the owner's word (CLAUDE.md).")
+              "A rule's whole round is every id under its number, and starts only "
+              "on the owner's word (CLAUDE.md).")
     else:
         print("No protected rule's home is touched.")
     return 0

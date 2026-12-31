@@ -148,8 +148,8 @@ These five steps are the sweep.
 
 **Prefer collapsing over reconciling.** A **summary** of a rule in a second document serves no
 decision point: delete it and leave a pointer, rather than make two summaries agree. A rule
-needed at two **decision points** belongs at both: keep both, change them together, and put a
-pointer to the exception beside the absolute.
+needed at two **decision points** belongs at both: keep both and change them together, with a
+pointer to the exception beside an absolute.
 
 **Leave a guard behind.** A finding shape that recurred ends the round with a scenario in the
 skill's `evals/evals.json`, written as `README.md`, *Running the evals*, says. **Do not add a check that greps the contract's prose**, or restore
@@ -234,7 +234,7 @@ Do not add a check that greps prose for names (*Leave a guard behind*).
 
 ## The sweep is scope clarification, not scope widening
 
-`repair-pr` limits a pass to the in-scope corrections and findings it was given (*Review repair*, *Finding repair*), and
+`repair-pr` limits a pass to the requested, in-scope corrections (*Review repair*, *Finding repair*), and
 that stands: never take on another finding. **It does not license leaving the repository
 self-contradictory.** Making the documents agree with the rule you just changed is part of that
 one change.

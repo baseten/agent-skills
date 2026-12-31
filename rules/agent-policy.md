@@ -66,7 +66,7 @@ Report the resolved policy per PR in the checkpoint output, with its source — 
 
 - **The lease protects commits pushed after the recorded head.** Commits already on a branch the key applies to are rewritten, by the owner's ruling, which is why another person's PR merges instead.
 - **A repair commit the rebase drops as already upstream needs no record**: a rebuild of the counters looks for it on the head the force-push replaced (`supervise-prs`, *Adopt*).
-- **Every rebase runs with `--no-keep-empty`**, so an earlier trigger's empty commit is not carried.
+- **A rebase runs with `--no-keep-empty`**, so an earlier trigger's empty commit is not carried.
 
 **A stack's parent is rebased first and its open children restacked after:**
 

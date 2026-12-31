@@ -432,7 +432,7 @@ of `CLAUDE.md`'s protected rules with its homes and the evals that pin it. It
 fails on a home whose file or heading is gone, on an eval id that doesn't exist,
 and where that file and `CLAUDE.md` name different homes. It checks names, not
 what a home says, and claims no more: a home gutted under its heading passes, as
-it did in the removed check below. `--touched origin/main` prints the ids for the homes a change
+happened with the removed check below. `--touched origin/main` prints the ids for the homes a change
 touches.
 
 `check_word_budgets.py` holds each contract to a word budget in
