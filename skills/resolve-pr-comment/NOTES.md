@@ -3,6 +3,10 @@
 Reasoning for `SKILL.md`, keyed by its section names. This file explains; it
 never overrides.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer, even after #354's cut. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from the opening sentence, which the description repeats.
+
 ## What the cut removed (#354)
 
 #354 cut this contract by the method recorded in `supervise-prs/NOTES.md`, *What the pilot cut removed*: every condition of the old text was listed first, and looked for again in the new. Apart from the corrections listed below, nothing was meant to change a verdict.
