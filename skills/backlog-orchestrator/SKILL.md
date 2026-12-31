@@ -5,7 +5,7 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 # Backlog Orchestrator
 
-**After a compaction, a restart or a clear, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names: only a skill's first part comes back.
 
 Execute a prepared implementation wave autonomously.
 
@@ -72,7 +72,7 @@ Each cycle:
 4. merge the map `supervise-prs` returned into the run's map, and update this run's budgets;
 5. treat repair workers as this run's workers under `swarm`: their completions arrive at step 1 and go to the next *Pass*;
 6. recompute the READY frontier;
-7. fill available worker slots, up to the `concurrent-open-prs` headroom;
+7. fill available worker slots, up to the `concurrent-open-prs` headroom and, for new issues, within `new-issue-budget`;
 8. inspect stack ancestry changes;
 9. **inspect every in-flight worktree for uncommitted work and enforce checkpoints** (`swarm`, *Checkpoint compliance*), capturing on the worker's behalf as its *Enforce, do not re-ask* decides, by its *Capturing without racing the worker*; the ref then ends under *Checkpoint compliance* here. **Mandatory wherever worktrees are reachable.** Where the run established they are not, this step is the remote-head reading and the report saying so, never a skipped step recorded as a passed one;
 10. read every worker's runtime state, not only its work state: release the finished (`swarm`, *Releasing a worker*) and act on the blocked (`swarm`, *Blocked workers*);

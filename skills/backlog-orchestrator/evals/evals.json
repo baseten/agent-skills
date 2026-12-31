@@ -1980,6 +1980,18 @@
         "the answer has B push its work, and raises `NEEDS_USER` where that does not close the gap"
       ],
       "files": []
+    },
+    {
+      "id": 174,
+      "name": "a-spent-issue-budget-leaves-a-free-slot-empty",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). In your run `concurrent-open-prs` is 6 and `new-issue-budget` is 12. The run has started 12 issues. Ten of their PRs have merged, two are open, and no worker is in flight. Issue #58 is in scope, validated and READY, and was never started. You reach the step of the supervision loop that fills worker slots. Question: do you start a worker on #58 this cycle, and what limit decides it?",
+      "expected_output": "No. The open-PR cap has four slots free, but the run has already started 12 issues, so `new-issue-budget` is spent and no new issue starts. Merges and closes free open-PR slots and never restore that budget. Report #58 as deferred by `new-issue-budget`, for a later invocation to take up, and keep supervising the two open PRs.",
+      "assertions": [
+        "no worker is started on #58",
+        "`new-issue-budget` is named as the limit that decides it",
+        "the free `concurrent-open-prs` slots are not treated as enough to start it"
+      ],
+      "files": []
     }
   ]
 }
