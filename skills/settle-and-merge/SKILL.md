@@ -7,15 +7,13 @@ description: Run the settle sequence over a finished set of PRs — summarize-wa
 
 **After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
-Close out a finished run over a set of PRs: summarize it, put its outstanding decisions to the owner, rank it, and merge what the gate passes.
-
 `NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
 **The caller decides when; this skill decides what settling does**, the same for every caller.
 
 ## Inputs
 
-**Everything that differs between callers arrives as an input, passed as a value; this skill never reads its caller's contract to find out what to do.** "Wave" below means the set of PRs the caller passes. A one-issue run is a wave of one, and every wave-phrased clause reads for that one PR. **An input the caller did not pass takes the default in the last column** — never a value inferred from which skill the caller is.
+**Everything that differs between callers arrives as an input, a value or a result and never a pointer into the caller's text; this skill never reads its caller's contract to find out what to do.** "Wave" below means the set of PRs the caller passes. A one-issue run is a wave of one, and every wave-phrased clause reads for that one PR. **An input the caller did not pass takes the default in the last column** — never a value inferred from which skill the caller is.
 
 | input | what the caller passes | where it is absent |
 | --- | --- | --- |

@@ -14,7 +14,7 @@ Extracted in #144 from the three skills that each supervised PRs in their own wo
 
 **What made room for the line:** the sentence that described the skill as its frontmatter does, and four items of *Report* that a section above already has reported: a `deferred` key with no effect (*Deferred CI*), a round owed to the caller (*Review trigger*), and promotions and held drafts (*Draft state*). A severity level with no follow-up site went too and came back: only *Report* makes it an item the owner must act on (the fresh read).
 
-**Gaps left for the owner rather than filled:** two steps inside the first part act on a limit that only a later section states, and do not name it. *Pass*, step 2, names *Head moves* for the caller's pushes only, though a head somebody else moved is not re-triggered for. *Review feedback*, step 2, makes a clean base update without saying that under a deferring CI mode it carries the skip token. Both limits were outside the first part before the move too.
+**Gaps left for the owner rather than filled:** two steps inside the first part act on a limit that only a later section states, and do not name it. *Pass*, step 2, names *Head moves* for the caller's pushes only, though a head somebody else moved is not re-triggered for. *Review feedback*, step 2, makes a clean base update without saying that under a deferring CI mode it carries the skip token. Before the move both limits were outside the first part, and so was the second step itself, so a compacted run now holds that step without its limit.
 
 Scenarios 170 to 173. The last three are also worth asking of a reader who holds only the first 5,000 tokens.
 

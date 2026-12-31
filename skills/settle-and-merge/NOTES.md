@@ -6,7 +6,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## The opening line
 
-**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from three places: a shorter pointer to this file; the sentence naming today's two callers, whom the description names; and the one telling a caller to pass values and never pointers, which *Inputs* now says in its first sentence.
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from four places: a shorter pointer to this file; the opening sentence, which the description repeats; the sentence naming today's two callers, whom the description names; and the one telling a caller to pass values and never pointers, whose rule is now a clause in the first sentence of *Inputs*.
 
 ## Inputs
 

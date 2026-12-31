@@ -4,7 +4,7 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 ## The opening line
 
-**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from a shorter pointer to this file, and the reason an invocation by neither kind of caller deserves scepticism, which *Attendance is the precondition* below argues.
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from a shorter pointer to this file, and the reason an invocation by neither kind of caller deserves scepticism, kept here: a walkthrough fired at nobody, or at someone who asked a different question, produces a transcript nobody read.
 
 ## Collects and records; does not act
 
