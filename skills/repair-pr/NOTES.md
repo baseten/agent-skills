@@ -2,6 +2,10 @@
 
 Companion to `SKILL.md`. That file is the contract; this one holds the reasoning, keyed by section. Read a section's note before changing its rules or when applying them to a case the contract doesn't obviously cover. Nothing here overrides the contract.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from the opening sentence, which the description repeats, and a shorter pointer to this file.
+
 ## Hard constraints
 
 **Why the no-announce clause is named here (2026-11-13, a monorepo frontend PR):** passes on a tier-3 run announced their pushes on the timeline. The rule already forbade it, but it was reached only through a pointer. Naming the clause at the point where the pass writes costs one sentence. Scenario: supervise-prs `a-repair-cycle-announcement-on-the-timeline-is-a-defect`.

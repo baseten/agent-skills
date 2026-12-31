@@ -5,6 +5,8 @@ description: Internal — invoked only by implement-issue, backlog-orchestrator,
 
 # Implement Issue Core
 
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+
 Implement exactly one tracked issue to a durable PR state. A worker primitive — not a backlog scheduler, not a long-lived PR monitor.
 
 This file is the contract. The reasoning behind each rule — incident history, arguments, and answers to "why not the obvious other reading?" — lives in `NOTES.md` beside it, keyed by these section names. Read a section's note before changing its rules or when applying them to a case the contract does not obviously cover. NOTES.md explains; it never overrides.

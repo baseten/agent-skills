@@ -2,6 +2,10 @@
 
 Companion to `SKILL.md`. That file is the contract; this one holds the reasoning, incident history, and answers to "why not the obvious other reading?" — organized by the contract's section names. Read a section's note before changing its rules, or when applying them to a case the contract doesn't obviously cover. Nothing here overrides the contract.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Nothing was cut here to make room for it.
+
 ## Composed skills
 
 This skill is deliberately a one-issue orchestrator that composes primitives rather than duplicating their logic — every rule it needs twice would otherwise drift into two meanings, which is the failure mode PR #27 spent seven review rounds closing across `implement-issue` and `backlog-orchestrator`.

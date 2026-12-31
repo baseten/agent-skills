@@ -5,9 +5,11 @@ description: Walk the owner through the decisions only they can make — left ou
 
 # Settle Outstanding Decisions
 
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+
 Turn the human-only decisions a run left scattered across its durable state into a sequence of answerable questions, and turn each answer into a ruling recorded where the decision lives.
 
-This file is the contract; the reasoning behind its rules lives in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
+`NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
 This skill **collects and records; it does not act**. It never implements a ruling, deletes or closes a PR, merges, or dispatches a worker. **It writes two things and no others: the ruling itself; and, where an exchange ended in a non-answer, the explicitly marked rejected-draft record that keeps a later walkthrough from re-offering the same material** (see the qualification bar) — **and never either in a review thread a person other than the owner is in**, where it hands the ruling to the owner to post (*Recording the ruling*). It posts no held reply (*Held replies*). The second is a narrow, named exception rather than a loosening: it records that no answer was given, so it can never stand in for one. Every action a ruling calls for already has an owner — `repair-pr` for a fix, `merge-stack` for a merge, the orchestrator's frontier logic for a held path — and the output names which owner each ruling now belongs to (NOTES).
 
@@ -15,7 +17,7 @@ This skill **collects and records; it does not act**. It never implements a ruli
 
 One rule, applied to opposite contexts: **ask only where someone is watching to answer.** `backlog-orchestrator` forbids its workers `AskUserQuestion` — bar a refused force-push, asked where the owner can open the session — and this skill exists to call it — no conflict; the distinguishing property is never the tool, it is attendance (NOTES).
 
-**Two kinds of caller are intended: a person typing this skill's name, and an orchestrating skill's settled step** — the request `settle-and-merge`, *The settle sequence*, step 4, makes when it settles for `backlog-orchestrator`'s wave or `implement-issue`'s one issue, right after `summarize-wave` returns and gated by the `auto-request-settle` option it applies before requesting. An invocation matching neither caller deserves scepticism: a walkthrough fired at nobody, or at someone who asked a different question, produces a transcript nobody read (NOTES: why the frontmatter no longer forbids model invocation).
+**Two kinds of caller are intended: a person typing this skill's name, and an orchestrating skill's settled step** — the request `settle-and-merge`, *The settle sequence*, step 4, makes when it settles for `backlog-orchestrator`'s wave or `implement-issue`'s one issue, right after `summarize-wave` returns and gated by the `auto-request-settle` option it applies before requesting. An invocation matching neither caller deserves scepticism (NOTES: why the frontmatter no longer forbids model invocation).
 
 Attendance is judged by **provenance, not hope** — the provenance of the turn actually executing, not of the text that invoked the skill:
 

@@ -47,11 +47,11 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7054,
+      "budget": 7085,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
-      "budget": 5281,
+      "budget": 5312,
       "target": 3000
     },
     "skills/merge-stack/SKILL.md": {
@@ -63,7 +63,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5520,
+      "budget": 5529,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -79,7 +79,7 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4158,
+      "budget": 4160,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
@@ -99,11 +99,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 7087,
+      "budget": 7038,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 6528,
+      "budget": 6529,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -115,11 +115,11 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 10621,
+      "budget": 10581,
       "target": 8000
     },
     "skills/swarm/SKILL.md": {
-      "budget": 6098,
+      "budget": 6109,
       "target": 8000
     },
     "skills/swarm/capture.md": {
@@ -139,11 +139,11 @@
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
-      "budget": 4665,
+      "budget": 4664,
       "target": 3000
     },
     "skills/validate-backlog/SKILL.md": {
-      "budget": 4076,
+      "budget": 4080,
       "target": 3000
     },
     "rules/a-passing-test-is-not-a-verified-fix.md": {

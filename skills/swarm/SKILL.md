@@ -5,9 +5,9 @@ description: Fan a set of independent tasks out to parallel isolated workers and
 
 # Swarm
 
-The mechanics every parallel run needs: the runtime, where each worker works, its
-model, who watches it, and how many run at once. The caller supplies the tasks
-and their instructions; this skill decides how they run.
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names: only a skill's first part comes back.
+
+The caller supplies the tasks and their instructions; this skill decides how they run.
 
 This file is the contract, with four files beside it, each read only when a run
 reaches its case:

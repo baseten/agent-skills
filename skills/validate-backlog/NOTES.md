@@ -2,6 +2,10 @@
 
 Companion to `SKILL.md`. That file is the contract; this one holds the reasoning, keyed by section. Read a section's note before changing its rules or when applying them to a case the contract doesn't obviously cover. Nothing here overrides the contract.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from a shorter pointer to this file, and the opening sentence and list of trackers, which the description repeats.
+
 ## Shallow mode
 
 **Why the disposition is machine-consumable and not prose (round 1, Sept 2026):** the first version downgraded and reported, which reads as done and is not. The orchestrator schedules off the returned DAG and treats a `PASS` with safe warnings as proceedable, and its own `DONE` test needs completion evidence this pass does not have — so an issue reported in prose as likely finished was still a dispatchable node and would still get a worker, which is the exact outcome the check exists to prevent. `PREMISE_LIKELY_RESOLVED` removes it from the dispatchable set while leaving it in the graph for its edges, and holds it for the owner rather than retiring it.

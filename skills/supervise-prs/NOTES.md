@@ -4,6 +4,20 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 Extracted in #144 from the three skills that each supervised PRs in their own words — `backlog-orchestrator` (about nine thousand words of it), `implement-issue`'s *Phase 2* and `npm-upgrade-orchestrator`'s *Supervise*. Entries moved here from those skills' notes keep their original wording; "the run", "the parent" and "this skill" in them are the skill they were written for, as it stood then.
 
+## The opening line and the section order
+
+**Why the file is read again after a compaction, and why its sections stand in this order (#353, 2026-12-31):** a compaction brings back only the first 5,000 tokens of each invoked skill, and this file is three times that. The opening line says so, in the words every skill that carries it shares, for a session without the plugin's own reminder (`hooks/after-compaction.sh`). It covers a compaction only, on the owner's ruling of the same day: after a restart the skill is loaded whole, and after a clear there is nothing left to read again. The order is for the run that misses both reminders: the one-supervisor rule, the cycle, the budgets, what adopting a head does, what a review round may do, and the outcomes come first. What a run reads while it adopts a PR, or when a case arises, follows.
+
+**What falls inside (measured 2026-12-31):** counted with the `tokenizer.json` inside the `anthropic` 0.34.2 Python package, an older Claude tokenizer, so the figures are approximate. The first 5,000 tokens used to end in *Pass*, with *Budgets* beginning at about 11,640. They now end in the last lines of *Outcomes*, or, at four characters a token, in its `needs-user` entry. **So *Wait* is outside, although the issue listed it with the first part**: the sections before it leave no room. What the first part holds of the watch is the opening's override and the last bullets of *Pass*.
+
+**What moved.** Whole sections, their text and step numbers unchanged. Nine of them were subsections of *Pass*, and the order puts other sections between it and them, so they are now top-level headings with the same names. *Report* stays last: its "everything a section above says is reported" reads over the whole file.
+
+**What made room for the line:** the sentence that described the skill as its frontmatter does, and five items of *Report* that a section above already has reported: a `deferred` key with no effect (*Deferred CI*), a round owed to the caller (*Review trigger*), a severity level with no follow-up site (*Inputs*), and promotions and held drafts (*Draft state*).
+
+**A gap the order leaves, put to the owner rather than filled:** *Pass*, step 2, names *Head moves* for the caller's pushes only. A head somebody else moved is not re-triggered for, and only *Head moves*, outside the first part, says so.
+
+Scenarios 170 to 173. The last three are also worth asking of a reader who holds only the first 5,000 tokens.
+
 ## What the pilot cut removed (#296)
 
 #296 cut this contract to its goal, limits and caller interface, as a pilot for doing the same to the other skills: 11,257 words to about 9,700 (9,735 after the review's restorations). Nothing below was meant to change a verdict; the two-arm round recorded on the pull request is the evidence for whether it did. What went, by section, and why:

@@ -5,9 +5,9 @@ description: Supervise a set of open pull requests from adoption until each is i
 
 # Supervise PRs
 
-Own a set of open PRs from the moment each is adopted until it is individually finished, and return what became of each. It never merges.
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
-This file is the contract; `NOTES.md` beside it holds the reasoning, keyed by section, and never overrides.
+This skill never merges. `NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
 **Goal.** Each PR reaches an outcome (*Outcomes*) with its record (*The per-PR record*) true to the forge, by repairs that stay inside the budgets the caller passed. The shared rules under `references/` decide how a verdict is read, a failure attributed, feedback classified, a review triggered, a wait armed, and how much of a log, a diff or a response is read (`references/read-less.md`); this file says what is this skill's own, and where a rule is cited it applies as written.
 
@@ -319,10 +319,10 @@ This skill decides the pass and its model; the `repair dispatch` input performs 
 
 The per-PR record, whether it changed this pass and what woke the pass — a subscription event, by kind, the check-in, a returning pass, or several — and everything a section above says is reported or surfaced. What the record does not already carry:
 
-- every repository where `ci-mode` resolved `deferred` and has no effect, naming what is missing, and every repository whose triggering was suppressed;
-- every update `references/mechanical-pushes.md` held substantive for test files the base no longer collects, with the files; every required check a path filter keeps from reporting, with its workflow and filter; every round owed to the caller, with its head; every trigger an owner reply chose from a stalled round's `DECISION`;
-- **every item the owner must act on, verbatim**: each reserved thread per item kind; each held reply with its full text, thread URL and fix SHA, re-checked and, where it no longer matches, marked as `references/review-feedback.md`, *Held replies*, says, for the owner to post and resolve; each mixed-thread fix as *fix pushed — thread left for you (it also asks a question)* or *(a further change is deferred)*; and every PR whose `review-defer-severity` was `off` for want of a follow-up site;
-- promotions performed; every explicitly held draft; the body-drift flags passes returned; reads deferred, and when the allowance resets;
+- every repository whose triggering was suppressed;
+- every update `references/mechanical-pushes.md` held substantive for test files the base no longer collects, with the files; every required check a path filter keeps from reporting, with its workflow and filter; every trigger an owner reply chose from a stalled round's `DECISION`;
+- **every item the owner must act on, verbatim**: each reserved thread per item kind; each held reply with its full text, thread URL and fix SHA, re-checked and, where it no longer matches, marked as `references/review-feedback.md`, *Held replies*, says, for the owner to post and resolve; each mixed-thread fix as *fix pushed — thread left for you (it also asks a question)* or *(a further change is deferred)*;
+- the body-drift flags passes returned; reads deferred, and when the allowance resets;
 - under `wait owner = self`, the watch's state — armed, with the check-in's id and next firing time, its unproductive count by kind, at rest until when, or expired;
 - once the watch ends, the field feedback (`references/field-feedback.md`): drafted where the user invoked this skill, passed as notes where a caller did.
 

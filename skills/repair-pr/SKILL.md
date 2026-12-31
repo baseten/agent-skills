@@ -5,9 +5,9 @@ description: Performs one bounded repair pass on an existing pull request for a 
 
 # Repair PR
 
-Perform one bounded, targeted repair pass on an existing PR, then return durable state to the caller.
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
-This file is the contract; the reasoning behind its rules lives in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
+`NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
 **How much of a file or a command's output to read, in every repair type, is `references/read-less.md`'s.**
 

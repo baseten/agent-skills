@@ -5,17 +5,19 @@ description: Upgrade one dependency, or one coupled group of them, across a vers
 
 # Upgrade an npm Dependency
 
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+
 ## Task
 
 Upgrade: $ARGUMENTS
 
 **Node itself, or pnpm, is not upgraded by this skill's phases**: follow `references/node-and-pnpm-upgrades.md` instead, which covers the repository change, the install and the project's cloud environment.
 
-This file is the contract; the reasoning behind its rules lives in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
+`NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
 `$ARGUMENTS` is one package, or one **coupled group** whose members cannot move independently — a framework with its official companions, a plugin family sharing a version line. A group is one task, one branch and one PR throughout, and every rule below reads over all of its packages.
 
-The version distance does not decide whether this skill applies; **unruled-out risk of a breaking change does**. A major always qualifies. So does any minor or patch a triage has not cleared — the phase order below is what clears it, and a bump nobody has audited is exactly the case where the number is the least informative thing about it. A lesser bump already cleared by a caller's research and usage audit is a routine bump and does not need this skill at all.
+The version distance does not decide whether this skill applies; **unruled-out risk of a breaking change does**. A major always qualifies. So does any minor or patch a triage has not cleared — the phase order below is what clears it. A lesser bump already cleared by a caller's research and usage audit is a routine bump and does not need this skill at all.
 
 Work in a dedicated worktree, never the main checkout. Two cases, and they differ in exactly one way that matters later:
 

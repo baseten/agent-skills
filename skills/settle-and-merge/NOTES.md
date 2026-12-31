@@ -4,6 +4,10 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 **Most of these entries were written while their sections lived in `backlog-orchestrator`**, or in `implement-issue`'s *Merge*, and moved with them when the settle sequence and the merge gate were split into this skill (#132). Read "this skill", "here" and "the run" in them as the calling skill and its run as they stood when the entry was written; the incidents are the same incidents.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from three places: a shorter pointer to this file; the sentence naming today's two callers, whom the description names; and the one telling a caller to pass values and never pointers, since *Inputs* already says this skill never reads its caller's contract.
+
 ## Inputs
 
 **Why this is its own skill (#132, the second cut of #78):** `backlog-orchestrator` and `implement-issue` both end a run with the same sequence — summary, walkthrough, ranking where there is one, the gate, the merge — and `backlog-orchestrator` defined all of it while `implement-issue` evaluated invariant 12's gate "exactly as backlog-orchestrator defines it" and restated parts of the merge mechanics in its own *Merge*. One sequence with two readers is the shape #78 says to split on. What stays with each caller is what differs between them: when to settle, how an un-settle is handled, which supplier answers the gate's dependency-view condition, and the wave-only inputs to the ranking. The move was meant to change no behaviour, and eval round 3 is the check.
