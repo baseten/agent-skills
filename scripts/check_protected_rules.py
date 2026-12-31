@@ -120,7 +120,7 @@ def check(entries: list[dict]) -> list[str]:
     for entry in entries:
         where = f"rule {entry['rule']}" + (
             f" ({entry['condition']})" if entry.get("condition") else "")
-        if not entry["homes"] or not entry["evals"]:
+        if not entry["homes"] or not any(entry["evals"].values()):
             errors.append(f"{where}: needs at least one home and one eval")
         for home in entry["homes"]:
             named.setdefault(entry["rule"], set()).add(
@@ -132,6 +132,8 @@ def check(entries: list[dict]) -> list[str]:
                               home.get("section")) is None:
                 errors.append(f"{where}: no such section: {show(home)}")
         for skill, ids in entry["evals"].items():
+            if not ids:
+                errors.append(f"{where}: {skill} lists no eval id")
             if skill not in evals:
                 path = ROOT / "skills" / skill / "evals" / "evals.json"
                 evals[skill] = {c["id"] for c in json.loads(

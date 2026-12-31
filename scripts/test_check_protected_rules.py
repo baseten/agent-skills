@@ -151,6 +151,11 @@ expect("an id listed twice fails", run({}, changed(1, evals={"probe": [1, 1]})),
        "lists an id twice")
 expect("an entry with no evals fails", run({}, changed(2, evals={})), 1,
        "rule 2 (acting): needs at least one home and one eval")
+expect("an entry whose only skill lists no ids fails", run({}, changed(2, evals={"probe": []})), 1,
+       "rule 2 (acting): needs at least one home and one eval")
+expect("a skill with no ids beside one with some fails",
+       run({}, changed(1, evals={"probe": [0], "other": []})), 1,
+       "rule 1: other lists no eval id")
 expect("a rule missing from the file fails", run({}, ENTRIES[:1]), 1,
        "rule 2: only CLAUDE.md names this home: rules/one.md")
 expect("a home missing from CLAUDE.md fails",
