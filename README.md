@@ -70,8 +70,9 @@ prints them under **General rules (agent-skills plugin)** at every session
 start, including resume, `/clear` and compaction. A second hook runs only after a
 compaction and tells the session to read its running skills again in full, since
 only the first part of each comes back; an install without the plugin has only what
-a skill says itself, as `conductor` does. The first prints nothing when the
-user's `CLAUDE.md` (`$CLAUDE_CONFIG_DIR/CLAUDE.md`, else `~/.claude/CLAUDE.md`)
+a skill says itself, as `conductor` and `backlog-orchestrator` do. The first
+prints nothing when the user's `CLAUDE.md`
+(`$CLAUDE_CONFIG_DIR/CLAUDE.md`, else `~/.claude/CLAUDE.md`)
 already holds a block opening `<!-- agent-skills:begin`, so a machine that
 writes the rules there reads them once.
 
