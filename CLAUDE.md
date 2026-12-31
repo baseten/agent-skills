@@ -9,15 +9,15 @@ place on purpose. This file is the rule for changing them.
   `NOTES.md` of a skill that carries a copy. A new skill with no `NOTES.md` yet puts it in
   the commit message.
 - **Read a section's note before changing its rules.** A note explains; it never overrides.
-- **These rules are stated in this file and nowhere else.** `AGENTS.md`, `README.md`,
-  `docs/review-fix-workflow.md` and `.claude/skills/fix-review-round` point here or explain
-  the reasoning. None states a rule of its own, and none qualifies one.
+- **These rules are stated in this file and nowhere else.** `AGENTS.md`, `README.md` and
+  `docs/review-fix-workflow.md` point here or explain the reasoning. None states a rule of its own, and none qualifies one.
 
 ## Protected rules
 
 These make the skills usable in a workplace. **No cut, restructure or deletion may drop,
 weaken or narrow one.** Each line names the rule's homes, and the home governs.
-`scripts/protected_rules.json` holds the same homes with the evals that pin them.
+`scripts/protected_rules.json` holds the same homes with the evals that pin them; a rule's list
+is every id under its number.
 `python3 scripts/check_protected_rules.py --touched origin/main` prints the rules and ids for
 the homes a change touches. A change that moves a home, or adds, renames or removes a pinning
 eval, updates that file, and this list where a home moved.
@@ -61,17 +61,19 @@ eval, updates that file, and this list where a home moved.
    - The gate reads review on the current head. A publish changes no head and is inert unless
      the repository's own configuration (policy file, `CLAUDE.md`/`AGENTS.md`, a
      `ready_for_review` workflow) says it starts a review or a check, never a bot's comment:
-     `settle-and-merge`, *Merge behavior*; `implement-issue`, *Evidence on the current head*.
+     `settle-and-merge`, *Merge behavior*; `implement-issue`, *Evidence on the current head*;
+     `rules/ci-and-review-verdicts.md`, *A review is clean*.
    - A push after review still needs re-review, bar a mechanical one, across which the round
-     carries in every `ci-mode` on a record of the push: `rules/ci-and-review-verdicts.md`,
-     *A review is clean*.
+     carries in every `ci-mode` on a record of the push, as its home says:
+     `rules/ci-and-review-verdicts.md`, *A review is clean*.
    - A review request on a head the round spans, unanswered under its provider's mark or still
      inside its confirmation window, keeps it unclean. A stalled round's `DECISION` holds only
-     its own PR, and the owner's choice to merge without the unanswered request stands in for
-     that round's completion and for nothing else: `rules/review-trigger.md`, *A stalled round*.
+     its own PR, whose owner's choice to merge without the unanswered request stands in for that
+     round's completion and for nothing else: `rules/review-trigger.md`, *A stalled round*.
    - Under a merge grant `create-pr` opens the PR ready, and a held draft is never published or
-     merged: `settle-and-merge`, *Merge behavior*; `rules/draft-state.md`.
-   - `ci-mode: deferred` (alias `minimize-ci-runs`), which only the repository's file turns on,
+     merged: `settle-and-merge`, *Merge behavior*; `implement-issue`, *Evidence on the current
+     head*; `rules/draft-state.md`.
+   - The opt-in `ci-mode: deferred` (alias `minimize-ci-runs`), which only the repository's file turns on,
      narrows the stale-green re-check to file overlap: `settle-and-merge`, *Merge behavior*.
    - `ci-mode: integration-branch`, file-only, opens the gate for a PR into that branch on its
      local gate record (a worker's own passes included) and its merged-tip check, and never for
@@ -79,8 +81,8 @@ eval, updates that file, and this list where a home moved.
      `rules/ci-and-review-verdicts.md`, *CI is green*; `rules/final-checks.md`.
    - `review-defer-severity`, file-only, resolves an automated reviewer's labelled finding at or
      below the level into a follow-up issue, never one a person is in: `resolve-pr-comment`,
-     *Findings deferred to a follow-up*, `deferred-findings.md`. What *last repair, then stop*
-     defers, and never does: `supervise-prs`, *Budgets*, item 2.
+     *Findings deferred to a follow-up*, `deferred-findings.md`. What a PR whose
+     owner chose *last repair, then stop* defers, and what it never does: `supervise-prs`, *Budgets*, item 2.
    - A head with no run is read through path filters, failing closed:
      `rules/ci-and-review-verdicts.md`, *Path filters*.
    - An unproven dependency view holds the gate, as does an unavailable blocker in it. The
@@ -109,7 +111,7 @@ checked* says.
 **The completion criterion for any change to a rule: no document in this repository
 contradicts the changed rule.** Not "the flagged line now reads correctly", the code-shaped
 criterion that produces ten rounds of review here. `docs/review-fix-workflow.md` holds the
-reasoning and the incidents behind these rules: read it when resolving review rounds.
+reasoning, the axis walk and the incidents behind these rules: read it before your first fix.
 
 ## Classify a finding before fixing it
 
@@ -142,18 +144,20 @@ Before committing a rule change, find what it now contradicts:
 5. where the rule produces something another skill must record, confirm every skill
    **between producer and recorder forwards it**.
 
+These five steps are the sweep.
+
 **Prefer collapsing over reconciling.** A **summary** of a rule in a second document serves no
 decision point: delete it and leave a pointer, rather than make two summaries agree. A rule
-needed at two **decision points** belongs at both: keep both and change them together, or put a
+needed at two **decision points** belongs at both: keep both, change them together, and put a
 pointer to the exception beside the absolute.
 
 **Leave a guard behind.** A finding shape that recurred ends the round with a scenario in the
-skill's `evals/evals.json`. **Do not add a check that greps the contract's prose**, or restore
+skill's `evals/evals.json`, written as `README.md`, *Running the evals*, says. **Do not add a check that greps the contract's prose**, or restore
 one that was removed (`README.md`, *Checks*). A check earns CI only where what it reads is a
-**token** — a filename, a config key, a schema — which cannot be paraphrased and still be itself.
+**token** — a filename, a heading, a config key, a schema — which cannot be paraphrased and still be itself.
 
 Where a finding is about behaviour — an invocation, a flag, what a command leaves behind —
-**run it, and record what you ran** in the skill's `NOTES.md`.
+**run it, and record what you ran** in the note beside the text.
 
 **Check whether a branch merged by its PR's state, never by ancestry**: this repository
 squash-merges.
@@ -230,7 +234,7 @@ Do not add a check that greps prose for names (*Leave a guard behind*).
 
 ## The sweep is scope clarification, not scope widening
 
-`repair-pr` limits a pass to the findings it was given (*Review repair*, *Finding repair*), and
+`repair-pr` limits a pass to the in-scope corrections and findings it was given (*Review repair*, *Finding repair*), and
 that stands: never take on another finding. **It does not license leaving the repository
 self-contradictory.** Making the documents agree with the rule you just changed is part of that
 one change.
@@ -305,8 +309,8 @@ window, discovers that this work exists.
 A **local** finding takes any capable model. A **rule** or **shape** finding takes the strongest
 model available, at high effort, with the whole task spec up front — the full file set, the
 finding and the completion criterion — rather than a micro-managed step list. Under
-`backlog-orchestrator` that escalation is automatic on evidence that a previous repair was
-shallow; this repository raises `repair-model-escalations` for it.
+`backlog-orchestrator` that escalation is automatic on the strongest signal that a previous repair
+was shallow; this repository raises `repair-model-escalations` for it.
 
 ## Checks
 

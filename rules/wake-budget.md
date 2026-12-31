@@ -54,11 +54,11 @@ Both, not either — and the check-in is itself bounded. **Only a run at rest ke
 | | |
 |---|---|
 | **interval** | every `conductor-fallback-minutes` (*The idle window*: default 40), or the idle window less 5 minutes, or 50 minutes, where either is shorter, without backoff |
-| **re-armed** | silently after a sweep that observed a delta. Once stopped, by a later sweep that observes a delta or an attended invocation, at its first step with the count at zero |
+| **re-armed** | silently after a sweep that observed a delta. Once stopped or cancelled, by a later sweep that observes a delta or an attended invocation, at its first step with the count at zero |
 | **stopped** | after 3 consecutive unproductive sweeps, reported once, bar the PR below |
 | **cancelled** | when no coordinated run or planner is active and no conditional go is pending |
 
-- **It does not stop while a PR is open that a run on an older contract handed to the conductor to watch**, which nothing else then watches, until 7 days after that run's first report following the hand-over: the settled watch's limit above, never moved by a later report, the deadline kept in the ledger. At that bound the PR becomes a *Needs you* item and the count binds again.
+- **The three-sweep stop does not apply while a PR is open that a run on an older contract handed to the conductor to watch**, which nothing else then watches, until 7 days after that run's first report following the hand-over: the settled watch's limit above, never moved by a later report, the deadline kept in the ledger. At that bound the PR becomes a *Needs you* item and the count binds again.
 - **A turn taking in only runs' merge reports may pull it forward to 5 minutes out**, so back-to-back merges are swept once (the conductor's own contract, *On every event*). That replaces the check-in, never adds one beside it, never moves one due sooner later, and is not done where the runtime cannot cancel it; its firing re-arms on this schedule.
 - **Its firing sweeps, reports and shows *Needs you* on the owner's channel**, even where nothing changed (the conductor's own contract, *The fallback check-in*). It rules nothing, since nobody is there to answer, and acts only on what the owner already recorded, a conditional go. It proposes a context clear only on an owner's channel outside the chat, and archives no run, as the conductor's own contract bounds it.
 - **It holds no run's PR watch** (the *conductor exchange* shared rule, *The watch after settling*).

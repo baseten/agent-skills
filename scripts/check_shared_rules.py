@@ -20,7 +20,7 @@ its rule still fails, however many rules would reach it. The transitive-
 consumer guard is that what a skill carries of the generated rules is exactly
 its declared rules plus their derived closure: a derived copy missing, or a
 generated copy the generator neither declares nor derives. A rule's citation of
-itself (its intro names its own bundled path) is not an edge.
+itself is not an edge.
 """
 from __future__ import annotations
 

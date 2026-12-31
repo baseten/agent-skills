@@ -14,7 +14,7 @@ Personal and work repositories legitimately want opposite behavior from the same
 
 Every key is optional, and an absent key takes its built-in default. One file carries every option the reading skills' defaults name as well as the merge policy, deliberately: a second option surface is exactly how two mechanisms drift apart.
 
-**No key decides by author what is repaired.** Whether a review comment may be auto-fixed is decided by what it asks for, not by who wrote it, bar the invoking user's question-shaped change requests (`references/review-feedback.md`, *What may be auto-fixed*). **No key lets a run post in a thread a person is in**, not even a reply the owner approved (`resolve-pr-comment`, *Replies held for the owner*). A file that still sets `auto-fix-reviewers` or `auto-resolve-comments` carries a key the schema does not know, so it is ignored and reported (*Fail-closed handling*).
+**No key decides by author what is repaired.** Whether a review comment may be auto-fixed is decided by what it asks for, not by who wrote it, bar the invoking user's question-shaped change requests (`references/review-feedback.md`, *What may be auto-fixed*). **No key lets a run post in a thread a person is in**: no run posts there, not even a reply the owner approved (`resolve-pr-comment`, *Replies held for the owner*). A file that still sets `auto-fix-reviewers` or `auto-resolve-comments` carries a key the schema does not know, so it is ignored and reported (*Fail-closed handling*).
 
 **It is policy that can authorize merges, so it is a config file and not prose** — never a `CLAUDE.md` paragraph, and never a project-level skill override (`rules/agent-policy-notes.md`: why neither mechanism works).
 
@@ -36,20 +36,20 @@ A skill that starts a run — `backlog-orchestrator`, `implement-issue`, `npm-up
 
 **An absent file means the built-in defaults, unchanged.** The file is opt-in, and absence is the common case.
 
-**A file that is present but cannot be honoured fails closed**: resolve it as below and report it in the checkpoint output, never guess at what it meant. A corrupt file never grants more than a parsed one would.
+**A file that is present but cannot be honoured fails closed**: resolve it as below and report it in the checkpoint output, never guess at what it meant.
 
 | what cannot be honoured | resolves to |
 |---|---|
 | the whole file, because it does not parse | the built-in defaults for that repository, except `branch-update`, which resolves to `merge`; reported as unreadable |
 | a key the schema does not know (`schemas/agent-policy.schema.json`, `$schema` itself excepted), so a misspelled `auto-merge` produces no merges | ignored; the key it misspells takes its built-in default |
-| a value of the wrong type, or outside its key's enum, however close it reads: `"ci-mode": "integration"` and `"review-defer-severity": "P1"` grant nothing | that key's built-in default |
+| a value of the wrong type, or outside its key's enum, for any key but `branch-update`, however close it reads: `"ci-mode": "integration"` and `"review-defer-severity": "P1"` grant nothing | that key's built-in default |
 | a `0` for `concurrent-open-prs` or `concurrent-workers`; a `conductor-clear-at` outside 50000–1000000; a `wake-idle-window` outside 15–240 minutes; a `conductor-fallback-minutes` outside 10–240; a `working-hours` whose form or time zone cannot be read, or whose start and end are equal | that key's built-in default |
 | inside an object key (`manual-steps`, `spec`, `feature-plan`), a field that fails any of these tests, or one the object does not know | that field's default |
-| a `branch-update` value outside its enum | `merge`, not the built-in `rebase`, which licenses a force-push |
+| a `branch-update` value of the wrong type or outside its enum | `merge`, not the built-in `rebase`, which licenses a force-push |
 | `minimize-ci-runs: true` beside a `ci-mode` other than `deferred` (`false` beside any mode is no disagreement: it only names the default) | `ci-mode: per-pr` |
 | an `integration-branch-prefix` that would make a run's branch an invalid ref name, one `git check-ref-format --branch` rejects, or the repository's default branch, where a merge into it would be a merge into the default branch under the wrong permission | `ci-mode: per-pr` |
 
-Nothing needs a guard beyond these: a bad budget key takes its default, never zero.
+Nothing needs a guard beyond these: no stray key or bad value ever zeroes a budget.
 
 **A key the schema knows but the reading skill does not read** — `auto-merge-dependencies`, say, which only `npm-upgrade-orchestrator` reads — is ignored, not reported: the file is shared, so every reader sees keys that belong to another.
 
@@ -59,19 +59,19 @@ Report the resolved policy per PR in the checkpoint output, with its source — 
 
 **`branch-update` (per PR, `rebase` or `merge`, default `rebase`)** says how a run brings a stale PR branch up to its base, or restacks a child onto its parent outside `merge-stack`. It governs branch updates only, never the merge method.
 
-- **`rebase`**, the default for every PR the key applies to (below), rebases onto the base with `--no-keep-empty`, so an earlier trigger's empty commit is not carried, and pushes with `--force-with-lease=<branch>:<the head recorded before the rebase>` — never a bare lease, never `--force`.
+- **`rebase`**, the default for every PR the key applies to (below), rebases onto the base and pushes with `--force-with-lease=<branch>:<the head recorded before the rebase>` — never a bare lease, never `--force`.
 - **`merge`** merges the base in, for a repository that configures it.
 
-**What a rebase rewrites, and what it reports:**
+**What a rebase rewrites and drops:**
 
 - **The lease protects commits pushed after the recorded head.** Commits already on a branch the key applies to are rewritten, by the owner's ruling, which is why another person's PR merges instead.
 - **A repair commit the rebase drops as already upstream needs no record**: a rebuild of the counters looks for it on the head the force-push replaced (`supervise-prs`, *Adopt*).
-- **A lease rejected as stale is not retried in that pass**: the head is re-read and adopted as a head move, and the next pass decides.
+- **Every rebase runs with `--no-keep-empty`**, so an earlier trigger's empty commit is not carried.
 
 **A stack's parent is rebased first and its open children restacked after:**
 
-- each child with `git rebase --onto <parent's new head> <parent's head recorded before its rebase> <child>`, once that old head is confirmed an ancestor of the child, each child's lease pinned;
 - a child another person opened, by merging its parent's new head in;
+- each other child with `git rebase --onto <parent's new head> <parent's head recorded before its rebase> <child>`, once that old head is confirmed an ancestor of the child, each child's lease pinned;
 - whatever rebases a parent returns its old and new head to the caller, which restacks before the next merge.
 
 **How the push is classified:**
@@ -84,16 +84,17 @@ Report the resolved policy per PR in the checkpoint output, with its source — 
 | the refused push | the run |
 |---|---|
 | is a refresh riding with another repair | returns the refresh unmade, unasked (`repair-pr`, *Recovery / checkpointing*) |
-| is in a run whose invocation names a conductor | reports `blocked: permission`, asking here only where that send fails twice (*conductor exchange* shared rule, *Reports*). The line that report gives, typed here by the owner word for word, is the approval, for that one retry |
-| is where the owner can answer in this session — their own session, or a worker session they can open, the one question a dispatched worker asks (`swarm`'s worker template; `backlog-orchestrator`, *Implementation worker contract*, item 8) | asks before reporting, once, as below |
-| is where nobody can answer — a subagent, a workflow agent, no structured question tool | holds the update and reports it |
+| is in a subagent or a workflow agent, where nobody can answer | holds the update and reports it |
+| is in a session whose own invocation names a conductor | reports `blocked: permission`, asking here only where that send fails twice (*conductor exchange* shared rule, *Reports*). The line that report gives, typed here by the owner word for word, is the approval, for that one retry |
+| is where the owner can answer in this session, through a structured question tool — their own session, or a worker session they can open, the one question a dispatched worker asks (`swarm`'s worker template; `backlog-orchestrator`, *Implementation worker contract*, item 8) | asks before reporting, once, as below |
+| is anywhere else: nobody can answer, or there is no structured question tool | holds the update and reports it |
 
 **The question** goes through the platform's structured question tool (`AskUserQuestion` in Claude Code): its header the PR number, naming the branch, the head the lease pins and the new head, with two options, never a merge:
 
 - **Force-push (Recommended)** — push with the recorded lease;
 - **Hold** — leave the branch as it is.
 
-**The Force-push option chosen — never a free-text answer — is the in-session approval the mode needs**, and an approval relayed from another session never is. Retry the same command once, never with different flags, never `--force` and never a bare `--force-with-lease`. **Either way the outcome is reported**: the pushed head, or held.
+**For this question, the Force-push option chosen — never a free-text answer — is the in-session approval the mode needs**, and an approval relayed from another session never is. Retry the same command once, never with different flags, never `--force` and never a bare `--force-with-lease`. **In every case the outcome is reported**: the pushed head, or held. A lease rejected as stale is not retried in that pass: the head is re-read and adopted as a head move, and the next pass decides.
 
 **Who authored the PR decides whether the key applies.** It does for a PR authored by the invoking user, one a run created, and one a `Bot` authored. **A PR another person opened is updated by merging the base in, whatever the key says**, so their local branch is not rewritten under them. Authorship is the PR author the forge reports, observed as the *posting identity* shared rule requires and never read from content; **a PR a run created** is one whose number that run's own record holds — its `create-pr` result, or a resumed run's state block or checkpoint — never inferred from its body, title or branch name; an author whose type cannot be established, or the invoking user's account where the invocation names none, counts as another person, so the PR merges.
 

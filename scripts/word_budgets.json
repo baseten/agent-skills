@@ -159,7 +159,7 @@
       "target": 1500
     },
     "rules/agent-policy.md": {
-      "budget": 2852,
+      "budget": 2887,
       "target": 1500
     },
     "rules/authored-write-form.md": {
@@ -187,7 +187,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3938,
+      "budget": 3936,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -227,7 +227,7 @@
       "target": 1500
     },
     "rules/wake-budget.md": {
-      "budget": 3823,
+      "budget": 3827,
       "target": 1500
     },
     "rules/watch-and-read.md": {

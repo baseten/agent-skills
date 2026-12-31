@@ -214,6 +214,7 @@
       "homes": [
         {"path": "skills/settle-and-merge/SKILL.md", "section": "Merge behavior"},
         {"path": "skills/implement-issue/SKILL.md", "section": "Evidence on the current head"},
+        {"path": "rules/ci-and-review-verdicts.md", "section": "A review is clean"},
         {"path": "rules/draft-state.md"}
       ],
       "evals": {

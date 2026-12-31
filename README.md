@@ -379,7 +379,7 @@ classify a review round's findings, the consequence sweep, and when a change
 owes a guard. Read them there. A summary here is exactly where a condition gets
 dropped. `AGENTS.md` points at the same file.
 
-[`docs/review-fix-workflow.md`](docs/review-fix-workflow.md) is the long form,
+[`docs/review-fix-workflow.md`](docs/review-fix-workflow.md) is the reasoning,
 with the evidence from this repository's history, and
 [`docs/invariant-12-gate-audit.md`](docs/invariant-12-gate-audit.md) is the
 worked example of walking a whole axis at once. Running these skills against
@@ -431,7 +431,8 @@ duplicate ids or names a companion that isn't a skill, and
 of `CLAUDE.md`'s protected rules with its homes and the evals that pin it. It
 fails on a home whose file or heading is gone, on an eval id that doesn't exist,
 and where that file and `CLAUDE.md` name different homes. It checks names, not
-what a home says. `--touched origin/main` prints the ids for the homes a change
+what a home says, and claims no more: a home gutted under its heading passes, as
+it did in the removed check below. `--touched origin/main` prints the ids for the homes a change
 touches.
 
 `check_word_budgets.py` holds each contract to a word budget in
@@ -521,7 +522,7 @@ what they load, each on Haiku and asked for one word:
 | only Read, without `CLAUDE.md` | 3,929 |
 
 So MCP tools were about 69% of the start cost there, the Skill tool 9% and this
-repository's `CLAUDE.md`, about 11,500 tokens, another 9%. The shares move with
+repository's `CLAUDE.md`, then about 11,500 tokens, another 9%. The shares move with
 the account's connectors. `skills/swarm/SKILL.md`, *Runtime*, says how a
 worker's load is limited. What one connector costs went unmeasured: that cloud
 session named the connectors' tools by an id rather than the product, so an

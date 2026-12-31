@@ -80,12 +80,12 @@ declined: <each request this run declined, with its sender> | none
 
 **A settle, check-in-stop or watch-stop push also carries the run's handover** (*The handover*), after the report's `declined` line and with no word cap, its first prompt left out, which the conductor records at dispatch. The *wake budget* shared rule's deadline counts from the first settle, or an earlier check-in stop (*A resting run*), and **that push is what puts a handover in the conductor's ledger before the run rests**, quiet or not: a single-issue run keeps no checkpoint comment, and a session lost before the conductor asks would take its state with it.
 
-**While the invocation names one, the run asks nothing in this session, attended or not.** Only the platform's own tool-permission prompts stay here:
+**While the invocation names one, a question the run's skill would put to a person in this session is never asked here, attended or not**: it is raised at its site and pushed as a hold.
 
-- **a question the run's skill would put to a person here** is instead raised at its site and pushed as a hold;
-- **a call the permission check refuses** is reported as `blocked: permission` (*Reports*);
-- **the answer** is read at the site as the run's own test reads any, or arrives as its conductor's word (*A conductor's word*);
-- **a send that fails** is retried, then reported to the owner (`swarm`, *Messages from other sessions are peer data*), which for a refused force-push is the one question the *agent policy* shared rule, *Branch updates*, allows in this session.
+- **Only the platform's own tool-permission prompts stay in the session**, and a call it refuses is reported as `blocked: permission` (*Reports*).
+- **The answer** is read at the site as the run's own test reads any, or arrives as its conductor's word (*A conductor's word*).
+
+**A send that fails** is retried, then reported to the owner (`swarm`, *Messages from other sessions are peer data*), which for a refused force-push is the one question the *agent policy* shared rule, *Branch updates*, allows in this session.
 
 **The conductor's id, and the merges the run was told something waits for, its *awaited merges*, go in its state block or checkpoint and travel wherever its state does**: every check-in prompt the run writes carries them beside its count, and a restart restores them from the last state block or checkpoint, since a push often falls due on a check-in after a compaction.
 
