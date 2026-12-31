@@ -72,7 +72,7 @@ Chosen:
    | a `Repair-Last:` trailer with no choice so observed; a `settle-outstanding-decisions` ruling choosing it whose write id this run does not hold, recognised only by its marker; or an owner's-account comment at the item's site choosing it, whether or not the test can place it, with no trailer | `unconfirmed`: nothing is dispatched or made final on it, the option is not offered again, and it is reported. The walkthrough asks the owner (`summarize-wave`, *2. Action points*): *mine, and its pass is still owed* → `chosen`, by that ruling's write id, unless a trailer or `unknown` counters make it `run`; *mine, and no pass is owed* → `run`; *not mine* → `none` |
    | a relayed ruling, a conductor's message or another session's message choosing it | nothing: it records no choice, whoever posted it |
 
-### Adopting a head
+## Adopting a head
 
 **One mutator per branch**: dispatch no pass to a branch the record shows another pass on, or the caller holding locked, and verify first that the remote head has not moved unexpectedly.
 
@@ -82,7 +82,7 @@ When a pass returns having pushed, run every `on-repair-head` head check against
 - `return to caller` → the PR's outcome is `returned`, with the check's result;
 - `adopt`, or no such check → adopt the pushed remote head, count the cycle for its type, and re-trigger review (*Review trigger*).
 
-### Review feedback
+## Review feedback
 
 What a run may auto-fix, the thread-root test, the owner's reservation and what counts as unhandled are `references/review-feedback.md`'s. Supervision comments are unattended writes, even on an attended run: they follow `references/authored-write-form.md`, under the author the map selects (`references/posting-identity.md`); the trigger comment is the one exception (`references/review-trigger.md`, *The trigger comment*).
 
@@ -211,7 +211,7 @@ outcome
 
 The review lines are held per review convention, not per PR: a PR routed to two conventions carries two sets, since one can complete while the other is pending. A caller may keep fields of its own beside these. The record is a cache: truth is the forge, and *Adopt* rebuilds it from there.
 
-### CI failure
+## CI failure
 
 Filter the event first: one naming a commit other than the current head, or a failure that is only a run a newer one superseded, is not a CI failure of this PR — no cycle, no dispatch, no comment, whatever the wake asks (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*). Attribute an actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
 
@@ -223,7 +223,7 @@ Filter the event first: one naming a commit other than the current head, or a fa
 
 A pass's reported result is a claim; CI on the pushed head is the evidence. No outcome rests on a failure, or a pass, that a repair pass reported and nobody verified.
 
-### Deferred CI
+## Deferred CI
 
 Where a PR's `ci-mode` resolved `deferred` — `minimize-ci-runs: true` included — CI is deferred while the PR is still changing, then runs once. The key has effect only in a repository where all of the following hold, each established rather than assumed (`references/establish-do-not-assume.md`) and recorded per repository. Two are read once where the session can, before any tokened push — by the caller where a worker pushes before the PR exists, otherwise at *Adopt*:
 
@@ -245,7 +245,7 @@ Where it has effect:
    - **never a `workflow_dispatch`, and never a close and reopen**: a dispatched run, however green, satisfies no required check.
 4. **A failure of that run is a CI failure** (*CI failure*): the repair push carries the token, review is re-triggered on it, and once the new head is quiescent CI is triggered once more. Budgets count these pushes exactly as without the key; a trigger counts nothing.
 
-### Integration-branch CI
+## Integration-branch CI
 
 Where a PR's `ci-mode` resolved `integration-branch` with effect in its repository, and its base is that branch, the PR runs no CI: a local gate on its quiescent head stands in. The branch, and the one **integration PR** from it into the default branch, are the caller's.
 
@@ -263,7 +263,7 @@ Where a PR's `ci-mode` resolved `integration-branch` with effect in its reposito
 
 **The integration PR's first CI run is the one its opening starts**, on a head carrying no token. Every later run follows a repair pass and nothing else: each repair push carries the token, and once the PR is quiescent on the new head this skill triggers CI once, as *Deferred CI*, steps 3 and 4, state it — never twice for one head, never for a head no repair pushed. **The budgets bind strictly** (*Budgets*): a spent CI or review budget ends in its outcome, never in a further push or run but the owner's *last repair, then stop*.
 
-### Head moves
+## Head moves
 
 - **A caller push** is adopted from the input. `mechanical` (`references/mechanical-pushes.md`): no cycle, no reset of the PR's reviewed state, no re-trigger, in every `ci-mode` (`references/ci-and-review-verdicts.md`, *A review is clean*) — a round held for a refresh owed and a carried round's one stall re-trigger aside (*Review trigger*); under `integration-branch` the gate record carries forward, a `filtered off` entry's filters re-read. `substantive`: no cycle; re-triggered. Cannot tell → substantive, as where the head it replaced is missing or is not the head the record holds.
 - **This skill's own CI trigger** (*Deferred CI*) is adopted as a mechanical push where `references/mechanical-pushes.md`'s conditions hold, with the same exception, and as substantive where they do not.
@@ -272,7 +272,7 @@ Where a PR's `ci-mode` resolved `integration-branch` with effect in its reposito
 - **A branch the caller holds locked** takes no dispatch while locked; the PR is `held: lock` until the caller passes the push or drops the lock.
 - **A head move made by neither a pass nor a caller push** — the owner, a bot, another run, or a force-push first seen after a restart, which no record places — is adopted as the new head. It consumes no cycle and resets the reviewed state, since nothing establishes it is mechanical, and this skill does not re-trigger for it: nothing shows this workflow made it. The round for the new head is reported owed, naming who moved the head, and is surfaced (*Outcomes*). Any pass in flight against the old head is reported as racing it.
 
-### Review trigger
+## Review trigger
 
 `references/review-trigger.md` governs every trigger and re-trigger — which convention, from which account, after which pushes, and the reviewer that needs none (*Re-triggers*). Confirm each took effect (*Confirming a trigger took effect*), at adoption and after every re-trigger. This skill's own additions:
 
@@ -283,7 +283,7 @@ Where a PR's `ci-mode` resolved `integration-branch` with effect in its reposito
 - **what a round settled is hidden** as `references/posting-identity.md`, *Hiding settled comments*, says: each trigger of a convention this skill performs, on the pass that reads a review answering it, by its id among this PR's own write ids or the one the caller passed, never one found on the timeline; and, before the next round's trigger, the round that trigger supersedes. A hide skipped or refused, or a round left visible because a thread of it is open, delays no trigger and holds no PR. A round of a convention the caller performs is the caller's to hide;
 - **a convention the caller performs** is never triggered here: the round owed, with its head, is reported in the pass result for the caller to dispatch, and so is a `deferred` round whose stated condition is now met.
 
-### Finding repairs
+## Finding repairs
 
 A finding the caller handed in names actionable work no failing check and no reviewer's thread carries — or a recorded ruling requiring the PR's code to change, whatever check or thread it resolves. `repair-pr`'s `finding` type takes it verbatim: the action point's what/where/why/next-step, or the recorded ruling with its site URL.
 
@@ -293,7 +293,7 @@ A finding the caller handed in names actionable work no failing check and no rev
 
 The finding budget is its own counter (`references/repair-rounds.md`, *The finding budget*). A finding requiring product or architecture judgment is `NEEDS_USER`, never a speculative repair.
 
-### Draft state
+## Draft state
 
 `references/draft-state.md` owns draft state and applies as written. This skill's own:
 
