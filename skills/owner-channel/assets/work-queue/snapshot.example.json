@@ -1,0 +1,480 @@
+{
+ "readAt": "2026-01-01T12:00:00Z",
+ "owner": "owner",
+ "teams": [
+  "payments"
+ ],
+ "owner_merges": [
+  "acme/tools"
+ ],
+ "pendingBlockers": [
+  "^UI Tests$=UI Tests: snapshots to accept"
+ ],
+ "page": {
+  "title": "Work queue · acme-api · billing",
+  "session": "https://claude.ai/code/session_EXAMPLE",
+  "interactive": true,
+  "readonlyReason": null,
+  "nextCheckin": "13:00 UTC",
+  "refresh": {
+   "ready": true,
+   "reason": "Context at 62%, and nothing is mid-flight.",
+   "session": "https://claude.ai/code/session_EXAMPLE",
+   "prompt": "Invoke <the skill first invoked> with: <invocation arguments, verbatim, never status>. Before its sweep: ..."
+  }
+ },
+ "prs": [
+  {
+   "repo": "acme/api",
+   "pr": "101",
+   "team": "payments",
+   "session": "https://claude.ai/code/session_EXAMPLE",
+   "awaitingPublish": false,
+   "review": {
+    "href": "https://tracker.example.com/review/101",
+    "label": "Tracker review",
+    "drafts": 1
+   },
+   "issues": [
+    {
+     "label": "#2011",
+     "href": "https://github.com/acme/api/issues/2011"
+    }
+   ]
+  },
+  {
+   "repo": "acme/api",
+   "pr": "102",
+   "team": "payments",
+   "session": "https://claude.ai/code/session_EXAMPLE"
+  },
+  {
+   "repo": "acme/tools",
+   "pr": "12",
+   "awaitingPublish": true
+  }
+ ],
+ "mergeNotes": [
+  {
+   "repo": "acme/api",
+   "pr": "101",
+   "group": "Exports",
+   "note": "Base of the stack: merge first."
+  },
+  {
+   "repo": "acme/api",
+   "pr": "103",
+   "group": "Exports",
+   "after": "101",
+   "blockers": [
+    "Waiting on the owner's copy review"
+   ]
+  }
+ ],
+ "sessions": [
+  {
+   "id": "session_EXAMPLE123",
+   "title": "Worker: acme-api · #2009 export schema",
+   "as": "dispatched",
+   "state": "merged",
+   "unmet": [],
+   "links": [
+    {
+     "k": "gh",
+     "label": "#99",
+     "href": "https://github.com/acme/api/pull/99"
+    }
+   ]
+  },
+  {
+   "id": "session_EXAMPLE456",
+   "title": "Worker: acme-api · #2011 bulk export",
+   "as": "dispatched",
+   "state": "settled, waiting on owner merge"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "api-2011-retention",
+   "area": "acme/api · #2011 · PR #101",
+   "question": "acme/api #2011 bulk export: keep exports for 7 or 30 days?",
+   "context": "Why only the owner can decide, and what each option costs.",
+   "links": [
+    {
+     "k": "ses",
+     "label": "Run session",
+     "href": "https://claude.ai/code/session_EXAMPLE"
+    },
+    {
+     "k": "gh",
+     "label": "#101",
+     "href": "https://github.com/acme/api/pull/101"
+    },
+    {
+     "k": "iss",
+     "label": "#2011",
+     "href": "https://github.com/acme/api/issues/2011"
+    }
+   ],
+   "options": [
+    {
+     "id": "a",
+     "label": "7 days",
+     "recommended": true,
+     "ruling": "Owner ruling: keep exports for 7 days."
+    },
+    {
+     "id": "b",
+     "label": "30 days",
+     "ruling": "Owner ruling: keep exports for 30 days."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "api-2012-formats",
+   "area": "acme/api · #2012",
+   "question": "acme/api #2012 export formats: which of the old formats should go?",
+   "context": "Each is a separate removal, so any of them can go without the others.",
+   "links": [
+    {
+     "k": "iss",
+     "label": "#2012",
+     "href": "https://github.com/acme/api/issues/2012"
+    }
+   ],
+   "multiSelect": true,
+   "options": [
+    {
+     "id": "xml",
+     "label": "XML",
+     "recommended": true,
+     "ruling": "Owner ruling: remove the XML export."
+    },
+    {
+     "id": "tsv",
+     "label": "TSV",
+     "recommended": true,
+     "ruling": "Owner ruling: remove the TSV export."
+    },
+    {
+     "id": "none",
+     "label": "None of these",
+     "exclusive": true,
+     "ruling": "Owner ruling: keep every export format."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "api-2009-owner",
+   "area": "acme/api · #2009",
+   "question": "acme/api #2009 export schema: who runs the backfill?",
+   "options": [
+    {
+     "id": "a",
+     "label": "Billing",
+     "recommended": true,
+     "ruling": "Owner ruling: billing runs the backfill."
+    },
+    {
+     "id": "b",
+     "label": "Platform",
+     "ruling": "Owner ruling: platform runs the backfill."
+    }
+   ],
+   "status": "done",
+   "answer": {
+    "choice": "a",
+    "note": "They own the table."
+   },
+   "outcome": "Recorded; the run was told.",
+   "doneAt": "2026-01-01T10:00:00Z",
+   "links": []
+  }
+ ],
+ "drafts": [
+  {
+   "id": "1234567890",
+   "kind": "pr-thread",
+   "label": "#101",
+   "repo": "acme/api",
+   "pr": "101",
+   "url": "https://github.com/acme/api/pull/101#discussion_r1234567890",
+   "who": "reviewer",
+   "gist": "One-line summary of their comment",
+   "text": "Draft reply text: the owner posts it.",
+   "note": "Fix in abc12345."
+  },
+  {
+   "id": "api-101-body",
+   "kind": "pr-body",
+   "label": "#101 body",
+   "repo": "acme/api",
+   "pr": "101",
+   "url": "https://github.com/acme/api/pull/101",
+   "gist": "The body still says exports are kept for 30 days",
+   "old": "Exports are kept for 30 days.",
+   "text": "Exports are kept for 7 days.",
+   "note": "The PR is not a draft, so no run edits its body."
+  },
+  {
+   "id": "notion-retention-1",
+   "kind": "notion",
+   "label": "Notion · Export retention ADR",
+   "url": "https://www.notion.so/example/Export-retention-ADR-0123456789abcdef?d=1111",
+   "who": "a reviewer",
+   "gist": "Asked why 7 days rather than 30",
+   "text": "We chose 7 days: exports are rebuilt on demand, and `retention_days` stays configurable per account."
+  },
+  {
+   "id": "notion-retention-2",
+   "kind": "notion",
+   "label": "Notion · Export retention ADR",
+   "url": "https://www.notion.so/example/Export-retention-ADR-0123456789abcdef?d=2222",
+   "who": "a reviewer",
+   "gist": "Asked who owns the cleanup job",
+   "text": "The billing team owns it; the cleanup job is in `jobs/export_gc.py`.",
+   "note": "Not yet true: file the cleanup issue first."
+  },
+  {
+   "id": "linear-acme-42",
+   "kind": "linear",
+   "label": "Linear · ACME-42",
+   "url": "https://linear.app/acme/issue/ACME-42/bulk-export#comment-abc",
+   "gist": "Status for the issue's watchers",
+   "text": "The export endpoint is in review as acme/api#101; paging follows in #102."
+  },
+  {
+   "id": "slack-frontend-1",
+   "kind": "slack",
+   "label": "#eng-frontend",
+   "gist": "Heads-up that the export list now pages",
+   "text": "Heads-up: the export list pages from today (`?cursor=`). Nothing to change unless you read all exports at once."
+  },
+  {
+   "id": "post-forum-1",
+   "kind": "post",
+   "label": "Forum · Exports thread",
+   "url": "https://forum.example.com/t/exports/42",
+   "gist": "Answer to the forum question on limits",
+   "text": "Exports are capped at 10,000 rows each; larger ones page."
+  }
+ ],
+ "items": [
+  {
+   "id": "example-item",
+   "kind": "ship",
+   "urg": "today",
+   "what": "Example work item",
+   "why": "Why, with **flag** and `code` and [a link](https://example.com).",
+   "links": [],
+   "group": "Clear a failure"
+  },
+  {
+   "id": "example-later",
+   "kind": "tidy",
+   "what": "A low-urgency follow-up",
+   "links": []
+  }
+ ],
+ "doneRecent": [
+  "Example finished thing"
+ ],
+ "closed": [
+  "api-1990-old-decision"
+ ],
+ "reads": {
+  "acme/api": {
+   "viewer": "owner",
+   "teams": {
+    "payments": {
+     "name": "Payments",
+     "members": [
+      "reviewer"
+     ]
+    }
+   },
+   "prs": {
+    "101": {
+     "pull": {
+      "head": {
+       "sha": "0000000000000000000000000000000000000065"
+      },
+      "html_url": "https://github.com/acme/api/pull/101",
+      "title": "Add the export endpoint",
+      "base": {
+       "ref": "main"
+      },
+      "draft": false,
+      "state": "open",
+      "merged": false,
+      "mergeable_state": "clean",
+      "user": {
+       "login": "run-author"
+      }
+     },
+     "reviews": [
+      {
+       "id": 1,
+       "state": "APPROVED",
+       "user": {
+        "login": "reviewer"
+       }
+      }
+     ],
+     "review_threads": [
+      {
+       "resolved": true
+      },
+      {
+       "resolved": false,
+       "outdated": false,
+       "last_author": "owner",
+       "last_body": "Done in abc12345."
+      }
+     ],
+     "check_runs": [
+      {
+       "name": "ci",
+       "status": "completed",
+       "conclusion": "success"
+      }
+     ],
+     "status": []
+    },
+    "102": {
+     "pull": {
+      "head": {
+       "sha": "0000000000000000000000000000000000000066"
+      },
+      "html_url": "https://github.com/acme/api/pull/102",
+      "title": "Page the export list",
+      "base": {
+       "ref": "main"
+      },
+      "draft": false,
+      "state": "open",
+      "merged": false,
+      "mergeable_state": "clean",
+      "user": {
+       "login": "run-author"
+      }
+     },
+     "reviews": [
+      {
+       "id": 2,
+       "state": "COMMENTED",
+       "user": {
+        "login": "reviewer"
+       }
+      }
+     ],
+     "review_threads": [
+      {
+       "resolved": false,
+       "outdated": true,
+       "last_author": "reviewer"
+      }
+     ],
+     "check_runs": [
+      {
+       "name": "ci",
+       "status": "completed",
+       "conclusion": "success"
+      }
+     ],
+     "status": [
+      {
+       "context": "UI Tests",
+       "state": "pending"
+      }
+     ]
+    },
+    "103": {
+     "pull": {
+      "head": {
+       "sha": "0000000000000000000000000000000000000067"
+      },
+      "html_url": "https://github.com/acme/api/pull/103",
+      "title": "Name the export file",
+      "base": {
+       "ref": "main"
+      },
+      "draft": false,
+      "state": "open",
+      "merged": false,
+      "mergeable_state": "clean",
+      "user": {
+       "login": "run-author"
+      }
+     },
+     "reviews": [
+      {
+       "id": 3,
+       "state": "APPROVED",
+       "user": {
+        "login": "reviewer"
+       }
+      }
+     ],
+     "review_threads": [],
+     "check_runs": [
+      {
+       "name": "ci",
+       "status": "completed",
+       "conclusion": "success"
+      }
+     ],
+     "status": [
+      {
+       "context": "UI Tests",
+       "state": "pending"
+      }
+     ]
+    }
+   }
+  },
+  "acme/tools": {
+   "viewer": "owner",
+   "prs": {
+    "12": {
+     "pull": {
+      "head": {
+       "sha": "000000000000000000000000000000000000000c"
+      },
+      "html_url": "https://github.com/acme/tools/pull/12",
+      "title": "Pin the formatter",
+      "base": {
+       "ref": "main"
+      },
+      "draft": true,
+      "state": "open",
+      "merged": false,
+      "mergeable_state": "clean",
+      "user": {
+       "login": "run-author"
+      },
+      "requested_teams": []
+     },
+     "timeline": [
+      {
+       "event": "committed"
+      }
+     ],
+     "reviews": [],
+     "ccr_review_threads": [],
+     "comments": [],
+     "check_runs": [
+      {
+       "name": "ci",
+       "status": "completed",
+       "conclusion": "success"
+      }
+     ],
+     "status": []
+    }
+   }
+  }
+ }
+}

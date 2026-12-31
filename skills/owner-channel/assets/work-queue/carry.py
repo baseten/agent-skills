@@ -8,14 +8,16 @@ saved from inside the page, nor what the conductor put there in an earlier turn.
 
 - **The owner's marks**: a decision the live page shows answered or done keeps
   that status and outcome, as does one in progress or the owner's step over a
-  build that has it less far on; a draft or item keeps its `done`, as does a session row
+  build that has it less far on, unless the build carries its answer (below); a draft or item keeps its `done`, as does a session row
   the build wrote no `done` for.
 - **The owner's saved answer wins over the build's status**: where the live page
   carries an answer the build lacks, it is kept and the decision is at least
-  answered. An answer the build carries, read from the ledger, is never replaced:
+  answered. **An answer the build carries, read from the ledger, is never replaced**:
   a pick saved without reaching the conductor may since have been confirmed
-  otherwise. An answer is carried whole: a list of `choices` is never merged with
-  the build's, so an option the owner left unticked is never added.
+  otherwise. Nor is the state the ledger gives it: a card the live page shows done that
+  the ledger has moved back to the owner's step stays the owner's. An answer is carried
+  whole: a list of `choices` is never merged with the build's, so an option the owner
+  left unticked is never added.
 - **The conductor's own content**: a draft, of any kind, or a decision the live
   page carries and the build lacks is carried into it, and named on stderr, unless
   the state lists its id under `closed` — the ids the ledger shows finished (a
@@ -76,13 +78,33 @@ if dup:
 # them the build, read from the ledger, wins
 ORDER = {"open": 0, "answered": 1, "progress": 2, "yours": 2, "done": 3}
 closed = {str(i) for i in st.get("closed") or []}
-by_id = {d["id"]: d for d in live.get("decisions", [])}
+by_id = {str(d["id"]): d for d in live.get("decisions", [])}
+
+
+def pick(d):
+    """The option or options an answer names, in whichever form it was saved, or the
+    owner's own words where it names none."""
+    ans = d.get("answer")
+    if isinstance(ans, dict):
+        ans = ans.get("choices", ans.get("choice", ans.get("option", ans.get("note") or ans)))
+    return sorted(map(str, ans)) if isinstance(ans, list) else ans
+
+
+def said(d):
+    """The pick with the owner's note beside it."""
+    ans = d.get("answer")
+    return pick(d), (ans.get("note") or None) if isinstance(ans, dict) else None
+
+
+left = []
 for d in st.get("decisions", []):
-    old = by_id.get(d["id"])
+    old = by_id.get(str(d["id"]))
     if not old:
         continue
-    if ORDER.get(old.get("status"), 0) > ORDER.get(d.get("status"), 0):
-        for k in ("status", "answer", "doneAt", "outcome"):
+    ruled = d.get("answer") is not None  # read from the ledger: never replaced below
+    # nor is the state it gives with one
+    if not ruled and ORDER.get(old.get("status"), 0) > ORDER.get(d.get("status"), 0):
+        for k in ("status", "outcome", "doneAt", "answer"):
             if k in old:
                 d[k] = old[k]
     if old.get("answer") is not None and d.get("answer") is None:
@@ -92,9 +114,15 @@ for d in st.get("decisions", []):
         d["answer"] = old["answer"]
         if ORDER.get(d.get("status"), 0) < ORDER["answered"]:
             d["status"] = "answered"
-    for k in ("outcome", "doneAt"):
-        if k in old and k not in d:
-            d[k] = old[k]
+    if ruled and old.get("answer") is not None and said(d) != said(old):
+        left.append(f'{d["id"]} ({json.dumps(old["answer"], ensure_ascii=False)})')
+    if not ruled or (d.get("status") == old.get("status") and pick(d) == pick(old)):
+        for k in ("outcome", "doneAt"):
+            if k in old and k not in d:
+                d[k] = old[k]
+if left:
+    print("the live page's answer differs from the ledger's, which stands: " + ", ".join(left)
+          + ". One the owner saved and no comment sent is for the next attended owner pass, and leaves the page at this publish.", file=sys.stderr)
 carried = []
 for kind, label in (("decisions", "decision"), ("drafts", "draft")):
     have = {str(x["id"]) for x in st.get(kind, [])}
@@ -120,9 +148,9 @@ for x in live.get("sessions", []):
         print(f"carried from the live page, absent from this build: session {sid}. Keep it, or "
               "list its id under closed where the ledger shows it archived.", file=sys.stderr)
 for kind in ("drafts", "items", "sessions"):
-    marks = {x["id"]: x for x in live.get(kind, [])}
+    marks = {str(x["id"]): x for x in live.get(kind, [])}
     for x in st.get(kind, []):
-        old = marks.get(x["id"])
-        if old and "done" in old and "done" not in x:
+        old = marks.get(str(x["id"]))
+        if old and "done" in old and x.get("done") is None:
             x["done"], x["doneAt"] = old["done"], old.get("doneAt")
 json.dump(st, open(a.state, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
