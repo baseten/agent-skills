@@ -524,7 +524,7 @@ Where none is set, no clear is proposed unasked, compaction is left to happen, a
 so once. **Where the record carries no context use, the report says once that it is unread.**
 
 **Over the clear point, asked for a clear, or with a clear item standing, read
-`context-clear.md`.**
+`context-clear.md`** (it applies `references/field-feedback.md`).
 
 **After a restart** where this session's id is not the ledger's, first send the new id to
 every run the ledger records, bar a stale one (*Rules*), and record it, before the sweep.
