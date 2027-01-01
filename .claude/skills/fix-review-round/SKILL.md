@@ -43,7 +43,9 @@ who had been handed that citation three times and never opened it.
   found to verify less than its name: assertions pinning a sentence, a
   duplicate-rule check that passed on a paraphrase, a cross-reference checker
   that confirmed a heading existed while its rule had been gutted from under it
-  (`README.md`, *Checks*). What earns CI here reads a token, not prose.
+  (`README.md`, *Checks*). What earns CI here reads a token, not prose:
+  `check_protected_rules.py` checks that a protected rule's home and evals
+  exist, and says nothing about what they say.
 - **Check a rule change as `CLAUDE.md`, *How a rule change is checked*, says**,
   rather than looking for a check that will confirm it: with the prose checks
   gone, a fresh read and the evals are the only signal there is.
@@ -51,5 +53,3 @@ who had been handed that citation three times and never opened it.
   a command leaves behind — **run it**. Reasoning about mechanics is how such a
   defect gets in, and one recipe here took three rounds because each corrected
   version was reasoned about rather than executed.
-- Check merged-ness by PR state, not by ancestry. This repository squash-merges,
-  and `git merge-base --is-ancestor` called 41 branches live when 6 were.

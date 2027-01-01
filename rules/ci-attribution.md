@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *CI attribution*: whether a red check on a PR is that PR's failure, and what confirms that it is not.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/ci-attribution.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/ci-attribution.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/ci-attribution.md`, never a bundled copy.
 
 It binds both the layer that supervises a PR and decides whether to dispatch a repair, and the repair pass that decides whether to change code. What each then does with the answer — dispatch, repair, report, restack — is that skill's own.
 

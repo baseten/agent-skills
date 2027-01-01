@@ -4,12 +4,7 @@ This is the rule other skills mean when they cite *Linear mechanics*: how a writ
 or a read from, Linear through its API or MCP actually behaves, where that differs from what the
 tool's parameters suggest.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/linear-mechanics.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/linear-mechanics.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/linear-mechanics.md`, never a bundled copy.
 
 ## Markdown, not HTML
 

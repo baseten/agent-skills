@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *repair rounds*: which model a repair round is dispatched on, how an escalated round meets the repair-cycle caps, where the remaining budget is read from, and why the finding budget is a counter of its own.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/repair-rounds.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/repair-rounds.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/repair-rounds.md`, never a bundled copy.
 
 It binds the layer that dispatches a `repair-pr` pass and counts its cycles. Which budget keys that layer reads, and their built-in defaults, each reading skill states itself.
 

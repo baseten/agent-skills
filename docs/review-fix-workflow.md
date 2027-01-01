@@ -1,8 +1,9 @@
 # Resolving review rounds on a prose contract
 
 How to settle automated review (Codex, or any diff-scoped reviewer) on this repository in
-fewer rounds. `CLAUDE.md` carries the binding rules; this document is the reasoning and the
-checklist behind them. `CLAUDE.md`, *Protected rules*, lists what no fix may weaken.
+fewer rounds. `CLAUDE.md` carries the binding rules, the classification and the sweep
+checklist among them; this document is the reasoning and the incidents behind them.
+`CLAUDE.md`, *Protected rules*, lists what no fix may weaken.
 
 ## The problem this addresses
 
@@ -87,9 +88,8 @@ is how the scopes come apart, which is what this document is about.
    narrower one on its first draft, review caught it, and the replacement wording was
    caught twice more for stating the boundary again in other words. Three rounds on one
    paragraph is the argument for looking it up.
-2. **Inbound cross-references** — `check_skills.py` proves a pointer *resolves*; nothing
-   proves it is still *accurate*. A reference surviving a rule change while describing the
-   old rule is a passing check over a false statement.
+2. **Inbound cross-references** — nothing proves a pointer is still *accurate*. A reference
+   surviving a rule change while describing the old rule reads as true and is not.
 3. **Negations** — the expensive class. They sit sections away from the change, read as
    reassurances rather than rules, and nothing links them to the limitation they assume
    away. Mechanism 3 above is exactly this.
@@ -104,6 +104,15 @@ is how the scopes come apart, which is what this document is about.
 once cannot disagree with itself — reconciling two copies leaves both, so it buys agreement
 today and the next round's finding tomorrow. The repository already settled this for one of
 its own rules: `skills/swarm/NOTES.md`, *Releasing a worker*, "Why the releasable test is stated once."
+
+**Which restatements are legitimate.** A rule needed at two decision points is not a
+summary. `swarm`'s *Releasing a worker* carries a pointer to the exception beside its "Two
+things are never archived" paragraph, because the absolute is read there on its own
+(`skills/swarm/NOTES.md`, *Remote worker session arguments*).
+
+**Why the sweep is not widening.** A repair pass is told to make only the corrections it was
+given. That forbids picking up a second finding. Making the other documents agree is
+finishing the first one, since complete, for a prose contract, means nothing contradicts it.
 
 **Why a recurring shape earns a guard.** A mechanical assertion or an eval scenario is the
 only tier that binds without being read, so it is the one thing a later round cannot skip
@@ -145,6 +154,36 @@ reads as preference rather than as a settled argument.
 must not decide whether a run may merge." Budgets live in
 `.claude/agent-policy.json` and their values are stated there only. `CLAUDE.md`
 naming a budget number would be mechanism 2 applied to this very workflow.
+
+## Why merged is read from the PR, never from ancestry
+
+This repository squash-merges, so a merged branch's commits are not ancestors of `main`.
+`git merge-base --is-ancestor` once called 41 branches live when 6 were.
+
+## Why a pushed branch gets a draft PR at once
+
+Two sessions once wrote the same PR-description rules here in the same week, in different
+homes, because one of them had twenty-one files on a pushed branch with no PR. Neither could
+see the other, and a third party found the collision while reading a CI event. The two edits
+auto-merged clean, since they touched the same file in non-overlapping hunks, so the
+repository would have stated one rule twice with nothing flagging it.
+
+## Why an eval needs both arms
+
+A reader given only the new text returns a clean sweep, which is the flattering direction
+this fails in and teaches nothing. A reader that has seen `expected_output` or the
+assertions is grading its own answer. A baseline committed to the tree would be a second
+contract to maintain, which is why both arms come from git.
+
+## Why the protected rules' evals are in a file
+
+They were bare ids in `CLAUDE.md`, over 430 words that every session loaded and only a
+reviewer choosing scenarios read, and nothing noticed an id or a home that no longer
+existed. `scripts/protected_rules.json` keeps rule 8's ids by condition, as the list did.
+`check_protected_rules.py` compares names: a home whose heading stands while its rule is
+gone passes it, as it passed the removed cross-reference check (`README.md`, *Checks*). The
+homes are in both places because an editor needs them in the list and the script needs them
+beside the ids, so the check fails when the two differ.
 
 ## Why one fresh read, and what it does not replace
 

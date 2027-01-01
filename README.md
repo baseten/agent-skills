@@ -379,7 +379,7 @@ classify a review round's findings, the consequence sweep, and when a change
 owes a guard. Read them there. A summary here is exactly where a condition gets
 dropped. `AGENTS.md` points at the same file.
 
-[`docs/review-fix-workflow.md`](docs/review-fix-workflow.md) is the long form,
+[`docs/review-fix-workflow.md`](docs/review-fix-workflow.md) is the reasoning,
 with the evidence from this repository's history, and
 [`docs/invariant-12-gate-audit.md`](docs/invariant-12-gate-audit.md) is the
 worked example of walking a whole axis at once. Running these skills against
@@ -395,6 +395,8 @@ locally:
 ```bash
 bash scripts/refresh_shared_rules.sh                  # generate references/ first; they are not committed
 python3 scripts/check_skills.py
+python3 scripts/check_protected_rules.py             # every protected rule's home and pinning eval exists
+python3 scripts/test_check_protected_rules.py        # and each of its guards can actually fail
 python3 scripts/check_shared_rules.py                # bundled rules match rules/, and no skill cites one it lacks
 python3 scripts/test_shared_rules.py                  # and each of those guards can actually fail
 python3 scripts/check_no_machine_paths.py             # no skill depends on one machine's filesystem
@@ -424,6 +426,14 @@ skill's scenarios posted as a comment, and somebody willing to pay for it.
 disagrees with its directory, an `evals.json` that no longer parses, has
 duplicate ids or names a companion that isn't a skill, and
 `schemas/agent-policy.schema.json` drifting from the skills that read its keys.
+
+`check_protected_rules.py` reads `scripts/protected_rules.json`, which lists each
+of `CLAUDE.md`'s protected rules with its homes and the evals that pin it. It
+fails on a home whose file or heading is gone, on an eval id that doesn't exist,
+and where that file and `CLAUDE.md` name different homes. It checks names, not
+what a home says, and claims no more: a home gutted under its heading passes, as
+happened with the removed check below. `--touched origin/main` prints the ids for the homes a change
+touches.
 
 `check_word_budgets.py` holds each contract to a word budget in
 `scripts/word_budgets.json`: every `SKILL.md`, every contract file beside one
@@ -512,7 +522,7 @@ what they load, each on Haiku and asked for one word:
 | only Read, without `CLAUDE.md` | 3,929 |
 
 So MCP tools were about 69% of the start cost there, the Skill tool 9% and this
-repository's `CLAUDE.md`, about 11,500 tokens, another 9%. The shares move with
+repository's `CLAUDE.md`, then about 11,500 tokens, another 9%. The shares move with
 the account's connectors. `skills/swarm/SKILL.md`, *Runtime*, says how a
 worker's load is limited. What one connector costs went unmeasured: that cloud
 session named the connectors' tools by an id rather than the product, so an
@@ -564,6 +574,10 @@ of the next, it does to both.
 `prepare --ids` narrows a round to the named scenarios. It is how a review runs
 only the scenarios a change can move rather than the whole corpus (`review-skill`,
 *Which scenarios to run*).
+
+**Writing a scenario.** An expected answer states what it requires and never
+restates what it rejects. An assertion that grades something the contract
+doesn't say means the contract is short, not the eval.
 
 `score` reports each arm's pass rate, then the disagreements, which are the only
 part that carries information. An ungraded scenario is marked ungraded, never

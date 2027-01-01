@@ -4,10 +4,7 @@ This is the rule other skills mean when they cite *field feedback*: how a
 long-running run reports what in its own contract did not work, so the next
 version can fix it.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/field-feedback.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/field-feedback.md`. Edit the source, never a copy.
+Shared rule. Edit `rules/field-feedback.md`, never a bundled copy.
 
 ## When
 

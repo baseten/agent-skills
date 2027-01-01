@@ -4,10 +4,7 @@ This is the rule other skills mean when they cite *Node and pnpm upgrades*: how 
 move a project to a new Node or pnpm version, and its Claude Code cloud
 environment with it.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/node-and-pnpm-upgrades.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. Edit the source, never a copy. The reasoning is
-in `rules/node-and-pnpm-upgrades-notes.md`.
+Shared rule. Edit `rules/node-and-pnpm-upgrades.md`, never a bundled copy. The reasoning is in `rules/node-and-pnpm-upgrades-notes.md`.
 
 ## 1. Pick the targets from the source, never from memory
 

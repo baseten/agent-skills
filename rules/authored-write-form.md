@@ -1,6 +1,8 @@
 # Authored write form
 
-This is the rule other skills mean when they cite *authored write form*. It is a shared rule, not a skill: held once at `rules/authored-write-form.md` and copied into each applying skill's `references/authored-write-form.md` by `scripts/refresh_shared_rules.sh`. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+This is the rule other skills mean when they cite *authored write form*.
+
+Shared rule. Edit `rules/authored-write-form.md`, never a bundled copy.
 
 The *posting identity* shared rule decides which **author** a write carries; this decides **what the write looks like** once it is authored — identity is a fact about the credential, form a fact about the text. It covers every authored forge/tracker write made on the run's behalf — PR bodies, commit and merge messages, timeline comments, review replies, recorded rulings — and each worker's report, whichever skill or worker performs it. **This file is the rule's only statement; the skills that write defer here rather than restating it.** One rule: keep it short.
 

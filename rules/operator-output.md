@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *operator output*: what an orchestration run, or a planner, writes to the owner in its own chat.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/operator-output.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/operator-output.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/operator-output.md`, never a bundled copy.
 
 It governs the chat only. A forge or tracker write — a ledger kept as a forge issue included, its SHAs too — follows the *authored write form* shared rule; a message to another session follows its own form (the *conductor exchange* shared rule, *Reports*).
 

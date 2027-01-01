@@ -70,8 +70,9 @@ sections the change never touched. The default set is:
 
 - the scenarios that pin the sections the change touches;
 - the scenarios the change adds or rewrites;
-- where the change edits a protected rule's text, the pinning evals `CLAUDE.md`,
-  *Protected rules*, lists for that rule, in round 1 — **only on the owner's
+- where the change edits a protected rule's text (`CLAUDE.md`, *Protected
+  rules*), every pinning eval `scripts/protected_rules.json` lists for that
+  rule, in round 1 — **only on the owner's
   word**: the owner invoked this review themselves, or the caller's brief asks
   for that round by name. A dispatch silent on it, from an orchestrator or any
   other caller, is not that ask. Without it, or where the caller says the round
@@ -88,7 +89,7 @@ Pass them to `prepare --ids`, batched with `--batch` and with
 round 1 fix touched.
 
 **Choosing the ids is your judgement, reported, not a script.** No token keys a
-scenario to a section, and matching them by prose is the kind of check
+scenario to a section, bar a protected rule's to its homes, and matching them by prose is the kind of check
 `CLAUDE.md` forbids. Read each scenario's prompt against the changed sections;
 where you cannot tell whether one pins a touched section, run it.
 

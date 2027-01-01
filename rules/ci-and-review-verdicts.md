@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *CI and review verdicts*: what establishes that a PR's CI is green and that its review ran and came back clean, and on which commit either verdict holds.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/ci-and-review-verdicts.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/ci-and-review-verdicts.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/ci-and-review-verdicts.md`, never a bundled copy.
 
 It binds every skill that gates on either verdict or supervises a PR toward one. Which review conventions a PR's routing requires is the *review trigger* shared rule's; what happens when a round is refused, or a trigger never took effect, is that rule's too. This one says how to read the answer.
 

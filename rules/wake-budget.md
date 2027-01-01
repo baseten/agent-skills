@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *wake budget*: what a supervising run arms when it has nothing in flight to wake it, how often a scheduled check-in may fire, what counts as a productive wake, and when the watch stops.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/wake-budget.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/wake-budget.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/wake-budget.md`, never a bundled copy.
 
 It binds the supervising skill that applies it, wherever that skill's run arms a wake — one per run, whatever that wake watches. That party names the durable state its wake compares, and what it does on a wake that found something.
 
@@ -54,7 +49,22 @@ Both, not either — and the check-in is itself bounded. **Only a run at rest ke
 
 ## A conductor's fallback sweep
 
-**A `conductor` coordinating runs that are still active** waits on runs that wake it themselves — a reply or a push arrives as a turn — so its one check-in is a fallback for the silence, and takes this schedule in place of the budget and backoff above: **every `conductor-fallback-minutes` (*The idle window*: default 40), or the idle window less 5 minutes, or 50 minutes, where either is shorter, without backoff; re-armed silently after a sweep that observed a delta; stopped after 3 consecutive unproductive sweeps, reported once — not while a PR is open that a run on an older contract handed to the conductor to watch, which nothing else then watches, until 7 days after that run's first report following the hand-over, the settled watch's limit above, never moved by a later report, the deadline kept in the ledger; at that bound the PR becomes a *Needs you* item and the count binds again; and cancelled when no coordinated run or planner is active and no conditional go is pending.** A later sweep that observes a delta, or an attended invocation, re-arms it at its first step with the count at zero. **A turn taking in only runs' merge reports may pull it forward to 5 minutes out**, so back-to-back merges are swept once (the conductor's own contract, *On every event*): that replaces the check-in, never adds one beside it, never moves one due sooner later, and, where the runtime cannot cancel it, is not done; its firing re-arms on this schedule. Its firing sweeps, reports and shows *Needs you* on the owner's channel, even where nothing changed (the conductor's own contract, *The fallback check-in*), and rules nothing — nobody is there to answer — and acts only on what the owner already recorded — a conditional go — and proposes a context clear only on an owner's channel outside the chat and archives no run, as the conductor's own contract bounds it; it holds no run's PR watch (the *conductor exchange* shared rule, *The watch after settling*). **Its prompt is the liveness guard, the skill to run and the ledger's URL, never state**: the count, the last sweep's start and the comparands are in the ledger, written before each re-arming, or, where it cannot be read or written, in the prompt until it can. Everything else in this rule holds unchanged: what counts as unproductive and as a delta — the conductor names its durable sources, its ledger's runs and their PRs, a new review by a person among them — the reported stop, and its reading as a cost guard rather than a verdict.
+**A `conductor` coordinating runs that are still active** waits on runs that wake it themselves — a reply or a push arrives as a turn — so its one check-in is a fallback for the silence, and takes this schedule in place of the budget and backoff above:
+
+| | |
+|---|---|
+| **interval** | every `conductor-fallback-minutes` (*The idle window*: default 40), or the idle window less 5 minutes, or 50 minutes, where either is shorter, without backoff |
+| **re-armed** | silently after a sweep that observed a delta. Once stopped or cancelled, by a later sweep that observes a delta or an attended invocation, at its first step with the count at zero |
+| **stopped** | after 3 consecutive unproductive sweeps, reported once, bar the PR below |
+| **cancelled** | when no coordinated run or planner is active and no conditional go is pending |
+
+- **The three-sweep stop does not apply while a PR is open that a run on an older contract handed to the conductor to watch**, which nothing else then watches, until 7 days after that run's first report following the hand-over: the settled watch's limit above, never moved by a later report, the deadline kept in the ledger. At that bound the PR becomes a *Needs you* item and the count binds again.
+- **A turn taking in only runs' merge reports may pull it forward to 5 minutes out**, so back-to-back merges are swept once (the conductor's own contract, *On every event*). That replaces the check-in, never adds one beside it, never moves one due sooner later, and is not done where the runtime cannot cancel it; its firing re-arms on this schedule.
+- **Its firing sweeps, reports and shows *Needs you* on the owner's channel**, even where nothing changed (the conductor's own contract, *The fallback check-in*). It rules nothing, since nobody is there to answer, and acts only on what the owner already recorded, a conditional go. It proposes a context clear only on an owner's channel outside the chat, and archives no run, as the conductor's own contract bounds it.
+- **It holds no run's PR watch** (the *conductor exchange* shared rule, *The watch after settling*).
+- **Its prompt is the liveness guard, the skill to run and the ledger's URL, never state.** The count, the last sweep's start and the comparands are in the ledger, written before each re-arming, or, where it cannot be read or written, in the prompt until it can.
+
+Everything else in this rule holds unchanged: what counts as unproductive and as a delta — the conductor names its durable sources, its ledger's runs and their PRs, a new review by a person among them — the reported stop, and its reading as a cost guard rather than a verdict.
 
 ## The idle window
 
