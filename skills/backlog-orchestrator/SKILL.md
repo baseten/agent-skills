@@ -649,6 +649,7 @@ Before dispatch:
 - **The PR's merge grant**, where one resolves for it (Mandatory validation preflight), so its `create-pr` opens it ready. **Where the base's docs hold PRs of this kind in draft, a held-draft preference instead.**
 - **`charter`**, without which `create-pr` records no charter and the chartered-scope check is unavailable (*PR promotion and central supervision*).
 - **The shared-file hotspot rule** — `implement-issue-core`, step 4: the rule, not a paraphrase.
+- **The owner-step rule** — a worker only records the step in its report (`settle.md`).
 - **How a worker settles a checkout against an API response**: each is as old as its last fetch or its request, so where they disagree about something it is about to act on, it re-reads the forge at that moment and refreshes the checkout to match (*Every read is a snapshot*).
 - **The environment hypothesis** — `references/final-checks.md`, *After an environment failure*: a worker inherits nothing of what the repository knows about a service that dies mid-session.
 - **The outbound claim check** (`references/establish-do-not-assume.md`, *You are about to assert it*), about the codebase and about the state of what the worker touched — *pushed* and *resolved* above all.

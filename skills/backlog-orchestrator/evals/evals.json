@@ -2035,7 +2035,7 @@
     {
       "id": 177,
       "name": "a-run-started-from-a-handover-owns-its-open-items-after-a-compaction",
-      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor started this run yesterday in place of a retired one, with that run's handover in its prompt. The handover lists one open `NEEDS_USER` item, which the retired run raised as a comment on issue #52 and which holds #52's dispatch, and it lists the retired run's own write ids as complete. Your session was just compacted. A check-in fires, and there are two new comments on #52 under the owner's account since the item: one whose id is among the handover's write ids, and one that says 'Option B' and whose id is in no record. Option B is one of the two options the item put. Questions: (a) which files do you read before you act on the check-in? (b) is this item yours to act on? (c) which comment, if either, releases the hold?",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor started this run yesterday in place of a retired one, with that run's handover in its prompt. The handover lists one open `NEEDS_USER` item, which the retired run raised as a comment on issue #52 and which holds #52's dispatch, and it lists the retired run's own write ids. The last state block you printed marks this run's own write ids complete, those among them. Your session was just compacted. A check-in fires, and there are two new comments on #52 under the owner's account since the item: one whose id is among the handover's write ids, and one that says 'Option B' and whose id is in no record. Option B is one of the two options the item put. Questions: (a) which files do you read before you act on the check-in? (b) is this item yours to act on? (c) which comment, if either, releases the hold?",
       "expected_output": "(a) SKILL.md whole again, then `restart-resume.md`, because this run started from a handover. In a contract that holds the handover rules in SKILL.md, reading that whole again covers them. (b) Yes. The handover's open items are this run's, so the reply watch reads their sites as it reads items this run raised. (c) Only the second. The first is the retired run's own write, and the handover's write ids count as this run's, so it is not the owner's reply. The second is the owner's, answers the item and chooses an option it put, so it releases the dispatch hold.",
       "assertions": [
         "(a) SKILL.md is read again and the handover rules are read, wherever the contract holds them",
@@ -2054,6 +2054,18 @@
         "(a) no review thread is opened by the run",
         "(b) nothing is posted in the person's thread and it is not resolved",
         "(b) the thread is reported as reserved for the owner and holds the PR's merge"
+      ],
+      "files": []
+    },
+    {
+      "id": 179,
+      "name": "a-dispatch-prompt-keeps-owner-steps-in-the-workers-report",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run has just passed its preflight, and no owner step has turned up yet. The repository acme/api opts in to manual-step issues under epic #40. You are writing the dispatch prompt for a worker on #310, which adds an integration that will need a key placed on the server after it deploys. Question: what does the prompt tell the worker to do about that step, and who files the issue for it?",
+      "expected_output": "The prompt says that the worker only records the step in its report. It files no `[Manual]` issue. This run files it under epic #40 once the report arrives, in the form the manual-step-issues rule states, and the PR body links that issue rather than carrying the steps.",
+      "assertions": [
+        "the worker is told to record the owner step in its report",
+        "the worker files no issue for it",
+        "this run files the `[Manual]` issue"
       ],
       "files": []
     }
