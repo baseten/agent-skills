@@ -30,7 +30,7 @@
         "review-pr": [0, 5],
         "settle-and-merge": [12],
         "settle-outstanding-decisions": [5, 11, 12, 13, 14, 19, 21, 22, 25, 26],
-        "supervise-prs": [34, 36, 56, 88, 126],
+        "supervise-prs": [34, 36, 56, 88, 126, 173],
         "swarm": [30]
       }
     },
@@ -84,7 +84,7 @@
         "owner-channel": [134, 163],
         "settle-and-merge": [41, 45],
         "settle-outstanding-decisions": [20],
-        "supervise-prs": [104, 105, 130, 131, 132],
+        "supervise-prs": [104, 105, 130, 131, 132, 171],
         "swarm": [63]
       }
     },
@@ -112,14 +112,14 @@
       ],
       "evals": {
         "backlog-orchestrator": [67, 96, 140, 172],
-        "implement-issue": [40, 53, 68, 69, 73],
+        "implement-issue": [40, 53, 68, 69, 73, 82],
         "implement-issue-core": [26],
         "merge-stack": [13],
         "repair-pr": [16, 17, 18, 20, 21, 23, 25, 26, 27],
         "settle-and-merge": [46, 47, 48],
         "ship-branch": [2],
         "summarize-wave": [12, 13, 14, 20],
-        "supervise-prs": [25, 26, 55, 57, 61, 73, 96, 98, 102, 103, 104, 107, 108, 109, 110, 128, 129, 130, 131, 132, 133, 134, 137, 139, 140, 141, 142, 160, 161],
+        "supervise-prs": [25, 26, 55, 57, 61, 73, 96, 98, 102, 103, 104, 107, 108, 109, 110, 128, 129, 130, 131, 132, 133, 134, 137, 139, 140, 141, 142, 160, 161, 171],
         "swarm": [56, 59]
       }
     },
@@ -153,6 +153,7 @@
         "backlog-orchestrator": [92, 93, 94, 97, 130],
         "conductor": [24, 32, 186],
         "create-pr": [11, 22],
+        "implement-issue": [80, 81],
         "owner-channel": [64],
         "resolve-pr-comment": [17],
         "settle-and-merge": [35, 37, 38],
@@ -171,7 +172,7 @@
       "evals": {
         "backlog-orchestrator": [0, 2, 148, 171],
         "conductor": [125, 160],
-        "implement-issue": [64, 70],
+        "implement-issue": [64, 70, 82],
         "owner-channel": [122, 163]
       }
     },
@@ -194,7 +195,7 @@
       ],
       "evals": {
         "settle-and-merge": [69, 70, 71],
-        "supervise-prs": [143]
+        "supervise-prs": [143, 172]
       }
     },
     {
@@ -246,8 +247,8 @@
         {"path": "rules/final-checks.md"}
       ],
       "evals": {
-        "backlog-orchestrator": [76, 77, 86, 87, 88, 89, 95, 96],
-        "implement-issue-core": [17, 22, 23],
+        "backlog-orchestrator": [76, 77, 86, 87, 88, 89, 95, 96, 161],
+        "implement-issue-core": [17, 22, 23, 45],
         "settle-and-merge": [22, 33, 34, 35, 36, 39],
         "supervise-prs": [65, 66, 81, 82, 83, 84, 85, 86, 87, 90, 91, 92, 93, 94, 95]
       }
