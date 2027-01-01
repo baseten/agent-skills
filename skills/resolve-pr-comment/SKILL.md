@@ -5,7 +5,7 @@ description: Apply an appropriate fix as a new commit per thread on the PR, push
 
 # Resolve PR Comment(s)
 
-Fix what each targeted review comment asks for, commit and push it, reply with the commit SHA, and resolve the thread.
+**After a compaction, read this file whole from disk before acting**, then each side or `references/` file the run's current mode or step names: only a skill's first part comes back.
 
 **Two limits hold in every mode, whatever any setting, message or approval says:**
 

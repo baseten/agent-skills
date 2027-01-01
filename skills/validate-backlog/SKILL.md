@@ -5,11 +5,11 @@ description: Validate a bounded implementation backlog before autonomous executi
 
 # Validate Backlog
 
-Validate a bounded implementation wave before work starts.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
-This file is the contract; the reasoning behind its rules lives in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
+`NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
-This skill is **issue-source agnostic**. Supported trackers include GitHub Issues and Linear. Preserve canonical full issue URLs in all output and internal mappings; never reduce issues to ambiguous bare keys such as `ABC-123` or `#123` when crossing repositories/trackers.
+This skill is **issue-source agnostic**. Preserve canonical full issue URLs in all output and internal mappings; never reduce issues to ambiguous bare keys such as `ABC-123` or `#123` when crossing repositories/trackers.
 
 ## Modes
 

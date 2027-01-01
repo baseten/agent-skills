@@ -2,6 +2,10 @@
 
 Companion to `SKILL.md`. That file is the contract; this one holds the reasoning, incident history, and answers to "why not the obvious other reading?" — organized by the contract's section names. Read a section's note before changing its rules, or when applying them to a case the contract doesn't obviously cover. Nothing here overrides the contract.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Nothing was cut here to make room for it.
+
 ## Invoked as a primitive, or not at all
 
 **The incident (owner's audit, 2026-11-05).** A conductor dispatched a cloud session with `/implement-issue <issue URL>`. The only skill that session ever loaded was this one: `implement-issue` was not installed where it ran — a cloud session has the skills enabled on the account, nothing more — and the closest name stood in for it. It implemented and opened the PR as this contract says, then did what nothing here asks: it subscribed to the PR's activity. The platform's first wake carried its "you own this PR" posture — answer reviewers, resolve addressed threads, do a reviewer's small asks, re-request the reviewer — and with no supervising skill loaded the session read that as its principal's instruction. It replied in a colleague's threads, implemented two product-call questions as "small asks", re-requested the reviewer and edited the PR body, none of it approved. Every rule that would have stopped it — the held replies, the reviewer ban, the body-edit table, the posture override — lives in the skills that were never loaded.

@@ -5,6 +5,8 @@ description: Take a set of dependency upgrades, triage each against its changelo
 
 # npm Dependency Upgrade Orchestrator
 
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+
 ## Task
 
 **First, `references/run-start.md`**: hand off to an installed skill that extends this one where that rule says to, then open this run's first output with the version line.
@@ -13,11 +15,11 @@ Upgrade this set: $ARGUMENTS
 
 **Node and pnpm are never dispatched as dependency bumps**: Node, `@types/node` and pnpm are taken out of the set and moved as `references/node-and-pnpm-upgrades.md` says. Its repository changes are a task like any other; its cloud-environment rollout (§5) needs a session on that environment and the owner's approval, so it is reported to the owner as their step, never done by a worker.
 
-This file is the contract; the reasoning behind its rules lives in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
+`NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
 Derive the set where none is supplied — the package manager's outdated report, a scheduled dependency report, or the open automated-bump queue.
 
-**An automated bump PR for a candidate is never work already in flight — it is the work.** Mark it **adopted** and carry it by URL through triage into dispatch: the upgrade continues on it — branch from its head, or supersede it and close it with a reference — and its diff is an input rather than a competing attempt. **Where the candidate came from does not enter into this.** Deriving the set from the open bump queue makes the point unmissable, since there every candidate arrives already open as a PR and the viability item would empty the batch it just produced — but a candidate derived from the outdated report whose triage then finds a bot PR is the same case, and dropping that one is the same defect committed quietly. What removes a candidate is somebody else's attempt at the same upgrade — a colleague's branch, another run's PR — which is a duplicate (see Triage each candidate).
+**An automated bump PR for a candidate is never work already in flight — it is the work.** Mark it **adopted** and carry it by URL through triage into dispatch: the upgrade continues on it — branch from its head, or supersede it and close it with a reference — and its diff is an input rather than a competing attempt. **Where the candidate came from does not enter into this.** Deriving the set from the open bump queue makes the point unmissable, since there every candidate arrives already open as a PR and the viability item would empty the batch it just produced — but a candidate derived from the outdated report whose triage then finds a bot PR is the same case. What removes a candidate is somebody else's attempt at the same upgrade — a colleague's branch, another run's PR — which is a duplicate (see Triage each candidate).
 
 **Triage is yours; implementation is delegated.** The research pass determines model selection, batching and viability, so it cannot be performed by the agents whose scope it defines.
 

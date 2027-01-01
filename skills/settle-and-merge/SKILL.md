@@ -5,15 +5,15 @@ description: Run the settle sequence over a finished set of PRs — summarize-wa
 
 # Settle and Merge
 
-Close out a finished run over a set of PRs: summarize it, put its outstanding decisions to the owner, rank it, and merge what the gate passes.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
-This file is the contract; the reasoning and incident history behind its rules live in `NOTES.md` beside it, keyed by section. NOTES explains; it never overrides.
+`NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
-**The caller decides when; this skill decides what settling does.** It takes its inputs from whichever skill invokes it — today `backlog-orchestrator` over a wave and `implement-issue` over one PR — and the sequence is the same for every caller. No caller owns a copy of it.
+**The caller decides when; this skill decides what settling does**, the same for every caller.
 
 ## Inputs
 
-**Everything that differs between callers arrives as an input; this skill never reads its caller's contract to find out what to do.** "Wave" below means the set of PRs the caller passes. A one-issue run is a wave of one, and every wave-phrased clause reads for that one PR. Each caller states in its own text what it passes for each input, as a value or a result — never a pointer this skill would have to follow into the caller's text. **An input the caller did not pass takes the default in the last column** — never a value inferred from which skill the caller is.
+**Everything that differs between callers arrives as an input, a value or a result and never a pointer into the caller's text; this skill never reads its caller's contract to find out what to do.** "Wave" below means the set of PRs the caller passes. A one-issue run is a wave of one, and every wave-phrased clause reads for that one PR. **An input the caller did not pass takes the default in the last column** — never a value inferred from which skill the caller is.
 
 | input | what the caller passes | where it is absent |
 | --- | --- | --- |

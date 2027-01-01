@@ -4,6 +4,10 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 Derived from orchestrating thirteen major-version upgrades in a single repository. The rules below encode what that run got wrong as much as what it got right.
 
+## The opening line
+
+**Why the file is read again after a compaction (#353, 2026-12-31):** only about the first 5,000 tokens of a skill come back, and this one is longer. `skills/supervise-prs/NOTES.md`, *The opening line and the section order*, has the reasoning and how the size was counted. Room for it came from a shorter pointer to this file and a closing remark on why dropping a bot's PR is a defect, whose rule stands beside it.
+
 ## Why triage cannot be delegated
 
 Triage produces three outputs the dispatch depends on: which candidates are viable, which are coupled, and which model each warrants. An agent cannot determine its own model assignment, and coupling is a property of the *set* rather than of any member — an agent scoped to one package cannot see that another must move with it.
