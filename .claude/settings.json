@@ -1,4 +1,10 @@
 {
+  "allowedMcpServers": [
+    { "serverName": "claude-artifacts" },
+    { "serverName": "claude-code-remote" },
+    { "serverName": "Claude_Code_Remote" },
+    { "serverName": "github" }
+  ],
   "autoCompactWindow": 400000,
   "permissions": {
     "allow": [
@@ -136,8 +142,7 @@
       "Bash(git push --force)",
       "Bash(git push --mirror*)",
       "Bash(git push -f*)",
-      "Bash(git reset --hard*)",
-      "mcp__*-*-*-*-*__*"
+      "Bash(git reset --hard*)"
     ]
   }
 }
