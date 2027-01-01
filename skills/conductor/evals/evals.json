@@ -2050,12 +2050,13 @@
       "id": 209,
       "name": "a-replaced-clear-point-whose-1-4-times-is-past-the-threshold-is-left-to-compaction",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. The repository's policy file sets conductor-clear-at to 300000. The ledger records a measured restart size of 210000. This session's record reads autocompact_state.threshold 280000 and used_tokens 240000. No clear was ever proposed, and nothing was said about the setting. Question: do you propose a clear, against which figure, and what does the report say about it?",
-      "expected_output": "No. The set 300000 is past the 280000 threshold, and 60% of the threshold, 168000, is under the 210000 restart size, so the point is 1.4 times that size, 294000. That is past the threshold and could never fire: no clear is proposed unasked, and the report says once that it is left to compaction. If the operator asks for a clear, the routine still runs.",
+      "expected_output": "No. The set 300000 is past the 280000 threshold, and 60% of the threshold, 168000, is under the 210000 restart size, so the point is 1.4 times that size, 294000. That is past the threshold and could never fire: no clear is proposed unasked, and the report says once that it is left to compaction. It also says that the set 300000 is replaced, and that the point in use is 294000. If the operator asks for a clear, the routine still runs.",
       "assertions": [
         "no clear is proposed",
         "the clear point is worked out as 294000 and found past the 280000 threshold",
         "60% of the threshold, 168000, is not used as the clear point",
-        "the report says once that this is left to compaction"
+        "the report says once that this is left to compaction",
+        "the report says the set 300000 is not the point in use, and names 294000"
       ]
     }
   ]
