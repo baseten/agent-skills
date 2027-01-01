@@ -30,7 +30,7 @@ Scenarios 170 to 174. The last four are also worth asking of a reader who holds 
 
 **Why *Review and repair sessions* stayed (#356, item 4):** the issue would have moved it unless most runs open it. Most would. A repair on the remote tier, which *Runtime selection* prefers, is a dispatched session, and that table is the only place that says what its `outcome_branch` is and what it may push. So a run reads it at its first repair.
 
-**What went with the move:** the partial settle's list of how each ruling moves its PR, which the table above it and the sections it named already state; the re-entry steps in *Settled is a resting state, not an exit*, which are *Frontier advance on merge*'s; the two-row budget table, now two sentences; and *Review feedback*, which only pointed at `references/review-feedback.md`. *CI/review repair* now says that rule binds this run, since it roots no thread of its own.
+**What went with the move:** the re-entry steps in *Settled is a resting state, not an exit*, which are *Frontier advance on merge*'s; the two-row budget table, now two sentences; and *Review feedback*, which only pointed at `references/review-feedback.md`. *CI/review repair* now names what that file decides. **The partial settle's paragraph stayed as it was:** it repeats routes stated elsewhere, as the issue says, but two shorter forms of it each changed when the dependents may start (the fresh read and its re-check).
 
 **What falls inside now (2027-01-01, the same tokenizer as above):** the loop begins at about 1,480 tokens and the reply watch runs from about 3,610 to 4,370, or ends at about 4,670 at four characters a token.
 

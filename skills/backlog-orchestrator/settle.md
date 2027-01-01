@@ -1,6 +1,6 @@
 # backlog-orchestrator — the settle steps
 
-Part of `backlog-orchestrator`'s contract, read at every settle, a partial one included, and before this run records, files or reports an owner step. `SKILL.md` points here wherever a settle or an owner step comes up; its *Settled wave* holds the settled predicate and step 8, which follows these. A section named here without a file is `SKILL.md`'s, unless it is below. The reasoning is in `NOTES.md`, under *Settled wave* and *Owner steps are recorded, filed where the repository opts in*.
+Part of `backlog-orchestrator`'s contract, read at every settle, a partial one included, and before this run records, files or reports an owner step. `SKILL.md` points here for both; its *Settled wave* holds the settled predicate and step 8, which follows these. A section named here without a file is `SKILL.md`'s, unless it is below. The reasoning is in `NOTES.md`, under *Settled wave* and *Owner steps are recorded, filed where the repository opts in*.
 
 ## Steps 1 to 7
 
