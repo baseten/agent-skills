@@ -132,5 +132,5 @@ dispatch go (a stale run's retire-and-redispatch answer is one): the same issue
 set, budgets and frontier order, its drift notes carried, its first prompt seeded from
 the recorded one. **A single-issue run per open PR is offered only for a PR that needs
 work before that run would reach it**, such as a conflicted branch, each on its own go,
-and the new run's prompt names each such PR as owned by that run (`backlog-orchestrator`, *Started from a
-handover*).
+and the new run's prompt names each such PR as owned by that run (`backlog-orchestrator/restart-resume.md`,
+*Started from a handover*).

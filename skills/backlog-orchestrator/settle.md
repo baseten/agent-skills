@@ -1,3 +1,9 @@
+# backlog-orchestrator — the settle steps
+
+Part of `backlog-orchestrator`'s contract, read at every settle, a partial one included, and before this run records, files or reports an owner step. `SKILL.md` points here wherever a settle or an owner step comes up; its *Settled wave* holds the settled predicate and step 8, which follows these. A section named here without a file is `SKILL.md`'s, unless it is below. The reasoning is in `NOTES.md`, under *Settled wave* and *Owner steps are recorded, filed where the repository opts in*.
+
+## Steps 1 to 7
+
 On reaching settled:
 
 1–7. run `settle-and-merge`, *The settle sequence*, over this run's PR set, passing every input its *Inputs* names, as that table describes each. This run's values, where the table leaves them to the caller:
@@ -18,7 +24,7 @@ On reaching settled:
 
    On a hand-back, *The summary can un-settle the run* and *A settle finding is the third repair shape* govern.
 
-   In the same pass as its step 1, **run step 11's release reconciliation**, so a run never settles holding containers for work already on the remote. Take each merge it reports as a frontier-advancing event (*Frontier advance on merge*), passing the restacks it made to `supervise-prs` as caller pushes, and each refresh owed it returns as that input (`settle-and-merge`, *Merge behavior*).
+   In the same pass as its step 1, **run the supervision loop's step 11, its release reconciliation**, so a run never settles holding containers for work already on the remote. Take each merge it reports as a frontier-advancing event (*Frontier advance on merge*), passing the restacks it made to `supervise-prs` as caller pushes, and each refresh owed it returns as that input (`settle-and-merge`, *Merge behavior*).
 
    Then, **under `ci-mode: integration-branch`, open the integration PR** where `integration-branch.md`, *The integration PR*, says it is due, which un-settles the run; and **post or update the checkpoint comment** (*The checkpoint comment*);
 

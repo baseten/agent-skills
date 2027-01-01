@@ -20,6 +20,22 @@ Companion to `SKILL.md`. That file is the contract; this one holds the reasoning
 
 Scenarios 170 to 174. The last four are also worth asking of a reader who holds only the first 5,000 tokens, which is what a compacted run holds.
 
+## The settle steps' own file, and the handover start
+
+**Why steps 1 to 7 of a settle sit in `settle.md` (#356, 2027-01-01):** every supervision cycle carried them, and a run reads them only when it settles. The text moved word for word. The settled predicate stayed, because each cycle tests it, and so did step 8, because it governs a run that has already settled. The pointer stands in *Settled wave*, after the predicate. Loop step 3 names the file as well, because a compacted run gets that step back and not *Settled wave*. It says "whatever brings on a settle", since a run can settle with no PR `finished` that cycle: the last session archived, the last item raised, or a reply under a conductor (the fresh read). One pointer there also leaves the reply watch, a protected rule's home, as it was.
+
+**Why the owner-step pointer is in loop step 1:** a step can turn up in any worker's report, hours before a settle, and what to do with it moved with the settle steps. It says "or any other source" because a PR body, a ruling and the summary name them too, and "reporting" because a run that files nothing still owes each step in the shared form. *Status requests from a conductor* and the closing report name the file again: both can come with no settle and no worker's report (the fresh read).
+
+**Why *Started from a handover* joined `restart-resume.md`:** such a run reads that file anyway. Its entry is a row in the preflight's table, beside the resume's. The opening line names its section too, since a compacted run still works under the handover's budgets, open items and owned PRs, and the table is outside what it gets back. It names the section and not the file, whose other steps are done once and must not be run again mid-wave (the fresh read).
+
+**Why *Review and repair sessions* stayed (#356, item 4):** the issue would have moved it unless most runs open it. Most would. A repair on the remote tier, which *Runtime selection* prefers, is a dispatched session, and that table is the only place that says what its `outcome_branch` is and what it may push. So a run reads it at its first repair.
+
+**What went with the move:** the partial settle's list of how each ruling moves its PR, which the table above it and the sections it named already state; the re-entry steps in *Settled is a resting state, not an exit*, which are *Frontier advance on merge*'s; the two-row budget table, now two sentences; and *Review feedback*, which only pointed at `references/review-feedback.md`. *CI/review repair* now says that rule binds this run, since it roots no thread of its own.
+
+**What falls inside now (2027-01-01, the same tokenizer as above):** the loop begins at about 1,480 tokens and the reply watch runs from about 3,610 to 4,370, or ends at about 4,670 at four characters a token.
+
+Scenarios 175 to 178. 175 is also worth asking of a reader who holds only the first 5,000 tokens.
+
 ## What the first cut removed (#278) — *Outcomes*, *Settled wave*, *Arming the wait when nothing is in flight*
 
 These three sections, with their subsections, went from 7,638 words to about 4,350 in `SKILL.md`, and about 2,180 are now in `graph-evidence.md`, which a run opens only on entry. The method is `skills/supervise-prs/NOTES.md`, *What the pilot cut removed*. Nothing here was meant to change a verdict. What went, by section:
@@ -501,7 +517,7 @@ The argument for `finding-repair-cycles` being its own counter moved to `rules/r
 
 **Why an availability disagreement never touches a visibility proof (moved in #157):** invalidating a proof and halting slot-filling for a stale base is an expensive answer to a cheap problem.
 
-## Settled wave
+## Settled wave — the predicate and step 8 in `SKILL.md`, steps 1 to 7 and *The summary can un-settle the run* in `settle.md`
 
 **Why *findings* names each unfinished repair pass (#381; `NO_CODE_CHANGE` on a finding added by #378):** `summarize-wave` classes that work a `DECISION`, and a pass that pushed nothing leaves no commit and no spent budget to show it. Unpassed, the red check could read as an `IN_FLIGHT_FIX` and go back to a repair. `implement-issue` has passed it since #255.
 
@@ -519,7 +535,7 @@ The argument for `finding-repair-cycles` being its own counter moved to `rules/r
 
 **Why a stalled round is a `DECISION` item, and its re-trigger ruling moves the PR (round 2 of the pre-merge audit of #200):** `supervise-prs` reports a round stalled after its re-trigger as `finished`, surfaced, with its item posted on the PR; without naming it beside `held: check` the reply watch, which reads only items this run raised, would never look for the owner's answer. A ruling to re-trigger neither changes code nor merges, but it is the one such ruling with something for the run to do, and `supervise-prs` does it from the site — so it is excepted from "the PR stays as it is". **Why the surfaced set's wave-wide reach names an exception (owner's ruling on #200):** the item holds only its own PR, as a body drift does, so the sentence saying an outstanding item holds every PR in the wave would otherwise contradict the gate it cites; the reasoning is `settle-and-merge` NOTES, *The merge gate*. **Why the un-settle table's `DECISION` row names it too (contradiction pass after merging #197 and #198 into #200):** that row surfaces an unruled `DECISION` as a `NEEDS_USER`, and a `NEEDS_USER` holds the whole wave, so a stalled round's item would have regained the wave-wide reach the gate denies it by being renamed — the case the `MERGE_RISK` row already guards for a body drift.
 
-## Owner steps are recorded, filed where the repository opts in
+## Owner steps are recorded, filed where the repository opts in — `settle.md`
 
 **Why (2026-10-31, the owner's addendum to this PR):** owner steps were surfacing in PR bodies, wrap-ups and chat, where nothing tracked them. The owner asked for each to be a `[Manual]` issue under the manual-steps epic, walked with `walk-owner-steps`; the form is the shared rule `rules/manual-step-issues.md` because the conductor files them too. The parent files, not the worker: a worker's report is evidence awaiting classification (*How a worker's report actually reaches you*), and an issue a worker filed from a misread would be read by every dependency reader. A `[Manual]` issue is kept out of scope because its `Blocked by`/`Unblocks` header is real dependency text that brings it into a manifest's graph, and nothing an orchestrator dispatches can perform it. Scenario: `an-owner-step-is-filed-as-a-manual-issue-and-never-dispatched`.
 

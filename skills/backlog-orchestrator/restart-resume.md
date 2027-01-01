@@ -1,6 +1,6 @@
 # backlog-orchestrator — restart and resume
 
-Part of `backlog-orchestrator`'s contract, read when an invocation resumes an earlier run of this orchestration, before the preflight. `SKILL.md` points here from *Mandatory validation preflight* and from *Restart / resume*, beside the classification a restart re-derives, and cites this file from *Default usage safeguards* (resuming an adopted branch; a predecessor's live workers), *Arming the wait when nothing is in flight* and *Stop conditions* (a returned checkpoint), and *How a worker's report actually reaches you* (which records a restart adopts). Its rules assume `SKILL.md` has been read, and `SKILL.md` assumes them on a restart. The reasoning is in `NOTES.md`, under *Restart / resume*.
+Part of `backlog-orchestrator`'s contract, read when an invocation resumes an earlier run of this orchestration, or starts from a retired run's handover, before the preflight. `SKILL.md` points here from *Mandatory validation preflight* and from *Restart / resume*, beside the classification a restart re-derives, and cites this file from *Default usage safeguards* (resuming an adopted branch; a predecessor's live workers), *Arming the wait when nothing is in flight* and *Stop conditions* (a returned checkpoint), and *How a worker's report actually reaches you* (which records a restart adopts). Its rules assume `SKILL.md` has been read, and `SKILL.md` assumes them on a restart. The reasoning is in `NOTES.md`, under *Restart / resume*.
 
 ## The restart sequence
 
@@ -23,10 +23,10 @@ Restart recovery always comes from tracker + GitHub remote state, never from run
 
 ## Started from a handover
 
-**A run a conductor starts in place of a retired one carries that run's handover in its prompt** (`conductor`, `retire.md`) and starts from it as a resume does (`restart-resume.md`), the retired run its predecessor, stopped by its archive, the handover standing in for a last state block wherever it carries the field:
+**A run a conductor starts in place of a retired one carries that run's handover in its prompt** (`conductor`, `retire.md`) and starts from it as a resume does (*The restart sequence*), the retired run its predecessor, stopped by its archive, the handover standing in for a last state block wherever it carries the field:
 
 - **its scope is the handover's issue set**, its dispatch order the handover's frontier order, and each drift note goes into the dispatch prompt of the issue it concerns;
 - **its budgets are the handover's caps, never above what its own preflight resolves, with the higher of the handover's usage and the preflight's counted against them**, so retiring a run refunds no budget;
 - **the handover's open items are this run's**: the reply watch reads their sites as it reads items this run raised, and counts the handover's own write ids as this run's;
 - **an open PR the prompt names as owned by another run is not this run's**: never adopted, its issue never dispatched, and its dependents wait on its merge, read on the forge when the frontier is re-read, as on any unmerged work;
-- the preflight still runs (`restart-resume.md`, step 2): where its read and the handover disagree, its read decides, and the difference is reported.
+- the preflight still runs (step 2): where its read and the handover disagree, its read decides, and the difference is reported.

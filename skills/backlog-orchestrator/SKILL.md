@@ -5,7 +5,7 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 # Backlog Orchestrator
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names, and, where it started from a handover, `restart-resume.md`'s section on that: only a skill's first part comes back.
 
 Execute a prepared implementation wave autonomously.
 
@@ -66,9 +66,9 @@ The main parent thread must remain active while mutating workers run or active P
 
 Each cycle:
 
-1. **consume** worker completions and watching workers' milestones. From each, whatever its outcome, extract its dependency evidence — unmet blockers, source disagreements, **and the resolutions that confirmed your view** — and **merge every posting-identity entry it returned into the run's map** (`references/posting-identity.md`), before releasing the worker, which cannot be asked again;
+1. **consume** worker completions and watching workers' milestones. From each, whatever its outcome, extract its dependency evidence — unmet blockers, source disagreements, **and the resolutions that confirmed your view** — and **merge every posting-identity entry it returned into the run's map** (`references/posting-identity.md`), before releasing the worker, which cannot be asked again. **Before recording, filing or reporting an owner step, from a worker or any other source, read `settle.md`, *Owner steps are recorded, filed where the repository opts in***;
 2. **run `supervise-prs`, *Pass*, over the PRs this run watches itself**, on the delivered PR events, the repair completions step 1 consumed, this cycle's caller pushes and any findings to repair, with the inputs *PR promotion and central supervision* lists. This run makes no supervision read beside it, bar the one check of a milestone against the forge. Its own reads — the tracker reconciliation, the refresh PR, and those `validate-backlog` and the settle skills make, which stay mandatory where mandated, budget or no — follow `references/watch-and-read.md`: only where this cycle has a reason to, in one consolidated pass, a deliberate descent to a lower transport tier recorded as *Transport precedence* requires;
-3. **fold the outcomes** into the per-PR blocks and act on them: `merged` or `closed` is a frontier event (*Frontier advance on merge*); `finished` feeds the settled predicate; `held: check` by the chartered-scope check is a `DECISION` item, and so is a round reported stalled after its re-trigger, at the site `supervise-prs` posted it (`references/review-trigger.md`, *A stalled round*); `needs-user` goes to step 15, whose item is what makes it surfaced (*Settled wave*);
+3. **fold the outcomes** into the per-PR blocks and act on them: `merged` or `closed` is a frontier event (*Frontier advance on merge*); `finished` feeds the settled predicate, and **whatever brings on a settle, read `settle.md` before its first step**; `held: check` by the chartered-scope check is a `DECISION` item, and so is a round reported stalled after its re-trigger, at the site `supervise-prs` posted it (`references/review-trigger.md`, *A stalled round*); `needs-user` goes to step 15, whose item is what makes it surfaced (*Settled wave*);
 4. merge the map `supervise-prs` returned into the run's map, and update this run's budgets;
 5. treat repair workers as this run's workers under `swarm`: their completions arrive at step 1 and go to the next *Pass*;
 6. recompute the READY frontier;
@@ -155,6 +155,7 @@ A `conductor` session, or a planning session, may message this run at any time. 
 
 - the conductor's id, any awaited merges, the requests answered and the pushes sent go in the state block (`schemas/checkpoint-output.md`, its conductor row);
 - `references/session-messages.md` says what this run sends its workers and its conductor, and what it leaves unsent; workers never message the conductor;
+- an owner step in a reply, a push or a handover is written as `settle.md`, *Owner steps are recorded, filed where the repository opts in*, says;
 - a hold is released only by the reply watch (*Arming the wait when nothing is in flight*), and a fold's authorship test is that watch's;
 - **a new epic** is a new run of this skill over the epic's bounded scope, from the validation preflight; **a fold** ends the watch and disarms every wake as *Stop conditions* requires on any return.
 
@@ -279,12 +280,7 @@ The limits and their defaults are the keys under *Policy keys and defaults*; an 
 
 **When the bounded scope exceeds `new-issue-budget`, do not ask which issues to drop.** Start that many in scheduling order — DAG readiness first, then how much downstream work each unblocks — and name the deferred ones in the checkpoint output, for the next invocation to adopt. A different cap comes from the invocation; a `0` there is treated as `references/agent-policy.md`, *Fail-closed handling*, treats one. Work already adopted is not newly started at a restart.
 
-| reached | do |
-|---|---|
-| `new-issue-budget` | stop starting new issues, and keep supervising through to settle |
-| `concurrent-open-prs` | pause dispatch, keep supervising, and resume on the next release (*Frontier advance on merge*, step 5) |
-
-On neither does the run return a checkpoint, unless *Stop conditions* says the runtime cannot stay active. Say in the checkpoint which of the two is holding.
+At `new-issue-budget`, start no new issue; at `concurrent-open-prs`, pause dispatch until the next release (*Frontier advance on merge*, step 5). Either way keep supervising through to settle, and return no checkpoint unless *Stop conditions* says the runtime cannot stay active. Say in the checkpoint which of the two is holding.
 
 **`review-repair-cycles` counts pushed repair passes, not review rounds** (`supervise-prs`, *Budgets*, which says how both numbers are reported in every status line that mentions a repair round). Carry both into the checkpoint, and do not raise the default from a round count.
 
@@ -327,13 +323,9 @@ Each resolves from the repository that owns its object (`references/agent-policy
 | --- | --- | --- |
 | `ci-repair-cycles`, `review-repair-cycles`, `finding-repair-cycles`, `repair-model-escalations`, `branch-update`, `ci-mode` with `integration-branch-prefix` and its alias `minimize-ci-runs`, `review-defer-severity`, `publish-triggers-review`, `auto-merge` | per PR | the PR's repository |
 | `implementation-attempts`, `model-escalations`, `lost-worker-redispatches` | per issue | the issue's repository |
-| `manual-steps` | per owner step | the repository the step concerns |
+| `manual-steps` (`settle.md`) | per owner step | the repository the step concerns |
 | `concurrent-workers`, `concurrent-open-prs`, `new-issue-budget`, `auto-request-settle` | per run | the manifest's repository; an explicit issue set contained in one repository uses that repository; a multi-repo set with no manifest uses the built-ins |
 | `working-hours` | per run | the repository this run was invoked on |
-
-### Review feedback
-
-**Stated in full in `references/review-feedback.md`.** What the run may auto-fix (the kind test), the thread-root test, the rule that the run never roots a review thread and its dispatched-review-session carve-out, the reservation of a `NEEDS_USER` thread for the owner, and which threads are unhandled all live there; `supervise-prs` applies them to this run's PRs, and this skill reports and gates on the reserved threads it returns.
 
 # Settled wave
 
@@ -359,15 +351,17 @@ A run is **settled** when nothing in scope is dispatchable and every open PR is 
 | try again | the PR, through the finding path, or not at all where the finding budget is spent (*A settle finding is the third repair shape*) |
 | *last repair, then stop* | the PR, through its one pass whatever the budget (`supervise-prs`, *Budgets*) |
 
-**Where planned work in scope waits on a surfaced member, the settle is partial, and it is still taken**, early: its purpose is to put the decisions holding that member to the owner at the walkthrough, not to end the run. This is the one definition of a partial settle. Work waits on a member when it is not dispatchable only because of it, directly or through its blockers: a dependent of a surfaced PR, whose blocker is unmerged work, or of a held worker's unfinished issue. The ruling moves the PR — a code-changing one through *The summary can un-settle the run*, a charter hold through the release *PR promotion and central supervision* passes, a merge through *Frontier advance on merge* — and the frontier continues to the dependents in the same invocation. **Where nobody is present to rule**, the reply watch (*Arming the wait when nothing is in flight*) releases dispatch only, so the PR moves at the next attended settle, or under a conductor at the one the owner's reply brings — bar a choice of *last repair, then stop*, passed on at once — or, where the answer is a recorded code-changing ruling at the item's site, through the `IN_FLIGHT_FIX` `summarize-wave` derives from it on the next settle. **Say that the settle is partial**: the settled report and the summary's action point for that PR (`summarize-wave`, *2. Action points*) both name, for each surfaced member, the planned work waiting on it.
+**Where planned work in scope waits on a surfaced member, the settle is partial, and it is still taken**, early: its purpose is to put the decisions holding that member to the owner at the walkthrough, not to end the run. This is the one definition of a partial settle. Work waits on a member when it is not dispatchable only because of it, directly or through its blockers: a dependent of a surfaced PR, whose blocker is unmerged work, or of a held worker's unfinished issue. Once the member moves and *Frontier advance on merge* credits its work, the frontier continues to its dependents in the same invocation. **Where nobody is present to rule**, the reply watch (*Arming the wait when nothing is in flight*) releases dispatch only, so the PR moves at the next attended settle, or under a conductor at the one the owner's reply brings — bar a choice of *last repair, then stop*, passed on at once — or, where the answer is a recorded code-changing ruling at the item's site, through the `IN_FLIGHT_FIX` `summarize-wave` derives from it on the next settle. **Say that the settle is partial**: the settled report and the summary's action point for that PR (`summarize-wave`, *2. Action points*) both name, for each surfaced member, the planned work waiting on it.
+
+**On reaching settled, at every settle, a partial one included, read `settle.md` (beside this file) whole and follow its steps 1 to 7.** It holds what this run passes `settle-and-merge`, what else it does in the same pass, and what each action point does to the settle. Then:
 
 8. stop dispatching work, and stop spending tokens re-deriving the same state, for as long as nothing is dispatchable. A merge is new state, and its reconciliation is not that.
 
 ## Settled is a resting state, not an exit
 
-The run has nothing it can start *right now*; the next move belongs to the owner, or to invariant 12's gate where a repository granted it, and when it is made the run picks the work back up itself. Reaching settled delivers the merge-order ranking and arms the wake (*Arming the wait when nothing is in flight*), or returns an honest restartable checkpoint where neither can be armed; it does not close the invocation.
+The run has nothing it can start *right now*. The next move belongs to the owner, or to invariant 12's gate where a repository granted it, and when it is made the run picks the work back up itself. Reaching settled delivers the merge-order ranking and arms the wake (*Arming the wait when nothing is in flight*, which says what to return where none can be armed); it does not close the invocation.
 
-Supervision then continues for merge/close events and the restack work a merge triggers. A merge that advances the frontier, or a merge or close that frees a slot the cap was holding work behind, re-enters the dispatch loop under *Frontier advance on merge*, within the same run and with no new user prompt, yielding only where this wave left a genuine ask outstanding that bears on the next one, and only for the paths it reaches: recompute readiness, re-run the preflight at the mode the escalation rules select (where a trigger fires, after reading `deep-validation.md`), dispatch into free slots, and settle again when nothing is dispatchable. A wave can do this several times in one invocation.
+Supervision then continues. A merge or close re-enters the dispatch loop where *Frontier advance on merge* says it does, with no new user prompt and yielding only as *When the advance waits for a human* says, and the run settles again when nothing is dispatchable, as many times as that happens in one invocation.
 
 Re-run `plan-merge-order` when merges change the graph enough that the previous ordering is stale, and again when a resumed dispatch produces new PRs that the delivered ranking does not cover.
 
@@ -519,6 +513,7 @@ Before dispatching any **new** implementation worker, invoke `validate-backlog` 
 | entry | file |
 |---|---|
 | this invocation resumes an earlier run of this orchestration — the same manifest re-invoked after an interruption or session exit, or a checkpoint a previous run returned | `restart-resume.md`, before the preflight, its steps in order; its step 2 is this preflight |
+| a conductor started this run in place of a retired one, with that run's handover in its prompt | `restart-resume.md`, before the preflight: *Started from a handover*, then its steps as on a resume |
 | a repository's `ci-mode` resolved `integration-branch` | `integration-branch.md`, before this preflight: it adds conditions the mode needs, one established by pushing, and a missing one holds that repository's dispatch |
 | a repository's `ci-mode` resolved `deferred` or `integration-branch` | `ci-hygiene.md`, at the first preflight, before the first parallel wave: **a gap it finds holds dispatch** into that repository |
 
@@ -594,7 +589,7 @@ Prefer durable evidence in this order:
 
 ## Restart / resume
 
-**A resumed run reads `restart-resume.md` (beside this file) before the preflight and follows its steps in order** — *Mandatory validation preflight* states what counts as resuming. A fresh session must be able to recover from tracker + GitHub remote state alone.
+**A resumed run, or one started from a handover, reads `restart-resume.md` (beside this file) before the preflight and follows its steps in order** — *Mandatory validation preflight* states what counts as resuming. A fresh session must be able to recover from tracker + GitHub remote state alone.
 
 "Latest unclosed ticket" means the earliest remaining unfinished point in established build order, not the numerically newest issue. Parallel groups may have multiple resume-frontier nodes.
 
@@ -733,7 +728,7 @@ review-session ids: per review session, the review id and its inline comment ids
 
 # CI/review repair
 
-`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*): it holds its PR's merge under invariant 12 and never blocks settlement.
+`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. **`references/review-feedback.md` binds every review thread on them**, its test of what may be auto-fixed included: `supervise-prs` applies it, and this run roots no thread, a dispatched review session's review aside (*Review and repair sessions*), and reports and gates on the threads `supervise-prs` returns as reserved for the owner. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*): it holds its PR's merge under invariant 12 and never blocks settlement.
 
 **A producer merge in another repository** (`references/ci-attribution.md`, *A producer merge*), once confirmed, is expected-red pending the refresh PR the repository's tooling opens:
 
@@ -747,7 +742,7 @@ The settled report names the refresh PR as the owner's merge to make, with any r
 
 ## A settle finding is the third repair shape
 
-**On an `IN_FLIGHT_FIX` action point from `summarize-wave`, or a ruling that requires code to change**, neither of which has a failing check or a reviewer's thread behind it, hand it to `supervise-prs` as a finding to repair, verbatim, with the run's map. That is `repair-pr`'s `finding` type, one bounded pass like the others. Where it is a choice of *last repair, then stop*, mark it `last`, with the choice's URL and the id this run observed it by: the write id its walkthrough returned for the ruling, or the reply's comment id (*Budgets* there, which dispatches nothing on a mark without one). Merge the map it returns, then re-test the settled conditions before ranking anything (*The summary can un-settle the run*):
+**On an `IN_FLIGHT_FIX` action point from `summarize-wave`, or a ruling that requires code to change**, neither of which has a failing check or a reviewer's thread behind it, hand it to `supervise-prs` as a finding to repair, verbatim, with the run's map. That is `repair-pr`'s `finding` type, one bounded pass like the others. Where it is a choice of *last repair, then stop*, mark it `last`, with the choice's URL and the id this run observed it by: the write id its walkthrough returned for the ruling, or the reply's comment id (*Budgets* there, which dispatches nothing on a mark without one). Merge the map it returns, then re-test the settled conditions before ranking anything (`settle.md`, *The summary can un-settle the run*):
 
 - a pushed repair un-settles the run as any change does; `NO_CODE_CHANGE` changes nothing on the PR, and on a recorded ruling it is a `DECISION` again while that pass stays unfinished (`supervise-prs`, *Budgets*), with its reason;
 - `needs-user` is surfaced like any other, and **that finding is never handed back again on a later settle**: its `NEEDS_USER` item now carries it, as a `DECISION` for the owner;
@@ -831,4 +826,4 @@ A preflight warning that text names a blocker with no structured edge stays outs
 - **An authored write** (*Authored write form*): it names no check's outcome, links every issue and PR, and names each held reply by its thread link and fix SHA, never its text, the SHA re-checked and, where it no longer matches, replaced by the words that rule gives a forge write (`references/review-feedback.md`, *Held replies*). A recovery ref is named as the handover's item 5 names it, never with what verified it.
 - **Only where the run may write prose on that issue** (`references/authored-write-form.md`, *Issues the run did not create*); permission is never widened for it. Where it may not, it posts none and the state block and the settled report say so; its record is then the conductor's ledger, which its settle, check-in-stop and watch-stop pushes fill with the handover, **one at every settle, quiet or not** (`references/conductor-exchange.md`, *Pushes*).
 
-**Before returning**: reconcile tracker + GitHub remote state, end the watch and disarm every wake (*Stop conditions*), update the checkpoint comment, delete an integration branch that holds nothing (`integration-branch.md`, *The branch*), and emit the closing report, per the same schema, with the run's field feedback or "No field feedback" (`references/field-feedback.md`).
+**Before returning**: reconcile tracker + GitHub remote state, end the watch and disarm every wake (*Stop conditions*), update the checkpoint comment, delete an integration branch that holds nothing (`integration-branch.md`, *The branch*), and emit the closing report, per the same schema, its owner steps as `settle.md` says, with the run's field feedback or "No field feedback" (`references/field-feedback.md`).

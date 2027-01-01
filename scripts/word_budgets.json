@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 18342,
+      "budget": 17106,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -23,15 +23,19 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/integration-branch.md": {
-      "budget": 3730,
+      "budget": 3732,
       "target": 1500
     },
     "skills/backlog-orchestrator/recovery-refs.md": {
-      "budget": 529,
+      "budget": 528,
       "target": 1500
     },
     "skills/backlog-orchestrator/restart-resume.md": {
-      "budget": 1486,
+      "budget": 1711,
+      "target": 1500
+    },
+    "skills/backlog-orchestrator/settle.md": {
+      "budget": 1163,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
