@@ -80,7 +80,7 @@ answer, which is why that case is named.
 
 **Why the final head is defined for each kind of run (#383, the fresh read):** in core the words were literal. Here `supervise-prs` also reads them for an open PR, and `backlog-orchestrator` for an integration-branch checkpoint, and each names its own head, so the bare words read as not covering those runs, or as overriding when they happen.
 
-**Why each outcome names the head it ran at (Oct 2026):** under an integration branch a worker's passes stand as the PR's gate record without being re-run (`supervise-prs`, *Integration-branch CI*, step 3), and a record attaches to a head. A worker that ran the suite, then committed a fix, has passes for a tree that no longer exists; without the SHA the report would read as covering the pushed head.
+**Why each outcome names the head it ran at (Oct 2026):** under an integration branch a worker's passes stand as the PR's gate record without being re-run (`supervise-prs/ci-modes.md`, *Integration-branch CI*, step 3), and a record attaches to a head. A worker that ran the suite, then committed a fix, has passes for a tree that no longer exists; without the SHA the report would read as covering the pushed head.
 
 ## After an environment failure
 

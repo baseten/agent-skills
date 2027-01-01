@@ -223,7 +223,7 @@ The others go by kind:
 | **holds its PR's watch**, whether or not it opened the PR | 2nd, with `supervise-prs`'s inputs after it | 3rd | 1st | 1st |
 
 A **gate worker** is one, on any tier, whose task is a gate run and nothing else
-(`supervise-prs`, *Integration-branch CI*, step 3; a full-tier run,
+(`supervise-prs/ci-modes.md`, *Integration-branch CI*, step 3; a full-tier run,
 `backlog-orchestrator`'s `integration-branch.md`); on tier 2 it is a **gate
 session**.
 

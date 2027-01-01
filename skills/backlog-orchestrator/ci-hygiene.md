@@ -1,6 +1,6 @@
 # backlog-orchestrator — the CI-hygiene preflight
 
-Part of `backlog-orchestrator`'s contract, read at a run's first preflight for each repository whose `ci-mode` resolved `deferred` or `integration-branch` (`supervise-prs`, *Deferred CI*, *Integration-branch CI*), before the first parallel wave. `SKILL.md` points here from *Mandatory validation preflight*. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Mandatory validation preflight*.
+Part of `backlog-orchestrator`'s contract, read at a run's first preflight for each repository whose `ci-mode` resolved `deferred` or `integration-branch` (`supervise-prs/ci-modes.md`, *Deferred CI*, *Integration-branch CI*), before the first parallel wave. `SKILL.md` points here from *Mandatory validation preflight*. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Mandatory validation preflight*.
 
 ## What must be there
 
