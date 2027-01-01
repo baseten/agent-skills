@@ -5,7 +5,7 @@ description: Internal — invoked only by implement-issue, backlog-orchestrator,
 
 # Implement Issue Core
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
 Implement exactly one tracked issue to a durable PR state. A worker primitive — not a backlog scheduler, not a long-lived PR monitor.
 

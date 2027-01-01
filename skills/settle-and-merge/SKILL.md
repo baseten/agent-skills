@@ -5,7 +5,7 @@ description: Run the settle sequence over a finished set of PRs — summarize-wa
 
 # Settle and Merge
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
 `NOTES.md` holds the reasoning by section name; it explains, never overrides.
 

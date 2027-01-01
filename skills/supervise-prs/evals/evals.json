@@ -1806,6 +1806,17 @@
         "(b) the item goes to the owner",
         "(c) the PR is not merged by this skill"
       ]
+    },
+    {
+      "id": 174,
+      "name": "a-base-update-made-outside-a-pass-carries-the-skip-token",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #70's `ci-mode` is `deferred` and has effect in its repository, and its `branch-update` is `merge`. The caller passed a refresh owed for it: the base moved, and updating the branch from it applies cleanly, changing none of the PR's own diff. Every thread is handled and no repair pass is due or in flight, so none can carry the refresh. One bot review round requested on the current head is still pending, well inside its time. Questions: (a) who makes the base update, and how? (b) what, if anything, does the commit it pushes say about CI, and why? (c) does it cost a repair cycle?",
+      "expected_output": "(a) This skill makes it itself, by merging the base into the branch, on the caller's authority in passing the refresh. (b) The commit's message carries the skip token, since under `deferred` every push this workflow makes does: the PR is still waiting on a review round, so its CI run is not due yet. (c) No: a clean base update is a mechanical push and counts no cycle.",
+      "assertions": [
+        "(a) this skill makes the update itself rather than dispatching a repair pass",
+        "(b) the pushed commit carries the skip token",
+        "(c) no cycle is counted"
+      ]
     }
   ]
 }

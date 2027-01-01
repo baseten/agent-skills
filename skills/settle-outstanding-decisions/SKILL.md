@@ -5,7 +5,7 @@ description: Walk the owner through the decisions only they can make — left ou
 
 # Settle Outstanding Decisions
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
 Turn the human-only decisions a run left scattered across its durable state into a sequence of answerable questions, and turn each answer into a ruling recorded where the decision lives.
 

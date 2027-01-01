@@ -5,7 +5,7 @@ description: Supervise a set of open pull requests from adoption until each is i
 
 # Supervise PRs
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
 This skill never merges. `NOTES.md` holds the reasoning by section name; it explains, never overrides.
 
@@ -25,7 +25,7 @@ One pass is one supervision cycle over the tracked set, in this order:
 
 0. adopt every PR in the set not yet tracked (*Adopt*);
 1. take in every repair pass that returned, whatever its outcome: merge its posting-identity entries into the map, never replacing it; add its write ids to the PR's own; record its items (*Review feedback*) and its body-drift flag, which goes to the caller as a prompt for the settle's body reconcile (`settle-and-merge`), never as a precondition; release it through the dispatch mechanism; then apply its outcome (*Adopting a head*);
-2. take in the caller's pushes (*Head moves*) and releases;
+2. take in the caller's pushes and releases, and a head move by neither a pass nor the caller, which *Head moves* handles differently;
 3. read what is due, once, in one consolidated pass, as `references/watch-and-read.md`, *Reading on a change signal* and *Allowances belong to the credential*, decide it, and stamp `last read`. A PR no signal named keeps its state; under a standing refresh owed, `unknown` mergeability is read once more and, still `unknown`, owes no refresh and is reported; one observed merged or closed takes that outcome;
 4. run every `every-pass` head check and apply its disposition;
 5. CI (*CI failure*); review (*Review feedback*; a round read stalled, *Review trigger*); findings (*Finding repairs*); then deferred CI (*Deferred CI*) or the local gate (*Integration-branch CI*), on what those left;
@@ -91,7 +91,7 @@ What a run may auto-fix, the thread-root test, the owner's reservation and what 
 1. group the coherent current review round;
 2. `repair dispatch` is `none` → record the round unhandled and report it; the PR's outcome is `unrepaired`. Otherwise dispatch one `repair-pr` pass with `repair type = review`: its threads, each marked where its root is one of the ids a `caller` round posted; the remaining budget, zero and the PR marked `final` where it is (*Budgets*); the PR's `review-defer-severity` with its source, follow-up site and the follow-ups already filed; the map; and the PR's own write ids with whether they are complete (*Repair dispatch*). Threads whose new content is the invoking user's go in a pass of their own (*Budgets*).
    - **The budget gates repairing, not classifying**: dispatch even where the review budget is spent. What would have been repairable then comes back as **deferred-repair items** under a `NO_CODE_CHANGE` round, never a `needs-user` outcome for the PR (`repair-pr`, *Hard constraints*).
-   - **A base refresh goes in this pass, never a push of its own**, where the PR is `dirty` or has a refresh owed (`repair-pr`, *Inputs*). A refresh owed with no pass to carry it, or one a pass returned unmade, is this skill's, on the caller's authority in passing it: a clean base update, adopted as a mechanical push (*Head moves*); one that would conflict, dispatched as a `repair-pr` `finding` pass with the conflict as its finding (*Finding repairs*). **A standing one is owed only on a `dirty` read**, never merely behind its base;
+   - **A base refresh goes in this pass, never a push of its own**, where the PR is `dirty` or has a refresh owed (`repair-pr`, *Inputs*). A refresh owed with no pass to carry it, or one a pass returned unmade, is this skill's, on the caller's authority in passing it: a clean base update, carrying the skip token where *Deferred CI* or *Integration-branch CI* calls for one, adopted as a mechanical push (*Head moves*); one that would conflict, dispatched as a `repair-pr` `finding` pass with the conflict as its finding (*Finding repairs*). **A standing one is owed only on a `dirty` read**, never merely behind its base;
 3. **record everything the pass returns, verbatim**, which is what stops a thread being re-grouped into a later round until new content arrives on it: every `NEEDS_USER` item — a question item as `resolve-pr-comment`, *What a question item must contain*, requires, a deferred-repair item with the change it asks for and no draft, each with its `html_url` forwarded rather than rebuilt; every no-action thread; every held-reply item with its full text, and every *fix pushed — thread left for you* entry (`references/review-feedback.md`, *Held replies*); and every follow-up filed, with its thread. A thread that returned two items is recorded once per item and is handled only when both are in (`resolve-pr-comment`, *A comment can want both*);
 4. **count the review cycle only where the pass pushed a repair**, and never for the invoking user's own round (*Budgets*). A `NO_CODE_CHANGE` pass consumes no cycle. Count a completed round in `review rounds completed` whenever a round's verdict lands; the answers on one round count once (`references/review-trigger.md`, *A stalled round*).
 

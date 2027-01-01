@@ -5,7 +5,7 @@ description: Upgrade one dependency, or one coupled group of them, across a vers
 
 # Upgrade an npm Dependency
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each `references/` file the current step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each `references/` file the current step names: only a skill's first part comes back.
 
 ## Task
 

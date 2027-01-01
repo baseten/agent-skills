@@ -5,7 +5,7 @@ description: Fan a set of independent tasks out to parallel isolated workers and
 
 # Swarm
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side or `references/` file the run's current mode or step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each side or `references/` file the run's current mode or step names: only a skill's first part comes back.
 
 The caller supplies the tasks and their instructions; this skill decides how they run.
 
