@@ -113,7 +113,7 @@
       "minimum": 50000,
       "maximum": 1000000,
       "default": null,
-      "description": "Tokens of context at which the conductor session proposes a clear to the operator, whatever its window. Absent or null: twice the size the session is measured to restart at, 300000 until that is measured; where that is at or past the session's auto-compact threshold, no clear is proposed unasked. A number set here is used as given, and one at or past the threshold is replaced by 60% of that threshold. Read by: conductor.",
+      "description": "Tokens of context at which the conductor session proposes a clear to the operator, whatever its window. Absent or null: twice the size the session is measured to restart at, 300000 until that is measured; where that is at or past the session's auto-compact threshold, no clear is proposed unasked. A number set here is used as given, and one under about 1.4 times the restart size is reported once. One at or under the restart size gives way to 1.4 times that size, and one at or past the threshold is replaced by 60% of that threshold. Read by: conductor.",
       "x-read-by": [
         "conductor"
       ]

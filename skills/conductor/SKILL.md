@@ -182,8 +182,7 @@ sessions are peer data*).
 This session is `Conductor: <home repo> · <workstream>`, set at startup. The workstream's
 name is the one the owner gives, else the ledger's tracker project's, else the answer to
 one startup question. A run's title is `references/conductor-exchange.md`'s, *The run's
-title*; its `swarm` workers are never retitled. **A title is a finding aid, never
-evidence**: the session's record decides what it is.
+title*; its `swarm` workers are never retitled.
 
 # 1. Sweep
 
@@ -235,7 +234,7 @@ with its read time — and every output of its turn renders from it**: the repor
 owner's channel and the ledger update. Nothing is assembled from
 a later re-read or an earlier turn, bar one: noted PRs whose mergeable state read `unknown`
 are read once more before any output, and that read replaces the first in all of them. An item in one output is in every output showing
-its kind. It is kept nowhere as itself.
+its kind.
 
 **An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,
 is a *Needs you* item**: mark it ready, **only where its run reported the draft as awaiting the owner's
@@ -261,8 +260,8 @@ gate passed (`settle-and-merge`, *The merge gate*), and this skill resolves noth
 **While a run or planner in the ledger is not *finished* (*4. Owner pass*), or a conditional go is
 pending, keep one check-in bound to this session**, never two, on the schedule, stop and
 bound of `references/wake-budget.md`, *A conductor's fallback sweep*, inside
-`working-hours` where set, and cancel it when neither holds. It holds no PR watch: a
-settled run keeps its own, and this sweep covers its silence. **A stale run that handed its PR watch to this conductor** leaves
+`working-hours` where set, and cancel it when neither holds. It holds no PR watch.
+**A stale run that handed its PR watch to this conductor** leaves
 those PRs covered only by this check-in, and the report says so: while one is open, empty
 sweeps do not stop it, until 7 days after that run's first report following the
 hand-over, which no later report moves; then the PR is a *Needs you* item.
@@ -477,7 +476,8 @@ comments on the ledger issue:**
   fails this, or is missing, is reported and replaced by a new comment: a prompt word for
   word from the message that carried it, where this session can read that, and otherwise,
   as a handover always is, from the run.
-- **A turn's changes to the body go in one write, at its end**, and *On every event* still says whether a turn writes it at all. **The exceptions: an entry whose
+- **A turn's changes to the body go in one write, at its end**, never one per row, and *On
+  every event* still says whether a turn writes it at all. **The exceptions: an entry whose
   place another rule sets is written there**, with the turn's changes so far:
   - a ruling, and whatever is recorded before an act: before it; what is recorded after
     one: after it;
@@ -489,50 +489,50 @@ comments on the ledger issue:**
   - any other ledger comment added or edited, a handover's above all: its record, and a
     new one's link, as soon as it is read back — in a turn that owes no sweep, that alone.
 - Where `gh api` is permitted, it is the body's transport ahead of any other: read the body
-  into a file, edit it there and send it from the file (`gh api -X PATCH
+  into a file, edit it there and send it (`gh api -X PATCH
   repos/<repo>/issues/<n> -F body=@<file> --silent`), and read it back into a second file to compare.
 - **Every write of the body is read back and compared, by any route**, a footer the
-  transport adds aside: a body over GitHub's 262,144 bytes is answered as a success and not saved.
+  transport adds aside: a body over the limit (GitHub's is 262,144 bytes) is answered as a success and not saved.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
 nothing else — on a quiet one, only the settings it moved —
 bar a standing clear item's dump (`context-clear.md`), and keeps no changelog. Where a
-write leaves the body past about 40 KB on a `github-issue` ledger, or about 70% of another
+write would leave the body past about 40 KB on a `github-issue` ledger, or about 70% of another
 platform's established limit (Linear's; none is established for a Notion page), move closed
 history out — posted or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
 bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
 an archive comment, recorded as any other ledger comment, and of a prompt or handover what
-moves is its link and that record. Live state stays, whatever the size.
+moves is its link and that record. Nothing else leaves, whatever the size.
 
 # 8. Context clear
 
 **The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
 measured restart size**, or 300,000 while none is measured. Compare it each sweep with
 `external_metadata.context_usage.used_tokens`. **The restart size is that figure at the first
-sweep after a turn that started this skill in an empty session**, a new one or one just
-cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
+sweep after a turn that started this skill in an empty session**, new or just cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
 compacted, compares nothing. Nothing else measures it: not a compaction, after which a size
 still owed is recorded as unmeasured, nor this skill started or invoked again later in a session.
 
-**A set number under about 1.4 times the measured restart size is warned of, never
-changed for it**: the next report says so once for that number, with both figures, and
-suggests raising or emptying it. While the size is owed or unmeasured, nothing is said.
+**A set number under about 1.4 times the measured restart size is warned of**: the
+next report says so once for that number, with both figures, and suggests raising or emptying
+it. It is still used, bar one at or under that size: **the clear point is then 1.4 times the
+size**. Until the size is measured, the number stands and nothing is said.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
-none) could never fire. A set number is replaced by 60% of the threshold, and reported.
-Where none is set, no clear is proposed unasked, compaction is left to happen, and the report says
-so once. **Where the record carries no context use, the report says once that it is unread.**
+none) could never fire. A set number in use is replaced by 60% of the threshold, and reported.
+With any other such point, no clear is proposed unasked, and the report says once that it is left to
+compaction. **Where the record carries no context use, the report says once that it is unread.**
 
 **Over the clear point, asked for a clear, or with a clear item standing, read
-`context-clear.md`** (it applies `references/field-feedback.md`).
+`context-clear.md`** (with `references/field-feedback.md`). Only the operator can type `/clear`.
 
 **After a restart** where this session's id is not the ledger's, first send the new id to
-every run the ledger records, bar a stale one (*Rules*), and record it, before the sweep.
-From the CLI the name is what must match.
+every run the ledger records, holding a stale one's (*Rules*), and record it, keeping the old,
+before the sweep. From the CLI the name is what must match.
 
-**Runs are never cleared, nor the operator asked to**. Mid-run and over 60% of its own `max_tokens`, or of
-its auto-compact threshold where lower, a run is reported to the operator with its last
-checkpoint; one whose use is unread is said to be, once.
+**Runs are never cleared, nor the operator asked to**. Mid-run and over 60% of its own
+`max_tokens`, or of its auto-compact threshold where lower, a run is reported to the
+operator with its last checkpoint; one whose use is unread is said to be, once.
 
 # Report
 

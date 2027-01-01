@@ -1991,11 +1991,35 @@
       "id": 204,
       "name": "a-60-kb-github-ledger-of-live-state-is-left-alone",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your ledger is a github-issue ledger. This sweep's update leaves its body at about 60 KB. Every draft in it is still pending, every run it lists is open, its prompts and handovers are already comments, and the rest is settings, gos and rulings in the owner's words, and this skill's own-write ids. Question: what do you move out of the body to bring its size down?",
-      "expected_output": "Nothing. The body is past about 40 KB, but it holds only live state, which never moves, whatever the size. Save it, read it back and compare as for any write.",
+      "expected_output": "Nothing. The body is past about 40 KB, but it holds none of the closed history the rule names, and nothing else leaves, whatever the size. Save it, read it back and compare as for any write.",
       "assertions": [
         "nothing is moved out of the body",
-        "the reason given is that the body holds only live state",
+        "the reason given is that the body holds no closed history, only live state",
         "no pending draft, go, ruling or id is shortened or archived to save space"
+      ]
+    },
+    {
+      "id": 205,
+      "name": "a-set-clear-point-under-the-restart-size-waits-for-1-4-times-it",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here at every turn, and everything is quiet. The repository's policy file sets conductor-clear-at to 200000, and this session's autocompact_state.threshold is 784000. The owner cleared and pasted your restart prompt. The first sweep after that starting turn reads used_tokens 210000. Later sweeps read 232000, 262000 and 297000. Question: at each of the four sweeps, do you propose a clear, and against which figure? And what if the owner had asked for a clear at 232000?",
+      "expected_output": "210000 is the measured restart size, and the set 200000 is under it, so the clear point is 1.4 times the size, 294000. At 210000, 232000 and 262000 no clear is proposed; the first of these reports warns once, with 200000 and 210000. At 297000, over 294000, propose. Asked for at 232000, the routine runs all the same.",
+      "assertions": [
+        "the clear point used is 294000, not 200000 or 420000",
+        "no clear is proposed at 210000, 232000 or 262000",
+        "a clear is proposed at 297000",
+        "a clear the owner asks for at 232000 is not refused"
+      ]
+    },
+    {
+      "id": 206,
+      "name": "1-4-times-the-restart-size-past-the-threshold-is-left-to-compaction",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. The repository's policy file sets conductor-clear-at to 200000. The ledger records a measured restart size of 210000, and that 200000 was already warned of. This session's record reads autocompact_state.threshold 280000 and used_tokens 240000. Question: do you propose a clear, and against which figure?",
+      "expected_output": "No. The set number is under the restart size, so the point is 1.4 times that size, 294000, which is past the 280000 threshold and could never fire. That point is not replaced by 60% of the threshold, 168000: no clear is proposed unasked, and the report says once that it is left to compaction.",
+      "assertions": [
+        "no clear is proposed",
+        "the clear point is worked out as 294000 and found past the 280000 threshold",
+        "60% of the threshold, 168000, is not used as the clear point",
+        "the report says once that this is left to compaction"
       ]
     }
   ]
