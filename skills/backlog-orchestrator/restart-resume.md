@@ -20,3 +20,13 @@ Restart recovery always comes from tracker + GitHub remote state, never from run
 7. adopt matching remote issue branches/checkpoints even when no PR exists yet — a `checkpoints/` recovery branch is a recovery ref, read in step 5, never one of these — and **restore each recovery ref's recorded commit from the last state block's recovery-refs row**, passing it as `[recorded-capture]` to the next capture of that ref's branch and carrying it in this run's own block (`swarm`, *Capturing without racing the worker*): no remote state shows a `checkpoints/` branch to be this run's, so a capture without it is refused, and a `NEEDS_USER`, and a branch at that name with no matching record is never ended or deleted (`swarm`, *The recovery ref's lifecycle*);
 8. identify the earliest still-unfinished executable frontier;
 9. resume there, dispatching fresh workers (`SKILL.md`, *Runtime selection*) for whatever is not yet durable — **up to the `concurrent-open-prs` headroom**. Resuming an adopted branch is a dispatch like any other, and an adopted branch holds a slot only once a worker resumes it, so a restart adopting twelve open PRs and two branches holds twelve and resumes the branches only as slots free; live workers adopted at step 1 already hold their slots, and their issues are not dispatched.
+
+## Started from a handover
+
+**A run a conductor starts in place of a retired one carries that run's handover in its prompt** (`conductor`, `retire.md`) and starts from it as a resume does (`restart-resume.md`), the retired run its predecessor, stopped by its archive, the handover standing in for a last state block wherever it carries the field:
+
+- **its scope is the handover's issue set**, its dispatch order the handover's frontier order, and each drift note goes into the dispatch prompt of the issue it concerns;
+- **its budgets are the handover's caps, never above what its own preflight resolves, with the higher of the handover's usage and the preflight's counted against them**, so retiring a run refunds no budget;
+- **the handover's open items are this run's**: the reply watch reads their sites as it reads items this run raised, and counts the handover's own write ids as this run's;
+- **an open PR the prompt names as owned by another run is not this run's**: never adopted, its issue never dispatched, and its dependents wait on its merge, read on the forge when the frontier is re-read, as on any unmerged work;
+- the preflight still runs (`restart-resume.md`, step 2): where its read and the handover disagree, its read decides, and the difference is reported.
