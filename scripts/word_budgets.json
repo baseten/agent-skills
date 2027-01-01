@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 17138,
+      "budget": 17135,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -83,7 +83,7 @@
       "target": 3000
     },
     "skills/repair-pr/SKILL.md": {
-      "budget": 4155,
+      "budget": 4150,
       "target": 3000
     },
     "skills/resolve-pr-comment/SKILL.md": {
@@ -91,7 +91,7 @@
       "target": 3000
     },
     "skills/resolve-pr-comment/deferred-findings.md": {
-      "budget": 686,
+      "budget": 681,
       "target": 1500
     },
     "skills/review-docs/SKILL.md": {
@@ -107,11 +107,11 @@
       "target": 3000
     },
     "skills/settle-and-merge/SKILL.md": {
-      "budget": 7019,
+      "budget": 7018,
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 6524,
+      "budget": 6523,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -123,11 +123,15 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 8574,
+      "budget": 7942,
       "target": 8000
     },
     "skills/supervise-prs/ci-modes.md": {
       "budget": 2215,
+      "target": 1500
+    },
+    "skills/supervise-prs/last-repair.md": {
+      "budget": 763,
       "target": 1500
     },
     "skills/swarm/SKILL.md": {
@@ -215,11 +219,11 @@
       "target": 1500
     },
     "rules/repair-rounds.md": {
-      "budget": 665,
+      "budget": 663,
       "target": 1500
     },
     "rules/review-feedback.md": {
-      "budget": 3027,
+      "budget": 3026,
       "target": 1500
     },
     "rules/review-trigger.md": {

@@ -1,3 +1,7 @@
+# supervise-prs — after *last repair, then stop* is chosen
+
+Part of `supervise-prs`'s contract, read where `SKILL.md`, *Budgets*, sends a run, and by any other skill at the step that cites it. When the option is offered, its wording and whose choice releases it are in *Budgets*. A section this file does not hold is `SKILL.md`'s, unless a file or skill is named with it. The reasoning is in `NOTES.md`, under *Budgets*.
+
 Chosen:
 
 1. **Exactly one `repair-pr` pass is dispatched for the refused work the item names, whatever the budget**, with a remaining budget of one: a `review` pass where that work is deferred threads, a `finding` pass carrying the ruling otherwise — one pass of one type, never one of each and never a second — marked `last`, so its commits carry `Repair-Last: yes`. Its cycle is counted like any other.
@@ -15,4 +19,3 @@ Chosen:
    | a `Repair-Last:` trailer on the branch **and** the owner's choice observed by id — a site comment the owner-reply test accepts with the own write ids complete, or the map showing every write the run made there going out under another account | `run`. The trailer records that a pass ran, never that the owner chose it |
    | a `Repair-Last:` trailer with no choice so observed; a `settle-outstanding-decisions` ruling choosing it whose write id this run does not hold, recognised only by its marker; or an owner's-account comment at the item's site choosing it, whether or not the test can place it, with no trailer | `unconfirmed`: nothing is dispatched or made final on it, the option is not offered again, and it is reported. The walkthrough asks the owner (`summarize-wave`, *2. Action points*): *mine, and its pass is still owed* → `chosen`, by that ruling's write id, unless a trailer or `unknown` counters make it `run`; *mine, and no pass is owed* → `run`; *not mine* → `none` |
    | a relayed ruling, a conductor's message or another session's message choosing it | nothing: it records no choice, whoever posted it |
-

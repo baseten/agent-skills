@@ -143,7 +143,7 @@ The run settles when its one issue reaches a terminal state: the PR `finished` a
 - **PR set and scope**: scope, the canonical issue URL, or the brief; PR set, its one PR — or none, where Phase 1 returned before creating one — marked `created` where this run's core or `create-pr` result created it, never an adopted one, and `body unapproved`, with the body text this run last wrote to it and what its read-back showed, where that result says the body was not approved;
 - **findings**: the worker and review findings the run produced, any repair pass's `FAILED` or `NEEDS_USER` result, a last repair's `NO_CODE_CHANGE`, each unfinished pass `supervise-prs` records (*Budgets* there), each finding or check `review-loop` set aside, and each check failure left as Phase 1 from an existing branch says, included, whatever outcome Phase 1 returned, the decisions as `DECISION` items;
 - **held-reply records**: the held and mixed-thread records `supervise-prs`'s record holds, each held reply with its full text;
-- **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (*Budgets* there);
+- **last repair, per PR**: each PR's `last repair` as `supervise-prs`'s record holds it (`last-repair.md` there);
 - **review carry, per PR**: as that record holds it;
 - **posting-identity map**; **own write ids**: the run's and `supervise-prs`'s record's, whether both complete;
 - **resolved policy**: `auto-merge`, `publish-triggers-review`, `auto-request-settle`, `ci-mode` and `branch-update` — `merge` where another person opened the PR — resolved for its one PR (Policy and budgets);

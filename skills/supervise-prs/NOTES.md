@@ -26,6 +26,16 @@ Scenarios 170 to 174. The last four are also worth asking of a reader who holds 
 
 Scenarios 175 to 177.
 
+## The last repair's own file
+
+**Why the steps after *last repair, then stop* sit in `last-repair.md` (#356, 2027-01-01):** they apply only once an owner has chosen the option on a PR, or when a record is rebuilt, and every run loaded them. Steps 1 to 3 and the rebuild table moved word for word, and their reasoning stays below under *Budgets*, where "item 2" and "item 3" now mean that file's. What stays in *Budgets* is what a run needs before any choice exists: when the option is offered, its wording, and that only the owner's own choice, observed by id, releases it.
+
+**What the pointer names, and why there.** A run that misses the file could repair a PR the owner made final, or dispatch a second last pass. So the pointer is a condition on the record's field and not on the option being in play: a run that only sees a red check on a final PR has no choice in front of it. It says "a pass or an outcome", since a last pass that pushed nothing, or a red check on a final PR, needs the file to name its outcome. It gives the meaning of *final* too, because *CI failure* and *Finding repairs* test for it and cite *Budgets*. It stands inside the first 5,000 tokens, which is what a compaction brings back.
+
+**Which citations moved.** The ones that rest on a moved step, on the table, or on what the `last repair` field holds. Those about when the option is offered, its wording, or the choice's id still cite *Budgets*.
+
+Scenarios 178 to 180. The first is also worth asking of a reader who holds only the first 5,000 tokens.
+
 ## What the pilot cut removed (#296)
 
 #296 cut this contract to its goal, limits and caller interface, as a pilot for doing the same to the other skills: 11,257 words to about 9,700 (9,735 after the review's restorations). Nothing below was meant to change a verdict; the two-arm round recorded on the pull request is the evidence for whether it did. What went, by section, and why:
