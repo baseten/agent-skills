@@ -82,7 +82,7 @@ eval, updates that file, and this list where a home moved.
    - `review-defer-severity`, file-only, resolves an automated reviewer's labelled finding at or
      below the level into a follow-up issue, never one a person is in: `resolve-pr-comment`,
      *Findings deferred to a follow-up*, `deferred-findings.md`. What a PR whose
-     owner chose *last repair, then stop* defers, and what it never does: `supervise-prs`, *Budgets*, `last-repair.md`, item 2.
+     owner chose *last repair, then stop* defers, and what it never does: `supervise-prs`, `last-repair.md`, item 2.
    - A head with no run is read through path filters, failing closed:
      `rules/ci-and-review-verdicts.md`, *Path filters*.
    - An unproven dependency view holds the gate, as does an unavailable blocker in it. The

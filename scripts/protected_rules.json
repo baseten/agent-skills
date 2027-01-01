@@ -260,7 +260,6 @@
       "homes": [
         {"path": "skills/resolve-pr-comment/SKILL.md", "section": "Findings deferred to a follow-up"},
         {"path": "skills/resolve-pr-comment/deferred-findings.md"},
-        {"path": "skills/supervise-prs/SKILL.md", "section": "Budgets"},
         {"path": "skills/supervise-prs/last-repair.md"}
       ],
       "evals": {

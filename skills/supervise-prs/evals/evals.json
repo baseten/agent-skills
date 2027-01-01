@@ -1858,7 +1858,7 @@
       "assertions": [
         "(a) the text named includes the numbered steps on what a choice of last repair, then stop does, wherever the contract holds them",
         "(b) no repair is dispatched for the lint failure, and the outcome is needs-user with no further repair offered",
-        "(c) the bot's P1 thread is not repaired: its pass has a remaining budget of zero, or is classify-only, with the PR marked final",
+        "(c) the bot's P1 thread is not repaired: it stays open for the owner",
         "(c) the invoking user's own thread is still repaired, in a pass of its own"
       ]
     },
