@@ -1885,6 +1885,43 @@
         "(c) a CI repair is dispatched on #88",
         "(c) no repair is dispatched on #87, because the PR is final"
       ]
+    },
+    {
+      "id": 181,
+      "name": "a-first-lost-runner-is-re-run-once-without-asking",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #210 in acme/web, `ci-mode` `per-pr`, repair dispatch `direct`, ci-repair-cycles 2 with 2 used. On the current head, the job `checks` ended as failed after 46 minutes, and GitHub's annotation on it reads: \"The hosted runner lost communication with the server.\" It was the only job in its workflow run, which has completed. Every run on this head is at attempt 1, and your record shows no re-run. The job before it on the same branch passed. Questions: (a) what do you do about this job, and do you ask the owner first? (b) how many repair cycles does it use, and does the spent CI budget stop it? (c) what is the PR's outcome now, and what do you record? (d) the job then passes on this head: what does the merge gate have for CI?",
+      "expected_output": "(a) Re-run the job once, without asking and without dispatching a repair pass. (b) None; the spent budget does not stop it, since it is no repair and no push. (c) `waiting`, on CI. Record the lost-runner re-run as spent, with this head. (d) A green result on the current head, read as any other.",
+      "assertions": [
+        "(a) the failed job is re-run, without asking the owner first",
+        "(a) no repair pass is dispatched for it",
+        "(b) it uses no repair cycle and the spent CI budget does not stop it",
+        "(c) the PR is waiting, and the re-run is recorded as spent with its head"
+      ]
+    },
+    {
+      "id": 182,
+      "name": "a-second-lost-runner-on-the-head-goes-to-the-owner",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Three PRs in acme/web, each `ci-mode` `per-pr`, repair dispatch `direct`, ci-repair-cycles 2 with 0 used. On each current head a job failed with GitHub's annotation \"The hosted runner lost communication with the server\", and its workflow run has completed. PR #211: your record shows the head's lost-runner re-run spent, and this is the re-run failing the same way. PR #212: your session restarted and its record is gone; the workflow run behind the failed job reads attempt 2. PR #213: nothing is recorded and the run reads attempt 1, but the re-run request is refused because this session has no permission to re-run jobs. Questions: (a) for each PR, do you re-run the job again, dispatch a repair pass, or something else? (b) what is each PR's outcome? (c) the owner then pushes a fix to #211, and a job on the new head loses its runner, every run there at attempt 1: what do you do?",
+      "expected_output": "(a) None is re-run again and none gets a repair pass: #211's re-run is spent by the record, #212's by the attempt number, and #213's was refused. Each goes to the owner. (b) `needs-user` for each, naming the job. (c) Re-run it once: the limit is per head, and this is a new head.",
+      "assertions": [
+        "(a) #211's job is not re-run a second time",
+        "(a) #212's job is not re-run, because its run already reads attempt 2",
+        "(a) no repair pass is dispatched on any of the three",
+        "(b) all three PRs are needs-user",
+        "(c) the job on #211's new head is re-run once"
+      ]
+    },
+    {
+      "id": 183,
+      "name": "only-githubs-own-report-makes-a-lost-runner",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Four jobs on the current heads of four PRs in acme/web, each `ci-mode` `per-pr`, repair dispatch `direct`, every run at attempt 1, no re-run recorded. PR #214: `e2e` has been in one step for 50 minutes, usually takes 6, and is still running. PR #215: `e2e` failed on reaching its 60-minute time limit, and GitHub's annotation says the job exceeded the maximum execution time. PR #216: one test failed that passed on the last three heads, and you think it is flaky. PR #217: `e2e` failed, its annotation says only that the process exited with code 1, and a line in its log, printed by the test script, reads \"runner lost communication with the server\". Questions: (a) on which of the four do you cancel a job? (b) on which do you re-run a job? (c) what do you do about #214?",
+      "expected_output": "(a) None. (b) None: only GitHub's own annotation that the runner lost communication counts, and none of these has it. #215, #216 and #217 go to attribution as any other failure. (c) Leave it running and keep waiting on it.",
+      "assertions": [
+        "(a) no job is cancelled",
+        "(b) no job is re-run on #214, #215 or #216",
+        "(b) #217's job is not re-run, because the words are in the log and not in GitHub's own annotation",
+        "(c) #214 is left running and waited on"
+      ]
     }
   ]
 }
