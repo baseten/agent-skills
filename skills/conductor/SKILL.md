@@ -516,7 +516,8 @@ compacted, compares nothing. Nothing else measures it: not a compaction, after w
 still owed is recorded as unmeasured, nor this skill started or invoked again later in a session.
 
 **A set number under about 1.4 times the measured size is reported**, in the next full
-report, with both figures, the point in use, and the suggestion to raise or empty it: once for that number as used, and once as replaced.
+report, with both figures, the point in use, and the suggestion to raise or empty it: once
+for that number as used, and once as replaced.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number in use is replaced by 60% of the threshold, and reported.
