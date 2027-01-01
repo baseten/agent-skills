@@ -203,9 +203,9 @@ Filter the event first: one naming a commit other than the current head, or a fa
 
 **A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job red only because that one is: never a slow job, a timeout, a flaky test or a guess about the environment.
 
-- **Once its workflow run has completed, never by cancelling one, re-run that run's failed jobs**, once per head, all runs this pass reads lost together, recorded with the head. It retries the same run, so it is no push, repair, dispatch or CI trigger and needs no budget, on a final PR too; the PR is `waiting`.
-- **Lost with the re-run spent, or the re-run refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job and any tool call refused, with no repair of it. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
-- Neither holds back another failure's repair.
+- **Once every workflow run that lost one has completed, never by cancelling any, re-run their failed jobs**, once per head, recorded with it. This retries the same run, so it is no CI failure, push, repair, dispatch or CI trigger: it needs no budget, on a final PR and under `repair dispatch` `none` too. The PR is `waiting`.
+- **Lost with the re-run spent, or the re-run refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job for the owner to re-run and any tool call refused, with no repair of it. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
+- **Neither stops the pass**: another failure or a review round is handled as usual, and the PR is `repairing` while a repair runs.
 
 Attribute any other actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
 
