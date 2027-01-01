@@ -1,6 +1,6 @@
 ---
 name: ship-branch
-description: Take work already committed to a branch that has no PR through the same supervised path implement-issue gives a tracked issue — review it with review-loop, open the PR with create-pr, supervise it through CI and review with bounded repairs, settle, and merge where the repository opted into auto-merge. For work implemented from a Slack thread, prose, or an issue outside an orchestrated run. A thin entry point to implement-issue's *Phase 1, from an existing branch*; it holds no rule of its own. Use when asked to ship, supervise or "put through the PR process" a branch that has no PR yet.
+description: Take work already committed to a branch that has no PR through the same supervised path implement-issue gives a tracked issue — review it with review-loop, fix a failing check whoever wrote the code, open the PR with create-pr, supervise it through CI and review with bounded repairs, settle, and merge where the repository opted into auto-merge. For work implemented from a Slack thread, prose, or an issue outside an orchestrated run. A thin entry point to implement-issue's *Phase 1, from an existing branch*; it holds no rule of its own. Use when asked to ship, supervise or "put through the PR process" a branch that has no PR yet.
 ---
 
 # Ship a branch
@@ -16,7 +16,7 @@ Pass `implement-issue`, as values:
 - **existing branch**: the branch named, otherwise the current one;
 - **base**: the one the user named, if any;
 - **source**: the issue URL, or the brief verbatim — a Slack permalink, or the user's prose — with whether the user said there is no issue;
-- any narrowing the user stated — `auto-merge` off, a draft preference, `review-loop: off` where they want no review, or nothing added to the branch, before its PR opens;
+- any narrowing the user stated — `auto-merge` off, a draft preference, `review-loop: off` where they want no review before its PR opens, or, where they want the branch shipped as it is, that nothing may be added to it before then, which rules out fixing a failing check as well;
 - a conductor's session id and home repository, each merge it says something waits for, and the account its dispatch names as the invoking user's, where the invocation names them.
 
 `implement-issue` unavailable → stop, naming it. Never run its phases from memory.
