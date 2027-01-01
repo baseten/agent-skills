@@ -507,12 +507,12 @@ moves is its link and that record. Nothing else leaves for its size.
 # 8. Context clear
 
 **The clear point is twice the measured restart size**, or 300,000 tokens while none is
-measured. **A set `conductor-clear-at` replaces it. One at or above `autocompact_state.threshold`
-(`max_tokens` where the record has none) is replaced by 60% of that threshold, and reported
-with the point in use. Where the one used is at or under the measured size, the point is 1.4
-times that size.** Compare it each sweep with
+measured. **A set `conductor-clear-at` replaces it, bar one at or under the measured size: the
+point is then 1.4 times that size. A set number at or above `autocompact_state.threshold`
+(`max_tokens` where the record has none) is replaced by 60% of that threshold or, where larger,
+1.4 times the measured size, and reported with the point in use.** Compare it each sweep with
 `external_metadata.context_usage.used_tokens`. **The restart size is that figure at the first
-sweep after a turn that started this skill in an empty session**, a new one or one just
+sweep after a turn that started this skill in an empty session**, new or just
 cleared. The starting turn's own sweep marks it owed in the ledger and, like one in a turn that
 compacted, compares nothing. Nothing else measures it: not a compaction, after which a size
 still owed is recorded as unmeasured, nor this skill started or invoked again later in a session.
@@ -521,9 +521,9 @@ still owed is recorded as unmeasured, nor this skill started or invoked again la
 both figures, the point in use, and the suggestion to raise or empty it: once
 for that number as used, and once as replaced.
 
-**A point at or above that threshold** could never fire: no clear is proposed unasked, and
-the report says once that compaction is left to happen. **Where the record carries no context
-use, the report says so once**, and the routine runs when the operator asks.
+**A point at or above that threshold** could never fire: no clear is proposed unasked,
+reported once as left to compaction. **Where the record carries no context use, the report
+says so once**, and the routine runs when the operator asks.
 
 **Over the clear point, asked for a clear, or with a clear item standing, read
 `context-clear.md`** (with `references/field-feedback.md`). Only the operator can type `/clear`.
