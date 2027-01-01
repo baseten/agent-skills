@@ -78,7 +78,7 @@
         {"path": "skills/owner-channel/SKILL.md", "section": "Taking an answer in"}
       ],
       "evals": {
-        "backlog-orchestrator": [58, 92, 96, 103, 140, 146, 147, 148, 157, 171, 177],
+        "backlog-orchestrator": [58, 92, 96, 103, 140, 146, 147, 148, 157, 171],
         "conductor": [23, 25, 50, 54, 55, 72, 75, 76, 84, 87, 88, 89, 160, 170, 171, 176, 177, 200],
         "implement-issue": [35, 38, 53, 61, 62, 63, 64, 65, 67],
         "owner-channel": [134, 163],

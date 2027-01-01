@@ -5,7 +5,7 @@ description: Autonomously executes a bounded dependency-linked implementation wa
 
 # Backlog Orchestrator
 
-**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names, and, where it started from a handover, `restart-resume.md`'s section on that: only a skill's first part comes back.
+**After a compaction, read this file whole from disk, its version stamp with it, before acting**, then each side file the run's current mode or step names, and, where it has a conductor, `restart-resume.md`, *Started from a handover*, which binds a run started from one: only a skill's first part comes back.
 
 Execute a prepared implementation wave autonomously.
 
@@ -729,7 +729,7 @@ review-session ids: per review session, the review id and its inline comment ids
 
 # CI/review repair
 
-`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. **What may be auto-fixed, that this run never roots a review thread, a dispatched review session's own review excepted, and which threads are reserved for the owner are `references/review-feedback.md`'s**: `supervise-prs` applies it to this run's PRs, and this run reports and gates on the reserved threads it returns. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*): it holds its PR's merge under invariant 12 and never blocks settlement.
+`supervise-prs` — *CI failure*, *Review feedback*, *Finding repairs* — owns every repair of this run's PRs, on the model it chooses. **What counts as feedback, what may be auto-fixed, that this run never roots a review thread, a dispatched review session's own review excepted, and which threads are unhandled or reserved for the owner are `references/review-feedback.md`'s**: `supervise-prs` applies it to this run's PRs, and this run reports and gates on the reserved threads it returns. Two reds need a remedy only this run has authority for, over the PRs' bases. Each **counts as surfaced rather than outstanding** (*Settled wave*): it holds its PR's merge under invariant 12 and never blocks settlement.
 
 **A producer merge in another repository** (`references/ci-attribution.md`, *A producer merge*), once confirmed, is expected-red pending the refresh PR the repository's tooling opens:
 
