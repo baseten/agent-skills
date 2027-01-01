@@ -195,17 +195,17 @@ last read: <time> — event (subscription, by kind) / check-in / poll / mutation
 outcome
 ```
 
-The review lines are held per review convention, not per PR: a PR routed to two conventions carries two sets, since one can complete while the other is pending. A caller may keep fields of its own beside these. The record is a cache of the forge.
+The review lines are held per review convention, not per PR: a PR routed to two conventions carries two sets, since one can complete while the other is pending. A caller may keep fields of its own beside these. The record is a cache: truth is the forge, and *Adopt* rebuilds it from there.
 
 ## CI failure
 
 Filter the event first: one naming a commit other than the current head, or a failure that is only a run a newer one superseded, is not a CI failure of this PR (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*). Where `ci-modes.md` applies, it says which runs count.
 
-**A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job that failed only because that one did: never a slow job, a timeout, a flaky test or a guess about the environment.
+**A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job red only because that one is: never a slow job, a timeout, a flaky test or a guess about the environment.
 
-- **Another failure on the head gets a repair pass** → re-run nothing: its push makes a new head.
-- **Otherwise, once its workflow run has completed, never by cancelling one**, re-run that job, or the run's failed jobs where every one was lost: once per head, for every job this pass reads lost, recorded with the head. It retries the same run, so it is no push, repair, dispatch or CI trigger and needs no budget, on a final PR too; the PR is `waiting`.
-- **Lost with the re-run spent, or refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job and any tool call refused, with no repair. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
+- **Once its workflow run has completed, never by cancelling one, re-run that run's failed jobs**, once per head, all runs this pass reads lost together, recorded with the head. It retries the same run, so it is no push, repair, dispatch or CI trigger and needs no budget, on a final PR too; the PR is `waiting`.
+- **Lost with the re-run spent, or the re-run refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job and any tool call refused, with no repair of it. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
+- Neither holds back another failure's repair.
 
 Attribute any other actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
 

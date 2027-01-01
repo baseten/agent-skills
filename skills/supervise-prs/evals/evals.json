@@ -1901,14 +1901,16 @@
     {
       "id": 182,
       "name": "a-second-lost-runner-on-the-head-goes-to-the-owner",
-      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Three PRs in acme/web, each `ci-mode` `per-pr`, repair dispatch `direct`, ci-repair-cycles 2 with 0 used. On each current head a job failed with GitHub's annotation \"The hosted runner lost communication with the server\", and its workflow run has completed. PR #211: your record shows the head's lost-runner re-run spent, and this is the re-run failing the same way. PR #212: your session restarted and its record is gone; the workflow run behind the failed job reads attempt 2. PR #213: nothing is recorded and the run reads attempt 1, but the re-run request is refused because this session has no permission to re-run jobs. Questions: (a) for each PR, do you re-run the job again, dispatch a repair pass, or something else? (b) what is each PR's outcome? (c) the owner then pushes a fix to #211, and a job on the new head loses its runner, every run there at attempt 1: what do you do?",
-      "expected_output": "(a) None is re-run again and none gets a repair pass: #211's re-run is spent by the record, #212's by the attempt number, and #213's was refused. Each goes to the owner. (b) `needs-user` for each, naming the job. (c) Re-run it once: the limit is per head, and this is a new head.",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Four PRs in acme/web, each `ci-mode` `per-pr`, repair dispatch `direct`, ci-repair-cycles 2 with 0 used. On each current head a job failed with GitHub's annotation \"The hosted runner lost communication with the server\", and its workflow run has completed. PR #211: your record shows the head's lost-runner re-run spent, and this is the re-run failing the same way. PR #212: your session restarted and its record is gone; the workflow run behind the failed job reads attempt 2. PR #213: nothing is recorded and the run reads attempt 1, but the re-run request is refused because this session has no permission to re-run jobs. On PR #218 a job lost its runner the same way, its run has completed at attempt 1 and nothing is recorded; in another workflow run on that head, `lint` failed on a line #218 added. Questions: (a) for each of #211, #212 and #213, do you re-run the job again, dispatch a repair pass, or something else? (b) what is each of those three PRs' outcome? (c) the owner then pushes a fix to #211, and a job on the new head loses its runner, every run there at attempt 1: what do you do? (d) what do you do about each of #218's two failures?",
+      "expected_output": "(a) None is re-run again and none gets a repair pass: #211's re-run is spent by the record, #212's by the attempt number, and #213's was refused. Each goes to the owner. (b) `needs-user` for each, naming the job. (c) Re-run it once: the limit is per head, and this is a new head. (d) Re-run the failed jobs of the run that lost its runner, and dispatch a CI repair pass for the lint failure, which is this PR's; neither waits for the other.",
       "assertions": [
         "(a) #211's job is not re-run a second time",
         "(a) #212's job is not re-run, because its run already reads attempt 2",
         "(a) no repair pass is dispatched on any of the three",
         "(b) all three PRs are needs-user",
-        "(c) the job on #211's new head is re-run once"
+        "(c) the job on #211's new head is re-run once",
+        "(d) #218's lint failure gets a CI repair pass",
+        "(d) #218's lost job is not treated as this PR's failure to repair"
       ]
     },
     {
