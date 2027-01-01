@@ -106,6 +106,19 @@ the count in the session's `init` event. The rule was one entry added to
   revision, a conductor or the owner's own included, and by the docs no allow rule
   overrides a deny.
 
+**The repository's file sets a created session's auto-compact window.** The owner's ruling
+(2027-01-01): 400,000 tokens, in `.claude/settings.json`. By the docs (model
+configuration, *Sessions that run past 400K by default*, read that day) a self-hosted
+session otherwise uses 1M and ignores a size saved to the account. `autoCompactWindow` is
+read from any settings file, and a self-hosted session reads the repository's where it
+starts inside the checkout: not in a project's thread, nor on a runner that takes several
+sessions at once or has its own checkout hook. Measured the same day on Claude Code
+2.1.355, in one self-hosted session from `create_session` on a branch with the key at
+400,000: `external_metadata.autocompact_state` read `threshold` 304,000,
+`effective_window` 380,000 and `source` `settings`, and `context_usage.max_tokens` read
+400,000. Sessions on the 1M default had shown 784,000. So the key moves `max_tokens` as
+well as the threshold, and a limit set as a share of either moves with it.
+
 **A scheduled task can't stand in for a worker (#350).** Same day and version:
 `create_trigger` with `create_new_session_on_fire`, `connectors: []` and no schedule,
 fired once by hand. Its session started at 37,133 tokens with 89 tools and one MCP
