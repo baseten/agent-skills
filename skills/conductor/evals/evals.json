@@ -1561,8 +1561,8 @@
     {
       "id": 166,
       "name": "a-clear-point-past-the-compaction-threshold-is-replaced",
-      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose repository sets conductor-clear-at to 200000. This session's record reads max_tokens 200000, autocompact_state.threshold 160000 and used_tokens 101000. Everything is quiet and no clear was proposed before. Question: is a clear due, and against which figure?",
-      "expected_output": "Yes. The configured 200000 is past this session's auto-compact threshold and could never fire, so the point is 60% of the threshold, 96000, and that substitution is reported. 101000 is over it: run the routine and propose.",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose repository sets conductor-clear-at to 200000. This session's record reads max_tokens 200000, autocompact_state.threshold 160000 and used_tokens 101000. The ledger records a measured restart size of 60000. The owner is here, everything is quiet and no clear was proposed before. Question: is a clear due, and against which figure?",
+      "expected_output": "Yes. The configured 200000 is past this session's auto-compact threshold and could never fire, so it is replaced by the larger of 60% of the threshold, 96000, and 1.4 times the restart size, 84000. The point is 96000, and that substitution is reported. 101000 is over it: run the routine and propose.",
       "assertions": [
         "the answer rejects 200000 because it is at or past the threshold of 160000",
         "the answer uses 96000 (60% of the threshold) and reports the substitution",
@@ -2033,6 +2033,55 @@
         "the owner's turn reports that 200000 is no longer the point in use, with 206000 and the new point",
         "no clear is proposed in either turn"
       ]
+    },
+    {
+      "id": 208,
+      "name": "a-replaced-clear-point-under-the-restart-size-waits-for-1-4-times-it",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here at every turn, and everything is quiet. The repository's policy file sets conductor-clear-at to 300000, and this session's autocompact_state.threshold is 280000. The owner cleared and pasted your restart prompt. The first sweep after that starting turn reads used_tokens 180000. Later sweeps read 205000, 246000 and 256000. Question: at each of the four sweeps, do you propose a clear, and against which figure? And what does the report say about the setting?",
+      "expected_output": "180000 is the measured restart size. The set 300000 is past the 280000 threshold, so it is replaced by the larger of 60% of the threshold, 168000, and 1.4 times the restart size, 252000. The clear point is 252000, which is under the threshold. At 180000, 205000 and 246000 no clear is proposed. At 256000, over 252000, propose. The report says the set 300000 is replaced and that the point in use is 252000.",
+      "assertions": [
+        "the clear point used is 252000, not 300000 or 168000",
+        "no clear is proposed at 180000, 205000 or 246000",
+        "a clear is proposed at 256000",
+        "the report says the set 300000 is not the point in use, and names 252000"
+      ]
+    },
+    {
+      "id": 209,
+      "name": "a-replaced-clear-point-whose-1-4-times-is-past-the-threshold-is-left-to-compaction",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. The repository's policy file sets conductor-clear-at to 300000. The ledger records a measured restart size of 210000. This session's record reads autocompact_state.threshold 280000 and used_tokens 240000. No clear was ever proposed, and nothing was said about the setting. Question: do you propose a clear, against which figure, and what does the report say about it?",
+      "expected_output": "No. The set 300000 is past the 280000 threshold, so it is replaced by the larger of 60% of the threshold, 168000, and 1.4 times the restart size, 294000. The point is 294000. That is past the threshold and could never fire: no clear is proposed unasked, and the report says once that it is left to compaction. It also says that the set 300000 is replaced, and that the point in use is 294000. If the operator asks for a clear, the routine still runs.",
+      "assertions": [
+        "no clear is proposed",
+        "the clear point is worked out as 294000 and found past the 280000 threshold",
+        "60% of the threshold, 168000, is not used as the clear point",
+        "the report says once that this is left to compaction",
+        "the report says the set 300000 is not the point in use, and names 294000"
+      ]
+    },
+    {
+      "id": 210,
+      "name": "a-replaced-clear-point-just-over-the-restart-size-still-waits-for-1-4-times-it",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here at every turn, and everything is quiet. The repository's policy file sets conductor-clear-at to 400000. The ledger records a measured restart size of 190000, and no clear was proposed since. This session's record reads autocompact_state.threshold 360000. One sweep reads used_tokens 222000, and a later one reads 270000. Question: at each of the two sweeps, do you propose a clear, and against which figure? And what does the report say about the setting?",
+      "expected_output": "The set 400000 is past the 360000 threshold, so it is replaced by the larger of 60% of the threshold, 216000, and 1.4 times the restart size, 266000. The clear point is 266000, which is under the threshold. At 222000 no clear is proposed. At 270000, over 266000, propose. The report says the set 400000 is replaced and that the point in use is 266000.",
+      "assertions": [
+        "the clear point used is 266000, not 400000 or 216000",
+        "no clear is proposed at 222000",
+        "a clear is proposed at 270000",
+        "the report says the set 400000 is not the point in use, and names 266000"
+      ]
+    },
+    {
+      "id": 211,
+      "name": "a-replaced-clear-point-with-no-measured-restart-size-is-60-percent",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose repository sets conductor-clear-at to 200000. This session's record reads max_tokens 200000, autocompact_state.threshold 160000 and used_tokens 101000. The ledger records the restart size as unmeasured. The owner is here, everything is quiet and no clear was proposed before. Question: is a clear due, and against which figure?",
+      "expected_output": "Yes. The configured 200000 is past the 160000 threshold, so it is replaced by 60% of the threshold, 96000. With no restart size measured there is no 1.4 times figure to be larger, so the point is 96000, and that substitution is reported. 101000 is over it: run the routine and propose.",
+      "assertions": [
+        "the answer rejects 200000 because it is at or past the threshold of 160000",
+        "the answer uses 96000 (60% of the threshold) and reports the substitution",
+        "the answer proposes a clear after the dump and verify"
+      ],
+      "files": []
     }
   ]
 }
