@@ -1,3 +1,7 @@
+# supervise-prs — the CI modes `deferred` and `integration-branch`
+
+Part of `supervise-prs`'s contract, read where a PR's `ci-mode` is either, before this skill adopts the PR, pushes to its branch or reads its CI. Its rules assume `SKILL.md` has been read, and a section it cites and does not hold is that file's. The reasoning is in `NOTES.md`, under *Deferred CI*.
+
 ## Deferred CI
 
 Where a PR's `ci-mode` resolved `deferred` — `minimize-ci-runs: true` included — CI is deferred while the PR is still changing, then runs once. The key has effect only in a repository where all of the following hold, each established rather than assumed (`references/establish-do-not-assume.md`) and recorded per repository. Two are read once where the session can, before any tokened push — by the caller where a worker pushes before the PR exists, otherwise at *Adopt*:
@@ -37,4 +41,3 @@ Where a PR's `ci-mode` resolved `integration-branch` with effect in its reposito
 4. **A failed check in that record is a CI failure** (*CI failure*): attributed, budgeted and repaired as a red check is, the push carrying the token, and the gate run once more when the new head is quiescent.
 
 **The integration PR's first CI run is the one its opening starts**, on a head carrying no token. Every later run follows a repair pass and nothing else: each repair push carries the token, and once the PR is quiescent on the new head this skill triggers CI once, as *Deferred CI*, steps 3 and 4, state it — never twice for one head, never for a head no repair pushed. **The budgets bind strictly** (*Budgets*): a spent CI or review budget ends in its outcome, never in a further push or run but the owner's *last repair, then stop*.
-

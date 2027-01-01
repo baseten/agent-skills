@@ -126,7 +126,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 **The check-in's prompt carries everything a firing needs**, since session memory may not survive to it:
 
 - the count and the comparands the budget rule requires: the PR set and each PR's durable state (`supervise-prs`, *Wait*);
-- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, unfinished passes, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs`, *Integration-branch CI*, step 3);
+- the inputs this run passes `supervise-prs`, as the last state block recorded them: budgets, counters, unfinished passes, review carry, trigger states, the chartered-scope check's text, and every gate-note ref this run or `supervise-prs` assigned — per PR, per worker still in flight, and for the full tier — with the check lines any message carried and its sender (`supervise-prs/ci-modes.md`, *Integration-branch CI*, step 3);
 - the ids of this run's own writes, hold retirement records included, and each open item's site with the newest reply already seen there, without which a firing reads the run's own review trigger as the owner's answer;
 - any conductor's id, home repository and awaited merges;
 - the posture line, naming this skill (`references/platform-pr-posture.md`, *Saying so*);
@@ -443,7 +443,7 @@ Where dispatched sessions, rather than a trigger comment, perform a repository's
 |---|---|---|
 | **review** | this run, one per PR head a round is owed on: `source_revision` the PR branch, **no `outcome_branch`** | nothing |
 | **repair** | `supervise-prs`, through `swarm`, or by a watching worker, `direct`: `outcome_branch` the PR branch | new commits, and updates from the base as *Branch updates* says (`references/agent-policy.md`), never another rewrite of history |
-| **gate** | `supervise-prs` for a PR head (*Integration-branch CI*, step 3), this run for the full tier (`integration-branch.md`): `source_revision` the head it gates, **no `outcome_branch`** | its probe and its gate note only, to the notes refs its dispatcher assigned it alone; its probe refused, nothing, the check lines going in its message. It edits nothing |
+| **gate** | `supervise-prs` for a PR head (`supervise-prs/ci-modes.md`, *Integration-branch CI*, step 3), this run for the full tier (`integration-branch.md`): `source_revision` the head it gates, **no `outcome_branch`** | its probe and gate note only, to the notes refs its dispatcher assigned it alone; its probe refused, nothing, the check lines going in its message. It edits nothing |
 
 **A review session** posts one PR review with event `COMMENT`, never `APPROVE` or `REQUEST_CHANGES` — a body, plus inline comments each rooting a thread — or one ranked comment, per the repository's convention. That review is the one carve-out from the run never rooting a thread (`references/review-feedback.md`, *The thread-root test*). **Record the id of the review and of each inline comment** from the session's report, which must name them, or from a read of the review by its id where the report names only that — never by content.
 
@@ -807,7 +807,7 @@ The settled report names the refresh PR as the owner's merge to make, with any r
 
 This run tags each restack and renumber it pushes by `references/mechanical-pushes.md`'s test, conditions included, and passes it to `supervise-prs` as a caller push, with any added test files the base no longer collects; what it means for the PR's record is that skill's (*Head moves*).
 
-**Where a PR's `ci-mode` is `deferred` or `integration-branch` with effect, each such push carries `[skip ci]` in its head commit's message** — under `integration-branch`, unless the repository's `pull_request` triggers were recorded as excluding the branch (`supervise-prs`, *Integration-branch CI*, step 1). This run passes the mode, with that record, to every implementation worker in that repository, having first made the repository reads *Deferred CI* names (`supervise-prs`), or established the mode (`integration-branch.md`). Its own restacks and conflict fixes are bound by the workflow-edit ban too (`implement-issue-core`, *Hard constraints*).
+**Where a PR's `ci-mode` is `deferred` or `integration-branch` with effect, each such push carries `[skip ci]` in its head commit's message** — under `integration-branch`, unless the repository's `pull_request` triggers were recorded as excluding the branch (`supervise-prs/ci-modes.md`, *Integration-branch CI*, step 1). This run passes the mode, with that record, to every implementation worker in that repository, having first made the repository reads *Deferred CI* names (`supervise-prs/ci-modes.md`), or established the mode (`integration-branch.md`). Its own restacks and conflict fixes are bound by the workflow-edit ban too (`implement-issue-core`, *Hard constraints*).
 
 ## Draft state
 

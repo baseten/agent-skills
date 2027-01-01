@@ -111,7 +111,7 @@ a trigger, and the note is the report. Count it only from a message whose
 platform-supplied sender is that session, and **write it to this run's own state before
 the worker is released** — the caller's checkpoint where it keeps one, then the
 report's durable carrier. Check lines it
-carries are a gate record only as `supervise-prs`, *Integration-branch CI*, step 3,
+carries are a gate record only as `supervise-prs/ci-modes.md`, *Integration-branch CI*, step 3,
 verifies one, and go on no forge write.
 
 **Check its head and outcome against the forge before anything acts on them:**

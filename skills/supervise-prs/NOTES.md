@@ -18,6 +18,14 @@ Extracted in #144 from the three skills that each supervised PRs in their own wo
 
 Scenarios 170 to 174. The last four are also worth asking of a reader who holds only the first 5,000 tokens.
 
+## The CI modes' own file
+
+**Why the two uncommon CI modes sit in `ci-modes.md` (#356, 2027-01-01):** they were a fifth of a file every run loads, and most runs supervise PRs under `per-pr`, which reads neither. The text moved word for word, and its reasoning stays below under *Deferred CI*. The pointer stands in the opening, inside what a compaction brings back, because a run that misses it does the wrong thing at once: it pushes without the skip token, or reads a tokened head as missing CI. It says "may be", since a mode with no effect in the repository leaves a head with no run missing as before. *Review feedback*, step 2, repeats "read first", because its base update is a push a compacted run can reach without the opening in mind. *Report* names the file too: "a section above" no longer reaches the results the moved text says are reported, a mode with no effect among them.
+
+**Why other files cite it as `supervise-prs/ci-modes.md`:** the path takes the place of the skill's name and adds no word to about twenty contracts that cite the two sections. These notes' own headings keep their names, so a citation of `supervise-prs/NOTES.md`, *Deferred CI*, still holds.
+
+Scenarios 175 to 177.
+
 ## What the pilot cut removed (#296)
 
 #296 cut this contract to its goal, limits and caller interface, as a pilot for doing the same to the other skills: 11,257 words to about 9,700 (9,735 after the review's restorations). Nothing below was meant to change a verdict; the two-arm round recorded on the pull request is the evidence for whether it did. What went, by section, and why:

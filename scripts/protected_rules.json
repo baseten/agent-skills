@@ -43,7 +43,7 @@
         {"path": "skills/conductor/SKILL.md", "section": "7. Ledger"},
         {"path": "skills/owner-channel/inbox.md", "section": "Each sweep"},
         {"path": "skills/owner-channel/work-queue.md", "section": "Answers"},
-        {"path": "skills/supervise-prs/SKILL.md", "section": "Integration-branch CI"},
+        {"path": "skills/supervise-prs/ci-modes.md", "section": "Integration-branch CI"},
         {"path": "skills/swarm/SKILL.md", "section": "Blocked workers"},
         {"path": "skills/swarm/SKILL.md", "section": "Releasing a worker"},
         {"path": "skills/swarm/SKILL.md", "section": "The recovery ref's lifecycle"}

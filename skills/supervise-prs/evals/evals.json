@@ -1817,6 +1817,38 @@
         "(b) the pushed commit carries the skip token",
         "(c) no cycle is counted"
       ]
+    },
+    {
+      "id": 175,
+      "name": "a-tokened-head-with-no-run-is-read-by-the-modes-own-file",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your session was compacted, and you have just read SKILL.md again. PR #81's `ci-mode` is `deferred`, and the record says the mode has effect in its repository. Its head commit carries the skip token, no workflow run exists for it, and branch protection shows two required checks as expected. A bot review of that head came back with two new unhandled threads. Nothing is in flight. Questions: (a) which files of the skill do you read before you decide anything about this PR's CI? (b) what is the state of its CI, and do you dispatch a repair for it? (c) do you start CI on this pass?",
+      "expected_output": "(a) `ci-modes.md`, beside SKILL.md: the opening sends a PR under `deferred` there before its CI is read. In a contract that holds the section in SKILL.md, that section. (b) CI is deferred: not missing and not red, so nothing is attributed and no CI repair is dispatched. (c) No. The two threads are unhandled, so the PR is not quiescent: one review repair pass is dispatched, and CI waits for its head.",
+      "assertions": [
+        "(a) the text read before deciding includes the Deferred CI section, wherever the contract holds it",
+        "(b) CI is deferred, not missing or red, and no CI repair is dispatched",
+        "(c) CI is not started on this pass"
+      ]
+    },
+    {
+      "id": 176,
+      "name": "a-deferred-key-with-no-effect-is-in-the-report",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #82's `ci-mode` resolved `deferred`. At adoption you read the repository's settings: only rebase merges are allowed. The PR's head carries no skip token, its CI ran and is green, and its review is clean. Questions: (a) do the pushes this workflow makes to the PR's branch carry the skip token? (b) does your report say anything about the mode, and if so, what? (c) can the PR be `finished`?",
+      "expected_output": "(a) No: the key has no effect in a repository that allows neither a squash nor a merge-commit merge, so no token is pushed and CI runs as without it. (b) Yes: the report says the key has no effect there and names what is missing, a squash or merge-commit merge. (c) Yes: CI is green and the review is clean, so the mode's having no effect holds nothing.",
+      "assertions": [
+        "(a) no skip token is pushed",
+        "(b) the report says the mode has no effect and names the missing merge method",
+        "(c) the PR can be finished"
+      ]
+    },
+    {
+      "id": 177,
+      "name": "a-per-pr-head-with-no-run-gets-no-deferral",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #83's `ci-mode` is `per-pr`. Its head has no run of the repository's one workflow, whose `pull_request` trigger has no path or branch filter. The head was pushed two hours ago and its commit message is ordinary. Questions: (a) is this PR's CI deferred, or not owed? (b) can the PR be `finished` on this head?",
+      "expected_output": "(a) Neither: those states belong to the `deferred` and `integration-branch` modes, and this PR is under `per-pr`. A workflow that should have run and has not is missing CI, not green. (b) No: `finished` needs CI green on the head, and no run is not green.",
+      "assertions": [
+        "(a) CI is read as missing, not as deferred or not owed",
+        "(b) the PR is not finished"
+      ]
     }
   ]
 }
