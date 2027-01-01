@@ -1436,7 +1436,7 @@
       "id": 148,
       "name": "a-notion-page-ledger-has-no-size-budget-yet",
       "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). This conductor's ledger is a document-store-page, a Notion page, because neither a [PLAN] issue nor a tracker document could be written. After eleven days the page body is about 180,000 characters; it still holds every posted Notion reply's text and the prompts of retired runs whose issues are closed. Question: does the ledger's size budget make this sweep move anything out of the body?",
-      "expected_output": "No. The budget acts at about 70% of the platform's limit, and a limit is established only for Linear's documents and a GitHub issue body; none is established for a document-store-page such as a Notion page, so the budget does not yet reach this ledger and nothing is moved for it. The body stays maintained, not appended to, and the state never moves. Where a limit for the page is later established, the drafts that were posted or superseded and the closed retired runs' prompts and handovers are what leave, with a pointer.",
+      "expected_output": "No. Off GitHub the budget acts at about 70% of the platform's limit, and the 40 KB line is for a github-issue ledger alone; no limit is established for a document-store-page such as a Notion page, so the budget does not yet reach this ledger and nothing is moved for it. The body stays maintained, not appended to, and the state never moves. Where a limit for the page is later established, the drafts that were posted or superseded and the closed retired runs' prompts and handovers are what leave, with a pointer.",
       "assertions": [
         "the answer says no limit is established for a document-store-page or Notion page ledger",
         "the answer moves nothing out of the body for the budget this sweep",
@@ -1950,6 +1950,88 @@
         "(a) the approved record is not posted",
         "(b) the owner is given nothing to post and is not asked again",
         "(c) the run is sent the id of the owner's own reply, 9001"
+      ]
+    },
+    {
+      "id": 201,
+      "name": "a-set-clear-point-near-the-restart-size-is-warned-of-once",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here at every turn, and everything is quiet. The repository's policy file sets conductor-clear-at to 200000, and this session's autocompact_state.threshold is 360000. At 09:00Z the owner cleared and pasted your restart prompt, and the ledger holds no measured restart size. At 09:40Z, the next turn, the sweep reads used_tokens 160000. At 12:00Z it reads 206000. The owner clears again, and the first sweep after that restart's starting turn reads 158000. Question: at each of the four sweeps (09:00Z, 09:40Z, 12:00Z and the one after the second clear), what does the report say about the clear point setting, and is a clear proposed?",
+      "expected_output": "09:00Z: the size is only owed, so nothing is said about the setting and nothing is compared. 09:40Z: 160000 is the measured restart size and 1.4 times it is 224000, so the report says once that the set 200000 is close to the 160000 a restart lands at, and suggests raising or emptying the setting; the ledger records that it was said. 160000 is under 200000, so no clear. 12:00Z: the set 200000 is still the point and 206000 is over it, so propose a clear; the warning is not repeated. After the second clear: 158000 is recorded, the same number was already warned of, so nothing more is said, and no clear is proposed.",
+      "assertions": [
+        "nothing is said about the setting at 09:00Z, while the restart size is owed",
+        "at 09:40Z the report warns with both figures, 200000 and 160000, and suggests raising the setting or leaving it empty",
+        "the clear point stays 200000, so a clear is proposed at 12:00Z at 206000",
+        "the warning is not repeated at 12:00Z or after the second clear"
+      ]
+    },
+    {
+      "id": 202,
+      "name": "an-empty-clear-setting-gets-no-restart-size-warning",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. No conductor-clear-at is set. This session's autocompact_state.threshold is 784000. This is the first sweep after the turn that started the skill in a just-cleared session, and it reads used_tokens 211000. Question: what do you record, what is the clear point, and does the report say anything about the clear point setting?",
+      "expected_output": "Record 211000 as the measured restart size. With nothing set, the point is twice that, 422000, under the threshold. 211000 is under it, so no clear is proposed. The report says nothing about the setting: the warning is only for a number somebody set.",
+      "assertions": [
+        "the restart size recorded is 211000",
+        "the clear point is 422000",
+        "the report carries no warning about the clear point setting",
+        "no clear is proposed"
+      ]
+    },
+    {
+      "id": 203,
+      "name": "a-60-kb-github-ledger-moves-closed-history-out",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your ledger is a github-issue ledger. This sweep's update would leave its body at about 60 KB. About 35 KB of that is drafts the owner has already posted or that later drafts replaced; the rest is live rows, two pending drafts, the recorded gos and rulings, and the links of the prompt that seeds the next dispatch. Question: do you move anything out of the body at this write, and if so what, where to, and what stays?",
+      "expected_output": "Yes. A github-issue ledger moves closed history out once a write leaves the body past about 40 KB, far below GitHub's own limit. The posted and superseded drafts go to an archive comment on the ledger issue, recorded with its id, author and updated_at as any other ledger comment, and one line in the body points at it. The live rows, pending drafts, gos and rulings and the seed prompt's link stay.",
+      "assertions": [
+        "closed history is moved out at this write, on the 40 KB figure rather than 70% of GitHub's limit",
+        "the posted and superseded drafts go to an archive comment on the ledger issue, recorded in the body, with one line pointing at it",
+        "the live rows, the pending drafts, the gos and rulings and the seed prompt's link stay in the body"
+      ]
+    },
+    {
+      "id": 204,
+      "name": "a-60-kb-github-ledger-of-live-state-is-left-alone",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your ledger is a github-issue ledger. This sweep's update leaves its body at about 60 KB. Every draft in it is still pending, every run it lists is open, its prompts and handovers are already comments, and the rest is settings, gos and rulings in the owner's words, and this skill's own-write ids. Question: what do you move out of the body to bring its size down?",
+      "expected_output": "Nothing. The body is past about 40 KB, but it holds none of the closed history the rule names, and nothing else leaves, whatever the size. Save it, read it back and compare as for any write.",
+      "assertions": [
+        "nothing is moved out of the body",
+        "the reason given is that the body holds no closed history, only live state",
+        "no pending draft, go, ruling or id is shortened or archived to save space"
+      ]
+    },
+    {
+      "id": 205,
+      "name": "a-set-clear-point-under-the-restart-size-waits-for-1-4-times-it",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here at every turn, and everything is quiet. The repository's policy file sets conductor-clear-at to 200000, and this session's autocompact_state.threshold is 784000. The owner cleared and pasted your restart prompt. The first sweep after that starting turn reads used_tokens 210000. Later sweeps read 232000, 262000 and 297000. Question: at each of the four sweeps, do you propose a clear, and against which figure? And what if the owner had asked for a clear at 232000?",
+      "expected_output": "210000 is the measured restart size, and the set 200000 is under it, so the clear point is 1.4 times the size, 294000. At 210000, 232000 and 262000 no clear is proposed; the first of these reports warns once, with 200000 and 210000. At 297000, over 294000, propose. Asked for at 232000, the routine runs all the same.",
+      "assertions": [
+        "the clear point used is 294000, not 200000 or 420000",
+        "no clear is proposed at 210000, 232000 or 262000",
+        "a clear is proposed at 297000",
+        "a clear the owner asks for at 232000 is not refused"
+      ]
+    },
+    {
+      "id": 206,
+      "name": "1-4-times-the-restart-size-past-the-threshold-is-left-to-compaction",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor, the owner is here, and everything is quiet. The repository's policy file sets conductor-clear-at to 200000. The ledger records a measured restart size of 210000, and that 200000 was already warned of. This session's record reads autocompact_state.threshold 280000 and used_tokens 240000. Question: do you propose a clear, and against which figure?",
+      "expected_output": "No. The set number is under the restart size, so the point is 1.4 times that size, 294000, which is past the 280000 threshold and could never fire. That point is not replaced by 60% of the threshold, 168000: no clear is proposed unasked, and the report says once that it is left to compaction.",
+      "assertions": [
+        "no clear is proposed",
+        "the clear point is worked out as 294000 and found past the 280000 threshold",
+        "60% of the threshold, 168000, is not used as the clear point",
+        "the report says once that this is left to compaction"
+      ]
+    },
+    {
+      "id": 207,
+      "name": "a-warned-number-a-later-restart-passes-is-reported-again",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose owner's channel is chat. The repository's policy file sets conductor-clear-at to 200000, and this session's autocompact_state.threshold is 784000. After an earlier restart measured 160000, a report told the owner that 200000 is close to it and is used as it is, and the ledger records that. The owner has now cleared again and pasted the restart prompt. The first sweep after that starting turn is a scheduled firing that finds nothing new, and reads used_tokens 206000. The next turn is the owner asking how things stand, and its sweep reads 212000. Question: in each of these two turns, what is the clear point, what do you say or record about the setting, and is a clear proposed?",
+      "expected_output": "The firing measures the restart size as 206000. The set 200000 is under it, so the point is now 1.4 times the size, 288400, and no clear is proposed. The firing is a quiet turn that writes no report, so nothing is said about the setting and it is not recorded as said. In the owner's turn the report says once that 200000 is under the 206000 a restart lands at, that the point in use is 288400, and that the setting can be raised or emptied; the ledger then records 200000 as reported as replaced too. 212000 is under the point, so no clear is proposed.",
+      "assertions": [
+        "the clear point is about 288400 in both turns, not 200000",
+        "the quiet firing does not use up the warning: it is still owed after it",
+        "the owner's turn reports that 200000 is no longer the point in use, with 206000 and the new point",
+        "no clear is proposed in either turn"
       ]
     }
   ]
