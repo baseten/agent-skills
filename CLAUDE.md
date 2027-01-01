@@ -47,7 +47,7 @@ eval, updates that file, and this list where a home moved.
    repairs; budgets bound every loop, the invoking user's own review rounds aside, which
    spend no `review-repair-cycles`; a spent budget ends in the skill's outcome, never
    another repair push but the one pass of *last repair, then stop*, whose home governs
-   (`supervise-prs`, *Budgets*).
+   (`supervise-prs`, *Budgets*, `last-repair.md`).
    `rules/platform-pr-posture.md`; `supervise-prs`, *Budgets*, `last-repair.md`; `swarm`, *A worker that watches its PR*; `rules/agent-policy.md`, *Branch updates*; `conductor`, `dispatch-prompt.md`.
 6. **A created PR's body is edited only while draft, still the unapproved, unedited text of a PR this run created, under a resolved merge
    opt-in, or by a conductor writing, once, the exact replacement the owner approved** (`Depends on:` excepted); else drift is reported with a replacement. Its title is reworded on the same terms, for a closing keyword only.
@@ -82,7 +82,7 @@ eval, updates that file, and this list where a home moved.
    - `review-defer-severity`, file-only, resolves an automated reviewer's labelled finding at or
      below the level into a follow-up issue, never one a person is in: `resolve-pr-comment`,
      *Findings deferred to a follow-up*, `deferred-findings.md`. What a PR whose
-     owner chose *last repair, then stop* defers, and what it never does: `supervise-prs`, `last-repair.md`, item 2.
+     owner chose *last repair, then stop* defers, and what it never does: `supervise-prs`, *Budgets*, `last-repair.md`, item 2.
    - A head with no run is read through path filters, failing closed:
      `rules/ci-and-review-verdicts.md`, *Path filters*.
    - An unproven dependency view holds the gate, as does an unavailable blocker in it. The

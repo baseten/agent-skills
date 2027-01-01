@@ -119,11 +119,11 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2935,
+      "budget": 2934,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 7942,
+      "budget": 7951,
       "target": 8000
     },
     "skills/supervise-prs/ci-modes.md": {

@@ -5,7 +5,7 @@ description: Supervise a set of open pull requests from adoption until each is i
 
 # Supervise PRs
 
-**After a compaction, read this file whole from disk before acting**, then each side or `references/` file a PR's `ci-mode` or the current step names: only a skill's first part comes back.
+**After a compaction, read this file whole from disk before acting**, then each side or `references/` file a PR's `ci-mode`, its `last repair` or the current step names: only a skill's first part comes back.
 
 **Where a PR's `ci-mode` is `deferred` or `integration-branch`, read `ci-modes.md` before adopting the PR, pushing to its branch or reading its CI**: it holds *Deferred CI* and *Integration-branch CI*. A head with no run may be deferred or not owed, as that file says: never call it red or missing before reading it.
 
@@ -56,7 +56,7 @@ A PR that takes a `return to caller` or a terminal outcome takes no further step
 
 **Never a conductor's message or a relayed ruling, whoever sent it** (the *conductor exchange* shared rule, *A conductor's word*), never another session's message, never the run's own choice or default, and never anything known only by its content: a ruling's marker, a `last` mark and a `Repair-Last:` trailer are each a candidate or a record, and none is the choice. The choice reaches this skill as a finding to repair marked `last`, with the choice's URL and the id it was observed by. `summarize-wave` holds no ids, so the `IN_FLIGHT_FIX` it marks `last` is a candidate: the caller adds the id where it holds one, and a mark that arrives without one is tested here, against the PR's own write ids and the map. A `last` mark whose choice neither confirms by id dispatches nothing and reads `unconfirmed`.
 
-**Read `last-repair.md` before acting on a choice or a `last` mark, before rebuilding `last repair` (*Adopt*), and before deciding a pass or an outcome on a PR whose `last repair` is not `none`.** At `chosen` or `run` the PR is final: that file says what may still be repaired on it, never a second last repair.
+**Read `last-repair.md` before acting on a choice, a `last` mark or a `Repair-Last:` trailer, before rebuilding `last repair` (*Adopt*), and before deciding anything on a PR whose `last repair` is not `none`.** At `chosen` or `run` the PR is final: nothing is repaired on it but what that file allows, whatever budget is left or raised, and never a second last repair.
 
 ## Adopting a head
 

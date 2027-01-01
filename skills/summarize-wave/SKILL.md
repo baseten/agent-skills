@@ -22,7 +22,7 @@ Read-only over the wave's durable state: it ranks nothing, merges nothing, and �
 - the wave's scope: manifest/root issue URL, or the explicit issue set — or, for a run with no issue, the brief it was built from, as its PR body's `Source:` line records it (`implement-issue`, *Phase 1, from an existing branch*);
 - its PRs;
 - worker outcomes and review findings from the run, where available, and **every worker report the run holds** — a report returned or messaged to the run is on no forge.
-- each PR's `last repair` and unfinished passes, as the supervisor's record holds them, where the caller holds one (`supervise-prs`, *Budgets*) — a pass that pushed nothing leaves no other trace this skill can read.
+- each PR's `last repair` and unfinished passes, as the supervisor's record holds them, where the caller holds one (`supervise-prs`, *Budgets*, `last-repair.md`) — a pass that pushed nothing leaves no other trace readable here.
 
 ## Sources
 
