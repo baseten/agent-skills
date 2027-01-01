@@ -1,6 +1,6 @@
 # supervise-prs — the CI modes `deferred` and `integration-branch`
 
-Part of `supervise-prs`'s contract, read where a PR's `ci-mode` is either, before this skill adopts the PR, pushes to its branch or reads its CI. Its rules assume `SKILL.md` has been read, and a section it cites and does not hold is that file's. The reasoning is in `NOTES.md`, under *Deferred CI*.
+Part of `supervise-prs`'s contract, read where a PR's `ci-mode` is either: by this skill before it adopts the PR, pushes to its branch or reads its CI, and by any other skill at the step that cites it, which can be before the PR exists. Its rules assume `SKILL.md` has been read. A section it does not hold is that file's, unless a file or skill is named with it. The reasoning for both modes is in `NOTES.md`, under *Deferred CI*.
 
 ## Deferred CI
 
