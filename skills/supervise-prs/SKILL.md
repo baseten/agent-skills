@@ -116,7 +116,7 @@ The subscription is armed per PR at *Adopt*, whoever owns the wait, and every wa
 
 - `return on` is met, the `monitoring cap` elapses, or the wake budget is spent with no rest available, reported as that rule requires, every still-open PR named; otherwise a spent budget rests the loop, still subscribed, to its deadline (*A resting run* there);
 - neither a subscription nor a scheduler can be armed: return that rule's restartable checkpoint with the outcome `cannot-watch`;
-- the user stops it: unsubscribe every PR this skill subscribed, cancel the check-in and return the checkpoint, each PR still open named (`references/platform-pr-posture.md`, *A user stop still stops*).
+- the user stops it (`references/platform-pr-posture.md`, *A user stop still stops*), the checkpoint naming each PR still open.
 
 A merged or closed PR is unsubscribed as it is observed, and the rest when the run returns (*The watch ends with the run, not after it*, there): invoked directly by the user, this skill's return is the run's; invoked by a caller, it returns them armed and reports them, and the caller ends them.
 

@@ -45,7 +45,7 @@ Durable evidence, not the orchestrator's recollection, because a restarted sessi
 
 **Why a held worker stops holding its dependents when its item retires (#151):** `swarm`, *Blocked workers*, now retires a hold's `NEEDS_USER` item when the worker is observed to resume, be released or be redispatched. A worker that resumed is ordinary in-flight work again, so naming its issue's dependents as waiting on the owner would report a partial settle over an answer already given. The clause cites the retirement rather than restating it.
 
-**Why a lost runner is named here (#397, the branch review):** a PR can be `needs-user` because GitHub lost its runner twice, with every budget left. None of the refusals above covered that, so the red check could be handed back as an `IN_FLIGHT_FIX`, or offered as a *try again* that runs a repair pass with nothing to repair.
+**Why a lost runner is named here (#397, the branch review):** a PR can be `needs-user` because GitHub lost its runner twice, with every budget left. None of the refusals above covered that, so the red check could be handed back as an `IN_FLIGHT_FIX`, or the owner offered *last repair, then stop*, which would make the PR final over a job with nothing to repair.
 
 **Why an unpushed ruling must be recoverable** (moved from the contract to make room): left out, the change would have no dispatch path and the merge gate would stay shut for good.
 

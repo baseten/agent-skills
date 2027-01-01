@@ -102,8 +102,8 @@ an unfinished pass, as `supervise-prs`, *Budgets*, defines it, refuses the work 
 ruling whose `finding` pass returned `NO_CODE_CHANGE` included, even where the pass says the head
 already meets it — reported with the pass's reason, unless the owner's recorded ruling newer than
 that pass has answered: one asking for another try or a change is dispatched, and any other stands
-as given. A lost runner (`supervise-prs`, *CI failure*) is never a repair: its `DECISION`
-offers the owner's own re-run and no repair. A finding that is no ruling, conflict or *last repair* work, whose `finding` pass returned
+as given. A lost runner (`supervise-prs`, *CI failure*) gets no repair: the owner's own re-run
+replaces *try again* and *last repair* below. A finding that is no ruling, conflict or *last repair* work, whose `finding` pass returned
 `NO_CODE_CHANGE`, no longer holds and is no action point, unless a newer report or ruling raises
 it. Refused work
 has no dispatch until the owner rules, so its action point is a `DECISION` — try again, which

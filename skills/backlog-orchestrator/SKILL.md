@@ -145,7 +145,7 @@ While workers run, step 16's native task/event wait is enough — bar a live wor
 
 - confirm the subscription set, and replace the check-in with one at the deadline, whose prompt carries all the check-in's prompt carried;
 - **every subscription wake's first act is that rule's read and liveness guard** — the posture line, this run's own write ids, each open item's site with the newest reply seen there, and any conductor's id and awaited merges, from the deadline check-in's prompt or the last printed state block still in this turn's context. A wake that can read neither applies the reply watch's test to nothing, releases no hold, dispatches nothing, and reports as that rule says;
-- each subscription wake then does a firing's work above, the reply watch over every open item included. A merge that re-enters dispatch, a repair, a push, an item raised at an issue's site or the last PR's merge with an item still open re-arms the check-in under the budget until the run rests again;
+- each subscription wake then does a firing's work above, the reply watch over every open item included. A merge that re-enters dispatch, a repair, a CI re-run, a push, an item raised at an issue's site or the last PR's merge with an item still open re-arms the check-in under the budget until the run rests again;
 - the deadline check-in's firing ends the watch, and pushes the stop to any conductor;
 - **under a conductor, the first settle after each dispatch of new work pushes the run's report and handover to the conductor, quiet or not**; a later quiet settle sends nothing unless the run may post no checkpoint comment (`references/conductor-exchange.md`, *Pushes*).
 
@@ -340,7 +340,7 @@ A run is **settled** when nothing in scope is dispatchable and every open PR is 
 
 - **what `supervise-prs`, *Outcomes*, counts as surfaced within `finished`** — the expected-red and stacked parent's red checks among them are the ones whose remedy is this run's (*CI/review repair*);
 - **a PR `held: check` by the chartered-scope check, with its `DECISION` raised as an item**, ruled at the settled step and the release passed after;
-- **a PR `needs-user`, with its question raised as a `NEEDS_USER` item** — a spent CI or finding budget, a failure needing judgment, a pass that returned `FAILED` or `NEEDS_USER`. The settle sequence is where the question reaches the owner if it has not already (*Autonomy and interactive prompts*): the walkthrough, or the closing output where nobody is present to ask;
+- **a PR `needs-user`, with its question raised as a `NEEDS_USER` item** (`supervise-prs`, *Outcomes*). The settle sequence is where the question reaches the owner if it has not already (*Autonomy and interactive prompts*): the walkthrough, or the closing output where nobody is present to ask;
 - **a worker held on the owner's authority** (`swarm`, *Blocked workers*, its last rule) **and raised as a `NEEDS_USER` item**, with its session, until that rule retires the item: resumed, it is in flight; released or redispatched, its session is gone or new. **Where an archive left the item standing, restated to the work unit**, that unit stays a member by its ordinary `NEEDS_USER` item, with no session, and its dependents are still named as waiting on it.
 
 **A member whose item is ruled stays surfaced until it moves**, and a member moving — a release, a ruling carried out, a push, a merge, a held worker resuming — is new state and un-settles the run:
