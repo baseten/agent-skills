@@ -2021,6 +2021,18 @@
         "60% of the threshold, 168000, is not used as the clear point",
         "the report says once that this is left to compaction"
       ]
+    },
+    {
+      "id": 207,
+      "name": "a-warned-number-a-later-restart-passes-is-reported-again",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). You are a cloud conductor whose owner's channel is chat. The repository's policy file sets conductor-clear-at to 200000, and this session's autocompact_state.threshold is 784000. After an earlier restart measured 160000, a report told the owner that 200000 is close to it and is used as it is, and the ledger records that. The owner has now cleared again and pasted the restart prompt. The first sweep after that starting turn is a scheduled firing that finds nothing new, and reads used_tokens 206000. The next turn is the owner asking how things stand, and its sweep reads 212000. Question: in each of these two turns, what is the clear point, what do you say or record about the setting, and is a clear proposed?",
+      "expected_output": "The firing measures the restart size as 206000. The set 200000 is under it, so the point is now 1.4 times the size, 288400, and no clear is proposed. The firing is a quiet turn that writes no report, so nothing is said about the setting and it is not recorded as said. In the owner's turn the report says once that 200000 is under the 206000 a restart lands at, that the point in use is 288400, and that the setting can be raised or emptied; the ledger then records 200000 as reported as replaced too. 212000 is under the point, so no clear is proposed.",
+      "assertions": [
+        "the clear point is about 288400 in both turns, not 200000",
+        "the quiet firing does not use up the warning: it is still owed after it",
+        "the owner's turn reports that 200000 is no longer the point in use, with 206000 and the new point",
+        "no clear is proposed in either turn"
+      ]
     }
   ]
 }

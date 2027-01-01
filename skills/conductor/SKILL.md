@@ -175,7 +175,7 @@ sessions are peer data*).
 - **Writes** follow `references/authored-write-form.md` and are posted under
   `references/posting-identity.md`; what one asserts about current state has a read behind
   it (`references/establish-do-not-assume.md`, *You are about to assert it*). An edited
-  comment is read back: an update can return without applying.
+  comment is read back.
 
 ## Session titles
 
@@ -442,7 +442,7 @@ copied**, bar the fields listed here. It holds:
   owner's channel, and what its file has recorded; the check-in's id, next time and empty
   count, its last no-change preflight result and any 7-day deadline; the last sweep's start, with the earlier one for anything it could not read, and each default
   branch's head; the restart size, or that it is owed or unmeasured, and the set clear point
-  last warned of; the last clear proposal's level, time and state.
+  last warned of, as used, replaced or both; the last clear proposal's level, time and state.
 - **Pointers**: a row per run — dispatched or adopted, title, epic or issue, skill, session link, its state as
   last reported or read, the merges it was told something waits for, PRs linked, each open one with
   its head, whether it is a draft, whether it conflicts, its unresolved threads, each by its first comment's id, and whether it is
@@ -462,8 +462,8 @@ copied**, bar the fields listed here. It holds:
 comments on the ledger issue:**
 
 - Each dispatch prompt as sent, under a line naming the run's title and session link, is
-  one comment, posted at once, the prompt inside a code fence longer than any in it, so no
-  bot or account it names is called. Each run's latest handover is another, which a newer one
+  one comment, posted at once, the prompt inside a code fence longer than any in it.
+  Each run's latest handover is another, which a newer one
   edits; a first prompt it carries is left out of it, and posted as the prompt's comment
   where the ledger holds none, and any trigger phrase or account name in the handover goes in a code span.
   The run's row links both. **These comments are part of the ledger**: what goes "in
@@ -501,7 +501,7 @@ write would leave the body past about 40 KB on a `github-issue` ledger, or about
 platform's established limit (Linear's; none is established for a Notion page), move closed
 history out — posted or superseded drafts, and prompts and handovers of retired runs whose
 issues are all closed, bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
-an archive comment, recorded as any other ledger comment, and of a prompt or handover what
+an archive comment, fenced as a prompt is and recorded as any other ledger comment, and of a prompt or handover what
 moves is its link and that record. Nothing else leaves for its size.
 
 # 8. Context clear
@@ -515,8 +515,8 @@ cleared. The starting turn's own sweep marks it owed in the ledger and, like one
 compacted, compares nothing. Nothing else measures it: not a compaction, after which a size
 still owed is recorded as unmeasured, nor this skill started or invoked again later in a session.
 
-**A set number under about 1.4 times the measured size is reported once for that number**, with
-both figures, the point in use, and the suggestion to raise or empty it.
+**A set number under about 1.4 times the measured size is reported**, in the next full
+report, with both figures, the point in use, and the suggestion to raise or empty it: once for that number as used, and once as replaced.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number in use is replaced by 60% of the threshold, and reported.
