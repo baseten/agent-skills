@@ -129,18 +129,16 @@ sessions*). `autoCompactWindow` is read from any settings file. A self-hosted se
 one repository reads that repository's, bar a project's thread. With several, only the
 first one's is read, and none on a runner that takes more than one session at once or has
 its own checkout hook. Measured the same day on Claude Code 2.1.355, in one self-hosted
-session from `create_session` on a branch with the key at 400,000, beside sessions on the
-1M default recorded earlier:
+session from `create_session` on a branch with the key at 400,000, beside two sessions on
+the 1M default (`skills/conductor/NOTES.md`, *8. Context clear*):
 
 | | 1M default | key at 400,000 |
 | --- | --- | --- |
 | `context_usage.max_tokens` | 1,000,000 | 400,000 |
-| `autocompact_state.threshold` | 784,000 | 304,000 |
+| `autocompact_state.threshold` | 784,000 and 901,600 | 304,000 |
 
-`autocompact_state.source` read `settings`. Limits set as a share of either figure move
-with the key. A limit that is a count does not, and comes closer to compaction: the
-conductor's clear point, 300,000 until it is measured, is then 4,000 under the threshold,
-and twice a restart size of 152,000 reaches it.
+`autocompact_state.source` read `settings`. A limit set as a share of either figure moves
+with the key. One set as a count of tokens does not, so it comes closer to compaction.
 
 ## Remote worker session arguments
 
