@@ -234,7 +234,7 @@ with its read time — and every output of its turn renders from it**: the repor
 owner's channel and the ledger update. Nothing is assembled from
 a later re-read or an earlier turn, bar one: noted PRs whose mergeable state read `unknown`
 are read once more before any output, and that read replaces the first in all of them. An item in one output is in every output showing
-its kind.
+its kind. It is kept nowhere as itself.
 
 **An open PR of this ledger's run whose next step is the owner's, or any PR that is Ready,
 is a *Needs you* item**: mark it ready, **only where its run reported the draft as awaiting the owner's
@@ -492,36 +492,37 @@ comments on the ledger issue:**
   into a file, edit it there and send it (`gh api -X PATCH
   repos/<repo>/issues/<n> -F body=@<file> --silent`), and read it back into a second file to compare.
 - **Every write of the body is read back and compared, by any route**, a footer the
-  transport adds aside: a body over the limit (GitHub's is 262,144 bytes) is answered as a success and not saved.
+  transport adds aside: a body over GitHub's 262,144 bytes is answered as a success and not saved.
 
 **It is maintained, not appended to**: a sweep edits in place what its snapshot changed and
 nothing else — on a quiet one, only the settings it moved —
 bar a standing clear item's dump (`context-clear.md`), and keeps no changelog. Where a
 write would leave the body past about 40 KB on a `github-issue` ledger, or about 70% of another
 platform's established limit (Linear's; none is established for a Notion page), move closed
-history out — posted or superseded drafts, and prompts and handovers of retired runs whose issues are all closed,
-bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
+history out — posted or superseded drafts, and prompts and handovers of retired runs whose
+issues are all closed, bar the seed's — leaving one line that points at it. On a `github-issue` ledger it goes to
 an archive comment, recorded as any other ledger comment, and of a prompt or handover what
-moves is its link and that record. Nothing else leaves, whatever the size.
+moves is its link and that record. Nothing else leaves for its size.
 
 # 8. Context clear
 
-**The clear point is `conductor-clear-at` tokens where that is set, and otherwise twice the
-measured restart size**, or 300,000 while none is measured. Compare it each sweep with
+**The clear point is twice the measured restart size**, or 300,000 tokens while none is
+measured. **A set `conductor-clear-at` replaces it, bar one at or under the measured size: the
+point is then 1.4 times that size.** Compare it each sweep with
 `external_metadata.context_usage.used_tokens`. **The restart size is that figure at the first
-sweep after a turn that started this skill in an empty session**, new or just cleared; that turn's own sweep marks it owed in the ledger. That sweep, and one in a turn that
+sweep after a turn that started this skill in an empty session**, a new one or one just
+cleared. The starting turn's own sweep marks it owed in the ledger and, like one in a turn that
 compacted, compares nothing. Nothing else measures it: not a compaction, after which a size
 still owed is recorded as unmeasured, nor this skill started or invoked again later in a session.
 
-**A set number under about 1.4 times the measured restart size is warned of**: the
-next report says so once for that number, with both figures, and suggests raising or emptying
-it. It is still used, bar one at or under that size: **the clear point is then 1.4 times the
-size**. Until the size is measured, the number stands and nothing is said.
+**A set number under about 1.4 times the measured size is reported once for that number**, with
+both figures, the point in use, and the suggestion to raise or empty it.
 
 **A point at or above `autocompact_state.threshold`** (`max_tokens` where the record has
 none) could never fire. A set number in use is replaced by 60% of the threshold, and reported.
-With any other such point, no clear is proposed unasked, and the report says once that it is left to
-compaction. **Where the record carries no context use, the report says once that it is unread.**
+For any other such point no clear is proposed unasked, and the report says once that compaction
+is left to happen. **Where the record carries no context use, the report says once that it is
+unread**, and the routine runs when the operator asks.
 
 **Over the clear point, asked for a clear, or with a clear item standing, read
 `context-clear.md`** (with `references/field-feedback.md`). Only the operator can type `/clear`.
