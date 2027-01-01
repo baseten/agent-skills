@@ -20,7 +20,7 @@
         {"path": "skills/settle-outstanding-decisions/SKILL.md", "section": "Recording the ruling"}
       ],
       "evals": {
-        "backlog-orchestrator": [72],
+        "backlog-orchestrator": [72, 178],
         "conductor": [40, 51, 54, 57],
         "implement-issue": [17, 37, 40, 47],
         "owner-channel": [103, 163, 214],
@@ -49,7 +49,7 @@
         {"path": "skills/swarm/SKILL.md", "section": "The recovery ref's lifecycle"}
       ],
       "evals": {
-        "backlog-orchestrator": [5, 53, 58, 90, 91, 102, 103, 105, 109, 110, 138, 139, 144, 158],
+        "backlog-orchestrator": [5, 53, 58, 90, 91, 102, 103, 105, 109, 110, 138, 139, 144, 158, 177],
         "conductor": [183, 185],
         "implement-issue": [40, 41, 50, 53],
         "merge-stack": [11],
@@ -78,7 +78,7 @@
         {"path": "skills/owner-channel/SKILL.md", "section": "Taking an answer in"}
       ],
       "evals": {
-        "backlog-orchestrator": [58, 92, 96, 103, 140, 146, 147, 148, 157, 171],
+        "backlog-orchestrator": [58, 92, 96, 103, 140, 146, 147, 148, 157, 171, 177],
         "conductor": [23, 25, 50, 54, 55, 72, 75, 76, 84, 87, 88, 89, 160, 170, 171, 176, 177, 200],
         "implement-issue": [35, 38, 53, 61, 62, 63, 64, 65, 67],
         "owner-channel": [134, 163],
@@ -287,7 +287,7 @@
         {"path": "skills/validate-backlog/SKILL.md", "section": "Transport visibility"}
       ],
       "evals": {
-        "backlog-orchestrator": [145],
+        "backlog-orchestrator": [145, 175],
         "implement-issue": [0, 26, 29, 54, 55, 56, 57, 58, 59],
         "implement-issue-core": [3, 34],
         "settle-and-merge": [31, 32, 53, 54],

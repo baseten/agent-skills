@@ -1,6 +1,6 @@
 # backlog-orchestrator — integration-branch mode
 
-Part of `backlog-orchestrator`'s contract, read wherever an in-scope repository's `ci-mode` resolved `integration-branch`: at the first preflight, before dispatching into that repository, at a merge into the branch, at settle, on a restart, and when the run returns or moves the repository to `per-pr`. `SKILL.md` points here from *Mandatory validation preflight*, *Implementation worker contract*, *DAG and PR topology* and *Completion semantics*, `settle.md` from its steps, and `restart-resume.md` from step 6. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Integration-branch mode*.
+Part of `backlog-orchestrator`'s contract, read wherever an in-scope repository's `ci-mode` resolved `integration-branch`: at the first preflight, before dispatching into that repository, at a merge into the branch, at settle, on a restart, and when the run returns or moves the repository to `per-pr`. `SKILL.md` points here from *Mandatory validation preflight*, *Implementation worker contract*, *DAG and PR topology* and *Completion semantics*, `settle.md`, and `restart-resume.md` from step 6. Its rules assume `SKILL.md` has been read. The reasoning is in `NOTES.md`, under *Integration-branch mode*.
 
 ## What the mode does
 
