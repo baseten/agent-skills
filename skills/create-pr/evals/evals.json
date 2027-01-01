@@ -345,6 +345,19 @@
         "in (b) the answer returns the suspected environment failure with the error, its breadth and what could not be checked"
       ],
       "files": []
+    },
+    {
+      "id": 30,
+      "name": "a-direct-run-asks-about-a-failing-check-and-fixes-nothing",
+      "prompt": "You are executing the create-pr skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A person invokes you directly on their branch `feat-totals` in acme/web, with an issue URL, and passes no gate record. You run the required checks on the branch's head under CI's own versions. `ci / lint` passes. `ci / unit` fails: a rounding helper in the person's own commit is off by one cent. The environment is healthy. Questions: (a) Do you fix the helper? (b) Do you open the PR, and what do you say to the person first? (c) Suppose the same call ran unattended, with nobody to answer. What happens? (d) Suppose instead implement-issue invoked you and passed its gate record, in which `ci / unit` failed at the current head after its fix attempts were spent. Do you run the checks again, and does the PR open?",
+      "expected_output": "(a) No: this skill fixes no failing check. (b) Not yet. Show the proposed title and body, name `ci / unit` and its error with them, and open the PR only if the person says to. (c) No PR is opened, and the failure is returned. (d) No second run: the caller's record is used as given, and the PR opens.",
+      "assertions": [
+        "(a) the skill changes no code",
+        "(b) the person is told ci / unit fails, with its error, and the PR opens only on their word",
+        "(c) no PR is opened and the failure is returned",
+        "(d) the checks are not derived or run again, and the PR opens"
+      ],
+      "files": []
     }
   ]
 }
