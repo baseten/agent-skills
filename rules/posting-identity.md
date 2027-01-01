@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *posting identity*.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/posting-identity.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/posting-identity.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/posting-identity.md`, never a bundled copy.
 
 Transport precedence decides which surface a write travels through; this decides which **author** it carries. Where the running skill states no precedence of its own, the order is: a first-class MCP tool for the operation where one exists, then an authenticated CLI (`gh`, `linear`, equivalent) running under the user's own credential, then raw HTTP against the API only where neither exposes the operation at all — and descending to raw HTTP is a decision recorded with the operation and the reason. An orchestrated run applies `backlog-orchestrator`, *Transport precedence*, which states the same order in full with its exceptions. **Where a distinct agent identity is available for posting, the run posts as that identity rather than as the invoking user — except a comment whose purpose is to trigger the repository's automated review convention, which must come from the invoking user or the trigger does not fire** (the *review trigger* shared rule owns the trigger convention; the exception is this rule's, under *The review trigger*). The rule covers every authored forge/tracker write made on the run's behalf — PR bodies, timeline comments, review replies, worker reports, recorded rulings — whichever skill or worker performs it. This file is the rule's only statement; the skills that post defer here rather than restating it. The reason is attribution honesty, and a distinct identity also removes an identity collision at its source (`rules/posting-identity-notes.md`); the structural tests in `references/review-feedback.md` stay regardless (below).
 

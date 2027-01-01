@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *draft state*: when a run may promote a draft PR to ready, the direction it never moves one, and what an explicitly held draft is.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/draft-state.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/draft-state.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/draft-state.md`, never a bundled copy.
 
 ## Promotion
 

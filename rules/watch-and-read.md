@@ -1,6 +1,8 @@
 # Watch and read
 
-This is the rule other skills mean when they cite *watch and read*: when a supervising run starts watching something it tracks, what it must say before it reports that nothing happened, and when it reads — and does not read — the state of what it watches. It is a shared rule, not a skill: held once at `rules/watch-and-read.md` and copied into each applying skill's `references/watch-and-read.md` by `scripts/refresh_shared_rules.sh`. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+This is the rule other skills mean when they cite *watch and read*: when a supervising run starts watching something it tracks, what it must say before it reports that nothing happened, and when it reads — and does not read — the state of what it watches.
+
+Shared rule. Edit `rules/watch-and-read.md`, never a bundled copy.
 
 It binds the one party that supervises an item — the parent, or the worker it gave a PR's watch to (`swarm`, *A worker that watches its PR*), never both. "Item" below is whatever that party tracks: a worker's task, a PR. Where the item is a PR, the forge-specific rules are stated with it. Where the supervising skill also applies the *wake budget* shared rule, that rule says how often its scheduled check-in may wake and when it stops; this rule sets no cadence of its own.
 

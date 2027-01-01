@@ -25,7 +25,11 @@ The owner asked for the rule scoped to human comments and, when the asymmetry wa
 
 **Moved from the rule (#168):** author identity predicts the kind of comment only loosely — automated reviewers ask design questions and humans file one-line nits — so gating on it reserved work the run could safely do while admitting work it could not. The first entry in this file gives the owner's ruling.
 
+**Why authorship deciding who posts a reply is not the old author gate (moved from the rule, #355):** the deleted `auto-fix-reviewers` key gated what was fixed on who wrote the comment. Authorship now decides only whether a run may post the reply and resolve the thread.
+
 ## The thread-root test
+
+**The test is not part of the removed reviewer policy (moved from the rule, #355)** and must not be removed with what is left of it: `auto-fix-reviewers` asked who wrote a comment, and this asks where it sits.
 
 **Why a dispatched review session may root threads (owner's ruling, #176):** a repository whose review is a session the run dispatches gets a real review, a body plus inline threads, rather than one comment standing in for it. The carve-out is held to that session so the prohibition keeps its job everywhere else. Its threads are known by recorded ids because, on the degraded path, nothing on the forge tells them from the invoking user's own; ids lost to a restart fall to the held direction, which only delays a reply.
 

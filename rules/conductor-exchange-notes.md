@@ -60,6 +60,8 @@ output* rule already treats both as planners.
 
 ## Pushes
 
+**Why the paragraph on asking nothing here is a list (#355):** one paragraph held where a question goes, what a refused call does, how an answer arrives and what a failed send does. It was split with every condition kept, and what the state carries became its own paragraph.
+
 **Why a PR opened, and a merge nothing waits for, are no longer pushed (the owner's ruling of 2026-12-25, #394):** each push re-reads the conductor's whole context, and neither changed what it did next: the next sweep reads both on the forge. A merge something waits for still goes, because a conductor stops sweeping after three empty sweeps and could otherwise hold a conditional go until an unrelated event. The run cannot know what waits, so its conductor says so, in the dispatch or in one later message, and that is state the run has to carry through a compaction as it carries the conductor's id. The owner passed over pushing every merge, and a bounded four-hourly sweep beside the named ones. **What it costs:** a merge nobody named, with the check-in stopped, is found only at the conductor's next wake. The entries below that call opened and merged PRs milestones describe the earlier list.
 
 **Why check-in stops, watch stops and the first settle stay:** each is the run finishing, and each carries the handover that protected rule 9's retirement test needs. The every-settle push of an orchestrator that may post no checkpoint comment stays too, on the same ruling, which settles the question left open below.

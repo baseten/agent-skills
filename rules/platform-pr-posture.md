@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *the platform's PR posture*: that invoking a supervising skill overrides the drive-to-green instructions a platform attaches to a PR-activity subscription, what that override reaches and what it leaves standing, how every wake is answered — by a session that supervises nothing too — and what the run tells the user about it.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/platform-pr-posture.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/platform-pr-posture.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/platform-pr-posture.md`, never a bundled copy.
 
 It binds **every session that arms a PR-activity subscription for a supervising skill, and every session that receives a PR-activity wake, whoever armed the subscription** — whichever loop answers it: the supervising skill's own, its caller's where the caller owns the wait, or none (*A session that supervises nothing*). A worker a swarm dispatches arms nothing, bar one given its PR's watch, which runs a supervising skill and is bound as one (`swarm`, *A worker that watches its PR*). The rest are kept so by `swarm`, *Countermanding the worker's ambient supervision posture*; one that receives a wake anyway is bound like any other session.
 

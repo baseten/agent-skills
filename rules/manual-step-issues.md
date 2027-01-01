@@ -4,12 +4,7 @@ This is the rule other skills mean when they cite *manual-step issues*: where an
 owner step a run identifies is written down, the form of that record, and what
 never goes in it.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/manual-step-issues.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/manual-step-issues.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/manual-step-issues.md`, never a bundled copy.
 
 ## Owner steps, and when they are issues
 

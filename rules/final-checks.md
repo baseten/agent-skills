@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *final checks*: which checks run before a PR opens, on which toolchain, how often, and what a broken environment does to their results. **The gate**, below, is that set of checks.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/final-checks.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/final-checks.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/final-checks.md`, never a bundled copy.
 
 The skill applying it says at which of its steps the gate runs, and what to do about a check that fails for the code's own reasons.
 

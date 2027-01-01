@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *run start*: the two things a skill that starts a run does before anything else — hand the run to an installed skill that extends it, and name the version it is running.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/run-start.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/run-start.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/run-start.md`, never a bundled copy.
 
 **The skills that apply it are those a person or a dispatch prompt can invoke to start a run**, and each cites this rule at its start. Each applies both parts whenever it is invoked — by a person, a prompt, a layer or another such skill — so a run that passes through two of them prints two lines. A skill only ever composed inside a run applies neither. A prompt that resumes a run without invoking its skill again is not a start: neither part applies. A restart prompt that invokes one, as a `conductor`'s after a clear does, is.
 

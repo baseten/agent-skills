@@ -51,5 +51,3 @@ who had been handed that citation three times and never opened it.
   a command leaves behind — **run it**. Reasoning about mechanics is how such a
   defect gets in, and one recipe here took three rounds because each corrected
   version was reasoned about rather than executed.
-- Check merged-ness by PR state, not by ancestry. This repository squash-merges,
-  and `git merge-base --is-ancestor` called 41 branches live when 6 were.

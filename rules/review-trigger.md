@@ -2,12 +2,7 @@
 
 This is the rule other skills mean when they cite *review trigger*: which convention a PR's automated review trigger follows, what it is and from which account, how its taking effect is confirmed, what a refused round and a stalled one are, and when review is triggered again.
 
-**It is not a skill and nobody invokes it.** It is a shared rule, held once at
-`rules/review-trigger.md` and copied into each skill that applies it by
-`scripts/refresh_shared_rules.sh`. A skill reads its own
-`references/review-trigger.md`, which works after `bootstrap.sh` has
-installed only that skill's directory, and travels with the skill if it is
-moved into a plugin. Edit the source, never a copy; check_shared_rules.py fails if a generated copy diverges.
+Shared rule. Edit `rules/review-trigger.md`, never a bundled copy.
 
 It governs every trigger a skill issues — the first one after a PR is created, a re-trigger after a repair, and a trigger on a PR the run never created, such as a bot's. **Which of those a skill issues is that skill's own; what each one is, how its taking effect is confirmed, and the conditions every re-trigger is bounded by, are this rule's.**
 

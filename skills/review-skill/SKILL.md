@@ -70,8 +70,8 @@ sections the change never touched. The default set is:
 
 - the scenarios that pin the sections the change touches;
 - the scenarios the change adds or rewrites;
-- where the change edits a protected rule's text, the pinning evals `CLAUDE.md`,
-  *Protected rules*, lists for that rule, in round 1 — **only on the owner's
+- where the change edits a protected rule's text, the pinning evals
+  `scripts/protected_rules.json` lists for that rule, in round 1 — **only on the owner's
   word**: the owner invoked this review themselves, or the caller's brief asks
   for that round by name. A dispatch silent on it, from an orchestrator or any
   other caller, is not that ask. Without it, or where the caller says the round

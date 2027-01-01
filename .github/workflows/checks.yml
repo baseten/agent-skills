@@ -31,6 +31,13 @@ jobs:
       - name: Skill structure and schema
         run: python3 scripts/check_skills.py
 
+      # Reads names only: a home's path and heading, and an eval's id.
+      - name: Protected rule guard fixtures
+        run: python3 scripts/test_check_protected_rules.py
+
+      - name: Protected rules' homes and evals exist
+        run: python3 scripts/check_protected_rules.py
+
       - name: Shared rules are bundled and unmodified
         run: python3 scripts/check_shared_rules.py
 
