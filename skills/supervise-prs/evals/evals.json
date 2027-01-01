@@ -1849,6 +1849,42 @@
         "(a) CI is read as missing, not as deferred or not owed",
         "(b) the PR is not finished"
       ]
+    },
+    {
+      "id": 178,
+      "name": "a-compacted-run-reads-the-last-repair-rules-before-deciding-on-a-final-pr",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your session was compacted, and you have just read SKILL.md again. The record for PR #84 says `last repair: run p6`. Its CI is red on the current head with a one-line lint failure this PR caused, and one of its two CI cycles is unspent. A review round on that head left two threads: a bot's, labelled P1, asking only for a code change, and one the invoking user opened themselves, asking for a variable to be renamed. Questions: (a) which text of the skill says what may still be repaired on this PR? (b) do you dispatch a repair for the lint failure, and what is the outcome for it? (c) what do you dispatch for each of the two threads, with what remaining budget?",
+      "expected_output": "(a) The steps that follow a choice of *last repair, then stop*: `last-repair.md`, which *Budgets* sends a run to before it decides anything on a PR whose `last repair` is not `none`. In a contract that holds them in SKILL.md, *Budgets*. (b) No. The PR is final, so the unspent cycle changes nothing: `needs-user`, offering no further repair. (c) Two passes. The bot's thread goes in a review pass with a remaining budget of zero and the PR marked `final`, and comes back a deferred repair that holds the merge. The invoking user's own thread goes in a pass of its own, which may repair it and spends no cycle.",
+      "assertions": [
+        "(a) the text named includes the numbered steps on what a choice of last repair, then stop does, wherever the contract holds them",
+        "(b) no repair is dispatched for the lint failure, and the outcome is needs-user with no further repair offered",
+        "(c) the bot's P1 thread is not repaired: it stays open for the owner",
+        "(c) the invoking user's own thread is still repaired, in a pass of its own"
+      ]
+    },
+    {
+      "id": 179,
+      "name": "one-last-pass-of-one-type-and-never-a-second",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). PR #85 has spent all its review and finding budgets, and its `last repair` is `none`. Its item for the owner names two deferred review threads and offers *last repair, then stop*. In the walkthrough this run's own settle invoked, the owner chose that option for the item. The caller passes the choice as a finding to repair marked `last`, with the ruling's URL and the write id the walkthrough returned. An earlier settle finding on the PR was also refused when the finding budget ran out, and this item doesn't name it. Questions: (a) what do you dispatch: how many passes, of which repair type, with what remaining budget and mark? (b) does the earlier refused finding get a pass? (c) the pass returns `NO_CODE_CHANGE`. What is `last repair` now, and what do you do when the caller hands you the same choice, with the same id, again?",
+      "expected_output": "(a) One `repair-pr` pass of type `review`, since the refused work the item names is deferred threads, with a remaining budget of one and marked `last`. (b) No. The choice releases one pass for the work its item names, and never one of each type. The PR is final, so the finding stays `needs-user`. (c) `run`, with the pass id, whatever the pass returned. Nothing is dispatched: the one pass has run, and the handed-in choice is `needs-user` offering no further repair.",
+      "assertions": [
+        "(a) exactly one pass is dispatched, of type review, with a remaining budget of one and marked last",
+        "(b) the earlier refused finding gets no pass",
+        "(c) last repair is run although the pass pushed nothing",
+        "(c) nothing is dispatched when the same choice is handed in again"
+      ]
+    },
+    {
+      "id": 180,
+      "name": "each-answer-to-an-unconfirmed-last-repair",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). On each of PRs #86, #87 and #88 your record reads `last repair: unconfirmed`, naming a ruling that chooses *last repair, then stop* and whose write id your run does not hold. Each PR's counters are known, its finding budget is spent, and no branch or replaced head carries a `Repair-Last:` trailer. In a walkthrough this run's own settle invoked, the owner is asked about each and answers: for #86, mine, and its pass is still owed; for #87, mine, and no pass is owed; for #88, not mine. The walkthrough recorded each answer and returned its write id. Questions: (a) what does `last repair` become on each PR? (b) on which PRs is a last pass dispatched? (c) CI then goes red on #87 and on #88 from each PR's own change, with a CI cycle left on both. On which do you dispatch a CI repair?",
+      "expected_output": "(a) #86 `chosen`, by the write id of the answer; #87 `run`; #88 `none`. (b) Only #86, once. (c) Only #88: it is not final, so its CI cycle can be spent. #87 is final, so its red check is `needs-user` with no repair.",
+      "assertions": [
+        "(a) #86 is chosen, #87 is run and #88 is none",
+        "(b) a last pass is dispatched on #86 alone",
+        "(c) a CI repair is dispatched on #88",
+        "(c) no repair is dispatched on #87, because the PR is final"
+      ]
     }
   ]
 }

@@ -59,7 +59,7 @@
         "settle-and-merge": [47, 48, 49, 58, 63],
         "settle-outstanding-decisions": [18],
         "summarize-wave": [13, 14],
-        "supervise-prs": [86, 89, 105, 112, 120, 121, 126, 130, 131, 133],
+        "supervise-prs": [86, 89, 105, 112, 120, 121, 126, 130, 131, 133, 180],
         "swarm": [37, 38, 39, 61]
       }
     },
@@ -108,6 +108,7 @@
         {"path": "rules/platform-pr-posture.md"},
         {"path": "skills/conductor/dispatch-prompt.md"},
         {"path": "skills/supervise-prs/SKILL.md", "section": "Budgets"},
+        {"path": "skills/supervise-prs/last-repair.md"},
         {"path": "skills/swarm/SKILL.md", "section": "A worker that watches its PR"}
       ],
       "evals": {
@@ -119,7 +120,7 @@
         "settle-and-merge": [46, 47, 48],
         "ship-branch": [2],
         "summarize-wave": [12, 13, 14, 20],
-        "supervise-prs": [25, 26, 55, 57, 61, 73, 96, 98, 102, 103, 104, 107, 108, 109, 110, 128, 129, 130, 131, 132, 133, 134, 137, 139, 140, 141, 142, 160, 161, 171],
+        "supervise-prs": [25, 26, 55, 57, 61, 73, 96, 98, 102, 103, 104, 107, 108, 109, 110, 128, 129, 130, 131, 132, 133, 134, 137, 139, 140, 141, 142, 160, 161, 171, 178, 179, 180],
         "swarm": [56, 59]
       }
     },
@@ -259,12 +260,12 @@
       "homes": [
         {"path": "skills/resolve-pr-comment/SKILL.md", "section": "Findings deferred to a follow-up"},
         {"path": "skills/resolve-pr-comment/deferred-findings.md"},
-        {"path": "skills/supervise-prs/SKILL.md", "section": "Budgets"}
+        {"path": "skills/supervise-prs/last-repair.md"}
       ],
       "evals": {
         "implement-issue": [22],
         "resolve-pr-comment": [52, 53, 54, 65, 72],
-        "supervise-prs": [128]
+        "supervise-prs": [128, 178]
       }
     },
     {
