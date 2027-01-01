@@ -8,7 +8,7 @@ It binds both the layer that supervises a PR and decides whether to dispatch a r
 
 ## Classify per check, not per PR
 
-**On a PR, only a check that failed on its current head reaches attribution at all.** An event naming another commit, and a failure that is only a run a newer one superseded, are filtered before this rule is applied (the *CI and review verdicts* shared rule, *A verdict attaches to a commit*), so neither is ever this PR's by the default below.
+**On a PR, only a check that failed on its current head reaches attribution at all.** An event naming another commit, and a failure that is only a run a newer one superseded, are filtered before this rule is applied (the *CI and review verdicts* shared rule, *A verdict attaches to a commit*), so neither is ever this PR's by the default below. Nor does a job `supervise-prs`, *CI failure*, reads as a lost runner: no repair pass takes it.
 
 A PR can be red for its own reason and someone else's at once, so each red check is attributed on its own. Five answers:
 
@@ -32,7 +32,7 @@ A PR can be red for its own reason and someone else's at once, so each red check
 
 **Test the environment before the code wherever the error carries an infrastructure tell** — and a mass failure across files with nothing in common is one way the hypothesis arises, not the only one: a shared backing service can die mid-session, and the result reads exactly like this branch breaking everything. The tell is in the error rather than the assertion — a refused connection, a missing socket, an absent container, a builder timeout, an image-build transport error, a browser-harness teardown message.
 
-**That signature raises the hypothesis and does not settle it**, because the PR can produce it: a change to connection configuration or client setup refuses connections across every unrelated test file in the suite, with the same error and the same breadth. Confirm it independently — the service's own health, or **whether unrelated branches and the default branch fail the same job**. Where the diff touches the very thing the error names, the hypothesis points back at this PR and the confirmation is what tells the two apart.
+**That signature raises the hypothesis and does not settle it**, because the PR can produce it: a change to connection configuration or client setup refuses connections across every unrelated test file in the suite. Confirm it independently — the service's own health, or **whether unrelated branches and the default branch fail the same job**. Where the diff touches the very thing the error names, the hypothesis points back at this PR and the confirmation is what tells the two apart.
 
 - **An *unconfirmed* environment hypothesis is not an attribution.** Treat the check as this PR's. A supervising layer that repairs dispatches the pass rather than classifying the failure itself — the pass has the diff in front of it and is the cheaper place to be wrong; one that does not repair reports the check as this PR's. A repair pass does not take its change-nothing branch on an unconfirmed hypothesis alone.
 - **Where the failure is repository-wide** — the default branch and unrelated branches fail the same job — re-running is futile, and escalating to whoever owns the service is the useful action. Report it; do not iterate on it.
@@ -45,8 +45,6 @@ A PR can be red for its own reason and someone else's at once, so each red check
 
 - the PR's own diff touches the artifact the check regenerates — then it was the PR's from the start;
 - the check is still red once the refresh has landed and the PR has been brought onto it.
-
-Every other red check on those PRs is attributed as usual.
 
 ## A stacked parent's red
 

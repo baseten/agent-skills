@@ -123,7 +123,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 7945,
+      "budget": 7939,
       "target": 8000
     },
     "skills/supervise-prs/ci-modes.md": {
@@ -183,7 +183,7 @@
       "target": 1500
     },
     "rules/ci-attribution.md": {
-      "budget": 1099,
+      "budget": 1097,
       "target": 1500
     },
     "rules/draft-state.md": {
