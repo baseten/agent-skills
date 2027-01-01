@@ -1910,6 +1910,7 @@
         "(b) all three PRs are needs-user",
         "(c) the job on #211's new head is re-run once",
         "(d) #218's lint failure gets a CI repair pass",
+        "(d) the failed jobs of #218's run that lost its runner are re-run once",
         "(d) #218's lost job is not treated as this PR's failure to repair"
       ]
     },

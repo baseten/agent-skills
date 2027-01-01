@@ -35,7 +35,7 @@ One pass is one supervision cycle over the tracked set, in this order:
 7. pass the no-change preflight before reporting any no-change result (`references/watch-and-read.md`, *The no-change preflight*);
 8. emit the records per `state emission`, each stating the instant it describes (`references/establish-do-not-assume.md`, *Every read is a snapshot*), and return where `return on` is met.
 
-A PR that takes a `return to caller` or a terminal outcome takes no further step this pass; the others continue. **The exception is a finding the caller handed in**: where a red check or another pass's result made the PR `needs-user`, it still goes to *Finding repairs* (on the integration PR, only as `ci-modes.md`, *Integration-branch CI*, allows), and that outcome stands, with what it carries, unless the finding's pass pushes. Read every verdict as `references/ci-and-review-verdicts.md` states it — a head with no run of a workflow through *Path filters* there — and never off an empty lookup (`references/absence-is-not-a-verdict.md`). Hidden (minimized) comments, reviews and threads are read exactly as visible ones: a hidden trigger is still the request and a hidden round still a round (`references/posting-identity.md`, *Hiding settled comments*).
+A PR that takes a `return to caller` or a terminal outcome, bar a lost runner's (*CI failure*), takes no further step this pass; the others continue. **The exception is a finding the caller handed in**: where a red check or another pass's result made the PR `needs-user`, it still goes to *Finding repairs* (on the integration PR, only as `ci-modes.md`, *Integration-branch CI*, allows), and that outcome stands, with what it carries, unless the finding's pass pushes. Read every verdict as `references/ci-and-review-verdicts.md` states it — a head with no run of a workflow through *Path filters* there — and never off an empty lookup (`references/absence-is-not-a-verdict.md`). Hidden (minimized) comments, reviews and threads are read exactly as visible ones: a hidden trigger is still the request and a hidden round still a round (`references/posting-identity.md`, *Hiding settled comments*).
 
 ## Budgets
 
@@ -201,11 +201,11 @@ The review lines are held per review convention, not per PR: a PR routed to two 
 
 Filter the event first: one naming a commit other than the current head, or a failure that is only a run a newer one superseded, is not a CI failure of this PR (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*). Where `ci-modes.md` applies, it says which runs count.
 
-**A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job red only because that one is: never a slow job, a timeout, a flaky test or a guess about the environment.
+**A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job red only because it is: never a slow job, a timeout, a flaky test or an environment guess.
 
-- **Once every workflow run that lost one has completed, never by cancelling any, re-run their failed jobs**, once per head, recorded with it. This retries the same run, so it is no CI failure, push, repair, dispatch or CI trigger: it needs no budget, on a final PR and under `repair dispatch` `none` too. The PR is `waiting`.
-- **Lost with the re-run spent, or the re-run refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job for the owner to re-run and any tool call refused, with no repair of it. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
-- **Neither stops the pass**: another failure or a review round is handled as usual, and the PR is `repairing` while a repair runs.
+- **Once every workflow run that lost one has completed, never by cancelling any, re-run their failed jobs**, once per head, recorded with it. This retries the same run, so it is no CI failure, push, repair or CI trigger and needs no budget, on a final PR and under `repair dispatch` `none` too. The PR is `waiting`.
+- **Lost with the re-run spent, or the re-run refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job for the owner to re-run and any refused call, with no repair. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
+- **Neither stops the pass**: another failure or a review round is handled as usual, and any outcome it gives the PR but `waiting` stands instead, still naming the job.
 
 Attribute any other actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
 
@@ -275,6 +275,6 @@ The per-PR record, whether it changed this pass and what woke the pass, and ever
 - under `wait owner = self`, the watch's state — armed, with the check-in's id and next firing time, its unproductive count by kind, at rest until when, or expired;
 - once the watch ends, the field feedback (`references/field-feedback.md`): drafted where the user invoked this skill, passed as notes where a caller did.
 
-And for the run: that the platform's posture was overridden, on the authority of the run's invocation as the user's instruction — this skill's, or its caller's — and, per PR, the toggle line and any instruction to switch it off by hand (`references/platform-pr-posture.md`, *Saying so*); the posting-identity map with every entry passes observed, under its `(transport, credential)` key, `unestablished` where no write was read back; and the transport record as it now stands.
+And for the run: that the platform's posture was overridden, on the authority of the run's invocation as the user's instruction — this skill's, or its caller's — and, per PR, the toggle line and any instruction to switch it off by hand (`references/platform-pr-posture.md`, *Saying so*); the posting-identity map with every entry passes observed, under its `(transport, credential)` key, `unestablished` where no write was read back; and the transport record.
 
 What it says a PR, a thread or a check *is now* needs a read behind it, or says when it was last read (`references/establish-do-not-assume.md`, *You are about to assert it*). Invoked directly by the user, the records are printed before the report `references/operator-output.md` shapes, and a quiet check-in prints only what that rule allows; a caller carries them in its own output.

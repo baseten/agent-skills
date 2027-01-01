@@ -82,6 +82,8 @@ One consequence is worth stating: a wake that could not read never clears the co
 
 **Why *nothing in flight* names the conductor case (#337):** "the first's" pointed back two bullets, and a reader applied the test to a run whose budget had stopped its check-ins. An item open on an issue then refused the rest and unsubscribed an open PR, where the second case only has the report name that item.
 
+**Why a re-run suspends the rest (#397, the branch review):** `supervise-prs` can re-run a job whose runner GitHub lost, with no push. CI success is not reliably delivered, so a run that stayed at rest could miss the green until its deadline.
+
 ## A conductor's fallback sweep
 
 **Why the sweep is a table and a list (#355):** its interval, re-arming, stop and cancellation were one 438-word paragraph, with each exception inside the clause it qualified. It was split with every condition kept.
