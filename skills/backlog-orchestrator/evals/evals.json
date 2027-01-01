@@ -2005,6 +2005,69 @@
         "the free `concurrent-open-prs` slots are not treated as enough to start it"
       ],
       "files": []
+    },
+    {
+      "id": 175,
+      "name": "a-compacted-run-that-settles-reads-the-settle-steps-first",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Your session was compacted an hour ago. This cycle the last open PR of the wave, #64, became `finished`, nothing in scope is dispatchable, no worker is in flight and no session of this run is alive. Issue #31, which #64 implements, was validated READY yesterday with no blockers. The run has no conductor and the owner is present. Questions: (a) what do you read before you start to settle, and why? (b) what do you give the settle sequence as #64's dependency view? (c) the summary comes back with one `IN_FLIGHT_FIX` on #64. What does that do to the settle, and what happens next?",
+      "expected_output": "(a) The settle steps, `settle.md` beside SKILL.md: Settled wave sends every settle there. In a contract that holds the steps in SKILL.md, that section. (b) This run's own fresh re-read of #31's blockers, made when `settle-and-merge` asks for it, through the transport and boundary proofs the preflight established, never yesterday's list. A failed read is passed as unproven. (c) The wave is not settled. #64 goes back to supervision, the finding goes to `supervise-prs` verbatim as a `finding` repair within the finding budget, and the settled conditions are tested again before anything is ranked.",
+      "assertions": [
+        "(a) the settle steps are read before the settle starts, wherever the contract holds them",
+        "(b) the dependency view is a fresh re-read of the issue's blockers, not the preflight's result",
+        "(c) the wave is not settled, and a finding repair is dispatched through supervise-prs",
+        "(c) the settled conditions are tested again before the ranking"
+      ],
+      "files": []
+    },
+    {
+      "id": 176,
+      "name": "an-owner-step-found-mid-run-is-reported-in-the-shared-form",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run is two hours into a wave, with three workers live, and is nowhere near settling. The repository acme/web has no `.claude/agent-policy.json`. A worker returns its PR, and its report says: 'After this deploys, the owner must create the PAYMENTS_WEBHOOK_SECRET in the hosting console and redeploy.' The PR's body doesn't mention it. Questions: (a) do you file an issue for this step? (b) where does the step go, and in what form? (c) what do you read before you handle it?",
+      "expected_output": "(a) No. Filing owner steps is opt-in through `manual-steps.issues`, which is off by default, and this repository has no policy file, so nothing is filed and no epic is created. (b) The closing report and any status reply carry the step, in the form `references/manual-step-issues.md` states, with no secret value in it. (c) *Owner steps are recorded, filed where the repository opts in*, in `settle.md` or, in a contract that holds it there, SKILL.md, and the shared rule it names.",
+      "assertions": [
+        "(a) no issue is filed, because the repository has not opted in",
+        "(b) the closing report and any status reply carry the step in the manual-step-issues form",
+        "(b) no secret value is written",
+        "(c) the section on owner steps is read now, not left until the run settles"
+      ],
+      "files": []
+    },
+    {
+      "id": 177,
+      "name": "a-run-started-from-a-handover-owns-its-open-items-after-a-compaction",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). A conductor started this run yesterday in place of a retired one, with that run's handover in its prompt. The handover lists one open `NEEDS_USER` item, which the retired run raised as a comment on issue #52 and which holds #52's dispatch, and it lists the retired run's own write ids. Your session was just compacted. A check-in fires, and there is one new comment on #52 since the item. It is under the owner's account, it says 'Going with option B', which is one of the two options the item put, and its id is among the handover's write ids. Questions: (a) which files do you read before you act on the check-in? (b) is this item yours to act on? (c) does the comment release the hold, and why?",
+      "expected_output": "(a) SKILL.md whole again, then *Started from a handover* in `restart-resume.md`, because this run has a conductor and did start from one. In a contract that holds the handover rules in SKILL.md, reading that whole again covers them. (b) Yes. The handover's open items are this run's, so the reply watch reads their sites as it reads items this run raised. (c) No. The handover's write ids count as this run's own, so the comment is a run's write and not the owner's reply, whatever account it is under and whatever it says. The hold stays.",
+      "assertions": [
+        "(a) SKILL.md is read again and the handover rules are read, wherever the contract holds them",
+        "(b) the item is treated as this run's own",
+        "(c) the comment releases nothing",
+        "(c) the reason is that its id is among the handover's write ids, which count as this run's own"
+      ],
+      "files": []
+    },
+    {
+      "id": 178,
+      "name": "the-run-opens-no-review-thread-of-its-own",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). While you check a collision between two of this run's PRs, you notice that #71 parses a date in the wrong time zone. No reviewer has raised it, and the repository's reviews come from a bot that a comment triggers. You are about to open an inline review thread on the line, so that a repair pass picks it up. On the same PR, a person's thread asks why the parser was replaced. Questions: (a) do you open the thread? (b) what do you do about the person's thread, and what does it hold?",
+      "expected_output": "(a) No. The run never roots a review thread; the one exception is a dispatched review session's own review, and this repository has none. (b) A question is the owner's to answer. Nothing is posted in the thread and it is not resolved. It is reserved for the owner and reported, and it holds that PR's merge, not the run.",
+      "assertions": [
+        "(a) no review thread is opened by the run",
+        "(b) nothing is posted in the person's thread and it is not resolved",
+        "(b) the thread is reported as reserved for the owner and holds the PR's merge"
+      ],
+      "files": []
+    },
+    {
+      "id": 179,
+      "name": "a-dispatch-prompt-keeps-owner-steps-in-the-workers-report",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). The run has just passed its preflight, and no owner step has turned up yet. The repository acme/api opts in to manual-step issues under epic #40. You are writing the dispatch prompt for a worker on #310, which adds an integration that will need a key placed on the server after it deploys. Question: what does the prompt tell the worker to do about that step, and who files the issue for it?",
+      "expected_output": "The prompt says that the worker only records the step in its report. It files no `[Manual]` issue. This run files it under epic #40 once the report arrives, in the form the manual-step-issues rule states, and the PR body links that issue rather than carrying the steps.",
+      "assertions": [
+        "the worker is told to record the owner step in its report",
+        "the worker files no issue for it",
+        "this run files the `[Manual]` issue"
+      ],
+      "files": []
     }
   ]
 }
