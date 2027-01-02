@@ -1936,6 +1936,20 @@
         "(b) the job is not re-run again on this head, and the PR is needs-user",
         "(c) no repair is pushed and no further CI run is started, because the CI budget is spent"
       ]
+    },
+    {
+      "id": 185,
+      "name": "a-last-pass-over-threads-its-budget-and-a-choice-a-handover-carries",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Questions: (a) PR #91's review budget is spent at 2 of 2, its finding budget stands at 0 of 2, and its item for the owner names three deferred review threads. The owner chose *last repair, then stop* in the walkthrough this run's own settle invoked, and the caller passes the choice marked `last` with its write id. What type of pass do you dispatch, with what remaining budget? It pushes a repair: which counter goes up, and to what? (b) Before that choice, you were writing the option's text for the owner. List every kind of later finding the text says will come to them unrepaired and hold the merge. (c) A different run was started from a retired run's handover, and its caller passes you what that handover says of PR #92: `last repair: chosen <URL of a comment>`, pass not dispatched. This run's own write ids are incomplete. What is #92's `last repair` now, and do you dispatch its pass?",
+      "expected_output": "(a) One `review` pass, with a remaining budget of one and marked `last`. The review counter goes to 3 of 2, and the finding counter stays at 0. (b) A P0 or P1, an unlabelled finding, any security finding, a regression of the PR's own repairs, and one that cannot be filed as a follow-up. (c) `unconfirmed`, and nothing is dispatched: this run has not observed the choice by id, so the owner is asked to confirm it.",
+      "assertions": [
+        "(a) exactly one pass of type review is dispatched, with a remaining budget of one",
+        "(a) the review repair counter goes up and the finding counter does not",
+        "(b) the list includes security findings",
+        "(b) the list includes a finding that cannot be filed as a follow-up",
+        "(c) last repair on #92 is unconfirmed",
+        "(c) no pass is dispatched on #92"
+      ]
     }
   ]
 }

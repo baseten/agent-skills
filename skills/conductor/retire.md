@@ -1,7 +1,6 @@
 # conductor — the handover, and a stale run
 
-Part of `conductor`'s contract, read before a run's handover request is sent —
-once its other retirement conditions hold, or the owner has chosen to retire it —
+Part of `conductor`'s contract, read before a run's handover request is sent
 or found unsendable, and again when its reply arrives; before a run is listed or offered
 as ready to retire; wherever a sweep cannot compare a run's version, or finds a
 run stale (`SKILL.md`, *1. Sweep*, step 5), for its *Decide* item and what the
@@ -54,8 +53,10 @@ only, from durable state:
 2. every issue in your set: its PR, or frontier with its dispatch order, held
    and by what (an item's link, never a check's outcome), deferred and by which
    budget or gate, excluded and why, or done; each drift note with its issue;
-3. every budget and cap, with its usage, and per PR the work barred from another
-   repair pass until the owner answers, with when the last pass on it returned;
+3. every budget and cap, with its usage, and per PR its `last repair` as its
+   record holds it, with its URL or pass id and whether a chosen one's pass was
+   dispatched, and the work barred from another repair pass until the owner
+   answers, with when the last pass on it returned;
 4. every open item, with its site: owner decisions, held replies (full text,
    thread link, and fix SHA re-checked on the pushed head, or "fix SHA to
    confirm before posting" where none matches), review notes asking a person to check something,
@@ -110,9 +111,8 @@ owner submits on its PR, or the owner's merge of it, wakes it under the old
 contract; its two options are to
 retire it and redispatch on the current skills (`SKILL.md`, *6. Dispatch*, *Retire a
 finished run*), or to let it finish. The first gets the run's handover before any archive, and
-for an orchestrator its replacement is a fresh `backlog-orchestrator` run started from
-that handover. It carries everything `SKILL.md`, *6. Dispatch*, puts in a
-go's question — the skill, a fresh session, its model, the plan's cost — and the go's complete
+an orchestrator's replacement is as below. It carries everything `SKILL.md`, *6. Dispatch*, puts in a
+go's question, for a fresh session, and the go's complete
 text, so choosing it is a go.
 
 **A stale run the owner chose to retire and redispatch** (above) needs no wrap-up
@@ -128,9 +128,10 @@ recorded, else the replacement — and the move takes effect with the archive.
 
 **The replacement for an orchestrator retired mid-epic is a fresh
 `backlog-orchestrator` run on the same epic, started from the handover**, on its own
-dispatch go (a stale run's retire-and-redispatch answer is one): the same issue
+dispatch go: the same issue
 set, budgets and frontier order, its drift notes carried, its first prompt seeded from
 the recorded one. **A single-issue run per open PR is offered only for a PR that needs
 work before that run would reach it**, such as a conflicted branch, each on its own go,
+that run's prompt carrying item 3 of the handover for its PR,
 and the new run's prompt names each such PR as owned by that run (`backlog-orchestrator/restart-resume.md`,
 *Started from a handover*).

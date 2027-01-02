@@ -36,6 +36,8 @@ Scenarios 175 to 177.
 
 **Which citations moved.** The ones that rest on a moved step, on the table, or on what the `last repair` field holds. Those about when the option is offered, its wording, or the choice's id still cite *Budgets*.
 
+**Three clauses made plain (#426, 2027-01-02).** Item 1 said the last pass's cycle was counted "like any other", and item 2 gave "a review round's pass" a budget of zero, so a last pass over deferred threads could be read as spending the finding budget, or as having none. It is a `review` pass with a budget of one, counted as a review cycle, as *Adopting a head* counts any pass by its type. The option's wording left out a security finding and one that cannot be filed, though item 2 always held both for the owner. And a `chosen` that reaches a run through a handover, its pass not dispatched, is `unconfirmed`: that run never observed the choice by id, its own write ids are incomplete, and the handover comes in a conductor's message, which never chooses this option. A `run` from a handover is taken as it stands, since it only ever stops a repair. Scenario 185.
+
 Scenarios 178 to 180. The first is also worth asking of a reader who holds only the first 5,000 tokens.
 
 ## What the pilot cut removed (#296)

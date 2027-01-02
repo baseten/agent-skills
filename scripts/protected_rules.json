@@ -112,7 +112,7 @@
         {"path": "skills/swarm/SKILL.md", "section": "A worker that watches its PR"}
       ],
       "evals": {
-        "backlog-orchestrator": [67, 96, 140, 172],
+        "backlog-orchestrator": [67, 96, 140, 172, 180],
         "implement-issue": [40, 53, 68, 69, 73, 82],
         "implement-issue-core": [26],
         "merge-stack": [13],
@@ -120,7 +120,7 @@
         "settle-and-merge": [46, 47, 48],
         "ship-branch": [2],
         "summarize-wave": [12, 13, 14, 20],
-        "supervise-prs": [25, 26, 55, 57, 61, 73, 96, 98, 102, 103, 104, 107, 108, 109, 110, 128, 129, 130, 131, 132, 133, 134, 137, 139, 140, 141, 142, 160, 161, 171, 178, 179, 180],
+        "supervise-prs": [25, 26, 55, 57, 61, 73, 96, 98, 102, 103, 104, 107, 108, 109, 110, 128, 129, 130, 131, 132, 133, 134, 137, 139, 140, 141, 142, 160, 161, 171, 178, 179, 180, 185],
         "swarm": [56, 59]
       }
     },

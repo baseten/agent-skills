@@ -600,6 +600,8 @@ counts. Pinned by #133; #132 pins the layer search's plugin cache.
 
 **Why the replacement is an orchestrator, not one run per issue (same incident):** the conductor replaced the retired orchestrators with one single-issue run per conflicted PR. That fits new work; mid-epic it drops what the orchestrator was holding — the frontier order, the deferrals, the budget used, the cross-issue drift notes — because no single-issue run reads them. So the default is a fresh `backlog-orchestrator` on the same epic, started from the handover (`backlog-orchestrator/restart-resume.md`, *Started from a handover*), with a single-issue run offered only for a PR that needs work before that run would reach it, and that PR named in the new run's prompt as owned elsewhere so two runs never push to it.
 
+**Why the request asks for each PR's `last repair`, and a single-issue run's prompt carries it (#426, 2027-01-02):** the request spells its parts out for a run on an older contract, so the field has to be named here as well as in `rules/conductor-exchange.md`. A PR given to a single-issue run leaves the orchestrator's handover behind, and with it the only trace of a last repair that pushed nothing, so that run's prompt carries the part about budgets. Scenario 212.
+
 ## Reviewers
 
 Keyed to `reviewers.md`, which holds the rules; it sits beside `SKILL.md` so the

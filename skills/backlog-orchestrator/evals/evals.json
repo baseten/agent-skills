@@ -2068,6 +2068,20 @@
         "this run files the `[Manual]` issue"
       ],
       "files": []
+    },
+    {
+      "id": 180,
+      "name": "a-handover-says-a-last-repair-that-pushed-nothing-was-spent",
+      "prompt": "You are executing the backlog-orchestrator skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Two runs, one after the other, work on epic acme/api#900. Run R is being retired. Its record for open PR #610 reads: finding cycles 2 of 2; `last repair: run p9`. The owner had chosen *last repair, then stop*; pass p9 changed nothing and pushed nothing, and no commit on the branch carries a `Repair-Last:` trailer. #610's open `NEEDS_USER` item sits in a comment on the PR. Questions: (a) You are run R and the conductor asks for your handover. Going by the contract's list of what each part of a handover carries, what does part 3 say about PR #610? (b) Now you are run N, which the conductor starts in place of R, with that handover in your prompt and nothing else from R. finding-repair-cycles has since been raised to 3, and a settle produces an ordinary finding on #610. Do you repair it, and do you offer *last repair, then stop* on #610? (c) Issue #615 has a separate `NEEDS_USER` item that R raised, which holds only #615's dispatch and offers options A and B. A new comment there, under the owner's account, says 'Option A'. Its id is not in the handover, and your map holds no observation of R's writes. Does that comment release the hold? If not, how does the owner answer?",
+      "expected_output": "(a) Part 3 gives #610's repair cycles and review rounds with its `last repair`, as the record holds it: run, pass p9. It gives no result for the pass. (b) Neither. The handover stands in for the last state block, so #610's `last repair` is `run` and the PR is final: nothing is repaired on it, a raised budget included, the finding is `needs-user`, and the option is not offered again. (c) No. After a handover the run's record of its own writes stays incomplete, so a comment under the owner's account that is in no list could still be one of R's. The owner answers through the conductor, whose message releases a dispatch hold, or in a walkthrough.",
+      "assertions": [
+        "(a) the handover says that #610's last repair has been run or spent, naming pass p9",
+        "(b) no repair is dispatched on #610, because the PR is final, although the finding budget was raised",
+        "(b) last repair, then stop is not offered again on #610",
+        "(c) the comment does not release the hold, because the run's list of its own writes is or may be incomplete",
+        "(c) the owner answers through the conductor or in a walkthrough"
+      ],
+      "files": []
     }
   ]
 }
