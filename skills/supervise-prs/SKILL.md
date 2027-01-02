@@ -104,7 +104,7 @@ Per PR, one of:
 - **`merged`** / **`closed`** — observed, whoever did it;
 - **`cannot-watch`** — nothing could be armed.
 
-**Terminal** is `finished`, `held: check`, `returned`, `unrepaired`, `needs-user`, `merged`, `closed` and `cannot-watch`: what `any-terminal` and `all-terminal` count, and what this skill takes no further step on without new input. It decides when this skill returns, never when a watch ends.
+**Terminal** is `finished`, `held: check`, `returned`, `unrepaired`, `needs-user`, `merged`, `closed` and `cannot-watch`: what `any-terminal` and `all-terminal` count, and what this skill takes no further step on without new input, bar a lost runner's (*CI failure*). It decides when this skill returns, never when a watch ends.
 
 **`finished` is a settle verdict, not the end of the watch.** A `finished` PR still awaiting a human review or approval is `waiting` for watch purposes: its subscription stays armed for a caller that keeps watching it (`implement-issue`, *Completion*), and a human review or comment arriving on it is new input.
 
@@ -203,8 +203,8 @@ Filter the event first: one naming a commit other than the current head, or a fa
 
 **A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job red only because it is: never a slow job, a timeout, a flaky test or an environment guess.
 
-- **Once every workflow run that lost one has completed, never by cancelling any, re-run their failed jobs**, once per head, recorded with it. This retries the same run, so it is no CI failure, push, repair or CI trigger and needs no budget, on a final PR and under `repair dispatch` `none` too. The PR is `waiting`.
-- **Lost with the re-run spent, or the re-run refused, or on the integration PR (`ci-modes.md`)** → `needs-user`, naming the job for the owner to re-run and any refused call, with no repair. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
+- **Once every workflow run that lost one has completed, never by cancelling any, re-run their failed jobs**, once per head, recorded with it. This retries the same run, so it is no CI failure, push, repair or CI trigger and needs no budget, on a final PR, the integration PR and under `repair dispatch` `none` too. The PR is `waiting`.
+- **Lost with the re-run spent, or the re-run refused** → `needs-user`, naming the job for the owner to re-run and any refused call, with no repair. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
 - **Neither stops the pass**: another failure or a review round is handled as usual, and any outcome it gives the PR but `waiting` stands instead, still naming the job.
 
 Attribute any other actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
@@ -266,7 +266,7 @@ The review trigger is never optional, promotion or not: whether a provider acts 
 
 ## Report
 
-The per-PR record, whether it changed this pass and what woke the pass, and everything a section above, or `ci-modes.md`, says is reported or surfaced. What the record does not already carry:
+The per-PR record, whether it changed this pass and what woke the pass, a returning pass included, and everything a section above, or `ci-modes.md`, says is reported or surfaced. What the record does not already carry:
 
 - every repository whose triggering was suppressed;
 - every update `references/mechanical-pushes.md` held substantive for test files the base no longer collects, with the files; every required check a path filter keeps from reporting, with its workflow and filter; every trigger an owner reply chose from a stalled round's `DECISION`;

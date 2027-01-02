@@ -67,7 +67,7 @@
       "target": 3000
     },
     "skills/npm-upgrade-orchestrator/SKILL.md": {
-      "budget": 5526,
+      "budget": 5527,
       "target": 8000
     },
     "skills/owner-channel/SKILL.md": {
@@ -123,7 +123,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 7941,
+      "budget": 7948,
       "target": 8000
     },
     "skills/supervise-prs/ci-modes.md": {

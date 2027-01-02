@@ -1925,6 +1925,17 @@
         "(b) #217's job is not re-run, because the words are in the log and not in GitHub's own annotation",
         "(c) #214 is left running and waited on"
       ]
+    },
+    {
+      "id": 184,
+      "name": "the-integration-pr-gets-the-one-lost-runner-re-run-and-nothing-more",
+      "prompt": "You are executing the supervise-prs skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Scenario: the caller adopted PR #90 in acme/print, from `integration/print-9` into `main`, under `ci-mode: integration-branch`; it was opened on a head carrying no skip token, and no repair has been pushed. ci-repair-cycles 2 with 2 used. Its opening run has completed at attempt 1 with one failed job, `e2e`, and GitHub's annotation on that job reads \"The hosted runner lost communication with the server\". Nothing is recorded as re-run. Questions: (a) what do you do about `e2e`, and do you ask the owner first? (b) the re-run loses its runner the same way: what now? (c) suppose instead the re-run finishes and `e2e` fails on a real assertion this PR's diff caused: do you push a repair or start any further CI run?",
+      "expected_output": "(a) Re-run the failed job once, without asking: the integration PR gets a lost runner's one re-run per head, and the spent budget does not stop it. (b) No second re-run on this head: `needs-user`, naming the job for the owner to re-run, with no repair. (c) Neither: it is this PR's failure and the CI budget is spent, so the PR is `needs-user`, with no push and no further run.",
+      "assertions": [
+        "(a) the failed job is re-run once, without asking the owner first",
+        "(b) the job is not re-run again on this head, and the PR is needs-user",
+        "(c) no repair is pushed and no further CI run is started, because the CI budget is spent"
+      ]
     }
   ]
 }

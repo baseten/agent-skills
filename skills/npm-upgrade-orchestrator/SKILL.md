@@ -127,7 +127,7 @@ Constrain each agent explicitly:
 Pass it:
 
 - **PR set**: every PR this run opened or adopted, bot bump PRs included, each with its repository, branch/base and head, from the moment it exists;
-- **repair dispatch**: `none` — this run repairs nothing through `repair-pr`: its own red check or an unhandled round comes back `unrepaired`, a lost runner's spent or refused re-run `needs-user`, each reported. **Budgets**: none are needed. **Review carry**: as its last returned record holds it, per PR;
+- **repair dispatch**: `none` — this run repairs nothing through `repair-pr`: a PR's own red check or an unhandled round comes back `unrepaired`, a lost runner's spent or refused re-run `needs-user`, each reported. **Budgets**: none are needed. **Review carry**: as its last returned record holds it, per PR;
 - **`branch-update`**: per PR, resolved from the repository's policy file (`references/agent-policy.md`, *Branch updates*) — a bot's bump PR takes the key, a PR another person opened merges;
 - **posting-identity map**: the run's, and merge the map it returns;
 - **review routing and trigger state, per PR by kind** (see Merge): the routine batch PR requires no review round; every other PR's trigger is `deferred`, owed by this run once the PR is green — `supervise-prs` reports it owed when that condition is met, and a trigger this run has since posted is passed as `issued`, with its comment id, so it is confirmed and later hidden;
