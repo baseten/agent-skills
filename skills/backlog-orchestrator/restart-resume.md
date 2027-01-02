@@ -27,6 +27,6 @@ Restart recovery always comes from tracker + GitHub remote state, never from run
 
 - **its scope is the handover's issue set**, its dispatch order the handover's frontier order, and each drift note goes into the dispatch prompt of the issue it concerns;
 - **its budgets are the handover's caps, never above what its own preflight resolves, with the higher of the handover's usage and the preflight's counted against them**, so retiring a run refunds no budget;
-- **the handover's open items are this run's**: the reply watch reads their sites as it reads items this run raised, and counts the handover's own write ids as this run's, though it may miss some: after a handover, a run's record of its own writes stays `incomplete`, so the owner answers through the conductor or a walkthrough;
+- **the handover's open items are this run's**: the reply watch reads their sites as it reads items this run raised, and counts the handover's own write ids as this run's, yet after a handover a run's record of its own writes stays `incomplete`, so the owner answers through the conductor (`references/conductor-exchange.md`, *A conductor's word*) or a walkthrough;
 - **an open PR the prompt names as owned by another run is not this run's**: never adopted, its issue never dispatched, and its dependents wait on its merge, read on the forge when the frontier is re-read, as on any unmerged work;
 - the preflight still runs (step 2): where its read and the handover disagree, its read decides, and the difference is reported.

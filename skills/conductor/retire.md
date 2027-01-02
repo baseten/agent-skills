@@ -115,7 +115,7 @@ and carries everything `SKILL.md`, *6. Dispatch*, puts in a go's question, for a
 session, and the go's complete
 text, so choosing it is a go.
 
-**A stale run the owner chose to retire and redispatch** (above) needs no wrap-up
+**A stale run the owner chose to retire and redispatch** needs no wrap-up
 comment on its epic; that waiver reaches nothing else, its handover included, and it waits,
 still listed, until every other condition holds. That answer is the new run's dispatch go, recorded as
 any go is, and **executed only once the stale run is archived**: until then the new
@@ -123,7 +123,7 @@ run is not started, the PRs stay the stale run's, and what goes to it stays held
 (`SKILL.md`, *Rules*). The redispatch is no second claim on its issue. **Before any archive, each open PR of the run is recorded in the ledger as moved
 to the run that takes it** — a single-issue run offered for it (below) once its go is
 recorded, else the replacement — and the move takes effect with the archive. **A
-single-issue run taking such a PR has its handover item 3 in its prompt.**
+single-issue run's prompt carries the handover's item 3 for any retired run's PR it takes.**
 
 ## The replacement for an orchestrator
 

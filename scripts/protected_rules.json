@@ -113,6 +113,7 @@
       ],
       "evals": {
         "backlog-orchestrator": [67, 96, 140, 172, 180],
+        "conductor": [212],
         "implement-issue": [40, 53, 68, 69, 73, 82],
         "implement-issue-core": [26],
         "merge-stack": [13],
