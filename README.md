@@ -187,7 +187,7 @@ The evidence, and the way back if a worker stalls on a prompt, are in
 This repository's own `.claude/settings.json` applies to sessions started here. It
 denies connectors whose tools are named by an id (`mcp__*-*-*-*-*__*`), as cloud
 sessions name them: they were about 30% of a created session's start. Work here uses
-`gh`. It also sets the auto-compact window to 400,000 tokens, since a self-hosted
+`gh`. It also sets the auto-compact window to 480,000 tokens, since a self-hosted
 session otherwise uses 1M. The figures are in `skills/swarm/NOTES.md`, *What a worker
 loads at start*.
 
