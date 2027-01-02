@@ -19,6 +19,8 @@ Durable evidence, not the orchestrator's recollection, because a restarted sessi
 
 ## Action points
 
+**Why a reserved thread is never an `IN_FLIGHT_FIX`:** it would un-settle the wave with nothing able to act on it. The sentence moved here from the contract for room (#426, 2027-01-02).
+
 **Why a ruling is `unconfirmed` wherever *Adopt* would read `unknown` (#378):** the text named a replaced head that can't be read, but not a list of them that can't. Either may hide a `Repair-Last:` trailer, so the test is *Adopt*'s own. Scenario: #20.
 
 **Why a ruling's `NO_CODE_CHANGE` is refused work and any other finding's is dropped (#378):** a ruling whose change is unpushed reads as an `IN_FLIGHT_FIX`, so with no conductor each settle would have sent it again, spending no cycle. The owner asked for a change and none was made, so they hear why. A finding nobody ruled on, and which no longer holds, needs nobody. The ruled `NO_CODE_CHANGE` is named there beside the pointer: with the pointer alone, the scenario's reader gave the ruled PR no action point, since the pass had said the head already met the ruling. The outcomes are not listed, because a list without the definition's limits (which pass types, the stale push, when it ends) read as a wider definition. Scenario: #20.

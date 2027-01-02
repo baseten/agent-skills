@@ -68,8 +68,7 @@ orchestrator already holds that PR's merge and has no compliant dispatch: the re
 refuses the thread on budget and re-admits it only on new content, and the finding path
 exists for work no thread carries
 (`supervise-prs`, *Finding repairs*).
-Classing one as `IN_FLIGHT_FIX` un-settles the wave with nothing able to act on it. So
-report a **deferred repair as `MERGE_RISK`** — the requested change, the thread's
+Report a **deferred repair as `MERGE_RISK`** — the requested change, the thread's
 API `html_url` as the orchestrator recorded it and never rebuilt
 (`references/review-feedback.md`, *Reserved for the owner*), that the review repair
 budget was spent, and that the next step is to apply it or, on a PR not final, lift the
@@ -138,8 +137,9 @@ dispatches nothing and makes nothing final: the PR's `DECISION` names what was f
 the owner whether it was their choice and whether its pass is still owed, beside its other
 options and never the option again. **Wherever the option is listed, its text says what
 choosing it does** (`supervise-prs`, *Budgets*): one more pass and never another; later
-automated findings labelled P2 or lower filed as follow-ups; a P0 or P1, an unlabelled finding
-or a regression of the PR's repairs left for the owner, holding the merge. **On a final PR a
+automated findings labelled P2 or lower filed as follow-ups; a P0 or P1, an unlabelled finding,
+any security finding, a regression of the PR's own repairs, or one that cannot be filed left for
+the owner, holding the merge. **On a final PR a
 deferred repair is still reported as above** — the next step is the owner's to apply it or
 rule on it, never a pass.
 

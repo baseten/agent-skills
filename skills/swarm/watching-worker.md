@@ -9,7 +9,7 @@ and create a mid-tier worker to hold it. Nobody, the parent included, subscribes
 between: the new worker's first *Pass* reads the PR.
 
 **What it runs**: `supervise-prs` on that one PR, its prompt carrying every input — the
-caps with their sources, the counters, any unfinished passes and review carry, `ci-mode`, `review-defer-severity` and its
+caps with their sources, the counters, unfinished passes, `last repair` and review carry, `ci-mode`, `review-defer-severity` and its
 follow-up site, `branch-update`, `working-hours`, the posting-identity map, the trigger state and any head
 check — with `wait owner` `self`, `return on` `any-terminal`, and `repair dispatch`
 `direct`, its escalated passes the caller's. After a terminal outcome it keeps the
@@ -28,7 +28,7 @@ turn going in one, never progress or an acknowledgement:
 - a block: any other terminal outcome of `supervise-prs`;
 - a push it made to a branch another open PR is based on, read from the forge after each
   push, naming the new head;
-- an item for the owner it has not reported yet, or, by URL, a comment by the invoking
+- an unreported item for the owner, or, by URL, a comment by the invoking
   user's account outside its own write ids that its *Pass* does not answer. The parent
   reads that comment at its site, under its own reply test;
 - its watch ending with the PR open, `cannot-watch` included. It then holds no
@@ -43,7 +43,7 @@ is quiet as of the last message, however old.
 
 ## What the parent sends it
 
-The PR is outside the parent's own `supervise-prs` set. The parent sends five things:
+The PR is outside the parent's own `supervise-prs` set. The parent sends:
 
 - **its base moved**, whenever a merge, a restack or a push the parent made or learned of
   moves the branch the PR targets, naming the branch and its new head. The worker reads mergeability, and treats a conflict or
@@ -67,7 +67,7 @@ repair, then stop*, a released head, a restack after its stack parent merged, a
 The worker finishes a pass in flight, unsubscribes, cancels its check-in and sends its
 record. The parent archives it (`SKILL.md`, *Releasing a worker*), then adopts the PR from
 that record, and may later give the watch to a new worker with the counters, unfinished
-passes and review carry passed on.
+passes, `last repair` and review carry passed on.
 
 **Silence is not a stand-down**: until the worker says so or is archived, no second session
 is sent to the PR. One that does not answer by the next check-in takes *Blocked workers* or

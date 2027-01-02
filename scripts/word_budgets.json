@@ -3,7 +3,7 @@
   "slack_percent": 2,
   "files": {
     "skills/backlog-orchestrator/SKILL.md": {
-      "budget": 17122,
+      "budget": 17118,
       "target": 8000
     },
     "skills/backlog-orchestrator/artifact-collisions.md": {
@@ -35,7 +35,7 @@
       "target": 1500
     },
     "skills/backlog-orchestrator/settle.md": {
-      "budget": 1156,
+      "budget": 1155,
       "target": 1500
     },
     "skills/backlog-orchestrator/schemas/checkpoint-output.md": {
@@ -51,7 +51,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7472,
+      "budget": 7460,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -111,7 +111,7 @@
       "target": 8000
     },
     "skills/settle-outstanding-decisions/SKILL.md": {
-      "budget": 6523,
+      "budget": 6515,
       "target": 3000
     },
     "skills/ship-branch/SKILL.md": {
@@ -119,11 +119,11 @@
       "target": 3000
     },
     "skills/summarize-wave/SKILL.md": {
-      "budget": 2933,
+      "budget": 2927,
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 7948,
+      "budget": 7933,
       "target": 8000
     },
     "skills/supervise-prs/ci-modes.md": {
@@ -131,7 +131,7 @@
       "target": 1500
     },
     "skills/supervise-prs/last-repair.md": {
-      "budget": 763,
+      "budget": 756,
       "target": 1500
     },
     "skills/swarm/SKILL.md": {
@@ -151,7 +151,7 @@
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 878,
+      "budget": 875,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -199,7 +199,7 @@
       "target": 1500
     },
     "rules/conductor-exchange.md": {
-      "budget": 3941,
+      "budget": 3932,
       "target": 1500
     },
     "rules/mechanical-pushes.md": {
@@ -299,7 +299,7 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1540,
+      "budget": 1535,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {

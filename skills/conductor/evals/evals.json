@@ -2082,6 +2082,18 @@
         "the answer proposes a clear after the dump and verify"
       ],
       "files": []
+    },
+    {
+      "id": 212,
+      "name": "a-handover-request-asks-for-each-prs-last-repair",
+      "prompt": "You are executing the conductor skill (read its SKILL.md, and NOTES.md if present, from the skill directory you were given). Attended turn. You are about to retire 'Orchestrator: api · #900', which runs an older contract. It has two open PRs: #610, which conflicts with the default branch and which the owner has agreed to give to a single-issue run of its own, and #611. You don't know what repairs either PR has had. Questions: (a) write part 3 of the handover request you send the run. (b) The handover has arrived and is in the ledger. Its part 3 says that #610's last repair is run, pass p9. Apart from what every dispatch carries, what from the handover goes in the prompt of the single-issue run that takes #610?",
+      "expected_output": "(a) Part 3 asks for every budget and cap with its usage and, per PR, its `last repair` with its URL or pass id and whether a chosen one's pass was dispatched, and the work barred from another repair pass until the owner answers, with when the last pass on it returned. (b) The handover's part 3 for #610: its budgets and usage, its barred work and its last repair, run by pass p9, so that run knows the PR is final.",
+      "assertions": [
+        "(a) the request asks for each PR's last repair, by name",
+        "(a) the request asks for every budget and cap with its usage, and the work barred from another repair pass",
+        "(b) the single-issue run's prompt carries what the handover says of #610's budgets and last repair"
+      ],
+      "files": []
     }
   ]
 }
