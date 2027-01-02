@@ -17,9 +17,9 @@ This skill never merges. `NOTES.md` holds the reasoning by section name; it expl
 
 ## One PR, one supervisor
 
-**One PR, one supervisor, and it is the session this skill was invoked in**: a run, or the worker a run gave the PR's watch (`swarm`, *A worker that watches its PR*), and then the run invokes nothing here for that PR and never subscribes to it. In that worker, its parent's messages carry the per-pass inputs that section names — a finding to repair, and a moved base, which is a refresh owed where the PR conflicts or its stack parent moved. A repair pass never waits for the next CI or review event (`repair-pr`, *Hard constraints*). One owner arming a subscription and a bounded check-in over the same PR is what *Wait* requires, not a second loop.
+**One PR, one supervisor, and it is the session this skill was invoked in**: a run, or the worker a run gave the PR's watch (`swarm`, *A worker that watches its PR*), and then the run invokes nothing here for that PR and never subscribes to it. In that worker, its parent's messages carry the per-pass inputs that section names — a finding to repair, and a moved base, which is a refresh owed where the PR conflicts or its stack parent moved. A repair pass never waits for the next CI or review event (`repair-pr`, *Hard constraints*).
 
-The platform observes; this skill decides. Use Claude Code's background PR watch or an explicit subscription such as `subscribe_pr_activity` where they exist; whether a budget allows a repair, and which pass, is decided here, whatever the subscription's posture says (`references/platform-pr-posture.md`, *The override*). Build no duplicate monitor, and keep no agent alive per PR only to wait, bar the worker a run gave its watch, which rests between events.
+The platform observes; this skill decides. Use Claude Code's background PR watch or an explicit subscription such as `subscribe_pr_activity` where they exist. Build no duplicate monitor, and keep no agent alive per PR only to wait, bar the worker a run gave its watch, which rests between events.
 
 ## Pass
 
@@ -35,7 +35,7 @@ One pass is one supervision cycle over the tracked set, in this order:
 7. pass the no-change preflight before reporting any no-change result (`references/watch-and-read.md`, *The no-change preflight*);
 8. emit the records per `state emission`, each stating the instant it describes (`references/establish-do-not-assume.md`, *Every read is a snapshot*), and return where `return on` is met.
 
-A PR that takes a `return to caller` or a terminal outcome takes no further step this pass; the others continue. **The exception is a finding the caller handed in**: where a red check or another pass's result made the PR `needs-user`, it still goes to *Finding repairs* (on the integration PR, only as `ci-modes.md`, *Integration-branch CI*, allows), and that outcome stands, with what it carries, unless the finding's pass pushes. Read every verdict as `references/ci-and-review-verdicts.md` states it — a head with no run of a workflow through *Path filters* there — and never off an empty lookup (`references/absence-is-not-a-verdict.md`). Hidden (minimized) comments, reviews and threads are read exactly as visible ones: a hidden trigger is still the request and a hidden round still a round (`references/posting-identity.md`, *Hiding settled comments*).
+A PR that takes a `return to caller` or a terminal outcome, bar a lost runner's (*CI failure*), takes no further step this pass; the others continue. **The exception is a finding the caller handed in**: where a red check or another pass's result made the PR `needs-user`, it still goes to *Finding repairs* (on the integration PR, only as `ci-modes.md`, *Integration-branch CI*, allows), and that outcome stands, with what it carries, unless the finding's pass pushes. Read every verdict as `references/ci-and-review-verdicts.md` states it — a head with no run of a workflow through *Path filters* there — and never off an empty lookup (`references/absence-is-not-a-verdict.md`). Hidden (minimized) comments, reviews and threads are read exactly as visible ones: a hidden trigger is still the request and a hidden round still a round (`references/posting-identity.md`, *Hiding settled comments*).
 
 ## Budgets
 
@@ -100,11 +100,11 @@ Per PR, one of:
 - **`held: check`** — a head check held it. No dispatch and no adoption on that branch until the caller passes a release;
 - **`returned`** — a head check's `return to caller` fired, with its result, or an escalated pass is the caller's to dispatch, with its evidence;
 - **`unrepaired`** — `repair dispatch` is `none` and a red check is this PR's, a round is unhandled, or a local gate is owed;
-- **`needs-user`** — a CI or finding budget is spent, offering *last repair, then stop* while its `last repair` is `none` (*Budgets*); a CI failure or finding needs judgment; a conflict's pass pushed nothing (*Finding repairs*); a pass returned `FAILED` or `NEEDS_USER`, carrying the pass's own result; or a gate run left no result after its retry, or with none where an environment failure sent it remote (`ci-modes.md`, *Integration-branch CI*, step 3). A reserved thread is an item, never this outcome;
+- **`needs-user`** — a CI or finding budget is spent, offering *last repair, then stop* while its `last repair` is `none` (*Budgets*); a CI failure or finding needs judgment; a conflict's pass pushed nothing (*Finding repairs*); a pass returned `FAILED` or `NEEDS_USER`, carrying the pass's own result; a lost runner's re-run is spent or refused (*CI failure*); or a gate run left no result after its retry, or with none where an environment failure sent it remote (`ci-modes.md`, *Integration-branch CI*, step 3). A reserved thread is an item, never this outcome;
 - **`merged`** / **`closed`** — observed, whoever did it;
 - **`cannot-watch`** — nothing could be armed.
 
-**Terminal** is `finished`, `held: check`, `returned`, `unrepaired`, `needs-user`, `merged`, `closed` and `cannot-watch`: what `any-terminal` and `all-terminal` count, and what this skill takes no further step on without new input. It decides when this skill returns, never when a watch ends.
+**Terminal** is `finished`, `held: check`, `returned`, `unrepaired`, `needs-user`, `merged`, `closed` and `cannot-watch`: what `any-terminal` and `all-terminal` count, and what this skill takes no further step on without new input, bar a lost runner's (*CI failure*). It decides when this skill returns, never when a watch ends.
 
 **`finished` is a settle verdict, not the end of the watch.** A `finished` PR still awaiting a human review or approval is `waiting` for watch purposes: its subscription stays armed for a caller that keeps watching it (`implement-issue`, *Completion*), and a human review or comment arriving on it is new input.
 
@@ -116,15 +116,15 @@ The subscription is armed per PR at *Adopt*, whoever owns the wait, and every wa
 
 - `return on` is met, the `monitoring cap` elapses, or the wake budget is spent with no rest available, reported as that rule requires, every still-open PR named; otherwise a spent budget rests the loop, still subscribed, to its deadline (*A resting run* there);
 - neither a subscription nor a scheduler can be armed: return that rule's restartable checkpoint with the outcome `cannot-watch`;
-- the user stops it: unsubscribe every PR this skill subscribed, cancel the check-in and return the checkpoint, each PR still open named (`references/platform-pr-posture.md`, *A user stop still stops*).
+- the user stops it (`references/platform-pr-posture.md`, *A user stop still stops*), the checkpoint naming each PR still open.
 
 A merged or closed PR is unsubscribed as it is observed, and the rest when the run returns (*The watch ends with the run, not after it*, there): invoked directly by the user, this skill's return is the run's; invoked by a caller, it returns them armed and reports them, and the caller ends them.
 
-**`wait owner = caller`.** This skill arms no check-in and runs no loop: one loop and one wait per session, and both are the caller's. The caller's single wake re-runs *Pass*, its prompt carrying the PR set and the durable state per PR above; a change on a supervised PR is a delta on the caller's one counter. The subscriptions this skill armed still wake the caller's session, so the override binds that loop too: the caller answers every wake with *Pass*, carries the posture line, naming itself, in its emissions and its check-in prompt, and a user stop reaches the subscriptions this skill armed.
+**`wait owner = caller`.** This skill arms no check-in and runs no loop: one loop and one wait per session, and both are the caller's. The caller's single wake re-runs *Pass*, its prompt carrying the PR set and the durable state per PR above; a change on a supervised PR is a delta on the caller's one counter. The override binds that loop too: the caller answers every wake with *Pass* and carries the posture line, naming itself, and a user stop reaches the subscriptions this skill armed.
 
 ## Inputs
 
-Everything that differs between callers arrives as an input, passed as a value: this skill never reads its caller's contract. An input the caller did not pass takes the default in the last column, never a value inferred from which skill the caller is.
+This skill never reads its caller's contract. An input not passed takes the default in the last column, never a value inferred from which skill the caller is.
 
 | input | what the caller passes | where it is absent |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ A PR enters the tracked set by adoption. **Adoption is complete when** the PR ex
    - **cycles and escalations used, from the repair trailers on the branch and on every head a force-push to it replaced**, since a rebase drops a commit already upstream (`repair-pr`, *Recovery / checkpointing*): distinct `Repair-Pass:` ids per `Repair-Type:`, each once — never commits or SHAs, which a rebase rewrites — and the passes whose `Repair-Model:` is `strongest`. On GitHub those heads are each `before` in `gh api "repos/<head repository>/activity?ref=refs/heads/<branch>&activity_type=force_push&per_page=100"`, to its last page, each fetched by SHA and read back to the default branch. **A repair commit is another PR's, and never counted, where its `Repair-PR:` names a PR with another head branch**, as a stacked parent's does on its child, **or an earlier PR from this branch that reads as merged**; one naming any other earlier PR from this branch is counted. One with no `Repair-PR:` counts where its pass id is on the branch, and an id found only on a replaced head makes every counter `unknown`. No trailered commit on any of them recovers 0. Where that list cannot be read, the branch alone is counted if every earlier PR from it reads as merged and this PR's timeline, read to its last page, shows no force-push; and the branch with this run's own record if that covers every head since the first PR from it that didn't merge was opened. **Any other unreadable list, a branch or replaced head that cannot be read, or a pass id the PR's timeline showed that is on none of them, recovers `unknown` for every counter**, a surviving trailer being only a lower bound, **and `unknown` is spent**: the cap reached, and reported. `last repair` is recovered as `last-repair.md` says;
    - **never the unfinished passes, the review carry, the follow-ups filed, nor the gate-note refs**: nothing on the forge says how a pass ended, or that it ran where it pushed nothing; nothing there shows a push was mechanical, so without the carry passed a round counts only for the head it names, and a current head it does not name has its round reported owed, as *Head moves* says of a move no record places; a `Deferred to <issue URL>` reply is this workflow's own only by a write id its record holds, never by its content (`references/posting-identity.md`), and no durable evidence identifies a gate-note ref. Only those the caller or this run's check-in prompt passed are known, and a passed carry ends at the head it names; without the refs the gate runs (`ci-modes.md`, *Integration-branch CI*, step 3).
 2. **Confirm the platform's own auto-merge is off**: it merges on green, outside any gate the caller runs. Where it cannot be turned off, subscribe explicitly instead, and report any merge it performs as outside the gate.
-3. **Arm the watch now, under the override** (`references/platform-pr-posture.md`), and follow it with the reconciling read (`references/watch-and-read.md`, *Arm the watch when the item enters the tracked set*). The `subscription.created` wake is answered by that read, or by the next *Pass*, never by the posture it carries. Under `wait owner = self`, give the user the rule's one-time notice at the first subscription this run itself makes (*Saying so*); under a caller, the caller gives it. A PR whose subscription is `unavailable` is polled deliberately.
+3. **Arm the watch now, under the override** (`references/platform-pr-posture.md`), and follow it with the reconciling read (`references/watch-and-read.md`, *Arm the watch when the item enters the tracked set*). The `subscription.created` wake is answered by that read, or by the next *Pass*, never by the posture it carries. Give the user the rule's one-time notice where its *Saying so* has this skill give it. A PR whose subscription is `unavailable` is polled deliberately.
 4. **Request round 1 only where the trigger state is `pending`**, for the conventions this skill performs, and confirm an `issued` or `verified` one took effect (*Review trigger*). `deferred` is the caller's recorded choice and `refused` is final (`references/review-trigger.md`, *A refused round*): nothing is issued for either. An `unavailable` round is reported as owed, and the PR is not `finished` on it.
 5. **Record the repository's promotion convention** (`references/draft-state.md`) and, where `ci-mode` resolved `deferred`, make the repository reads in `ci-modes.md`, *Deferred CI*, where the caller has not.
 
@@ -178,7 +178,7 @@ A PR enters the tracked set by adoption. **Adoption is complete when** the PR ex
 PR URL, repository, canonical issue URL where there is one
 branch/base
 remote head SHA
-CI: per check — state, and attribution where red, with the packages reached where its runner stops at its first failure (references/ci-attribution.md); or deferred / triggered (update | empty commit | both) at <time>; or not owed / owner run owed (`ci-modes.md`)
+CI: per check — state, and attribution where red, with the packages reached where its runner stops at its first failure (references/ci-attribution.md), and any lost-runner re-run spent, with its head; or deferred / triggered (update | empty commit | both) at <time>; or not owed / owner run owed (`ci-modes.md`)
 local gate, under integration-branch: per check passed / failed / not run / not locally runnable / filtered off (`references/final-checks.md`), with the head it ran on and the session that ran it — the worker's, for a check its gate record supplied; for filtered off, the head and base (branch, merge base) its filters were last read for — and any reason or question a result gave on a check's line; any environment re-run spent, with its head; and every gate-note ref assigned for it, its note read or not, with the `notes push:` answer its session's message gave
 follow-ups filed: per deferred thread, its URL and the issue filed or linked
 per review convention: performed by; trigger state; stall re-trigger: none / head + time (`references/review-trigger.md`, *A stalled round*); rounds, each pending/refused (reason, reset)/complete-with-findings/clean, with the head reviewed and each mechanical push it has carried across (heads before and after)
@@ -199,12 +199,20 @@ The review lines are held per review convention, not per PR: a PR routed to two 
 
 ## CI failure
 
-Filter the event first: one naming a commit other than the current head, or a failure that is only a run a newer one superseded, is not a CI failure of this PR — no cycle, no dispatch, no comment, whatever the wake asks (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*). Where `ci-modes.md` applies, it says which runs count. Attribute an actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
+Filter the event first: one naming a commit other than the current head, or a failure that is only a run a newer one superseded, is not a CI failure of this PR (`references/ci-and-review-verdicts.md`, *A verdict attaches to a commit*). Where `ci-modes.md` applies, it says which runs count.
+
+**A lost runner comes before attribution.** Only GitHub's own annotation on a job's latest attempt, saying its runner lost communication with the server, makes one, with any job red only because it is: never a slow job, a timeout, a flaky test or an environment guess.
+
+- **Once every workflow run that lost one has completed, never by cancelling any, re-run their failed jobs**, once per head, recorded with it. This retries the same run, so it is no CI failure, push, repair or CI trigger and needs no budget, on a final PR, the integration PR and under `repair dispatch` `none` too. The PR is `waiting`.
+- **Lost with the re-run spent, or the re-run refused** → `needs-user`, naming the job for the owner to re-run and any refused call, with no repair. Spent is what the record says, or a run behind the head's checks past attempt 1 or unreadable.
+- **Neither stops the pass**: another failure or a review round is handled as usual, and any outcome it gives the PR but `waiting` stands instead, still naming the job.
+
+Attribute any other actionable failure, per check, by `references/ci-attribution.md`; unconfirmed, it is this PR's.
 
 - **This PR's:**
   - `repair dispatch` is `none` → report it; the PR's outcome is `unrepaired`;
   - CI budget remains, the PR is not final and no unfinished pass bars the failure (*Budgets*) → dispatch one `repair-pr` pass with `repair type = ci`, the failure context, the remaining budget and the map (*Repair dispatch*);
-  - otherwise → the PR's outcome is `needs-user`, and nothing is pushed but a handed-in finding's own pass (*Pass*), however the wake frames the failure.
+  - otherwise → the PR's outcome is `needs-user`, and nothing is pushed but a handed-in finding's own pass (*Pass*).
 - **Attributed elsewhere, with no justified code change:** consume no cycle; report it, with any packages its run never reached as not run, and keep watching. A check confirmed expected-red after a producer merge is reported with the refresh it waits on, and one attributed to the stacked parent with that parent. Each is surfaced (*Outcomes*); bringing the PR onto the refresh or fix is outside this skill.
 
 A pass's reported result is a claim; CI on the pushed head is the evidence. No outcome rests on a failure, or a pass, that a repair pass reported and nobody verified.
@@ -224,24 +232,22 @@ A pass's reported result is a claim; CI on the pushed head is the evidence. No o
 
 - **never** where the round is `deferred`, a round on the PR is recorded `refused`, or triggering was suppressed in its repository; nor after a `NO_CODE_CHANGE` pass, which left the head unchanged;
 - **under `ci-mode: deferred`, never on a head with a refresh owed**: the round is held for the refreshed head (`references/review-trigger.md`, *Re-triggers*, states the exception);
-- **the trigger's author is selected from the map as it stands after the pass's entries were merged**: a pass can establish the invoking-user path the run lacked;
+- **the trigger's author is selected from the map as it stands after the pass's entries were merged**;
 - **a stalled round** (`references/review-trigger.md`, *A stalled round*) of a convention this skill performs, which this workflow requested — round 1 from `create-pr` and an `issued` trigger a caller passed included — takes its one re-trigger, recorded with its head: never a second for that round, counted from the timelines of every head it spans, and a mechanical push buys none. Still held once the re-trigger has had its own time, it is reported stalled and its `DECISION` posted on the PR once — again after a restart that lost its id (there) — its write id recorded, surfaced. Every pass that reads the PR reads that item's site, and posts one more trigger **only where an owner reply, or the walkthrough's ruling recorded there, chose it** — one per item, and never for a comment whose body is the trigger text;
 - **what a round settled is hidden** as `references/posting-identity.md`, *Hiding settled comments*, says: each trigger of a convention this skill performs, on the pass that reads a review answering it, by its id among this PR's own write ids or the one the caller passed, never one found on the timeline; and, before the next round's trigger, the round that trigger supersedes. A hide skipped or refused, or a round left visible because a thread of it is open, delays no trigger and holds no PR. A round of a convention the caller performs is the caller's to hide;
 - **a convention the caller performs** is never triggered here: the round owed, with its head, is reported in the pass result for the caller to dispatch, and so is a `deferred` round whose stated condition is now met.
 
 ## Finding repairs
 
-A finding the caller handed in names actionable work no failing check and no reviewer's thread carries — or a recorded ruling requiring the PR's code to change, whatever check or thread it resolves. `repair-pr`'s `finding` type takes it verbatim: the action point's what/where/why/next-step, or the recorded ruling with its site URL.
+A finding the caller handed in names actionable work no failing check and no reviewer's thread carries — or a recorded ruling requiring the PR's code to change, whatever check or thread it resolves. It goes to the pass verbatim, with its site URL.
 
 - Finding budget remains, the PR is not final and no unfinished pass bars the finding (*Budgets*) → dispatch one `repair-pr` pass with `repair type = finding`, the finding and the map (*Repair dispatch*). Spent, or final → the PR's outcome is `needs-user`, carrying the finding. Barred → nothing is dispatched, and that pass's result is returned again. A finding marked `last` is dispatched as *Budgets*, *Last repair, then stop*, and `last-repair.md` say, instead.
 - When it returns: pushed → *Adopting a head*, count the finding cycle; `NO_CODE_CHANGE`, the finding no longer holding → adopt nothing, count nothing, trigger nothing — but a conflict's pass that pushed nothing → `needs-user`, the PR reported as conflicted (a refused force-push as `references/agent-policy.md`, *Branch updates*, says), unless a read shows the conflict gone (`unknown` is read once more; still `unknown`, the outcome stays `needs-user`, and after a `NO_CODE_CHANGE` its report says mergeability is unknown and the pass found no conflict, not that the PR is conflicted), or its lease was rejected as stale, whatever it returned: that head is adopted and the next pass decides; `FAILED` or `NEEDS_USER` → the PR's outcome is `needs-user`, carrying the finding and the pass's own result, and a `FAILED` pass that pushed spends its cycle (`repair-pr`, *Recovery / checkpointing*).
 - An invocation that handed in findings returns once each of their passes has returned, whatever `return on` says, with each outcome, the finding and the updated map.
 
-The finding budget is its own counter (`references/repair-rounds.md`, *The finding budget*). A finding requiring product or architecture judgment is `NEEDS_USER`, never a speculative repair.
-
 ## Draft state
 
-`references/draft-state.md` owns draft state and applies as written. This skill's own:
+Beyond `references/draft-state.md`:
 
 - the convention recorded at adoption is evaluated every pass, and a repair pass never touches draft state;
 - a PR promoted under the convention is reported promoted; where the publish starts a review round or a check (`references/draft-state.md`, *Promotion*), it waits on it, not `finished`, until a later delivered pass reads it — never an immediate read;
@@ -251,19 +257,16 @@ The review trigger is never optional, promotion or not: whether a provider acts 
 
 ## Repair dispatch
 
-This skill decides the pass and its model; the `repair dispatch` input performs it.
-
 - **Model**: Sonnet, or the strongest available model where *Escalation on evidence* has fired and an escalation remains (`references/repair-rounds.md`, which owns the trigger, the cycle cap and who decides), bar a model hold on the role (`swarm`, *Model: the caller chooses, by how failure shows*). Where escalated passes are the caller's, none is run here: the PR's outcome is `returned`. Read the remaining budget off the record and pass it (*The remaining budget*) — one for a pass marked `last`, zero with `final` on a final PR (`last-repair.md`).
 - **Pass identity**: every pass gets a fresh id and its model tier, `default` or `strongest`, which `repair-pr` writes into the trailers on every commit it makes, so a rebuild counts passes and escalations from them (*Adopt*).
 - **Explanations ruled out**: every one the unfinished passes on the same failure or finding recorded, with what ruled it out.
-- **Checkout**: a dedicated checkout of the current PR branch.
 - **Branch update, base refresh and skip token**: pass the PR's effective `branch-update` with its source, the base refresh where the PR is `dirty` or has one owed, whatever the pass's type but a conflict's own (*Review feedback*, step 2), its `ci-mode`, and for a PR into an integration branch the caller recorded as excluded from the repository's `pull_request` triggers, that record — never for the integration PR, whose base is the default branch.
 - **`swarm`, where a worker's return value does not reach the run**: its dispatch prompt has it report its judgment by message, which the caller takes in as `swarm`'s `runtime-remote.md`, *The message*, says. The report is `repair-pr`'s Output contract with the head it pushed or found, minus what the run can read for itself and minus the checks run, which are never posted (`references/authored-write-form.md`; a hold item names only the failed or unrun check it holds on, and its commits). A pass whose return value reaches the run writes no report anywhere.
 - **`none`**: nothing is dispatched; every branch above that would dispatch reports instead.
 
 ## Report
 
-The per-PR record, whether it changed this pass and what woke the pass — a subscription event, by kind, the check-in, a returning pass, or several — and everything a section above, or `ci-modes.md`, says is reported or surfaced. What the record does not already carry:
+The per-PR record, whether it changed this pass and what woke the pass, a returning pass included, and everything a section above, or `ci-modes.md`, says is reported or surfaced. What the record does not already carry:
 
 - every repository whose triggering was suppressed;
 - every update `references/mechanical-pushes.md` held substantive for test files the base no longer collects, with the files; every required check a path filter keeps from reporting, with its workflow and filter; every trigger an owner reply chose from a stalled round's `DECISION`;
@@ -272,6 +275,6 @@ The per-PR record, whether it changed this pass and what woke the pass — a sub
 - under `wait owner = self`, the watch's state — armed, with the check-in's id and next firing time, its unproductive count by kind, at rest until when, or expired;
 - once the watch ends, the field feedback (`references/field-feedback.md`): drafted where the user invoked this skill, passed as notes where a caller did.
 
-And for the run: that the platform's posture was overridden, on the authority of the run's invocation as the user's instruction — this skill's, or its caller's — and, per PR, the toggle line, with the instruction to switch it off by hand where unsubscribing was unavailable or its effect on the toggle is unknown (`references/platform-pr-posture.md`, *Saying so*); the posting-identity map with every entry passes observed, under its `(transport, credential)` key, `unestablished` where no write was read back; and the transport record as it now stands.
+And for the run: that the platform's posture was overridden, on the authority of the run's invocation as the user's instruction — this skill's, or its caller's — and, per PR, the toggle line and any instruction to switch it off by hand (`references/platform-pr-posture.md`, *Saying so*); the posting-identity map with every entry passes observed, under its `(transport, credential)` key, `unestablished` where no write was read back; and the transport record.
 
 What it says a PR, a thread or a check *is now* needs a read behind it, or says when it was last read (`references/establish-do-not-assume.md`, *You are about to assert it*). Invoked directly by the user, the records are printed before the report `references/operator-output.md` shapes, and a quiet check-in prints only what that rule allows; a caller carries them in its own output.
