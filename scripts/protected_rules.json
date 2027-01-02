@@ -49,7 +49,7 @@
         {"path": "skills/swarm/SKILL.md", "section": "The recovery ref's lifecycle"}
       ],
       "evals": {
-        "backlog-orchestrator": [5, 53, 58, 90, 91, 102, 103, 105, 109, 110, 138, 139, 144, 158, 177],
+        "backlog-orchestrator": [5, 53, 58, 90, 91, 102, 103, 105, 109, 110, 138, 139, 144, 158, 177, 180],
         "conductor": [183, 185],
         "implement-issue": [40, 41, 50, 53],
         "merge-stack": [11],
@@ -59,7 +59,7 @@
         "settle-and-merge": [47, 48, 49, 58, 63],
         "settle-outstanding-decisions": [18],
         "summarize-wave": [13, 14],
-        "supervise-prs": [86, 89, 105, 112, 120, 121, 126, 130, 131, 133, 180],
+        "supervise-prs": [86, 89, 105, 112, 120, 121, 126, 130, 131, 133, 180, 185],
         "swarm": [37, 38, 39, 61]
       }
     },

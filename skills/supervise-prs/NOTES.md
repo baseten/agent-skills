@@ -83,6 +83,8 @@ Each is a clause that says what a rule does to the next action, which is the kin
 
 **Why inputs are values and never pointers (#139's rule, applied here):** a skill that must read its caller to act has an upward pointer by another route, and the caller's text is not installed beside it. The head check is the sharpest case: `backlog-orchestrator`'s chartered-scope comparison is passed as the check itself, stated in full, the way `settle-and-merge` takes an integration check "with the check itself" — so this skill can run it without knowing whose it is.
 
+**Why a `caller` review convention needs `wait owner` to be the caller (moved here from the contract for room, #426):** only a caller running the loop sees the pass result the round falls due in.
+
 **Why absent budgets are zero (#144, owner's ruling B16):** this skill never reads the policy file, so a person invoking it bare either gets no pushes or gets pushes their repository's policy may have forbidden — the built-in 2 would override a committed 0 on the strength of an invocation that never mentioned the key. A repair is authority to push to someone's branch, and an unmentioned authority was not granted: the same reading as an unmentioned `auto-merge`. Classify-only still classifies and drafts, so nothing is lost but the pushes, and the report says why.
 
 **Why emission cadence is an input (#144, B3):** `backlog-orchestrator` prints its record each cycle it changed and after a compaction, restart or clear, because a count that re-enters the transcript survives a compaction; the npm orchestrator emits only changes, because re-emitting unchanged state trains its reader to ignore it. Both are right for their reader, and neither is this skill's to decide.
