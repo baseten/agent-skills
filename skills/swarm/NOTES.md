@@ -121,6 +121,28 @@ turn, and just over ten minutes after it was written. Each call failed with "Age
 not found", and the types it listed were those present at the start. Whether a
 command-line session on a person's own machine does the same wasn't tried.
 
+**The repository's file sets a created session's auto-compact window.** The owner's ruling
+(2027-01-02): 480,000 tokens, in `.claude/settings.json`, so that a session here compacts
+at about the same size as the owner's others. It replaces their 400,000 of the day before.
+By the docs read on 2027-01-01 (model configuration), a self-hosted session otherwise uses
+1M (*Sessions that run past 400K by default*) and ignores a size saved to the account
+(*Save an auto-compact window for cloud sessions*). `autoCompactWindow` is read from any
+settings file. A self-hosted session with one repository reads that repository's, bar a
+project's thread. With several, only the first one's is read, and none on a runner that
+takes more than one session at once or has its own checkout hook. Measured on those two
+days on Claude Code 2.1.355, in one self-hosted session from `create_session` per value,
+on a branch with the key set, beside two sessions on the 1M default
+(`skills/conductor/NOTES.md`, *8. Context clear*):
+
+| | 1M default | key at 400,000 | key at 480,000 |
+| --- | --- | --- | --- |
+| `context_usage.max_tokens` | 1,000,000 | 400,000 | 480,000 |
+| `autocompact_state.threshold` | 784,000 and 901,600 | 304,000 | 368,000 |
+
+With the key set, `autocompact_state.source` read `settings`, and the threshold was 80% of
+what the window leaves after 20,000. A limit set as a share of either figure moves with
+the key. One set as a count of tokens does not, so it comes closer to compaction.
+
 ## Remote worker session arguments
 
 **Since #157 these rules live in `runtime-remote.md`** (*Session arguments and the checkout check*, *Ending a failed start*, *Reaching the checkout, and the worker*); this section of `SKILL.md` keeps the question every other section branches on, and the pointer.
