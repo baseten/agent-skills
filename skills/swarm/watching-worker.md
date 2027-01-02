@@ -28,7 +28,7 @@ turn going in one, never progress or an acknowledgement:
 - a block: any other terminal outcome of `supervise-prs`;
 - a push it made to a branch another open PR is based on, read from the forge after each
   push, naming the new head;
-- an item for the owner it has not reported yet, or, by URL, a comment by the invoking
+- an unreported item for the owner, or, by URL, a comment by the invoking
   user's account outside its own write ids that its *Pass* does not answer. The parent
   reads that comment at its site, under its own reply test;
 - its watch ending with the PR open, `cannot-watch` included. It then holds no
@@ -39,7 +39,7 @@ full, `last repair`, review carry. The parent checks it against the forge once b
 
 **Between milestones the parent reads only whether the PR is merged or closed, and whether
 the worker's session died or ended on a failed send**, on its own check-ins. With it alive, everything else
-is quiet as of the last message.
+is quiet as of the last message, however old.
 
 ## What the parent sends it
 

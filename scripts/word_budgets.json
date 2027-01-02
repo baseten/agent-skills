@@ -51,7 +51,7 @@
       "target": 3000
     },
     "skills/implement-issue/SKILL.md": {
-      "budget": 7468,
+      "budget": 7460,
       "target": 8000
     },
     "skills/implement-issue-core/SKILL.md": {
@@ -123,7 +123,7 @@
       "target": 3000
     },
     "skills/supervise-prs/SKILL.md": {
-      "budget": 7934,
+      "budget": 7933,
       "target": 8000
     },
     "skills/supervise-prs/ci-modes.md": {
@@ -131,7 +131,7 @@
       "target": 1500
     },
     "skills/supervise-prs/last-repair.md": {
-      "budget": 762,
+      "budget": 756,
       "target": 1500
     },
     "skills/swarm/SKILL.md": {
@@ -151,7 +151,7 @@
       "target": 1500
     },
     "skills/swarm/watching-worker.md": {
-      "budget": 877,
+      "budget": 875,
       "target": 1500
     },
     "skills/upgrade-npm-dependency/SKILL.md": {
@@ -299,7 +299,7 @@
       "target": 1500
     },
     "skills/conductor/retire.md": {
-      "budget": 1536,
+      "budget": 1535,
       "target": 1500
     },
     "skills/conductor/context-clear.md": {
